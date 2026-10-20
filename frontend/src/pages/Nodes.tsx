@@ -241,7 +241,7 @@ export default function Nodes() {
             </PageHeader>
 
             {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger-foreground'>
+                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>
                     {error}
                 </div>
             )}
@@ -499,7 +499,7 @@ export default function Nodes() {
             >
                 <div className='space-y-4 px-6 py-5'>
                     {dnsLineError && (
-                        <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger-foreground'>
+                        <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>
                             {dnsLineError}
                         </div>
                     )}

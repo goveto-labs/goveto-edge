@@ -118,7 +118,7 @@ export default function Register() {
                     <form className='space-y-4' onSubmit={handleSubmit}>
                         {error && (
                             <div
-                                className='rounded-lg bg-danger px-4 py-3 text-sm text-danger-foreground'
+                                className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'
                                 role='alert'
                             >
                                 {error}

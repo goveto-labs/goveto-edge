@@ -185,7 +185,7 @@ export default function DNSZones() {
             </PageHeader>
 
             {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger-foreground'>
+                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>
                     {error}
                 </div>
             )}
@@ -383,7 +383,7 @@ export default function DNSZones() {
                             cluster scheduling hostname.
                         </div>
                         {error && (
-                            <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger-foreground md:col-span-2'>
+                            <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger md:col-span-2'>
                                 {error}
                             </div>
                         )}
