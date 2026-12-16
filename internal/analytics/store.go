@@ -16,6 +16,7 @@ import (
 const livePublishQueueSize = 128
 
 type Store struct {
+	external     logServer
 	db           *pgxpool.Pool
 	live         *LiveBroker
 	liveRedis    redis.UniversalClient
@@ -46,6 +47,7 @@ func NewStore(db *pgxpool.Pool, queryTimeout time.Duration, shared ...redis.Univ
 
 // Close stops the asynchronous live-log publisher. It is safe to call multiple times.
 func (s *Store) Close() {
+	s.external.close()
 	if s.publishDone == nil {
 		return
 	}
@@ -215,10 +217,26 @@ var webRequestLogColumns = []string{
 }
 
 func (s *Store) insert(ctx context.Context, events []WebRequestLog) ([]WebRequestLog, error) {
+	if pool := s.external.active.Load(); pool != nil {
+		attempt, cancel := s.queryContext(ctx)
+		inserted, err := insertBatch(attempt, pool, events)
+		cancel()
+		if err == nil || ctx.Err() != nil {
+			return inserted, err
+		}
+		if s.external.active.CompareAndSwap(pool, nil) {
+			slog.Warn("external log write failed, falling back to default analytics database")
+			go pool.Close()
+		}
+	}
+	return insertBatch(ctx, s.db, events)
+}
+
+func insertBatch(ctx context.Context, db *pgxpool.Pool, events []WebRequestLog) ([]WebRequestLog, error) {
 	if len(events) == 0 {
 		return nil, nil
 	}
-	tx, err := s.db.Begin(ctx)
+	tx, err := db.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}

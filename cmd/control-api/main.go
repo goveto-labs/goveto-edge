@@ -225,6 +225,7 @@ func main() {
 		slog.Error("configure analytics retention", "error", err)
 		os.Exit(1)
 	}
+	analyticsStore.StartLogServer(ctx, settingStore, credentialCipher, int32(cfg.AnalyticsDBMaxConns), cfg.AnalyticsRawRetentionDays)
 	analyticsIngest := analytics.NewIngestWithConcurrency(orm, analyticsStore, cfg.AnalyticsIngestConcurrency)
 	analyticsIngest.ConfigureGeoIP(cfg.GeoIPDatabasePath, cfg.GeoIPASNDatabasePath)
 	if cfg.AnalyticsArchiveS3Endpoint != "" {
@@ -317,6 +318,9 @@ func main() {
 		}
 		if err == nil {
 			err = settingStore.RewrapCaptchaSecret(rewrapCtx, credentialCipher)
+		}
+		if err == nil {
+			err = analytics.RewrapLogServer(rewrapCtx, settingStore, credentialCipher)
 		}
 		if err == nil {
 			err = dnsService.RewrapSecrets(rewrapCtx)

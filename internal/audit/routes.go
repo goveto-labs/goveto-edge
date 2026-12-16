@@ -21,6 +21,8 @@ var ControlPlaneRoutes = []Route{
 	{http.MethodDelete, "/api/v1/auth/sessions/:session_id", "auth.session.revoke", "session", "session_id"},
 	{http.MethodPost, "/api/v1/auth/sessions/revoke-others", "auth.session.revoke_others", "session", ""},
 	{http.MethodPost, "/api/v1/init", "system.initialize", "system", ""},
+	{http.MethodPut, "/api/v1/admin/settings/log-server", "system.log_server.update", "dynamic_setting", ""},
+	{http.MethodPost, "/api/v1/admin/settings/log-server/test", "system.log_server.test", "dynamic_setting", ""},
 	{http.MethodPut, "/api/v1/admin/settings", "system.settings.update", "dynamic_setting", ""},
 	{http.MethodPatch, "/api/v1/users/:user_id/status", "user.status.update", "user", "user_id"},
 	{http.MethodPost, "/api/v1/clusters", "cluster.create", "cluster", ""},

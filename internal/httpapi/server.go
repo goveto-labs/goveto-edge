@@ -112,7 +112,7 @@ func New(
 	}
 	initialization.Register(e, orm, settingStore, limiter, authority, gateway, initializationToken)
 	authapi.Register(e, orm, sessions, settingStore, secretCiphers.General, secretCiphers.TOTP, captchaVerifier, limiter)
-	adminsettings.Register(e, orm, settingStore, secretCiphers.General, authority, gateway, restartControlPlane)
+	adminsettings.Register(e, orm, settingStore, secretCiphers.General, authority, gateway, restartControlPlane, analyticsData)
 	clusters.Register(e, orm, sessions, secretCiphers.Notification)
 	apikeysapi.Register(e, orm, apiKeyService, limiter)
 	certificates.Register(e, orm, certificateService)

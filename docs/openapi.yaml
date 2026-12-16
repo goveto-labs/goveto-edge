@@ -139,6 +139,131 @@ paths:
                                                 type: string
                                             update_available:
                                                 type: boolean
+    /api/v1/admin/settings/log-server:
+        get:
+            operationId: getLogServer
+            summary: Get external log server
+            description: Return the destination host and status without credentials.
+            tags:
+                - admin-settings
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.RequirePlatform
+            responses:
+                "200":
+                    description: Log server status on this replica
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code: {type: string}
+                                    data:
+                                        type: object
+                                        properties:
+                                            host: {type: string}
+                                            configured: {type: boolean}
+                                            active: {type: boolean}
+        put:
+            operationId: putLogServer
+            summary: Update external log server
+            description: Initialize a dedicated TimescaleDB database or remove the override.
+            tags:
+                - admin-settings
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.RequirePlatform
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            oneOf:
+                                - required: [database_secret]
+                                - required: [remove]
+                            properties:
+                                database_secret: {type: string, format: password, writeOnly: true, minLength: 1}
+                                remove: {type: boolean, enum: [true]}
+            responses:
+                "200":
+                    description: Log server status on this replica
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code: {type: string}
+                                    data:
+                                        type: object
+                                        properties:
+                                            host: {type: string}
+                                            configured: {type: boolean}
+                                            active: {type: boolean}
+    /api/v1/admin/settings/log-server/test:
+        post:
+            operationId: testLogServer
+            summary: Test external log server connection
+            description: Verify connectivity, PostgreSQL version, TimescaleDB extension, and permissions without modifying analytics state.
+            tags:
+                - admin-settings
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.RequirePlatform
+            requestBody:
+                required: false
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                database_secret: {type: string, format: password, writeOnly: true}
+            responses:
+                "200":
+                    description: External log server passed compatibility and connectivity checks
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code: {type: string}
+                                    data:
+                                        type: object
+                                        properties:
+                                            host: {type: string}
+                                            server_version: {type: string}
+                                            timescaledb_version: {type: string}
+                                            latency_ms: {type: integer, format: int64}
     /api/v1/admin/settings:
         get:
             operationId: get

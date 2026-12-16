@@ -14,6 +14,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
 
+	"goveto-edge/internal/analytics"
 	authn "goveto-edge/internal/auth"
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/edgecontrol"
@@ -175,6 +176,7 @@ func Register(
 	authority *edgecontrol.Authority,
 	gateway *edgecontrol.Gateway,
 	restartControlPlane func(),
+	logs *analytics.Store,
 ) {
 	adminGroup := e.Group(
 		"/api/v1/admin",
@@ -184,6 +186,14 @@ func Register(
 	adminGroup.GET("/update-check", checkUpdate(releasecheck.NewChecker()))
 
 	group := adminGroup.Group("/settings")
+	group.GET("/log-server", func(c *echo.Context) error {
+		if logs == nil {
+			return echo.NewHTTPError(http.StatusServiceUnavailable, "analytics unavailable")
+		}
+		return types.JSON(c, http.StatusOK, logs.LogServerStatus())
+	})
+	group.PUT("/log-server", updateLogServer(settingStore, cipher, logs))
+	group.POST("/log-server/test", testLogServer(cipher, logs))
 	group.GET("", get(settingStore, cipher))
 	group.PUT("", update(settingStore, cipher, authority, gateway, restartControlPlane))
 }
@@ -481,4 +491,42 @@ func readResponse(c *echo.Context, settingStore *settings.Store, cipher settings
 		RestartRequired: restartRequired,
 		Restarting:      restarting,
 	}, nil
+}
+
+func updateLogServer(store *settings.Store, cipher settings.SecretCipher, logs *analytics.Store) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		if logs == nil || cipher == nil {
+			return echo.NewHTTPError(http.StatusServiceUnavailable, "analytics unavailable")
+		}
+		var input struct {
+			DatabaseSecret string `json:"database_secret"`
+			Remove         bool   `json:"remove"`
+		}
+		if err := c.Bind(&input); err != nil || input.Remove != (input.DatabaseSecret == "") {
+			return echo.NewHTTPError(http.StatusBadRequest, "provide a database URL or explicitly remove the server")
+		}
+		if err := logs.UpdateLogServer(c.Request().Context(), store, cipher, input.DatabaseSecret); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+		}
+		return types.JSON(c, http.StatusOK, logs.LogServerStatus())
+	}
+}
+
+func testLogServer(cipher settings.SecretCipher, logs *analytics.Store) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		if logs == nil {
+			return echo.NewHTTPError(http.StatusServiceUnavailable, "analytics unavailable")
+		}
+		var input struct {
+			DatabaseSecret string `json:"database_secret"`
+		}
+		if err := c.Bind(&input); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
+		}
+		result, err := logs.TestLogServer(c.Request().Context(), cipher, input.DatabaseSecret)
+		if err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+		}
+		return types.JSON(c, http.StatusOK, result)
+	}
 }

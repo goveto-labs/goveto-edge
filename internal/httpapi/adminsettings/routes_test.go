@@ -11,6 +11,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 
+	"goveto-edge/internal/analytics"
 	"goveto-edge/internal/releasecheck"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage/gen/client"
@@ -216,5 +217,27 @@ func TestCheckUpdateEndpointPassesRefreshQuery(t *testing.T) {
 	e.ServeHTTP(recRefresh, reqRefresh)
 	if hits != 2 {
 		t.Fatalf("expected forced refresh (hits=%d)", hits)
+	}
+}
+
+func TestTestLogServerEndpointValidation(t *testing.T) {
+	e := echo.New()
+	store := analytics.NewStore(nil, 0)
+	e.POST("/api/v1/admin/settings/log-server/test", testLogServer(nil, store))
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/log-server/test", strings.NewReader(`{}`))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 when nothing configured, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	reqBad := httptest.NewRequest(http.MethodPost, "/api/v1/admin/settings/log-server/test", strings.NewReader(`{"database_secret":"postgres://user:hidden@host/db"}`))
+	reqBad.Header.Set("Content-Type", "application/json")
+	recBad := httptest.NewRecorder()
+	e.ServeHTTP(recBad, reqBad)
+	if recBad.Code != http.StatusBadRequest || strings.Contains(recBad.Body.String(), "hidden") {
+		t.Fatalf("expected sanitized 400 error, got %d (%s)", recBad.Code, recBad.Body.String())
 	}
 }

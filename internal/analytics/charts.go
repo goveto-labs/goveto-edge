@@ -140,7 +140,7 @@ func (s *Store) latestNodeTraffic(ctx context.Context, cluster, nodeID string) (
 		args = append(args, nodeID)
 	}
 	q += " GROUP BY node_id"
-	rows, err := s.db.Query(ctx, q, args...)
+	rows, err := s.logDB().Query(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +209,7 @@ func (s *Store) TrafficSeries(ctx context.Context, cluster, site, nodeID, period
 			` AND bucket >= $` + fmt.Sprint(5+dimensionCount(site, nodeID)) + ` AND bucket < $` + fmt.Sprint(6+dimensionCount(site, nodeID)) + hourlyFilter + `
 		) totals GROUP BY bucket ORDER BY bucket`
 	}
-	rows, err := s.db.Query(ctx, q, args...)
+	rows, err := s.logDB().Query(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -229,7 +229,7 @@ func (s *Store) WAFSeries(ctx context.Context, cluster, site, period string) ([]
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	q, args := wafSeriesQuery(time.Now().UTC(), cluster, site, period)
-	rows, err := s.db.Query(ctx, q, args...)
+	rows, err := s.logDB().Query(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -507,7 +507,7 @@ func (s *Store) ranking30d(ctx context.Context, cluster, site, dimension, sortBy
 }
 
 func (s *Store) scanRanking(ctx context.Context, q string, args []any) ([]DistributionItem, error) {
-	rows, err := s.db.Query(ctx, q, args...)
+	rows, err := s.logDB().Query(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}

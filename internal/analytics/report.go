@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Summary struct {
@@ -48,7 +50,7 @@ type SiteRate struct {
 func (s *Store) LatestSiteRates(ctx context.Context, cluster string) ([]SiteRate, error) {
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
-	rows, err := s.db.Query(ctx, `SELECT
+	rows, err := s.logDB().Query(ctx, `SELECT
 		DISTINCT ON (site_id) site_id::text, (bytes * 8 / 3600)::bigint,
 		requests::double precision / 3600
 	FROM (
@@ -144,7 +146,7 @@ func scanRequestLog(row rowScanner, item *NodeRequestLog) error {
 func (s *Store) NodeRequestLogs(ctx context.Context, clusterID, nodeID string, limit int) ([]NodeRequestLog, error) {
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
-	rows, err := s.db.Query(ctx, `SELECT `+requestLogColumns+`
+	rows, err := s.logDB().Query(ctx, `SELECT `+requestLogColumns+`
 	FROM analytics.web_request_logs
 	WHERE cluster_id = $1 AND node_id = $2
 	ORDER BY event_time DESC, source_log_id DESC
@@ -167,6 +169,7 @@ func (s *Store) NodeRequestLogs(ctx context.Context, clusterID, nodeID string, l
 func (s *Store) SiteRequestLogs(ctx context.Context, clusterID, siteID, search string, page, pageSize int) (RequestLogPage, error) {
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
+	db := s.logDB()
 	if page < 1 {
 		page = 1
 	}
@@ -180,11 +183,11 @@ func (s *Store) SiteRequestLogs(ctx context.Context, clusterID, siteID, search s
 		cache_status, upstream_address, referer, user_agent, waf_action, waf_rule_id, waf_source, site_id::text
 	) ILIKE '%' || $3 || '%')`
 	result := RequestLogPage{Items: make([]NodeRequestLog, 0, pageSize), Page: page, PageSize: pageSize}
-	if err := s.db.QueryRow(ctx, `SELECT count(*) FROM analytics.web_request_logs WHERE `+filter,
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM analytics.web_request_logs WHERE `+filter,
 		clusterID, siteID, search).Scan(&result.Total); err != nil {
 		return RequestLogPage{}, err
 	}
-	rows, err := s.db.Query(ctx, `SELECT `+requestLogColumns+`
+	rows, err := db.Query(ctx, `SELECT `+requestLogColumns+`
 	FROM analytics.web_request_logs
 	WHERE `+filter+`
 	ORDER BY event_time DESC, node_id, source_log_id DESC
@@ -216,7 +219,7 @@ type WAFRuleStat struct {
 func (s *Store) WAFRuleStats(ctx context.Context, clusterID, siteID string, from, to time.Time, limit int) ([]WAFRuleStat, error) {
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
-	rows, err := s.db.Query(ctx, `SELECT waf_rule_id, waf_action, waf_source, waf_match,
+	rows, err := s.logDB().Query(ctx, `SELECT waf_rule_id, waf_action, waf_source, waf_match,
 		count(*)::bigint AS requests, count(DISTINCT client_ip)::bigint AS unique_ips, max(event_time) AS last_seen
 	FROM analytics.web_request_logs
 	WHERE cluster_id = $1 AND site_id = $2 AND event_time >= $3 AND event_time < $4 AND waf_action <> ''
@@ -241,20 +244,21 @@ func (s *Store) WAFRuleStats(ctx context.Context, clusterID, siteID string, from
 func (s *Store) MonitoringOverview(ctx context.Context, cluster, site string) (MonitoringOverview, error) {
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
+	db := s.logDB()
 	now := time.Now().UTC()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 	yesterday := today.AddDate(0, 0, -1)
 	month := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 
-	todayTotal, err := s.usageTotal(ctx, "analytics.request_usage_hourly", cluster, site, today, now)
+	todayTotal, err := usageTotal(ctx, db, "analytics.request_usage_hourly", cluster, site, today, now)
 	if err != nil {
 		return MonitoringOverview{}, err
 	}
-	yesterdayTotal, err := s.usageTotal(ctx, "analytics.request_usage_hourly", cluster, site, yesterday, today)
+	yesterdayTotal, err := usageTotal(ctx, db, "analytics.request_usage_hourly", cluster, site, yesterday, today)
 	if err != nil {
 		return MonitoringOverview{}, err
 	}
-	monthCompleted, err := s.usageTotal(ctx, "analytics.request_usage_daily", cluster, site, month, today)
+	monthCompleted, err := usageTotal(ctx, db, "analytics.request_usage_daily", cluster, site, month, today)
 	if err != nil {
 		return MonitoringOverview{}, err
 	}
@@ -270,7 +274,7 @@ func (s *Store) MonitoringOverview(ctx context.Context, cluster, site string) (M
 		args = append(args, site)
 	}
 	var currentBPS, todayPeakBPS, monthPeakBPS uint64
-	err = s.db.QueryRow(ctx, `WITH hourly AS (
+	err = db.QueryRow(ctx, `WITH hourly AS (
 		SELECT bucket, sum(ingress_bytes + egress_bytes)::bigint AS bytes
 		FROM analytics.request_usage_hourly`+filter+` GROUP BY bucket
 	) SELECT
@@ -288,7 +292,7 @@ func (s *Store) MonitoringOverview(ctx context.Context, cluster, site string) (M
 		uniqueArgs = append(uniqueArgs, site)
 	}
 	var uniqueIPs uint64
-	err = s.db.QueryRow(ctx, `SELECT count(DISTINCT client_ip)::bigint
+	err = db.QueryRow(ctx, `SELECT count(DISTINCT client_ip)::bigint
 		FROM analytics.daily_unique_ips WHERE `+uniqueFilter, uniqueArgs...).Scan(&uniqueIPs)
 	if err != nil {
 		return MonitoringOverview{}, err
@@ -300,8 +304,8 @@ func (s *Store) MonitoringOverview(ctx context.Context, cluster, site string) (M
 	}, nil
 }
 
-func (s *Store) usageTotal(
-	ctx context.Context,
+func usageTotal(
+	ctx context.Context, db *pgxpool.Pool,
 	table, cluster, site string,
 	from, to time.Time,
 ) (UsageTotal, error) {
@@ -314,7 +318,7 @@ func (s *Store) usageTotal(
 		args = append(args, site)
 	}
 	var total UsageTotal
-	err := s.db.QueryRow(ctx, q, args...).Scan(
+	err := db.QueryRow(ctx, q, args...).Scan(
 		&total.Requests,
 		&total.IngressBytes,
 		&total.EgressBytes,
@@ -361,7 +365,7 @@ func (s *Store) Summary(ctx context.Context, cluster, site string, from, to time
 	) totals`
 
 	var v Summary
-	err := s.db.QueryRow(ctx, q, args...).Scan(
+	err := s.logDB().QueryRow(ctx, q, args...).Scan(
 		&v.Requests,
 		&v.IngressBytes,
 		&v.EgressBytes,
@@ -422,7 +426,7 @@ func (s *Store) Top(
 	q += fmt.Sprintf(" GROUP BY value ORDER BY requests DESC LIMIT $%d", len(args)+1)
 	args = append(args, limit)
 
-	rows, err := s.db.Query(ctx, q, args...)
+	rows, err := s.logDB().Query(ctx, q, args...)
 	if err != nil {
 		return nil, err
 	}
