@@ -171,3 +171,16 @@ func validManagementBundle() siteBundle {
 		OriginPolicy: edgeprotocol.DefaultOriginPolicy(),
 	}
 }
+
+func TestNormalizeOriginPublicOnly(t *testing.T) {
+	for _, host := range []string{"169.254.169.254", "100.100.100.200:80", "127.0.0.1", "[::ffff:127.0.0.1]:80", "10.0.0.1", "::1", "fc00::1", "localhost:8080", "example.org:65536", "unix/path:80", "{host}:443"} {
+		if _, err := normalizeOrigin(model.OriginProtocolHTTP, host); err == nil {
+			t.Errorf("accepted %q", host)
+		}
+	}
+	for _, host := range []string{"8.8.8.8", "[2606:4700:4700::1111]:443", "origin.example.com:8443"} {
+		if _, err := normalizeOrigin(model.OriginProtocolHTTPS, host); err != nil {
+			t.Errorf("%s: %v", host, err)
+		}
+	}
+}

@@ -64,6 +64,7 @@ func main() {
 		slog.Error("load config", "error", err)
 		os.Exit(1)
 	}
+	outboundhttp.ConfigureControl(cfg.OutboundPrivateAllowlist)
 	writeBanner(os.Stdout, &cfg)
 	bootErrLogger := slog.Default()
 	configureBootLogging(cfg.AppEnv)
@@ -448,7 +449,7 @@ func main() {
 		}
 	}()
 
-	notify.ConfigureOutbound(outboundhttp.NewPolicyWithAllowlist(cfg.OutboundPrivateAllowlist))
+	notify.ConfigureOutbound(outboundhttp.ControlPolicy())
 	slog.Info("notification destination allowlist configured", "cidrs", cfg.OutboundPrivateAllowlist,
 		"note", "loopback/link-local (cloud metadata) always blocked")
 

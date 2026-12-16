@@ -3,18 +3,18 @@ package edgeagent
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestBehaviorCacheKeysDevModeRulesTTLAndCrossNamespacePurge(t *testing.T) {
 	var hits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		n := hits.Add(1)
 		switch r.URL.Path {
 		case "/vary-star":
@@ -27,7 +27,7 @@ func TestBehaviorCacheKeysDevModeRulesTTLAndCrossNamespacePurge(t *testing.T) {
 	}))
 	defer origin.Close()
 
-	canaryOrigin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	canaryOrigin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		n := hits.Add(1)
 		w.Header().Set("Surrogate-Key", "bundle-v1")
 		_, _ = fmt.Fprintf(w, "canary-%d:%s", n, r.URL.RequestURI())

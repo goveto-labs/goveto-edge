@@ -21,11 +21,12 @@ import (
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestBehaviorDeliveryMaintenanceRedirectsRewritesCORSHeadersPrefixAndErrorPages(t *testing.T) {
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		originHits.Add(1)
 		switch r.URL.Path {
 		case "/v2/origin-error":
@@ -274,7 +275,7 @@ func TestBehaviorDeliveryProtocolGatingAndLiveUpgrades(t *testing.T) {
 		}
 		_, _ = w.Write([]byte("http-ok:" + r.Header.Get("Upgrade")))
 	})
-	origin := httptest.NewServer(h2c.NewHandler(h2Handler, &http2.Server{}))
+	origin := testorigin.NewServer(t, h2c.NewHandler(h2Handler, &http2.Server{}))
 	defer origin.Close()
 
 	port := freePort(t)
@@ -345,12 +346,12 @@ func TestBehaviorDeliveryProtocolGatingAndLiveUpgrades(t *testing.T) {
 }
 
 func TestBehaviorDeliveryOriginPoolsCookieSplitAndHTTPSPool(t *testing.T) {
-	defaultOrigin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	defaultOrigin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, "default")
 	}))
 	defer defaultOrigin.Close()
 
-	apiOrigin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	apiOrigin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, "api-v1")
 	}))
 	defer apiOrigin.Close()
@@ -362,7 +363,7 @@ func TestBehaviorDeliveryOriginPoolsCookieSplitAndHTTPSPool(t *testing.T) {
 	cliPool := x509.NewCertPool()
 	cliPool.AddCert(caCert)
 
-	betaOrigin := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	betaOrigin := testorigin.NewUnstartedServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.TLS == nil || r.TLS.ServerName != "beta.origin.internal" || len(r.TLS.PeerCertificates) == 0 {
 			http.Error(w, "missing mTLS", http.StatusForbidden)
 			return
@@ -438,7 +439,7 @@ func TestBehaviorDeliveryOriginPoolsCookieSplitAndHTTPSPool(t *testing.T) {
 
 func TestDeliverySharedSplitPoolFallsBackToDefaultOrigin(t *testing.T) {
 	origin := func(name string) *httptest.Server {
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, name) }))
+		server := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, name) }))
 		t.Cleanup(server.Close)
 		return server
 	}

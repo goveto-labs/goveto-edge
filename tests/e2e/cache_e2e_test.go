@@ -13,7 +13,6 @@ import (
 	"math/big"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -24,6 +23,7 @@ import (
 
 	"goveto-edge/internal/edgeprotocol"
 	securitypolicy "goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 // TestCacheLifecycleE2E is the minimum viable data-plane link:
@@ -39,7 +39,7 @@ func TestCacheLifecycleE2E(t *testing.T) {
 	ctx := t.Context()
 
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		count := originHits.Add(1)
 		w.Header().Set("Cache-Control", "public, max-age=120")
 		fmt.Fprintf(w, "origin-body-%d", count)
@@ -89,7 +89,7 @@ func TestMultiOriginFailoverE2E(t *testing.T) {
 	primaryHealthy.Store(true)
 	var primaryHits atomic.Int32
 	var backupHits atomic.Int32
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		primaryHits.Add(1)
 		if !primaryHealthy.Load() {
 			http.Error(w, "primary down", http.StatusServiceUnavailable)
@@ -98,7 +98,7 @@ func TestMultiOriginFailoverE2E(t *testing.T) {
 		fmt.Fprint(w, "primary")
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		backupHits.Add(1)
 		fmt.Fprint(w, "backup")
 	}))
@@ -159,7 +159,7 @@ func TestRangeLargeFileE2E(t *testing.T) {
 
 	video := strings.Repeat("0123456789abcdef", 16<<10) // 256 KiB
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		originHits.Add(1)
 		w.Header().Set("Cache-Control", "public, max-age=120")
 		w.Header().Set("Accept-Ranges", "bytes")
@@ -203,7 +203,7 @@ func TestControlPlaneRestartResumesJobs(t *testing.T) {
 	ctx := t.Context()
 
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		count := originHits.Add(1)
 		fmt.Fprintf(w, "resumed-%d", count)
 	}))
@@ -248,7 +248,7 @@ func TestMultiDomainHTTPSServesAllSANs(t *testing.T) {
 	h := newHarness(t)
 	ctx := t.Context()
 
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprint(w, "secure")
 	}))
 	defer origin.Close()
@@ -298,7 +298,7 @@ func TestWAFBlocksMaliciousRequestE2E(t *testing.T) {
 	ctx := t.Context()
 
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		originHits.Add(1)
 		fmt.Fprint(w, "allowed")
 	}))

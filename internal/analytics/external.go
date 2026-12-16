@@ -101,7 +101,7 @@ func (l *logServer) open(ctx context.Context, u *url.URL, days int) (*pgxpool.Po
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	connect, stop := context.WithTimeout(ctx, 5*time.Second)
-	pool, err := storage.OpenAnalyticsPostgreSQL(connect, u.String(), l.maxConns)
+	pool, err := storage.OpenExternalAnalytics(connect, u.String(), l.maxConns)
 	stop()
 	if err != nil {
 		return nil, errors.New("cannot connect to external log server, check network, credentials and TLS")
@@ -153,7 +153,7 @@ func (s *Store) TestLogServer(ctx context.Context, cipher settings.SecretCipher,
 	connectCtx, stop := context.WithTimeout(ctx, 5*time.Second)
 	defer stop()
 
-	pool, err := storage.OpenAnalyticsPostgreSQL(connectCtx, u.String(), 1)
+	pool, err := storage.OpenExternalAnalytics(connectCtx, u.String(), 1)
 	if err != nil {
 		return LogServerTestResult{}, errors.New("cannot connect to external log server, check network, credentials and TLS")
 	}

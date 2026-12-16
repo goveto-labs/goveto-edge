@@ -167,29 +167,11 @@ func TestDefaultPolicyStillRejectsPrivateRange(t *testing.T) {
 	}
 }
 
-func TestDefaultPrivateAllowlistCoversRFC1919AndULA(t *testing.T) {
-	for _, prefix := range DefaultPrivateAllowlist() {
-		if !prefix.Masked().IsValid() {
-			t.Fatalf("default allowlist entry invalid: %v", prefix)
-		}
-	}
-	contains := func(addr string) bool {
-		a := netip.MustParseAddr(addr)
-		for _, prefix := range DefaultPrivateAllowlist() {
-			if prefix.Contains(a) {
-				return true
-			}
-		}
-		return false
-	}
-	for _, addr := range []string{"10.1.2.3", "172.20.0.1", "192.168.0.5", "fd00::1"} {
-		if !contains(addr) {
-			t.Errorf("default allowlist missing %s", addr)
-		}
-	}
-	for _, addr := range []string{"127.0.0.1", "169.254.169.254", "8.8.8.8"} {
-		if contains(addr) {
-			t.Errorf("default allowlist must not include %s", addr)
+func TestMetadataBlockedEvenWithBroadAllowlist(t *testing.T) {
+	p := NewPolicyWithAllowlist([]netip.Prefix{netip.MustParsePrefix("0.0.0.0/0"), netip.MustParsePrefix("::/0")})
+	for _, ip := range []string{"100.100.100.200", "fd00:ec2::254", "64:ff9b::7f00:1", "::ffff:169.254.169.254"} {
+		if p.allows(netip.MustParseAddr(ip)) {
+			t.Errorf("allowed %s", ip)
 		}
 	}
 }

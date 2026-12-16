@@ -122,6 +122,8 @@ type SessionMetadata struct {
 }
 
 type ExternalAuthState struct {
+	TOTPUserID         string `json:"totp_user_id,omitempty"`
+	LinkSessionID      string `json:"link_session_id,omitempty"`
 	CodeVerifier       string `json:"code_verifier"`
 	ReturnPath         string `json:"return_path"`
 	ProviderID         string `json:"provider_id"`

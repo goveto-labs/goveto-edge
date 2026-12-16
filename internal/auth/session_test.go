@@ -67,7 +67,7 @@ func (store *fakeRedisStore) Del(_ context.Context, keys ...string) *redis.IntCm
 func TestExternalAuthStateIsConsumedOnce(t *testing.T) {
 	store := &fakeRedisStore{}
 	sessions := &SessionStore{redis: store, cookieName: "session", secure: true}
-	want := ExternalAuthState{CodeVerifier: "verifier", ReturnPath: "/jobs", ProviderID: "provider-1"}
+	want := ExternalAuthState{CodeVerifier: "verifier", ReturnPath: "/jobs", ProviderID: "provider-1", LinkUserID: "user", LinkSessionID: "session-id"}
 	if err := sessions.StoreExternalAuthState(context.Background(), "state", want, "browser-binding"); err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +78,7 @@ func TestExternalAuthStateIsConsumedOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.CodeVerifier != want.CodeVerifier || got.ReturnPath != want.ReturnPath || got.ProviderID != want.ProviderID || got.BrowserBindingHash == "" {
+	if got.LinkSessionID != want.LinkSessionID || got.LinkUserID != want.LinkUserID || got.CodeVerifier != want.CodeVerifier || got.ReturnPath != want.ReturnPath || got.ProviderID != want.ProviderID || got.BrowserBindingHash == "" {
 		t.Fatalf("external authentication state = %#v, want %#v", got, want)
 	}
 	if _, err = sessions.ConsumeExternalAuthState(context.Background(), "state", "browser-binding"); err != ErrExternalAuthStateNotFound {

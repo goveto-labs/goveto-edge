@@ -8,7 +8,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -17,11 +16,13 @@ import (
 
 	"github.com/quic-go/quic-go"
 	"github.com/quic-go/quic-go/http3"
+
+	"goveto-edge/internal/testorigin"
 )
 
 func TestBehaviorListenerTLSProtocolsHSTSRedirectAndIdentity(t *testing.T) {
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		originHits.Add(1)
 		w.Header().Set("Server", "LeakyOrigin/1.0")
 		w.Header().Set("Via", "1.1 upstream-proxy")
@@ -219,7 +220,7 @@ func TestBehaviorListenerACMEChallengePrecedesRedirect(t *testing.T) {
 		_ = probe.Close()
 	}
 
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("origin"))
 	}))
 	defer origin.Close()

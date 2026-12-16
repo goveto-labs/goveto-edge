@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -16,6 +15,7 @@ import (
 
 	cachefs "goveto-edge/caddy/simplefs"
 	securitypolicy "goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestAgentPerformanceTarget(t *testing.T) {
@@ -24,7 +24,7 @@ func TestAgentPerformanceTarget(t *testing.T) {
 	}
 	ensureAgentLogSink(t)
 	var originRequests atomic.Int64
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		originRequests.Add(1)
 		w.Header().Set("Content-Type", "application/octet-stream")
 		_, _ = w.Write(make([]byte, 16<<10))

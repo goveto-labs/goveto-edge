@@ -352,8 +352,6 @@ func Load() (Config, error) {
 			return Config{}, parseErr
 		}
 		cfg.OutboundPrivateAllowlist = parsed
-	} else {
-		cfg.OutboundPrivateAllowlist = outboundhttp.DefaultPrivateAllowlist()
 	}
 	return cfg, nil
 }

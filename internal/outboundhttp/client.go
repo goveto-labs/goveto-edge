@@ -38,6 +38,7 @@ var blockedPrefixes = []netip.Prefix{
 	netip.MustParsePrefix("240.0.0.0/4"),
 	netip.MustParsePrefix("::/128"),
 	netip.MustParsePrefix("::1/128"),
+	netip.MustParsePrefix("64:ff9b::/96"),
 	netip.MustParsePrefix("64:ff9b:1::/48"),
 	netip.MustParsePrefix("100::/64"),
 	netip.MustParsePrefix("2001::/23"),
@@ -100,18 +101,13 @@ func ParseAllowlist(raw string) ([]netip.Prefix, error) {
 	return allowlist, nil
 }
 
-// DefaultPrivateAllowlist returns the RFC1919 IPv4 ranges and the IPv6 unique
-// local range used when the operator has not configured OUTBOUND_PRIVATE_ALLOWLIST.
-// Loopback, link-local (cloud metadata), unspecified and multicast addresses are
-// never part of this list and remain blocked regardless of configuration.
-func DefaultPrivateAllowlist() []netip.Prefix {
-	return []netip.Prefix{
-		netip.MustParsePrefix("10.0.0.0/8"),
-		netip.MustParsePrefix("172.16.0.0/12"),
-		netip.MustParsePrefix("192.168.0.0/16"),
-		netip.MustParsePrefix("fc00::/7"),
-	}
-}
+var controlPolicy = NewPolicy()
+var ec2Metadata = netip.MustParseAddr("fd00:ec2::254")
+
+// ConfigureControl sets the operator policy before control-plane workers start.
+
+func ConfigureControl(allowlist []netip.Prefix) { controlPolicy = NewPolicyWithAllowlist(allowlist) }
+func ControlPolicy() *Policy                    { return controlPolicy }
 
 // allows reports whether an address is public or covered by the allowlist.
 // Loopback, link-local (including cloud metadata services such as
@@ -128,6 +124,9 @@ func (p *Policy) allows(address netip.Addr) bool {
 	}
 	if IsPublicAddress(address) {
 		return true
+	}
+	if !address.IsPrivate() || address.WithZone("") == ec2Metadata {
+		return false
 	}
 	for _, prefix := range p.privateAllowlist {
 		if prefix.Contains(address) {

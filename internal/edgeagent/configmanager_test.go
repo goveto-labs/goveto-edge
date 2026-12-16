@@ -23,10 +23,10 @@ import (
 
 	"github.com/caddyserver/caddy/v2"
 
+	"goveto-edge/caddy/agentlog"
 	"goveto-edge/internal/edgeprotocol"
 	cachepolicy "goveto-edge/internal/policy"
-
-	"goveto-edge/caddy/agentlog"
+	"goveto-edge/internal/testorigin"
 )
 
 type nopLogSink struct{}
@@ -176,7 +176,7 @@ func TestSiteVersionsOmitsPersistedTombstones(t *testing.T) {
 func TestApplyHTTPConfigProxiesMatchedHost(t *testing.T) {
 	ensureAgentLogSink(t)
 	var originVia string
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		originVia = r.Header.Get("Via")
 		w.Header().Set("Content-Type", "text/plain")
 		_, _ = w.Write([]byte("proxied:" + r.URL.Path))
@@ -582,7 +582,7 @@ func TestRenderCaddyConfigRejectsIncompatibleSharedPort(t *testing.T) {
 
 func TestListenerTLSIsolationOnRealSockets(t *testing.T) {
 	ensureAgentLogSink(t)
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, r.Host)
 	}))
 	defer origin.Close()
@@ -652,7 +652,7 @@ func TestListenerTLSIsolationOnRealSockets(t *testing.T) {
 
 func TestRedirectListenerIsolationOnRealSockets(t *testing.T) {
 	ensureAgentLogSink(t)
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer origin.Close()
@@ -863,7 +863,7 @@ func TestApplySiteUsesPerOriginHostHeaders(t *testing.T) {
 	addresses := make([]string, 0, 2)
 	for index := range 2 {
 		name := "origin-" + strconv.Itoa(index+1)
-		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+		server := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 			_, _ = w.Write([]byte(name + ":" + request.Host))
 		}))
 		origins = append(origins, server)

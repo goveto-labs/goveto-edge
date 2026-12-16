@@ -12,6 +12,7 @@ import (
 
 	origingovernance "goveto-edge/caddy/origingovernance"
 	"goveto-edge/internal/edgeprotocol"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestBehaviorOriginSchedulersPriorityHeadersAndMetrics(t *testing.T) {
@@ -24,7 +25,7 @@ func TestBehaviorOriginSchedulersPriorityHeadersAndMetrics(t *testing.T) {
 	var gateMu sync.Mutex
 
 	makeOrigin := func(name string, counter *atomic.Int32, controllable bool) *httptest.Server {
-		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		return testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			counter.Add(1)
 			if controllable {
 				if aFail.Load() {

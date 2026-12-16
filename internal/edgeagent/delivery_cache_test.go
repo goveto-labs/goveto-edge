@@ -14,13 +14,14 @@ import (
 
 	cachefs "goveto-edge/caddy/simplefs"
 	policy "goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestDeliveryPoolsAndSplitsUseIsolatedCaches(t *testing.T) {
 	ensureAgentLogSink(t)
 	var baseCalls, canaryCalls atomic.Int32
 	origin := func(name string, calls *atomic.Int32) *httptest.Server {
-		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); _, _ = io.WriteString(w, name) }))
+		return testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); _, _ = io.WriteString(w, name) }))
 	}
 	base, canary := origin("base", &baseCalls), origin("canary", &canaryCalls)
 	defer base.Close()
@@ -79,7 +80,7 @@ func TestDeliveryPercentageSplitUsesIsolatedCache(t *testing.T) {
 	ensureAgentLogSink(t)
 	var baseCalls, canaryCalls atomic.Int32
 	origin := func(name string, calls *atomic.Int32) *httptest.Server {
-		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); _, _ = io.WriteString(w, name) }))
+		return testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls.Add(1); _, _ = io.WriteString(w, name) }))
 	}
 	base, canary := origin("base", &baseCalls), origin("canary", &canaryCalls)
 	defer base.Close()

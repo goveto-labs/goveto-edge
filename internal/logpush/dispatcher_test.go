@@ -3,6 +3,7 @@ package logpush
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -397,5 +398,15 @@ func TestDestinationFromModelRoundTrip(t *testing.T) {
 	}
 	if !dest.Wants(LogTypeAccess) || dest.Wants(LogTypeCaddy) {
 		t.Fatal("log type filter mismatch")
+	}
+}
+
+func TestBrokerDialerBlocksPrivateEndpoints(t *testing.T) {
+	for _, secure := range []bool{false, true} {
+		for _, address := range []string{"127.0.0.1:9092", "10.0.0.1:9092", "169.254.169.254:9092"} {
+			if _, err := brokerDialer(secure)(t.Context(), "tcp", address); err == nil || !strings.Contains(err.Error(), "non-public") {
+				t.Fatalf("TLS=%t %s: %v", secure, address, err)
+			}
+		}
 	}
 }

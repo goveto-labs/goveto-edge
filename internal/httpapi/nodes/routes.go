@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
+	"golang.org/x/crypto/ssh"
 
 	"goveto-edge/internal/audit"
 	authn "goveto-edge/internal/auth"
@@ -29,7 +30,7 @@ func Register(e *echo.Echo, db *client.Client, queue *nodedomain.InstallQueue, u
 	nodeManage := clusteraccess.RequirePermission(db, rbac.PermissionNodeManage)
 	credentialManage := clusteraccess.RequirePermission(db, rbac.PermissionCredentialManage)
 	e.POST("/api/v1/clusters/:cluster_id/nodes", create(db, queue, cipher, authority), authn.RequireAuth, nodeManage)
-	e.POST("/api/v1/clusters/:cluster_id/nodes/test-connection", testConnection(db, cipher), authn.RequireAuth, credentialManage)
+	e.POST("/api/v1/clusters/:cluster_id/nodes/test-connection", testConnection(db), authn.RequireAuth, credentialManage)
 	e.GET("/api/v1/clusters/:cluster_id/ssh-credentials", listSSHCredentials(db), authn.RequireAuth, credentialManage)
 	e.POST("/api/v1/clusters/:cluster_id/ssh-credentials", createSSHCredential(db, cipher), authn.RequireAuth, credentialManage)
 	e.PUT("/api/v1/clusters/:cluster_id/ssh-credentials/:credential_id", updateSSHCredential(db, cipher), authn.RequireAuth, credentialManage)
@@ -47,8 +48,8 @@ func Register(e *echo.Echo, db *client.Client, queue *nodedomain.InstallQueue, u
 	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/enable", enableNode(db, dnsService), authn.RequireAuth, nodeManage)
 	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/disable", disableNode(db, gateway, dnsService), authn.RequireAuth, nodeManage)
 	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/credentials/revoke", revokeNodeCredential(db, gateway, dnsService), authn.RequireAuth, credentialManage)
-	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/ssh-host-key/preview", previewSSHHostKey(db, cipher), authn.RequireAuth, credentialManage)
-	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/ssh-host-key/trust", trustSSHHostKey(db, cipher), authn.RequireAuth, credentialManage)
+	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/ssh-host-key/preview", previewSSHHostKey(db), authn.RequireAuth, credentialManage)
+	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/ssh-host-key/trust", trustSSHHostKey(db), authn.RequireAuth, credentialManage)
 	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/reinstall", reinstall(db, queue, cipher, authority, gateway), authn.RequireAuth, credentialManage)
 	e.POST("/api/v1/clusters/:cluster_id/nodes/:node_id/agent-upgrade/retry", retryAgentUpgrade(db, upgradeQueue), authn.RequireAuth, credentialManage)
 	e.GET("/api/v1/clusters/:cluster_id/nodes/:node_id/installation", getInstallation(db, cipher), authn.RequireAuth, credentialManage)
@@ -76,29 +77,30 @@ type reinstallRequest struct {
 }
 
 // @summary Test node SSH connection
-// @description Resolve a stored SSH credential and detect the remote architecture without creating a node.
+// @description Preview the server key without authenticating.
 // @Tags nodes
-func testConnection(db *client.Client, cipher *nodedomain.CredentialCipher) echo.HandlerFunc {
+func testConnection(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var input testConnectionRequest
 		if err := c.Bind(&input); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
-		_, sshInput, err := nodedomain.ResolveSSHInstallInput(
-			c.Request().Context(), db, cipher, c.Param("cluster_id"), input.SSH,
-		)
-		if err != nil {
+		if err := input.SSH.Validate(); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 		}
-		capture, captured := nodedomain.CaptureHostKey()
-		architecture, err := nodedomain.TestSSHConnection(c.Request().Context(), sshInput, capture)
+		credential, err := storage.Optional(db.SSHCredential.FindUnique(c.Request().Context(), query.SSHCredential.Id.Equals(input.SSH.CredentialID)))
 		if err != nil {
-			return echo.NewHTTPError(http.StatusBadGateway, "SSH connection test failed: "+err.Error())
+			return err
 		}
-		response := testConnectionResponse{OK: true, Architecture: architecture}
-		if hostKey := captured(); hostKey != nil {
-			response.HostKeyType, response.HostKeyFingerprint = nodedomain.SSHHostKeySummary(hostKey)
+		if credential == nil || credential.ClusterId != c.Param("cluster_id") {
+			return echo.NewHTTPError(http.StatusBadRequest, "SSH credential not found")
 		}
+		hostKey, err := capturePresentedHostKey(c, input.SSH)
+		if err != nil {
+			return err
+		}
+		response := testConnectionResponse{OK: true}
+		response.HostKeyType, response.HostKeyFingerprint = nodedomain.SSHHostKeySummary(hostKey)
 		return types.JSON(c, http.StatusOK, response)
 	}
 }
@@ -260,19 +262,22 @@ func create(db *client.Client, queue *nodedomain.InstallQueue, cipher *nodedomai
 		if err := ensureAddressesAvailable(ctx, db, input.Addresses, ""); err != nil {
 			return err
 		}
-		sshCredential, sshInput, err := nodedomain.ResolveSSHInstallInput(
-			ctx, db, cipher, input.ClusterID, input.SSH,
-		)
+		if input.SSH.ExpectedFingerprint == "" {
+			return mapHostKeyAPIError(nodedomain.HostKeyNotPinnedError{})
+		}
+		hostKey, err := capturePresentedHostKey(c, input.SSH)
+		if err != nil {
+			return err
+		}
+		if err := nodedomain.VerifyFingerprint(hostKey, input.SSH.ExpectedFingerprint); err != nil {
+			return mapHostKeyAPIError(err)
+		}
+		sshCredential, sshInput, err := nodedomain.ResolveSSHInstallInput(ctx, db, cipher, input.ClusterID, input.SSH)
 		if err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 		}
-		capture, captured := nodedomain.CaptureHostKey()
-		if _, err := nodedomain.TestSSHConnection(ctx, sshInput, capture); err != nil {
+		if _, err := nodedomain.TestSSHConnection(ctx, sshInput, nodedomain.HostKeySettings{Callback: ssh.FixedHostKey(hostKey)}); err != nil {
 			return echo.NewHTTPError(http.StatusBadGateway, "SSH connection test failed: "+err.Error())
-		}
-		hostKey := captured()
-		if hostKey == nil {
-			return echo.NewHTTPError(http.StatusBadGateway, "SSH connection test failed: server presented no host key")
 		}
 
 		nodeID := uuid.NewString()

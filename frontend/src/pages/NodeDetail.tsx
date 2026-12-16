@@ -566,12 +566,12 @@ export default function NodeDetail() {
             const result = await api.testConnection(ssh);
             if (fingerprintRef.current !== tested) return;
             setTestedFingerprint(tested);
-            setTestMessage(`Connected successfully · ${result.architecture}`);
+            setTestMessage(`SSH host key · ${result.host_key_fingerprint}`);
         } catch (testConnectionError) {
             setTestError(
                 testConnectionError instanceof ApiError
                     ? testConnectionError.message
-                    : 'Failed to test SSH connection'
+                    : 'Failed to preview SSH host key'
             );
         } finally {
             setTesting(false);
@@ -661,7 +661,7 @@ export default function NodeDetail() {
         setTrustHostKeyError('');
         setTrustHostKeyMessage('');
         try {
-            const hostKey = await api.trustSSHHostKey(node.id);
+            const hostKey = await api.trustSSHHostKey(node.id, trustPreview.fingerprintSha256);
             await refreshNode();
             setHostKeyIssueActive(false);
             setTrustHostKeyMessage(
@@ -2018,8 +2018,8 @@ export default function NodeDetail() {
                                                     onPress={() => void testConnection()}
                                                 >
                                                     {testing
-                                                        ? 'Testing connection…'
-                                                        : 'Test SSH connection'}
+                                                        ? 'Reading host key…'
+                                                        : 'Preview SSH host key'}
                                                 </Button>
                                                 {connectionVerified && (
                                                     <span className='inline-flex items-center gap-1.5 text-sm text-success'>
@@ -2039,7 +2039,7 @@ export default function NodeDetail() {
                                                 )}
                                             {testedFingerprint && !connectionVerified && (
                                                 <p className='mt-2 text-sm text-warning'>
-                                                    SSH settings changed. Test the connection again
+                                                    SSH settings changed. Preview the key again
                                                     before reinstalling the node.
                                                 </p>
                                             )}

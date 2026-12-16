@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -15,12 +14,13 @@ import (
 	"github.com/andybalholm/brotli"
 
 	compressionpolicy "goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestAgentCompressionEndToEnd(t *testing.T) {
 	ensureAgentLogSink(t)
 	body := bytes.Repeat([]byte("edge compression response "), 32)
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write(body)
 	}))
@@ -100,7 +100,7 @@ func TestAgentCompressionStreamsEvents(t *testing.T) {
 			const second = "data: event-2\n\n"
 			// The origin cannot finish until the client receives the first event.
 			resume := make(chan struct{})
-			origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
 				_, _ = io.WriteString(w, first)
 				w.(http.Flusher).Flush()

@@ -4,6 +4,8 @@ import "net/http"
 
 // ControlPlaneRoutes enumerates the current security-relevant HTTP mutations.
 var ControlPlaneRoutes = []Route{
+	{http.MethodPost, "/api/v1/auth/providers/totp", "auth.external_login.verify", "session", ""},
+	{http.MethodDelete, "/api/v1/auth/identities/:identity_id", "auth.external_unlink", "external_identity", "identity_id"},
 	{http.MethodPost, "/api/v1/auth/login", "auth.login", "session", ""},
 	{http.MethodPost, "/api/v1/auth/providers/:provider_id/link", "auth.external_link.start", "external_identity", "provider_id"},
 	{http.MethodGet, "/api/v1/auth/providers/callback", "auth.external_login", "session", ""},

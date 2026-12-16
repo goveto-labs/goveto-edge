@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
+	"strconv"
 	"strings"
 	"time"
 
@@ -20,6 +22,7 @@ import (
 	"goveto-edge/internal/configseal"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/outboundhttp"
 	"goveto-edge/internal/publisher"
 	"goveto-edge/internal/rbac"
 	siteconfig "goveto-edge/internal/site"
@@ -367,27 +370,26 @@ func normalizeOrigin(protocol model.OriginProtocol, value string) (string, error
 	if protocol != model.OriginProtocolHTTP && protocol != model.OriginProtocolHTTPS {
 		return "", fmt.Errorf("invalid origin protocol")
 	}
-	if host, port, err := net.SplitHostPort(value); err == nil {
-		if host == "" || port == "" {
-			return "", fmt.Errorf("invalid origin address")
+	host, port, err := net.SplitHostPort(value)
+	if err != nil {
+		host = value
+		port = "80"
+		if protocol == model.OriginProtocolHTTPS {
+			port = "443"
 		}
-		return net.JoinHostPort(host, port), nil
 	}
-
-	port := "80"
-	if protocol == model.OriginProtocolHTTPS {
-		port = "443"
+	n, err := strconv.ParseUint(port, 10, 16)
+	if err != nil || n == 0 {
+		return "", fmt.Errorf("invalid origin port")
 	}
-	if ip := net.ParseIP(value); ip != nil {
-		return net.JoinHostPort(value, port), nil
+	if net.ParseIP(host) == nil {
+		host, err = idna.Lookup.ToASCII(strings.TrimSuffix(host, "."))
+		if err != nil || host == "" || strings.ContainsAny(host, "/:{}%") || strings.EqualFold(host, "localhost") || strings.HasSuffix(strings.ToLower(host), ".localhost") {
+			return "", fmt.Errorf("invalid origin host")
+		}
 	}
-	if strings.Contains(value, ":") {
-		return "", fmt.Errorf("invalid origin address %q", value)
+	if ip, err := netip.ParseAddr(host); err == nil && !outboundhttp.IsPublicAddress(ip) {
+		return "", fmt.Errorf("origin must use a public IP address")
 	}
-
-	host, err := idna.Lookup.ToASCII(value)
-	if err != nil || host == "" {
-		return "", fmt.Errorf("invalid origin address %q", value)
-	}
-	return net.JoinHostPort(host, port), nil
+	return net.JoinHostPort(host, strconv.Itoa(int(n))), nil
 }

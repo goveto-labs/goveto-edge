@@ -12,7 +12,7 @@ import { FormError, FormField } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { useAuth } from '@/hooks/useAuth.ts';
 
-type VerificationAction = 'disable' | 'recovery';
+type VerificationAction = 'disable' | 'recovery' | 'link' | 'unlink';
 
 function errorMessage(error: unknown, fallback: string) {
     return error instanceof ApiError || error instanceof Error ? error.message : fallback;
@@ -34,10 +34,23 @@ export default function Settings() {
     const [success, setSuccess] = useState('');
     const [copied, setCopied] = useState(false);
     const [authMethods, setAuthMethods] = useState<AuthMethods | null>(null);
-    const [linkingProvider, setLinkingProvider] = useState('');
+    const [identityTarget, setIdentityTarget] = useState('');
+    const [identities, setIdentities] = useState<Awaited<ReturnType<typeof authApi.identities>>>(
+        []
+    );
+    const identityAction = verificationAction === 'link' || verificationAction === 'unlink';
+    const needsPassword = !identityAction || !user?.totp_enabled;
 
     useEffect(() => {
         let active = true;
+        authApi
+            .identities()
+            .then((items) => {
+                if (active) setIdentities(items);
+            })
+            .catch(() => {
+                if (active) setError('Could not load external identities.');
+            });
         authApi
             .methods()
             .then((methods) => {
@@ -60,19 +73,6 @@ export default function Settings() {
         next.delete('auth_error');
         setSearchParams(next, { replace: true });
     }, [searchParams, setSearchParams]);
-
-    const linkExternalProvider = async (providerId: string) => {
-        setLinkingProvider(providerId);
-        setError('');
-        setSuccess('');
-        try {
-            const result = await authApi.linkExternalProvider(providerId);
-            window.location.assign(result.authorization_url);
-        } catch (linkError) {
-            setError(errorMessage(linkError, 'Failed to start external identity link'));
-            setLinkingProvider('');
-        }
-    };
 
     const clearCredentials = () => {
         setPassword('');
@@ -132,7 +132,18 @@ export default function Settings() {
         setBusy(true);
         setError('');
         try {
-            if (verificationAction === 'disable') {
+            if (verificationAction === 'link') {
+                const result = await authApi.linkExternalProvider(identityTarget, {
+                    password,
+                    code,
+                });
+                window.location.assign(result.authorization_url);
+            } else if (verificationAction === 'unlink') {
+                await authApi.unlinkIdentity(identityTarget, { password, code });
+                setIdentities((items) => items.filter((item) => item.id !== identityTarget));
+                verificationDialog.close();
+                setSuccess('External identity unlinked. Other sessions were revoked.');
+            } else if (verificationAction === 'disable') {
                 await authApi.disableTOTP({ password, code });
                 await refresh(true);
                 verificationDialog.close();
@@ -255,7 +266,7 @@ export default function Settings() {
                 </div>
             </ContentCard>
 
-            {authMethods && authMethods.providers.length > 0 && (
+            {(identities.length > 0 || Boolean(authMethods?.providers.length)) && (
                 <ContentCard noPadding>
                     <div className='flex flex-col gap-4 px-4 py-4 sm:px-5'>
                         <div>
@@ -265,7 +276,35 @@ export default function Settings() {
                             </p>
                         </div>
                         <div className='divide-y divide-border rounded-lg border border-border'>
-                            {authMethods.providers.map((provider) => (
+                            {identities.map((item) => (
+                                <div
+                                    key={item.id}
+                                    className='flex items-center justify-between gap-4 px-3 py-2.5'
+                                >
+                                    <div className='min-w-0'>
+                                        <div className='truncate text-sm font-medium'>
+                                            {authMethods?.providers.find(
+                                                (p) => p.id === item.provider_id
+                                            )?.provider_name ?? item.provider_id}
+                                        </div>
+                                        <div className='truncate text-xs text-muted'>
+                                            {item.email || item.issuer}
+                                        </div>
+                                    </div>
+                                    <Button
+                                        variant='danger'
+                                        size='sm'
+                                        isDisabled={busy}
+                                        onPress={() => {
+                                            setIdentityTarget(item.id);
+                                            openVerification('unlink');
+                                        }}
+                                    >
+                                        Unlink
+                                    </Button>
+                                </div>
+                            ))}
+                            {authMethods?.providers.map((provider) => (
                                 <div
                                     className='flex min-h-14 items-center justify-between gap-4 px-3 py-2.5'
                                     key={provider.id}
@@ -277,19 +316,15 @@ export default function Settings() {
                                         <div className='text-xs text-muted'>{provider.type}</div>
                                     </div>
                                     <Button
-                                        isDisabled={linkingProvider !== ''}
+                                        isDisabled={busy}
                                         size='sm'
                                         variant='secondary'
-                                        onPress={() => void linkExternalProvider(provider.id)}
+                                        onPress={() => {
+                                            setIdentityTarget(provider.id);
+                                            openVerification('link');
+                                        }}
                                     >
-                                        {linkingProvider === provider.id ? (
-                                            <Loader2
-                                                aria-hidden='true'
-                                                className='h-4 w-4 animate-spin'
-                                            />
-                                        ) : (
-                                            <KeyRound aria-hidden='true' className='h-4 w-4' />
-                                        )}
+                                        <KeyRound aria-hidden='true' className='h-4 w-4' />
                                         Link
                                     </Button>
                                 </div>
@@ -394,11 +429,15 @@ export default function Settings() {
                 icon={<KeyRound className='h-5 w-5' />}
                 isOpen={verificationDialog.isOpen}
                 size='sm'
-                subtitle='Confirm your identity before changing two-factor authentication.'
+                subtitle='Confirm your identity to continue.'
                 title={
-                    verificationAction === 'disable'
-                        ? 'Disable two-factor authentication'
-                        : 'Generate new recovery codes'
+                    verificationAction === 'link'
+                        ? 'Link external identity'
+                        : verificationAction === 'unlink'
+                          ? 'Unlink external identity'
+                          : verificationAction === 'disable'
+                            ? 'Disable two-factor authentication'
+                            : 'Generate new recovery codes'
                 }
                 onOpenChange={(open) => {
                     verificationDialog.setOpen(open);
@@ -408,41 +447,59 @@ export default function Settings() {
                 <form onSubmit={verify}>
                     <div className='space-y-4 p-6'>
                         {error && <FormError message={error} />}
-                        <FormField htmlFor='totp-verify-password' label='Current password' required>
-                            <Input
-                                autoComplete='current-password'
-                                id='totp-verify-password'
+                        {needsPassword && (
+                            <FormField
+                                htmlFor='totp-verify-password'
+                                label='Current password'
                                 required
-                                type='password'
-                                value={password}
-                                onChange={(event) => setPassword(event.target.value)}
-                            />
-                        </FormField>
-                        <FormField htmlFor='totp-verify-code' label='Current code' required>
-                            <Input
-                                autoComplete='one-time-code'
-                                id='totp-verify-code'
-                                placeholder='Authenticator or recovery code'
-                                required
-                                spellCheck={false}
-                                value={code}
-                                onChange={(event) => setCode(event.target.value)}
-                            />
-                        </FormField>
+                            >
+                                <Input
+                                    autoComplete='current-password'
+                                    id='totp-verify-password'
+                                    required
+                                    type='password'
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                />
+                            </FormField>
+                        )}
+                        {user?.totp_enabled && (
+                            <FormField htmlFor='totp-verify-code' label='Current code' required>
+                                <Input
+                                    autoComplete='one-time-code'
+                                    id='totp-verify-code'
+                                    placeholder='Authenticator or recovery code'
+                                    required
+                                    spellCheck={false}
+                                    value={code}
+                                    onChange={(event) => setCode(event.target.value)}
+                                />
+                            </FormField>
+                        )}
                     </div>
                     <DialogFooter>
                         <Button type='button' variant='ghost' onPress={verificationDialog.close}>
                             Cancel
                         </Button>
                         <Button
-                            isDisabled={busy || !password || !code.trim()}
+                            isDisabled={
+                                busy ||
+                                (needsPassword && !password) ||
+                                (user?.totp_enabled && !code.trim())
+                            }
                             type='submit'
                             variant={verificationAction === 'disable' ? 'danger' : 'primary'}
                         >
                             {busy && (
                                 <Loader2 aria-hidden='true' className='h-4 w-4 animate-spin' />
                             )}
-                            {verificationAction === 'disable' ? 'Disable 2FA' : 'Generate codes'}
+                            {verificationAction === 'link'
+                                ? 'Link'
+                                : verificationAction === 'unlink'
+                                  ? 'Unlink'
+                                  : verificationAction === 'disable'
+                                    ? 'Disable 2FA'
+                                    : 'Generate codes'}
                         </Button>
                     </DialogFooter>
                 </form>

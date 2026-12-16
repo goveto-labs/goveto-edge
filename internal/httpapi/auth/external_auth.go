@@ -22,6 +22,7 @@ import (
 	authn "goveto-edge/internal/auth"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/httpsecurity"
+	"goveto-edge/internal/node"
 	"goveto-edge/internal/password"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage"
@@ -71,10 +72,15 @@ var (
 	errExternalAccountInactive  = errors.New("This account is disabled")
 )
 
-func registerExternalAuth(group *echo.Group, db *client.Client, sessions *authn.SessionStore, settingStore *settings.Store, cipher settings.SecretCipher, limiter *httpsecurity.RateLimiter) {
+func registerExternalAuth(group *echo.Group, db *client.Client, sessions *authn.SessionStore, settingStore *settings.Store, cipher settings.SecretCipher, totpCipher *node.CredentialCipher, limiter *httpsecurity.RateLimiter) {
+	sensitive := limiter.LimitKeyed("auth-sensitive", 10, time.Minute, rateKeyUser)
+	verify := requireIdentityVerification(db, sessions, totpCipher)
+	group.GET("/identities", listIdentities(db), authn.RequireUser)
+	group.DELETE("/identities/:identity_id", unlinkIdentity(db, sessions, settingStore), authn.RequireUser, sensitive, verify)
+	group.POST("/providers/totp", externalTOTP(db, sessions, totpCipher), limiter.Limit("external-auth-totp", 10, time.Minute))
 	group.GET("/methods", authMethods(settingStore, cipher), limiter.Limit("auth-methods", 60, time.Minute))
 	group.GET("/providers/:provider_id/start", externalAuthStart(sessions, settingStore, cipher, false), limiter.Limit("external-auth-start", 30, time.Minute))
-	group.POST("/providers/:provider_id/link", externalAuthStart(sessions, settingStore, cipher, true), authn.RequireUser, limiter.Limit("external-auth-link", 10, time.Minute))
+	group.POST("/providers/:provider_id/link", externalAuthStart(sessions, settingStore, cipher, true), authn.RequireUser, sensitive, verify)
 	group.GET("/providers/callback", externalAuthCallback(db, sessions, settingStore, cipher), limiter.Limit("external-auth-callback", 60, time.Minute))
 }
 
@@ -153,7 +159,7 @@ func externalAuthStart(sessions *authn.SessionStore, settingStore *settings.Stor
 		}
 		if err = sessions.StoreExternalAuthState(c.Request().Context(), state, authn.ExternalAuthState{
 			CodeVerifier: verifier, ReturnPath: validReturnPath(c.QueryParam("return_to")),
-			ProviderID: config.ID, LinkUserID: linkUserID,
+			ProviderID: config.ID, LinkUserID: linkUserID, LinkSessionID: authn.CurrentSessionID(c),
 		}, browserBinding); err != nil {
 			return echo.NewHTTPError(http.StatusServiceUnavailable, "login state storage unavailable")
 		}
@@ -180,7 +186,10 @@ func externalAuthCallback(db *client.Client, sessions *authn.SessionStore, setti
 		if err != nil {
 			return externalAuthFailure(c, "The single sign-on request expired")
 		}
-		if loginState.LinkUserID != "" && authn.CurrentUID(c) != loginState.LinkUserID {
+		if loginState.TOTPUserID != "" {
+			return externalAuthFailure(c, "Invalid sign-in state")
+		}
+		if loginState.LinkUserID != "" && (authn.CurrentUID(c) != loginState.LinkUserID || loginState.LinkSessionID == "" || loginState.LinkSessionID != authn.CurrentSessionID(c)) {
 			return externalAuthFlowFailure(c, loginState, "Sign in again before linking this provider")
 		}
 		if c.QueryParam("error") != "" {
@@ -225,20 +234,13 @@ func externalAuthCallback(db *client.Client, sessions *authn.SessionStore, setti
 			})
 			return c.Redirect(http.StatusFound, validReturnPath(loginState.ReturnPath))
 		}
-		now := time.Now().UTC()
-		if _, err = db.User.Update().Where(query.User.Id.Equals(user.Id)).Set(
-			query.User.FailedLoginAttempts.Set(0), query.User.LastFailedLoginAt.SetNull(),
-			query.User.LockedUntil.SetNull(), query.User.LastLoginAt.Set(now),
-		).DoMany(c.Request().Context()); err != nil {
-			return err
+		if user.LockedUntil != nil && time.Now().Before(*user.LockedUntil) {
+			return externalAuthFailure(c, "Account temporarily locked")
 		}
-		sessionToken, err := sessions.Create(c.Request().Context(), user.Id, authn.SessionMetadata{
-			IPAddress: c.RealIP(), UserAgent: c.Request().UserAgent(),
-		})
-		if err != nil {
-			return echo.NewHTTPError(http.StatusServiceUnavailable, "session storage unavailable")
+		if hasTOTP(user) {
+			return startExternalTOTP(c, sessions, user.Id, loginState)
 		}
-		if err = sessions.SetCookie(c, sessionToken); err != nil {
+		if err := finishExternalLogin(c, db, sessions, user.Id); err != nil {
 			return err
 		}
 		audit.SetActor(c, user.Id, user.Email)

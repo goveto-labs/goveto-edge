@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -212,5 +213,14 @@ func TestResponseHasStatus(t *testing.T) {
 	}
 	if responseHasStatus(&http.Response{StatusCode: http.StatusNotFound}, statuses) || responseHasStatus(nil, statuses) {
 		t.Fatal("unconfigured or missing response was classified as an error")
+	}
+}
+
+func TestOriginTransportRejectsUnregisteredLocalDestinations(t *testing.T) {
+	transport := new(HTTPTransport)
+	for _, address := range []string{"localhost:80", "[::ffff:127.0.0.1]:443", "100.100.100.200:80", "192.168.10.1:80"} {
+		if _, err := transport.dialOrigin(t.Context(), "tcp", address); err == nil || !strings.Contains(err.Error(), "non-public") {
+			t.Errorf("%s: %v", address, err)
+		}
 	}
 }

@@ -5,7 +5,9 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"net"
 	"testing"
+	"time"
 
 	"golang.org/x/crypto/ssh"
 
@@ -25,23 +27,10 @@ func testHostKey(t *testing.T) ssh.PublicKey {
 	return key
 }
 
-func TestCaptureHostKeyRecordsPresentedKey(t *testing.T) {
+func TestVerifyFingerprint(t *testing.T) {
 	key := testHostKey(t)
-	settings, captured := CaptureHostKey()
-	if captured() != nil {
-		t.Fatal("captured key before callback invocation should be nil")
-	}
-	if err := settings.Callback("example:22", nil, key); err != nil {
-		t.Fatalf("capture callback error = %v", err)
-	}
-	got := captured()
-	if got == nil {
-		t.Fatal("captured key after callback invocation is nil")
-	}
-	_, wantPublic, wantFingerprint := hostKeyParts(key)
-	_, gotPublic, gotFingerprint := hostKeyParts(got)
-	if gotPublic != wantPublic || gotFingerprint != wantFingerprint {
-		t.Fatalf("captured key = %s %s, want %s %s", gotPublic, gotFingerprint, wantPublic, wantFingerprint)
+	if !IsHostKeyNotPinned(VerifyFingerprint(key, "")) || !IsHostKeyMismatch(VerifyFingerprint(key, ssh.FingerprintSHA256(testHostKey(t)))) || VerifyFingerprint(key, ssh.FingerprintSHA256(key)) != nil {
+		t.Fatal("expected an exact host key fingerprint match")
 	}
 }
 
@@ -122,5 +111,48 @@ func TestCheckPresentedHostKeyMatchMismatchAndMissingPin(t *testing.T) {
 	var mismatch HostKeyMismatchError
 	if !errors.As(err, &mismatch) || mismatch.Expected != fingerprint {
 		t.Fatalf("mismatch details = %+v", mismatch)
+	}
+}
+
+func TestProbeHostKeyEndsBeforeAuthentication(t *testing.T) {
+	_, private, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, err := ssh.NewSignerFromKey(private)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &ssh.ServerConfig{
+		PasswordCallback: func(ssh.ConnMetadata, []byte) (*ssh.Permissions, error) {
+			return nil, errors.New("authentication unexpected")
+		},
+		AuthLogCallback: func(ssh.ConnMetadata, string, error) { t.Error("probe attempted authentication") }}
+	server.AddHostKey(signer)
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		conn.SetDeadline(time.Now().Add(5 * time.Second))
+		if _, _, _, err := ssh.NewServerConn(conn, server); err == nil {
+			t.Error("probe established a session")
+		}
+	}()
+	key, err := ProbeHostKey(t.Context(), "127.0.0.1", uint16(listener.Addr().(*net.TCPAddr).Port))
+	<-done
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyFingerprint(key, ssh.FingerprintSHA256(signer.PublicKey())); err != nil {
+		t.Fatal(err)
 	}
 }

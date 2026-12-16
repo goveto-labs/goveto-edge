@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -17,6 +16,7 @@ import (
 	cachefs "goveto-edge/caddy/simplefs"
 	"goveto-edge/internal/buildinfo"
 	"goveto-edge/internal/edgeprotocol"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestBehaviorObservabilityAccessLogPrivacyMetricsAndCLI(t *testing.T) {
@@ -42,7 +42,7 @@ func TestBehaviorObservabilityAccessLogPrivacyMetricsAndCLI(t *testing.T) {
 		agentlog.SetSink(agentLogSink{queue: queue})
 		t.Cleanup(func() { agentlog.SetSink(nil) })
 
-		origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Set-Cookie", "session=top-secret-cookie")
 			w.WriteHeader(http.StatusCreated)
 			_, _ = io.WriteString(w, "created")
@@ -178,7 +178,7 @@ func TestBehaviorObservabilityAccessLogPrivacyMetricsAndCLI(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		srv := httptest.NewServer(benchmarkMetricsHandler(queue, store))
+		srv := testorigin.NewServer(t, benchmarkMetricsHandler(queue, store))
 		defer srv.Close()
 
 		// GET /metrics

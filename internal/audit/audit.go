@@ -342,7 +342,7 @@ func sensitiveKey(key string) bool {
 			return true
 		}
 	}
-	return normalized == "code"
+	return normalized == "code" || normalized == "url"
 }
 
 func nonempty(value, fallback string) string {

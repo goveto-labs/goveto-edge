@@ -24,7 +24,8 @@ export default function Login() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const { login } = useAuth();
-    const otpModal = useOverlayState();
+    const [challenge, setChallenge] = useState(searchParams.get('sso_totp') ?? '');
+    const otpModal = useOverlayState({ defaultOpen: Boolean(challenge) });
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [code, setCode] = useState('');
@@ -64,6 +65,7 @@ export default function Login() {
         setOtpError('');
         setLoading(true);
         try {
+            setChallenge('');
             await completeLogin();
         } catch (err) {
             if (isTotpRequired(err)) {
@@ -86,14 +88,19 @@ export default function Login() {
 
     const handleOtpSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (code.length !== 6) {
+        if (challenge ? !code.trim() : code.length !== 6) {
             setOtpError('Enter the 6-digit code from your authenticator app.');
             return;
         }
         setOtpError('');
         setLoading(true);
         try {
-            await completeLogin(code);
+            if (challenge) {
+                const result = await authApi.externalTOTP(challenge, code);
+                window.location.replace(result.return_to);
+            } else {
+                await completeLogin(code);
+            }
         } catch (err) {
             setOtpError(
                 err instanceof ApiError
@@ -229,10 +236,18 @@ export default function Login() {
                 icon={<ShieldCheck aria-hidden='true' className='h-5 w-5' />}
                 isOpen={otpModal.isOpen}
                 size='sm'
-                subtitle='Enter the 6-digit code from your authenticator app.'
+                subtitle={
+                    challenge
+                        ? 'Enter an authenticator or recovery code.'
+                        : 'Enter the 6-digit code from your authenticator app.'
+                }
                 title='Two-factor authentication'
                 onOpenChange={(open) => {
                     if (!open) {
+                        if (challenge) {
+                            setChallenge('');
+                            navigate('/login', { replace: true });
+                        }
                         setCode('');
                         setOtpError('');
                     }
@@ -244,19 +259,33 @@ export default function Login() {
                         {otpError && <FormError message={otpError} />}
                         <FormField label='Verification code'>
                             <div className='flex justify-center py-2'>
-                                <InputOTP autoFocus maxLength={6} value={code} onChange={setCode}>
-                                    <InputOTP.Group>
-                                        <InputOTP.Slot index={0} />
-                                        <InputOTP.Slot index={1} />
-                                        <InputOTP.Slot index={2} />
-                                    </InputOTP.Group>
-                                    <InputOTP.Separator />
-                                    <InputOTP.Group>
-                                        <InputOTP.Slot index={3} />
-                                        <InputOTP.Slot index={4} />
-                                        <InputOTP.Slot index={5} />
-                                    </InputOTP.Group>
-                                </InputOTP>
+                                {challenge ? (
+                                    <Input
+                                        aria-label='Authenticator or recovery code'
+                                        autoComplete='one-time-code'
+                                        value={code}
+                                        onChange={(event) => setCode(event.target.value)}
+                                    />
+                                ) : (
+                                    <InputOTP
+                                        autoFocus
+                                        maxLength={6}
+                                        value={code}
+                                        onChange={setCode}
+                                    >
+                                        <InputOTP.Group>
+                                            <InputOTP.Slot index={0} />
+                                            <InputOTP.Slot index={1} />
+                                            <InputOTP.Slot index={2} />
+                                        </InputOTP.Group>
+                                        <InputOTP.Separator />
+                                        <InputOTP.Group>
+                                            <InputOTP.Slot index={3} />
+                                            <InputOTP.Slot index={4} />
+                                            <InputOTP.Slot index={5} />
+                                        </InputOTP.Group>
+                                    </InputOTP>
+                                )}
                             </div>
                         </FormField>
                     </div>
@@ -265,12 +294,18 @@ export default function Login() {
                             isDisabled={loading}
                             type='button'
                             variant='ghost'
-                            onPress={otpModal.close}
+                            onPress={() => {
+                                if (challenge) {
+                                    setChallenge('');
+                                    navigate('/login', { replace: true });
+                                }
+                                otpModal.close();
+                            }}
                         >
                             Cancel
                         </Button>
                         <Button
-                            isDisabled={loading || code.length !== 6}
+                            isDisabled={loading || (challenge ? !code.trim() : code.length !== 6)}
                             type='submit'
                             variant='primary'
                         >

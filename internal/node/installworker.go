@@ -4,16 +4,19 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"net"
 	"path"
+	"regexp"
 	"strings"
 	"time"
 
 	"golang.org/x/crypto/ssh"
+
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/storage"
@@ -248,28 +251,33 @@ func (w *InstallWorker) install(ctx context.Context, payload InstallPayload) err
 		return permanentInstallError(fmt.Errorf("load agent binary for %s: %w", arch, err))
 	}
 
-	identity := []byte(payload.IdentityJSON)
-	logger.Info("uploading agent with SCP", "path", "/tmp/goveto-edge-agent", "bytes", len(binary))
-	if err := uploadSCP(installCtx, connection, "/tmp/goveto-edge-agent", binary, 0755, 5*time.Minute); err != nil {
+	output, err := runRemoteCommand(installCtx, connection, 30*time.Second, "umask 077 && mktemp -d /tmp/goveto-edge.XXXXXXXXXX")
+	if err != nil {
+		return fmt.Errorf("create installation directory: %w", err)
+	}
+	dir := strings.TrimSpace(string(output))
+	if !regexp.MustCompile("^/tmp/goveto-edge[.][a-zA-Z0-9]{10}$").MatchString(dir) {
+		return errors.New("invalid temporary directory")
+	}
+	defer func() {
+		if _, err := runRemoteCommand(context.WithoutCancel(installCtx), connection, 15*time.Second, "rm -rf -- "+shellQuote(dir)); err != nil {
+			logger.Warn("clean installation directory", "error", err)
+		}
+	}()
+	if err := uploadSCP(installCtx, connection, path.Join(dir, "agent"), binary, 0600, 5*time.Minute); err != nil {
 		return fmt.Errorf("upload agent binary: %w", err)
 	}
-	logger.Info("agent upload completed", "path", "/tmp/goveto-edge-agent")
-	logger.Info("uploading node identity with SCP", "path", "/tmp/goveto-edge-identity.json", "bytes", len(identity))
-	if err := uploadSCP(installCtx, connection, "/tmp/goveto-edge-identity.json", identity, 0600, 30*time.Second); err != nil {
+	if err := uploadSCP(installCtx, connection, path.Join(dir, "identity.json"), []byte(payload.IdentityJSON), 0600, 30*time.Second); err != nil {
 		return fmt.Errorf("upload node identity: %w", err)
 	}
-	logger.Info("node identity upload completed", "path", "/tmp/goveto-edge-identity.json")
-	logger.Info("uploading systemd unit with SCP", "path", "/tmp/goveto-edge-agent.service", "bytes", len(agentSystemdUnit))
-	if err := uploadSCP(installCtx, connection, "/tmp/goveto-edge-agent.service", []byte(agentSystemdUnit), 0644, 30*time.Second); err != nil {
+	if err := uploadSCP(installCtx, connection, path.Join(dir, "agent.service"), []byte(agentSystemdUnit), 0600, 30*time.Second); err != nil {
 		return fmt.Errorf("upload systemd service: %w", err)
 	}
-	logger.Info("systemd unit upload completed", "path", "/tmp/goveto-edge-agent.service")
-
 	privileged := privilegedCommandPrefix(payload.SSH.User)
-	script := agentInstallScript(privileged)
+	script := agentInstallScript(privileged, dir, sha256.Sum256(binary))
 	logger.Info("running remote installation script", "command", script)
 
-	output, err := runRemoteCommand(
+	output, err = runRemoteCommand(
 		installCtx,
 		connection,
 		5*time.Minute,
@@ -288,8 +296,11 @@ func (w *InstallWorker) install(ctx context.Context, payload InstallPayload) err
 	return nil
 }
 
-func agentInstallScript(privileged string) string {
+func agentInstallScript(privileged, dir string, digest [32]byte) string {
 	return fmt.Sprintf(`set -eu
+stage=%[2]s
+trap 'rm -rf -- "$stage"' EXIT
+echo "%[3]x  $stage/agent" | sha256sum -c -
 if ! command -v redis-server >/dev/null 2>&1; then
 	if command -v apt-get >/dev/null 2>&1; then
 		%[1]sapt-get update
@@ -323,9 +334,9 @@ if ! redis-cli -h 127.0.0.1 ping | grep -qx PONG; then
 	exit 1
 fi
 %[1]sinstall -d -m 0700 /opt/goveto-edge/agent
-%[1]sinstall -m 0600 /tmp/goveto-edge-identity.json /opt/goveto-edge/agent/identity.json
-%[1]sinstall -m 0755 /tmp/goveto-edge-agent /usr/local/bin/goveto-edge-agent
-%[1]sinstall -m 0644 /tmp/goveto-edge-agent.service /etc/systemd/system/goveto-edge-agent.service
+%[1]sinstall -m 0600 "$stage/identity.json" /opt/goveto-edge/agent/identity.json
+%[1]sinstall -m 0755 "$stage/agent" /usr/local/bin/goveto-edge-agent
+%[1]sinstall -m 0644 "$stage/agent.service" /etc/systemd/system/goveto-edge-agent.service
 if [ -e /proc/sys/net/core/rmem_max ] && [ -e /proc/sys/net/core/wmem_max ]; then
 	if %[1]ssysctl -w net.core.rmem_max=7500000 >/dev/null 2>&1 && %[1]ssysctl -w net.core.wmem_max=7500000 >/dev/null 2>&1; then
 		if ! { echo 'net.core.rmem_max=7500000' | %[1]stee /etc/sysctl.d/99-udp-buffers.conf >/dev/null && echo 'net.core.wmem_max=7500000' | %[1]stee -a /etc/sysctl.d/99-udp-buffers.conf >/dev/null; }; then
@@ -341,7 +352,7 @@ fi
 %[1]ssystemctl enable goveto-edge-agent
 %[1]ssystemctl restart goveto-edge-agent
 %[1]ssystemctl is-active --quiet goveto-edge-agent
-`, privileged)
+`, privileged, shellQuote(dir), digest)
 }
 
 func (w *InstallWorker) collectAndStoreHardwareProfile(
@@ -478,10 +489,14 @@ func connectSSH(ctx context.Context, input SSHInstallInput, hostKey HostKeySetti
 		Timeout:           20 * time.Second,
 	}
 	endpoint := net.JoinHostPort(input.EntryIP, fmt.Sprint(input.Port))
+	return dialSSH(ctx, endpoint, config)
+}
+
+func dialSSH(ctx context.Context, endpoint string, config *ssh.ClientConfig) (*ssh.Client, error) {
 	dialer := net.Dialer{Timeout: 20 * time.Second}
 	raw, err := dialer.DialContext(ctx, "tcp", endpoint)
 	if err != nil {
-		return nil, fmt.Errorf("connect to %s as %s: %w", endpoint, input.User, err)
+		return nil, fmt.Errorf("connect to %s as %s: %w", endpoint, config.User, err)
 	}
 	handshakeCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
@@ -503,16 +518,14 @@ func connectSSH(ctx context.Context, input SSHInstallInput, hostKey HostKeySetti
 	case result := <-done:
 		if result.err != nil {
 			_ = raw.Close()
-			return nil, fmt.Errorf("connect to %s as %s: %w", endpoint, input.User, result.err)
+			return nil, fmt.Errorf("connect to %s as %s: %w", endpoint, config.User, result.err)
 		}
 		return ssh.NewClient(result.connection, result.channels, result.requests), nil
 	}
 }
 
 // TestSSHConnection verifies SSH reachability and detects the remote
-// architecture. hostKey decides how the server host key is handled: a
-// PinnedHostKeyVerifier for known nodes, or CaptureHostKey during trust
-// establishment.
+// architecture only after verifying the server key.
 func TestSSHConnection(ctx context.Context, input SSHInstallInput, hostKey HostKeySettings) (string, error) {
 	if err := input.Validate(); err != nil {
 		return "", err

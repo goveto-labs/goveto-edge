@@ -49,7 +49,7 @@ func newUserResponse(user *model.User) userResponse {
 func Register(e *echo.Echo, db *client.Client, sessions *authn.SessionStore, settingStore *settings.Store, secretCipher settings.SecretCipher, totpCipher *node.CredentialCipher, captchaVerifier *captcha.Verifier, limiter *httpsecurity.RateLimiter) {
 	group := e.Group("/api/v1/auth")
 	group.POST("/login", login(db, sessions, settingStore, totpCipher), limiter.Limit("login", 10, time.Minute))
-	registerExternalAuth(group, db, sessions, settingStore, secretCipher, limiter)
+	registerExternalAuth(group, db, sessions, settingStore, secretCipher, totpCipher, limiter)
 	group.POST("/register", register(db, settingStore, secretCipher, captchaVerifier), limiter.Limit("register", 5, time.Hour))
 	group.GET("/registration-config", registrationConfig(settingStore, secretCipher), limiter.Limit("captcha-config", 60, time.Minute))
 	group.GET("/me", me(db, settingStore), authn.RequireUser)

@@ -414,6 +414,7 @@ export interface SSHCredentialWriteRequest {
 }
 
 export interface NodeSSH {
+    expected_fingerprint?: string;
     entry_ip: string;
     port: number;
     credential_id: string;

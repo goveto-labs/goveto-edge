@@ -115,6 +115,7 @@ export default function CreateNode() {
     const [sshPort, setSshPort] = useState('22');
     const [sshCredentialId, setSSHCredentialId] = useState('');
     const [testingConnection, setTestingConnection] = useState(false);
+    const [confirmedKey, setConfirmedKey] = useState(false);
     const [testedSSHFingerprint, setTestedSSHFingerprint] = useState('');
     const [sshTestAttemptFingerprint, setSSHTestAttemptFingerprint] = useState('');
     const [sshTestMessage, setSSHTestMessage] = useState('');
@@ -219,10 +220,8 @@ export default function CreateNode() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!clusterId) return;
-        if (!sshConnectionVerified) {
-            setSubmitError(
-                'Test the current SSH connection successfully before creating the node.'
-            );
+        if (!sshConnectionVerified || !confirmedKey || !sshTestHostKey) {
+            setSubmitError('Preview and verify the host key before creating the node.');
             return;
         }
         setSubmitting(true);
@@ -234,7 +233,7 @@ export default function CreateNode() {
                 dns_line_ids: Array.from(dnsLineIds),
                 group_ids: Array.from(groupIds),
                 region_ids: Array.from(regionIds),
-                ssh: sshPayload,
+                ssh: { ...sshPayload, expected_fingerprint: sshTestHostKey.fingerprint },
             });
             navigate(`/nodes/${created.id}/installation?track=1`);
         } catch (err) {
@@ -247,6 +246,7 @@ export default function CreateNode() {
     const testSSHConnection = async () => {
         if (!clusterId || testingConnection) return;
         const fingerprint = sshFingerprint;
+        setConfirmedKey(false);
         setTestingConnection(true);
         setTestedSSHFingerprint('');
         setSSHTestAttemptFingerprint(fingerprint);
@@ -257,7 +257,7 @@ export default function CreateNode() {
             const result = await nodeApi.testConnection(sshPayload);
             if (fingerprint !== sshFingerprintRef.current) return;
             setTestedSSHFingerprint(fingerprint);
-            setSSHTestMessage(`Connected successfully · ${result.architecture}`);
+            setSSHTestMessage(`Host key received. No credentials sent.`);
             setSSHTestHostKey(
                 result.host_key_fingerprint
                     ? {
@@ -269,7 +269,7 @@ export default function CreateNode() {
         } catch (testError) {
             setTestedSSHFingerprint('');
             setSSHTestError(
-                testError instanceof ApiError ? testError.message : 'Failed to test SSH connection'
+                testError instanceof ApiError ? testError.message : 'Failed to preview SSH host key'
             );
         } finally {
             setTestingConnection(false);
@@ -546,8 +546,8 @@ export default function CreateNode() {
                                                     onPress={() => void testSSHConnection()}
                                                 >
                                                     {testingConnection
-                                                        ? 'Testing connection…'
-                                                        : 'Test SSH connection'}
+                                                        ? 'Reading host key…'
+                                                        : 'Preview SSH host key'}
                                                 </Button>
                                                 {sshConnectionVerified && (
                                                     <span className='inline-flex items-center gap-1.5 text-sm text-success'>
@@ -580,6 +580,18 @@ export default function CreateNode() {
                                                         ). It is saved on first install and checked
                                                         on every connection.
                                                     </p>
+                                                    <label className='mt-2 flex items-center gap-2 text-sm'>
+                                                        <input
+                                                            type='checkbox'
+                                                            checked={confirmedKey}
+                                                            onChange={(event) =>
+                                                                setConfirmedKey(
+                                                                    event.target.checked
+                                                                )
+                                                            }
+                                                        />
+                                                        I verified this fingerprint on the server.
+                                                    </label>
                                                 </div>
                                             )}
                                             {sshTestAttemptFingerprint === sshFingerprint &&
@@ -590,7 +602,7 @@ export default function CreateNode() {
                                                 )}
                                             {testedSSHFingerprint && !sshConnectionVerified && (
                                                 <p className='mt-2 text-sm text-warning'>
-                                                    SSH settings changed. Test the connection again
+                                                    SSH settings changed. Preview the key again
                                                     before creating the node.
                                                 </p>
                                             )}
@@ -608,7 +620,9 @@ export default function CreateNode() {
                                     Cancel
                                 </Button>
                                 <Button
-                                    isDisabled={submitting || !sshConnectionVerified}
+                                    isDisabled={
+                                        submitting || !sshConnectionVerified || !confirmedKey
+                                    }
                                     type='submit'
                                     variant='primary'
                                 >

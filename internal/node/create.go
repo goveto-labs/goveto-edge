@@ -32,9 +32,10 @@ type SSHInstallInput struct {
 // SSHInstallReference identifies a stored cluster SSH credential and the
 // network endpoint where it should be used.
 type SSHInstallReference struct {
-	EntryIP      string `json:"entry_ip"`
-	Port         uint16 `json:"port"`
-	CredentialID string `json:"credential_id"`
+	ExpectedFingerprint string `json:"expected_fingerprint,omitempty"`
+	EntryIP             string `json:"entry_ip"`
+	Port                uint16 `json:"port"`
+	CredentialID        string `json:"credential_id"`
 }
 
 func (s *SSHInstallReference) Validate() error {

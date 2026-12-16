@@ -38,8 +38,10 @@ export const nodesApi = (clusterId: string) => ({
         post<NodeSSHHostKeyPreview>(
             clusterPath(clusterId, `/nodes/${nodeId}/ssh-host-key/preview`)
         ),
-    trustSSHHostKey: (nodeId: string) =>
-        post<NodeSSHHostKey>(clusterPath(clusterId, `/nodes/${nodeId}/ssh-host-key/trust`)),
+    trustSSHHostKey: (nodeId: string, expected_fingerprint: string) =>
+        post<NodeSSHHostKey>(clusterPath(clusterId, `/nodes/${nodeId}/ssh-host-key/trust`), {
+            expected_fingerprint,
+        }),
     installation: (nodeId: string) =>
         get<NodeInstallationInfo>(clusterPath(clusterId, `/nodes/${nodeId}/installation`)),
     initializeInstallation: (nodeId: string) =>

@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"net"
 	"strings"
-	"sync"
 	"time"
 
 	"golang.org/x/crypto/ssh"
+
 	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
@@ -136,25 +136,34 @@ func PinnedHostKeyVerifier(ctx context.Context, db *client.Client, nodeID string
 	}, nil
 }
 
-// CaptureHostKey returns host-key settings that record the presented key
-// without verifying it, plus a function to read the recording. Use it only for
-// explicit trust establishment: node creation, connection tests and operator
-// re-trust flows.
-func CaptureHostKey() (HostKeySettings, func() ssh.PublicKey) {
-	var mu sync.Mutex
-	var captured ssh.PublicKey
-	return HostKeySettings{
-			Callback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
-				mu.Lock()
-				captured = key
-				mu.Unlock()
-				return nil
-			},
-		}, func() ssh.PublicKey {
-			mu.Lock()
-			defer mu.Unlock()
-			return captured
-		}
+var errProbeComplete = errors.New("SSH host key probe complete")
+
+// ProbeHostKey stops key exchange before authentication, without loading credentials.
+func ProbeHostKey(ctx context.Context, host string, port uint16) (ssh.PublicKey, error) {
+	var key ssh.PublicKey
+	config := &ssh.ClientConfig{HostKeyCallback: func(_ string, _ net.Addr, presented ssh.PublicKey) error {
+		key = presented
+		return errProbeComplete
+	}}
+	client, err := dialSSH(ctx, net.JoinHostPort(host, fmt.Sprint(port)), config)
+	if errors.Is(err, errProbeComplete) {
+		return key, nil
+	}
+	if err == nil {
+		client.Close()
+		err = errors.New("SSH server presented no host key")
+	}
+	return nil, err
+}
+
+func VerifyFingerprint(key ssh.PublicKey, expected string) error {
+	if expected == "" {
+		return HostKeyNotPinnedError{}
+	}
+	if actual := ssh.FingerprintSHA256(key); actual != expected {
+		return HostKeyMismatchError{Expected: expected, Actual: actual}
+	}
+	return nil
 }
 
 // PinHostKey upserts the pinned SSH host key of a node.

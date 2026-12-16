@@ -2,7 +2,6 @@ package edgeagent
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -10,12 +9,13 @@ import (
 	"testing"
 
 	securitypolicy "goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestAgentSecurityEndToEnd(t *testing.T) {
 	ensureAgentLogSink(t)
 	var originRequests atomic.Int64
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		originRequests.Add(1)
 		_, _ = w.Write([]byte("origin:" + r.URL.Path))
 	}))

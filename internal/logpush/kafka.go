@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"net"
 	"time"
 
 	"github.com/twmb/franz-go/pkg/kgo"
@@ -11,6 +12,8 @@ import (
 	"github.com/twmb/franz-go/pkg/sasl"
 	"github.com/twmb/franz-go/pkg/sasl/plain"
 	"github.com/twmb/franz-go/pkg/sasl/scram"
+
+	"goveto-edge/internal/outboundhttp"
 )
 
 // producer abstracts the subset of *kgo.Client the dispatcher relies on so
@@ -27,9 +30,7 @@ func kafkaOptions(dest Destination) ([]kgo.Opt, error) {
 		kgo.SeedBrokers(dest.Brokers...),
 		kgo.ClientID("goveto-edge-logpush"),
 	}
-	if dest.TLSEnabled {
-		opts = append(opts, kgo.DialTLSConfig(&tls.Config{MinVersion: tls.VersionTLS12}))
-	}
+	opts = append(opts, kgo.Dialer(brokerDialer(dest.TLSEnabled)))
 	mechanism, err := saslMechanism(dest)
 	if err != nil {
 		return nil, err
@@ -38,6 +39,28 @@ func kafkaOptions(dest Destination) ([]kgo.Opt, error) {
 		opts = append(opts, kgo.SASL(mechanism))
 	}
 	return opts, nil
+}
+
+// A custom franz-go dialer owns TLS as well as broker address validation.
+func brokerDialer(useTLS bool) func(context.Context, string, string) (net.Conn, error) {
+	return func(ctx context.Context, network, address string) (net.Conn, error) {
+		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		host, _, err := net.SplitHostPort(address)
+		if err != nil {
+			return nil, err
+		}
+		conn, err := outboundhttp.ControlPolicy().DialContext(ctx, network, address)
+		if err != nil || !useTLS {
+			return conn, err
+		}
+		secured := tls.Client(conn, &tls.Config{ServerName: host, MinVersion: tls.VersionTLS12})
+		if err := secured.HandshakeContext(ctx); err != nil {
+			conn.Close()
+			return nil, err
+		}
+		return secured, nil
+	}
 }
 
 func saslMechanism(dest Destination) (sasl.Mechanism, error) {

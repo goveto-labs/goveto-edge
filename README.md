@@ -139,6 +139,27 @@ docker compose up -d
 Database schema changes are applied on startup. Pin the release you upgrade
 from so you can roll the image back if needed.
 
+### Security changes for existing deployments
+
+Upgrade the control plane, web console and edge agents together. Site origins
+must resolve exclusively to public IP addresses. Each agent checks DNS results
+when connecting, including connections to path-specific origin pools.
+
+Notifications, Logpush Kafka and external TimescaleDB also default to public
+destinations. If one of these services runs on a private network, set
+`OUTBOUND_PRIVATE_ALLOWLIST` on the control plane to a comma-separated list of
+the smallest required private CIDRs. This setting applies across clusters.
+It does not permit loopback, link-local or cloud metadata endpoints.
+
+Verify the SSH host key fingerprint through a trusted channel before node
+creation or re-trust. The preview no longer authenticates. Node installation
+requires `sha256sum` on the target host.
+
+Review historical notification audit records and legacy node staging files
+such as `/tmp/goveto-edge-identity.json`. Restrict access, rotate potentially
+exposed credentials and remove obsolete copies according to your retention
+policy. Review linked external identities in Settings.
+
 ## Development
 
 Backend (Go 1.26+):

@@ -11,7 +11,6 @@ import (
 	"math/big"
 	"net"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -29,6 +28,7 @@ import (
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/geoipdb"
 	"goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 type mockGatewayConn struct {
@@ -263,7 +263,7 @@ func TestBehaviorLifecycleChannelEndToEnd(t *testing.T) {
 	defer grpcServer.Stop()
 
 	var originHits atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		n := originHits.Add(1)
 		w.Header().Set("Content-Type", "text/plain")
 		w.Header().Set("Set-Cookie", "sid=supersecret")

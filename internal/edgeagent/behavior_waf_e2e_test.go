@@ -7,7 +7,6 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -17,19 +16,20 @@ import (
 	"github.com/google/uuid"
 
 	"goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestBehaviorWAFBuiltinActionsBodyGeoIPAndCaptcha(t *testing.T) {
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]any{
-			"path":           r.URL.Path,
-			"request_id":     r.Header.Get("X-Request-Id"),
-			"waf_tags":       r.Header.Get("X-Goveto-WAF-Tags"),
-			"waf_spoof":      r.Header.Get("X-Goveto-WAF-Spoof"),
-			"body_len":       len(body),
-			"body_tail":      tailString(string(body), 16),
+			"path":       r.URL.Path,
+			"request_id": r.Header.Get("X-Request-Id"),
+			"waf_tags":   r.Header.Get("X-Goveto-WAF-Tags"),
+			"waf_spoof":  r.Header.Get("X-Goveto-WAF-Spoof"),
+			"body_len":   len(body),
+			"body_tail":  tailString(string(body), 16),
 		})
 	}))
 	defer origin.Close()
@@ -474,7 +474,7 @@ func TestBehaviorWAFDistributedRedisLive(t *testing.T) {
 	}
 	t.Setenv("EDGE_AGENT_REDIS_URL", redisURL)
 
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, "redis-origin-ok")
 	}))
 	defer origin.Close()

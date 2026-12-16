@@ -221,3 +221,12 @@ func assertRedacted(t *testing.T, raw json.RawMessage, path string) {
 		t.Fatalf("%s = %#v, want redacted", path, current)
 	}
 }
+
+func TestNotificationRequestRedactsURLs(t *testing.T) {
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"url":"smtp://password-value","nested":[{"URL":"secret-value"}],"name":"test"}`))
+	req.Header.Set("Content-Type", "application/json")
+	got := string(requestSnapshot(req))
+	if strings.Contains(got, "-value") || strings.Count(got, "[REDACTED]") != 2 || !strings.Contains(got, "test") {
+		t.Fatal(got)
+	}
+}

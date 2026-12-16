@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -27,6 +26,7 @@ import (
 	_ "goveto-edge/caddy/waf"
 	"goveto-edge/internal/edgeprotocol"
 	cachepolicy "goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 type originCounters struct {
@@ -54,7 +54,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 	var swrOriginDelay atomic.Bool
 	var noCacheConditional atomic.Int32
 	video := bytes.Repeat([]byte("0123456789abcdef"), 128<<10)
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		key := r.Method + " " + r.URL.Path + " " + r.Header.Get("X-Variant")
 		count := counters.increment(key)
 		switch r.URL.Path {
@@ -701,7 +701,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		config.Cache = toMap(t, cache)
 		reloadSite(t, config)
 		secondCounters := &originCounters{values: map[string]int{}}
-		secondOrigin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		secondOrigin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			count := secondCounters.increment(r.Method + " " + r.URL.Path + " ")
 			_, _ = fmt.Fprintf(w, "second:%d", count)
 		}))
@@ -791,7 +791,7 @@ func TestAgentCacheStaleETagRefreshReturnsRepresentation(t *testing.T) {
 	ensureAgentLogSink(t)
 	var originRequests atomic.Int32
 	var conditionalRequests atomic.Int32
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		count := originRequests.Add(1)
 		w.Header().Set("Cache-Control", "public, max-age=120")
 		w.Header().Set("ETag", `"asset-v1"`)
@@ -860,7 +860,7 @@ func TestAgentCacheCompressionSharesObjectAcrossAcceptEncoding(t *testing.T) {
 	ensureAgentLogSink(t)
 	var originRequests atomic.Int32
 	body := bytes.Repeat([]byte("shared representation "), 128)
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		originRequests.Add(1)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = w.Write(body)

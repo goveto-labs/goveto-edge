@@ -4,8 +4,11 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -75,7 +78,7 @@ func TestPrivilegedCommandPrefix(t *testing.T) {
 }
 
 func TestAgentInstallScriptRestartsExistingService(t *testing.T) {
-	script := agentInstallScript("sudo ")
+	script := agentInstallScript("sudo ", "/tmp/example", [32]byte{})
 	for _, command := range []string{
 		"command -v redis-server",
 		"sudo apt-get update",
@@ -153,7 +156,7 @@ func TestAgentSystemdUnitUsesLocalRedis(t *testing.T) {
 func TestAgentInstallScriptHasValidShellSyntax(t *testing.T) {
 	for _, privileged := range []string{"", "sudo "} {
 		cmd := exec.Command("sh", "-n")
-		cmd.Stdin = strings.NewReader(agentInstallScript(privileged))
+		cmd.Stdin = strings.NewReader(agentInstallScript(privileged, "/tmp/example", [32]byte{}))
 		if output, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("install script with prefix %q has invalid shell syntax: %v: %s", privileged, err, output)
 		}
@@ -167,5 +170,29 @@ func TestReadSCPAck(t *testing.T) {
 	err := readSCPAck(bufio.NewReader(strings.NewReader("\x01scp unavailable\n")))
 	if err == nil || !strings.Contains(err.Error(), "scp unavailable") {
 		t.Fatalf("unexpected SCP error: %v", err)
+	}
+}
+
+func TestInstallChecksDigestAndCleansStage(t *testing.T) {
+	if _, err := exec.LookPath("sha256sum"); err != nil {
+		t.Skip("sha256sum unavailable")
+	}
+	for _, payload := range []string{"agent", "incorrect"} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "agent"), []byte(payload), 0600); err != nil {
+			t.Fatal(err)
+		}
+		script := agentInstallScript("", dir, sha256.Sum256([]byte("agent")))
+		prefix, _, ok := strings.Cut(script, "if ! command -v redis-server")
+		if !ok || !strings.Contains(prefix, "sha256sum -c -") {
+			t.Fatal("missing pre-install checksum")
+		}
+		cmd := exec.Command("sh", "-c", prefix)
+		if err := cmd.Run(); (err == nil) != (payload == "agent") {
+			t.Fatalf("payload %q: %v", payload, err)
+		}
+		if _, err := os.Stat(dir); !os.IsNotExist(err) {
+			t.Error("staging directory survived script")
+		}
 	}
 }

@@ -937,6 +937,56 @@ paths:
                                         type: string
                                     msg:
                                         type: string
+    /api/v1/auth/identities:
+        get:
+            operationId: listIdentities
+            summary: List the current user's linked identities
+            security:
+                - cookie_goveto_session: []
+            responses:
+                "200":
+                    description: Linked identities with id, provider_id, issuer and email
+    /api/v1/auth/identities/{identity_id}:
+        delete:
+            operationId: unlinkIdentity
+            summary: Unlink an identity and revoke other sessions
+            security:
+                - cookie_goveto_session: []
+            parameters:
+                - name: identity_id
+                  in: path
+                  required: true
+                  schema: {type: string}
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IdentityVerification'
+            responses:
+                "204":
+                    description: Unlinked
+                "409":
+                    description: Another sign-in method is required
+    /api/v1/auth/providers/totp:
+        post:
+            operationId: externalTOTP
+            summary: Complete single sign-on with the browser-bound challenge and a second factor
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [challenge, code]
+                            properties:
+                                challenge: {type: string}
+                                code: {type: string}
+            responses:
+                "200":
+                    description: Session cookie issued and return_to provided
+                "401":
+                    description: Invalid verification or expired challenge
     /api/v1/auth/providers/{provider_id}/link:
         post:
             operationId: externalAuthStart
@@ -966,6 +1016,12 @@ paths:
                   in: query
                   schema:
                     type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/IdentityVerification'
             responses:
                 "200":
                     description: OK
@@ -9064,7 +9120,7 @@ paths:
         post:
             operationId: trustSSHHostKey
             summary: Re-trust node SSH host key
-            description: Connect to the node, pin the currently presented SSH host key and return it for verification.
+            description: Pin the presented key only if it matches the confirmed SHA256 fingerprint.
             tags:
                 - nodes
             security:
@@ -9091,6 +9147,15 @@ paths:
                   required: true
                   schema:
                     type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            required: [expected_fingerprint]
+                            properties:
+                                expected_fingerprint: {type: string}
             responses:
                 "200":
                     description: OK
@@ -9122,7 +9187,7 @@ paths:
         post:
             operationId: testConnection
             summary: Test node SSH connection
-            description: Resolve a stored SSH credential and detect the remote architecture without creating a node.
+            description: Preview the server key without authenticating.
             tags:
                 - nodes
             security:
@@ -13006,6 +13071,12 @@ paths:
                                 type: object
 components:
     schemas:
+        IdentityVerification:
+            type: object
+            description: Supply an authenticator or recovery code when enrolled, otherwise the current password.
+            properties:
+                password: {type: string, format: password}
+                code: {type: string}
         adminsettings_authenticationProviderRequest:
             type: object
             properties:
@@ -16856,6 +16927,9 @@ components:
         node_SSHInstallReference:
             type: object
             properties:
+                expected_fingerprint:
+                    type: string
+                    description: Required when creating a node. Verify the SHA256 fingerprint out of band.
                 credential_id:
                     type: string
                 entry_ip:

@@ -26,41 +26,36 @@ func mapHostKeyAPIError(err error) error {
 	}
 }
 
-func loadNodeSSHInstallInput(
+func loadNodeSSHReference(
 	c *echo.Context,
 	db *client.Client,
-	cipher *nodedomain.CredentialCipher,
-) (*model.Node, nodedomain.SSHInstallInput, error) {
+) (*model.Node, nodedomain.SSHInstallReference, error) {
 	ctx := c.Request().Context()
 	node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id"))))
 	if err != nil {
-		return nil, nodedomain.SSHInstallInput{}, err
+		return nil, nodedomain.SSHInstallReference{}, err
 	}
 	if node == nil || node.ClusterId != c.Param("cluster_id") {
-		return nil, nodedomain.SSHInstallInput{}, echo.NewHTTPError(http.StatusNotFound, "node not found")
+		return nil, nodedomain.SSHInstallReference{}, echo.NewHTTPError(http.StatusNotFound, "node not found")
 	}
 	if node.SshCredentialId == nil || node.SshHost == nil || node.SshPort == nil {
-		return nil, nodedomain.SSHInstallInput{}, echo.NewHTTPError(http.StatusConflict, "node SSH installation configuration is missing")
+		return nil, nodedomain.SSHInstallReference{}, echo.NewHTTPError(http.StatusConflict, "node SSH installation configuration is missing")
 	}
-	_, sshInput, err := nodedomain.ResolveSSHInstallInput(ctx, db, cipher, node.ClusterId, nodedomain.SSHInstallReference{
+	sshInput := nodedomain.SSHInstallReference{
 		EntryIP:      *node.SshHost,
 		Port:         uint16(*node.SshPort),
 		CredentialID: *node.SshCredentialId,
-	})
-	if err != nil {
-		return nil, nodedomain.SSHInstallInput{}, echo.NewHTTPError(http.StatusBadRequest, err.Error())
+	}
+	if err := sshInput.Validate(); err != nil {
+		return nil, nodedomain.SSHInstallReference{}, echo.NewHTTPError(http.StatusBadRequest, err.Error())
 	}
 	return node, sshInput, nil
 }
 
-func capturePresentedHostKey(c *echo.Context, sshInput nodedomain.SSHInstallInput) (ssh.PublicKey, error) {
-	capture, captured := nodedomain.CaptureHostKey()
-	if _, err := nodedomain.TestSSHConnection(c.Request().Context(), sshInput, capture); err != nil {
-		return nil, echo.NewHTTPError(http.StatusBadGateway, "SSH connection failed: "+err.Error())
-	}
-	hostKey := captured()
-	if hostKey == nil {
-		return nil, echo.NewHTTPError(http.StatusBadGateway, "SSH connection failed: server presented no host key")
+func capturePresentedHostKey(c *echo.Context, sshInput nodedomain.SSHInstallReference) (ssh.PublicKey, error) {
+	hostKey, err := nodedomain.ProbeHostKey(c.Request().Context(), sshInput.EntryIP, sshInput.Port)
+	if err != nil {
+		return nil, echo.NewHTTPError(http.StatusBadGateway, "SSH host key probe failed: "+err.Error())
 	}
 	return hostKey, nil
 }
@@ -68,9 +63,9 @@ func capturePresentedHostKey(c *echo.Context, sshInput nodedomain.SSHInstallInpu
 // @summary Preview node SSH host key
 // @description Connect to the node and return the currently presented SSH host key without pinning it.
 // @Tags nodes
-func previewSSHHostKey(db *client.Client, cipher *nodedomain.CredentialCipher) echo.HandlerFunc {
+func previewSSHHostKey(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		node, sshInput, err := loadNodeSSHInstallInput(c, db, cipher)
+		node, sshInput, err := loadNodeSSHReference(c, db)
 		if err != nil {
 			return err
 		}
@@ -97,12 +92,18 @@ func previewSSHHostKey(db *client.Client, cipher *nodedomain.CredentialCipher) e
 }
 
 // @summary Re-trust node SSH host key
-// @description Connect to the node, pin the currently presented SSH host key and return it for verification.
+// @description Pin the presented key only if it matches the confirmed SHA256 fingerprint.
 // @Tags nodes
-func trustSSHHostKey(db *client.Client, cipher *nodedomain.CredentialCipher) echo.HandlerFunc {
+func trustSSHHostKey(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
+		var input struct {
+			Expected string `json:"expected_fingerprint"`
+		}
+		if err := c.Bind(&input); err != nil || input.Expected == "" {
+			return echo.NewHTTPError(http.StatusBadRequest, "expected fingerprint required")
+		}
 		ctx := c.Request().Context()
-		node, sshInput, err := loadNodeSSHInstallInput(c, db, cipher)
+		node, sshInput, err := loadNodeSSHReference(c, db)
 		if err != nil {
 			return err
 		}
@@ -113,6 +114,9 @@ func trustSSHHostKey(db *client.Client, cipher *nodedomain.CredentialCipher) ech
 		hostKey, err := capturePresentedHostKey(c, sshInput)
 		if err != nil {
 			return err
+		}
+		if err := nodedomain.VerifyFingerprint(hostKey, input.Expected); err != nil {
+			return mapHostKeyAPIError(err)
 		}
 		pinned, err := nodedomain.PinHostKey(ctx, db, node.Id, hostKey)
 		if err != nil {

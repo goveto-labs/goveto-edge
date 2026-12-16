@@ -232,3 +232,29 @@ func TestOAuth2ClaimsKeepUnverifiedEmailSeparateFromStableIdentity(t *testing.T)
 		t.Fatalf("unverified OAuth 2.0 account creation error = %v, want %v", err, errExternalVerifiedEmail)
 	}
 }
+
+func TestExternalIdentityMutationRequiresFreshVerification(t *testing.T) {
+	handler := requireIdentityVerification(nil, nil, nil)(func(*echo.Context) error { t.Fatal("reached mutation without verification"); return nil })
+	for _, method := range []string{http.MethodPost, http.MethodDelete} {
+		req := httptest.NewRequest(method, "/", strings.NewReader("{}"))
+		req.Header.Set("Content-Type", "application/json")
+		c := echo.New().NewContext(req, httptest.NewRecorder())
+		c.Set(currentUIDContextKey, "alice")
+		if err := handler(c); err == nil {
+			t.Fatal("accepted empty verification")
+		}
+	}
+}
+
+func TestExternalTOTPRejectsMissingBrowserBinding(t *testing.T) {
+	sessions := authn.NewSessionStore(nil, nil, "session", time.Hour, true)
+	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"challenge":"example","code":"123456"}`))
+	req.Header.Set("Content-Type", "application/json")
+	recorder := httptest.NewRecorder()
+	c := echo.New().NewContext(req, recorder)
+	err := externalTOTP(nil, sessions, nil)(c)
+	var apiErr *echo.HTTPError
+	if !errors.As(err, &apiErr) || apiErr.Code != http.StatusUnauthorized || len(recorder.Result().Cookies()) != 0 {
+		t.Fatalf("unexpected result: %v", err)
+	}
+}

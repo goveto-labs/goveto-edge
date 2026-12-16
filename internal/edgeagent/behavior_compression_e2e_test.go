@@ -5,7 +5,6 @@ import (
 	"compress/zlib"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 
 	"goveto-edge/internal/policy"
+	"goveto-edge/internal/testorigin"
 )
 
 func decompressBody(t *testing.T, encoding string, raw []byte) []byte {
@@ -72,7 +72,7 @@ func TestBehaviorCompressionAlgorithmsRecompressBoundsAndETag(t *testing.T) {
 	_, _ = gz.Write(payload)
 	_ = gz.Close()
 
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/small.txt":
 			w.Header().Set("Content-Type", "text/plain")

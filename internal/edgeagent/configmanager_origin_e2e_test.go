@@ -19,6 +19,7 @@ import (
 
 	origingovernance "goveto-edge/caddy/origingovernance"
 	"goveto-edge/internal/edgeprotocol"
+	"goveto-edge/internal/testorigin"
 )
 
 func TestAgentHTTPSOriginUsesSNIPrivateCAAndMTLS(t *testing.T) {
@@ -28,7 +29,7 @@ func TestAgentHTTPSOriginUsesSNIPrivateCAAndMTLS(t *testing.T) {
 	clientCertificate, clientKeyPEM := createSignedCertificate(t, caCertificate, caPrivateKey, "edge-agent", false)
 	clientCAPool := x509.NewCertPool()
 	clientCAPool.AddCert(caCertificate)
-	origin := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+	origin := testorigin.NewUnstartedServer(t, http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 		if request.TLS == nil || request.TLS.ServerName != "tls.internal" || len(request.TLS.PeerCertificates) == 0 {
 			http.Error(w, "TLS policy missing", http.StatusForbidden)
 			return
@@ -80,7 +81,7 @@ func TestAgentHTTPSOriginUsesSNIPrivateCAAndMTLS(t *testing.T) {
 func TestAgentDoesNotProbeOrigins(t *testing.T) {
 	ensureAgentLogSink(t)
 	var healthRequests atomic.Int64
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 		if request.URL.Path == "/ready" {
 			healthRequests.Add(1)
 			http.Error(w, "not ready", http.StatusServiceUnavailable)
@@ -89,7 +90,7 @@ func TestAgentDoesNotProbeOrigins(t *testing.T) {
 		_, _ = w.Write([]byte("primary"))
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, request *http.Request) {
 		if request.URL.Path == "/ready" {
 			healthRequests.Add(1)
 			w.WriteHeader(http.StatusNoContent)
@@ -120,12 +121,12 @@ func TestAgentHTTPResponsesDoNotTripPassiveHealth(t *testing.T) {
 	t.Cleanup(origingovernance.ResetMetrics)
 	var primaryHits atomic.Int64
 	var backupHits atomic.Int64
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		primaryHits.Add(1)
 		http.Error(w, "not found", http.StatusNotFound)
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		backupHits.Add(1)
 		_, _ = w.Write([]byte("backup"))
 	}))
@@ -161,7 +162,7 @@ func TestAgentConfiguredStatusFailsOverAndRecovers(t *testing.T) {
 	var primaryHealthy atomic.Bool
 	var primaryHits atomic.Int64
 	var backupHits atomic.Int64
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		primaryHits.Add(1)
 		if !primaryHealthy.Load() {
 			http.Error(w, "primary unavailable", http.StatusServiceUnavailable)
@@ -170,7 +171,7 @@ func TestAgentConfiguredStatusFailsOverAndRecovers(t *testing.T) {
 		_, _ = w.Write([]byte("primary"))
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		backupHits.Add(1)
 		_, _ = w.Write([]byte("backup"))
 	}))
@@ -213,12 +214,12 @@ func TestAgentRoutesToEjectedOriginWhenAllOriginsUnavailable(t *testing.T) {
 	ensureAgentLogSink(t)
 	var primaryHits atomic.Int64
 	var backupHits atomic.Int64
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		primaryHits.Add(1)
 		http.Error(w, "primary unavailable", http.StatusServiceUnavailable)
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		backupHits.Add(1)
 		http.Error(w, "backup unavailable", http.StatusServiceUnavailable)
 	}))
@@ -253,12 +254,12 @@ func TestAgentDoesNotRetryNonIdempotentStatusFailure(t *testing.T) {
 	ensureAgentLogSink(t)
 	var primaryHits atomic.Int64
 	var backupHits atomic.Int64
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		primaryHits.Add(1)
 		http.Error(w, "unavailable", http.StatusServiceUnavailable)
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		backupHits.Add(1)
 		_, _ = w.Write([]byte("backup"))
 	}))
@@ -283,11 +284,11 @@ func TestAgentConfiguredGatewayStatusesFailOver(t *testing.T) {
 	for _, failureStatus := range []int{http.StatusBadGateway, http.StatusGatewayTimeout} {
 		t.Run(strconv.Itoa(failureStatus), func(t *testing.T) {
 			ensureAgentLogSink(t)
-			primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				http.Error(w, "gateway failure", failureStatus)
 			}))
 			defer primary.Close()
-			backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				_, _ = w.Write([]byte("backup"))
 			}))
 			defer backup.Close()
@@ -311,13 +312,13 @@ func TestAgentConfiguredGatewayStatusesFailOver(t *testing.T) {
 func TestAgentRemovesConfiguredSlowOrigin(t *testing.T) {
 	ensureAgentLogSink(t)
 	var primaryHits atomic.Int64
-	primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		primaryHits.Add(1)
 		time.Sleep(60 * time.Millisecond)
 		_, _ = w.Write([]byte("primary"))
 	}))
 	defer primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("backup"))
 	}))
 	defer backup.Close()
@@ -340,9 +341,9 @@ func TestAgentRemovesConfiguredSlowOrigin(t *testing.T) {
 
 func TestAgentTransportFailureFailsOverToBackup(t *testing.T) {
 	ensureAgentLogSink(t)
-	primary := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	primary := testorigin.NewServer(t, http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	primary.Close()
-	backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	backup := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("backup"))
 	}))
 	defer backup.Close()
@@ -369,7 +370,7 @@ func TestAgentTransportFailureFailsOverToBackup(t *testing.T) {
 
 func TestAgentEnforcesTotalOriginTimeout(t *testing.T) {
 	ensureAgentLogSink(t)
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		time.Sleep(500 * time.Millisecond)
 		_, _ = w.Write([]byte("too late"))
 	}))

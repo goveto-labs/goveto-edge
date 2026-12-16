@@ -9,14 +9,29 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"goveto-edge/internal/outboundhttp"
 )
 
 const analyticsMigrationLock int64 = 0x47434f524d414e41
 
 func OpenAnalyticsPostgreSQL(ctx context.Context, databaseURL string, maxConns int32) (*pgxpool.Pool, error) {
+	return openAnalytics(ctx, databaseURL, maxConns, nil)
+}
+
+func OpenExternalAnalytics(ctx context.Context, databaseURL string, maxConns int32) (*pgxpool.Pool, error) {
+	return openAnalytics(ctx, databaseURL, maxConns, outboundhttp.ControlPolicy())
+}
+
+func openAnalytics(ctx context.Context, databaseURL string, maxConns int32, policy *outboundhttp.Policy) (*pgxpool.Pool, error) {
 	config, err := pgxpool.ParseConfig(databaseURL)
 	if err != nil {
 		return nil, fmt.Errorf("parse analytics database URL: %w", err)
+	}
+	if policy != nil {
+		// Keep resolution and validation together for every pooled connection.
+		config.ConnConfig.LookupFunc = func(_ context.Context, host string) ([]string, error) { return []string{host}, nil }
+		config.ConnConfig.DialFunc = policy.DialContext
 	}
 	config.MaxConns = maxConns
 	pool, err := pgxpool.NewWithConfig(ctx, config)
