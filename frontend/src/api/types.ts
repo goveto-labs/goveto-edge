@@ -35,6 +35,8 @@ export interface AdminSettings {
     authentication: AuthenticationSettings;
     job_retention: JobRetentionSettings;
     agent_auto_upgrade_enabled: boolean;
+    metrics_enabled: boolean;
+    metrics_token_configured: boolean;
     restart_required: boolean;
     restarting: boolean;
 }
@@ -96,7 +98,16 @@ export interface RegistrationSettings {
 }
 
 export interface UpdateAdminSettings
-    extends Omit<AdminSettings, 'restart_required' | 'restarting' | 'authentication'> {
+    extends Omit<
+        AdminSettings,
+        | 'restart_required'
+        | 'restarting'
+        | 'authentication'
+        | 'metrics_token_configured'
+        | 'metrics_enabled'
+    > {
+    metrics_enabled?: boolean;
+    metrics_token?: string;
     authentication: AuthenticationSettings & {
         registration: RegistrationSettings & { captcha_secret?: string };
         providers: Array<AuthenticationProviderSettings & { client_secret?: string }>;

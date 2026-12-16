@@ -1,6 +1,7 @@
 package adminsettings
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -13,10 +14,12 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"goveto-edge/internal/analytics"
+	"goveto-edge/internal/httpapi/metrics"
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/releasecheck"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage/gen/client"
+	"goveto-edge/internal/testutil"
 )
 
 type testGatewayAddressAuthority struct {
@@ -268,4 +271,88 @@ func TestLogRetentionRejectsInvalidUpdates(t *testing.T) {
 			t.Errorf("%s returned %d, want 400", body, rec.Code)
 		}
 	}
+}
+
+func TestMetricsSettingsTakeEffectWithoutRestart(t *testing.T) {
+	db := testutil.Database(t)
+	store := settings.New(db, nil)
+	const address = "edge.example.test:8443"
+	if err := store.SetAgentGatewayPublicAddress(t.Context(), address); err != nil {
+		t.Fatal(err)
+	}
+	e := echo.New()
+	e.GET("/settings", get(store, nil))
+	e.PUT("/settings", update(store, nil, nil, nil, nil))
+	metrics.Register(e, settings.New(db, nil).Metrics)
+	scrape := func(token string, want int) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		e.ServeHTTP(w, req)
+		if w.Code != want {
+			t.Fatalf("scrape status %d, want %d", w.Code, want)
+		}
+	}
+	save := func(enabled *bool, token string, want int) {
+		t.Helper()
+		input := updateRequest{
+			AgentGatewayPublicAddress: address, JobRetention: settings.DefaultJobRetention,
+			Authentication: authenticationRequest{LocalLoginEnabled: true},
+			MetricsEnabled: enabled, MetricsToken: token,
+		}
+		raw, err := json.Marshal(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := httptest.NewRequest(http.MethodPut, "/settings", bytes.NewReader(raw))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		e.ServeHTTP(w, req)
+		if w.Code != want {
+			t.Fatalf("save status %d, want %d: %s", w.Code, want, w.Body.String())
+		}
+		if want != 200 {
+			return
+		}
+		cfg, err := store.Metrics(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if token != "" && strings.Contains(cfg.TokenHash, token) {
+			t.Fatal("token stored in plaintext")
+		}
+		for _, method := range []string{"PUT", "GET"} {
+			if method == "GET" {
+				w = httptest.NewRecorder()
+				e.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/settings", nil))
+			}
+			var result struct {
+				Data response `json:"data"`
+			}
+			if err = json.Unmarshal(w.Body.Bytes(), &result); err != nil {
+				t.Fatal(err)
+			}
+			if result.Data.RestartRequired || result.Data.MetricsEnabled != cfg.Enabled || !result.Data.MetricsTokenConfigured {
+				t.Fatalf("incorrect %s settings status", method)
+			}
+			if strings.Contains(w.Body.String(), cfg.TokenHash) || (token != "" && strings.Contains(w.Body.String(), token)) {
+				t.Fatalf("%s exposed metrics credentials", method)
+			}
+		}
+	}
+	on, off := true, false
+	scrape("first-token", 404)
+	save(&on, "", 400)
+	save(&on, "bad token", 400)
+	scrape("first-token", 404)
+	save(&on, "first-token", 200)
+	scrape("first-token", 200)
+	save(nil, "second-token", 200)
+	scrape("first-token", 401)
+	scrape("second-token", 200)
+	save(&off, "", 200)
+	scrape("second-token", 404)
+	save(&on, "", 200)
+	scrape("second-token", 200)
 }

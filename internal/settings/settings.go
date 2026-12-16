@@ -126,6 +126,8 @@ type preparedSetting struct {
 // AdminSettingsUpdate contains one complete admin settings form submission.
 // Pointer fields are omitted when the corresponding value has not changed.
 type AdminSettingsUpdate struct {
+	MetricsEnabled            *bool
+	MetricsToken              string
 	AgentGatewayPublicAddress *string
 	HTTPProxy                 *HTTPProxyConfig
 	LocalLoginEnabled         *bool
@@ -137,10 +139,12 @@ type AdminSettingsUpdate struct {
 	Captcha                   CaptchaConfig
 }
 
-// PreparedAdminSettingsUpdate contains validated, encrypted, and encoded
-// values that are ready to be persisted without further fallible preparation.
+// PreparedAdminSettingsUpdate holds serialized settings and a write-only
+// metrics update that is merged with the current digest inside the transaction.
 type PreparedAdminSettingsUpdate struct {
-	settings []preparedSetting
+	metricsEnabled   *bool
+	metricsTokenHash string
+	settings         []preparedSetting
 }
 
 func New(db *client.Client, recorder audit.Recorder) *Store {
@@ -223,16 +227,21 @@ func (s *Store) setPrepared(ctx context.Context, setting preparedSetting) error 
 	return nil
 }
 
-// PrepareAdminSettingsUpdate performs all validation, secret encryption, and
-// JSON encoding required by an admin settings update before a transaction is
-// opened.
+// PrepareAdminSettingsUpdate validates the form and protects submitted
+// secrets before the database transaction starts.
 func PrepareAdminSettingsUpdate(
 	input AdminSettingsUpdate,
 	currentProviders []AuthProviderConfig,
 	currentCaptcha CaptchaConfig,
 	cipher SecretCipher,
 ) (*PreparedAdminSettingsUpdate, error) {
-	prepared := &PreparedAdminSettingsUpdate{}
+	prepared := &PreparedAdminSettingsUpdate{metricsEnabled: input.MetricsEnabled}
+	if token := strings.TrimSpace(input.MetricsToken); token != "" {
+		if !validMetricsToken(token) {
+			return nil, ErrInvalidMetricsToken
+		}
+		prepared.metricsTokenHash = metricsTokenHash(token)
+	}
 	appendSetting := func(key string, value any, description string) error {
 		setting, err := prepareSetting(key, value, description)
 		if err != nil {
@@ -328,6 +337,11 @@ func (s *Store) ApplyAdminSettingsUpdate(
 		store := New(tx, audit.New(tx))
 		for _, setting := range prepared.settings {
 			if err := store.setPrepared(ctx, setting); err != nil {
+				return err
+			}
+		}
+		if prepared.metricsEnabled != nil || prepared.metricsTokenHash != "" {
+			if err := store.applyMetrics(ctx, prepared); err != nil {
 				return err
 			}
 		}

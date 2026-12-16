@@ -21,7 +21,7 @@ import (
 	"goveto-edge/internal/httpapi/adminsettings"
 	analyticsapi "goveto-edge/internal/httpapi/analytics"
 	apikeysapi "goveto-edge/internal/httpapi/apikeys"
-	"goveto-edge/internal/httpapi/audit"
+	auditapi "goveto-edge/internal/httpapi/audit"
 	authapi "goveto-edge/internal/httpapi/auth"
 	"goveto-edge/internal/httpapi/certificates"
 	"goveto-edge/internal/httpapi/clusters"
@@ -69,7 +69,6 @@ func New(
 	securityOptions httpsecurity.Options,
 	initializationToken string,
 	restartControlPlane func(),
-	metricsEnabled bool,
 	analyticsStore ...*analytics.Store,
 ) *echo.Echo {
 	e := echo.New()
@@ -87,10 +86,8 @@ func New(
 	captchaVerifier := captcha.New()
 	limiter := httpsecurity.NewRateLimiter(redisClient)
 	apiKeyService := apikey.New(orm)
-	if metricsEnabled {
-		e.Use(metricsapi.Middleware())
-	}
 	e.Use(
+		metricsapi.Middleware(),
 		httpsecurity.Middleware(securityOptions),
 		sessions.Session,
 		// Explicit API key credentials take precedence over a loaded cookie
@@ -107,9 +104,7 @@ func New(
 	}
 
 	health.Register(e, db, analyticsData)
-	if metricsEnabled {
-		metricsapi.Register(e)
-	}
+	metricsapi.Register(e, settingStore.Metrics)
 	initialization.Register(e, orm, settingStore, limiter, authority, gateway, initializationToken)
 	authapi.Register(e, orm, sessions, settingStore, secretCiphers.General, secretCiphers.TOTP, captchaVerifier, limiter)
 	adminsettings.Register(e, orm, settingStore, secretCiphers.General, authority, gateway, restartControlPlane, analyticsData)

@@ -6,6 +6,7 @@ import type {
 
 import { Alert, Button, Input, Spinner, Tooltip } from '@heroui/react';
 import {
+    Activity,
     AlertTriangle,
     Database,
     FileClock,
@@ -105,6 +106,7 @@ function editable(settings: AdminSettingsData) {
         authentication: settings.authentication,
         job_retention: settings.job_retention,
         agent_auto_upgrade_enabled: settings.agent_auto_upgrade_enabled,
+        metrics_enabled: settings.metrics_enabled,
     };
 }
 
@@ -187,6 +189,8 @@ export default function AdminSettings() {
     const [baselineNetwork, setBaselineNetwork] = useState('');
     const [providerSecrets, setProviderSecrets] = useState<Record<string, string>>({});
     const [captchaSecret, setCaptchaSecret] = useState('');
+    const [metricsToken, setMetricsToken] = useState('');
+    const [showMetricsToken, setShowMetricsToken] = useState(false);
     const [providerDialogOpen, setProviderDialogOpen] = useState(false);
     const [editingProvider, setEditingProvider] = useState<AuthenticationProviderSettings | null>(
         null
@@ -205,8 +209,9 @@ export default function AdminSettings() {
             form !== null &&
             (JSON.stringify(editable(form)) !== baseline ||
                 Object.values(providerSecrets).some(Boolean) ||
-                captchaSecret.trim() !== ''),
-        [baseline, captchaSecret, form, providerSecrets]
+                captchaSecret.trim() !== '' ||
+                metricsToken.trim() !== ''),
+        [baseline, captchaSecret, form, providerSecrets, metricsToken]
     );
     const restartAffected = form !== null && networkSnapshot(form) !== baselineNetwork;
     const retentionValid =
@@ -225,6 +230,8 @@ export default function AdminSettings() {
         setBaselineNetwork(networkSnapshot(settings));
         setProviderSecrets({});
         setCaptchaSecret('');
+        setMetricsToken('');
+        setShowMetricsToken(false);
     }, []);
     const { requestAction } = useUnsavedChanges(dirty, 'admin-settings', () => {
         if (loadedSettings.current) applySettings(loadedSettings.current);
@@ -265,6 +272,10 @@ export default function AdminSettings() {
     const saveSettings = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!form || !dirty) return;
+        if (form.metrics_enabled && !form.metrics_token_configured && !metricsToken.trim()) {
+            setError('Set a bearer token before enabling Prometheus metrics.');
+            return;
+        }
         if (form.http_proxy.trust_all && form.http_proxy.client_ip_headers.length === 0) {
             setError('Add at least one client IP header when trusting forwarding headers.');
             return;
@@ -301,6 +312,11 @@ export default function AdminSettings() {
         try {
             const payload: UpdateAdminSettings = {
                 ...editable(form),
+                metrics_enabled:
+                    form.metrics_enabled === loadedSettings.current?.metrics_enabled
+                        ? undefined
+                        : form.metrics_enabled,
+                metrics_token: metricsToken.trim() || undefined,
                 authentication: {
                     ...form.authentication,
                     registration: {
@@ -572,6 +588,111 @@ export default function AdminSettings() {
                                                         })
                                                     }
                                                 />
+                                            </div>
+                                        </ContentCard>
+                                        <ContentCard
+                                            title={
+                                                <span className='flex items-center gap-2'>
+                                                    <Activity
+                                                        aria-hidden='true'
+                                                        className='h-4 w-4 text-muted'
+                                                    />
+                                                    Prometheus metrics
+                                                </span>
+                                            }
+                                        >
+                                            <div className='space-y-5'>
+                                                <SettingToggle
+                                                    label='Enable /metrics'
+                                                    description='Allow Prometheus to scrape instance-wide metrics using a bearer token. Changes take effect immediately after saving.'
+                                                    selected={form.metrics_enabled}
+                                                    disabled={saving}
+                                                    onChange={(enabled) =>
+                                                        updateForm({
+                                                            ...form,
+                                                            metrics_enabled: enabled,
+                                                        })
+                                                    }
+                                                />
+                                                <FormField
+                                                    htmlFor='metrics-token'
+                                                    label='Bearer token'
+                                                    required={
+                                                        form.metrics_enabled &&
+                                                        !form.metrics_token_configured
+                                                    }
+                                                    hint={
+                                                        form.metrics_token_configured
+                                                            ? 'Leave blank to keep the current token. Replacing it invalidates the old token immediately.'
+                                                            : 'Use the same token in Prometheus. Save a copy before submitting this form. Only its hash is stored.'
+                                                    }
+                                                >
+                                                    <div className='flex flex-wrap items-center gap-2'>
+                                                        <Input
+                                                            className='min-w-40 flex-1'
+                                                            id='metrics-token'
+                                                            autoComplete='new-password'
+                                                            autoCapitalize='none'
+                                                            spellCheck={false}
+                                                            type={
+                                                                showMetricsToken
+                                                                    ? 'text'
+                                                                    : 'password'
+                                                            }
+                                                            required={
+                                                                form.metrics_enabled &&
+                                                                !form.metrics_token_configured
+                                                            }
+                                                            placeholder={
+                                                                form.metrics_token_configured
+                                                                    ? 'Configured'
+                                                                    : 'Enter or generate a token'
+                                                            }
+                                                            value={metricsToken}
+                                                            variant='secondary'
+                                                            onChange={(event) => {
+                                                                setMetricsToken(event.target.value);
+                                                                setSaved(false);
+                                                            }}
+                                                        />
+                                                        <Button
+                                                            size='sm'
+                                                            type='button'
+                                                            variant='secondary'
+                                                            isDisabled={!metricsToken || saving}
+                                                            onPress={() =>
+                                                                setShowMetricsToken(
+                                                                    !showMetricsToken
+                                                                )
+                                                            }
+                                                        >
+                                                            {showMetricsToken ? 'Hide' : 'Show'}
+                                                        </Button>
+                                                        <Button
+                                                            size='sm'
+                                                            type='button'
+                                                            variant='secondary'
+                                                            isDisabled={saving}
+                                                            onPress={() => {
+                                                                const bytes =
+                                                                    crypto.getRandomValues(
+                                                                        new Uint8Array(32)
+                                                                    );
+                                                                setMetricsToken(
+                                                                    Array.from(bytes, (byte) =>
+                                                                        byte
+                                                                            .toString(16)
+                                                                            .padStart(2, '0')
+                                                                    ).join('')
+                                                                );
+                                                                setShowMetricsToken(true);
+                                                                setSaved(false);
+                                                            }}
+                                                        >
+                                                            Generate
+                                                        </Button>
+                                                    </div>
+                                                </FormField>
                                             </div>
                                         </ContentCard>
                                     </div>

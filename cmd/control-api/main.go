@@ -81,9 +81,7 @@ func main() {
 	}
 	defer db.Close()
 	defer orm.Close()
-	if cfg.MetricsEnabled {
-		telemetry.RegisterDBStats("control", db)
-	}
+	telemetry.RegisterDBStats("control", db)
 
 	schemaCtx, cancelSchema := context.WithTimeout(ctx, 5*time.Minute)
 	schemaResult, err := storage.InitSchema(schemaCtx, db, schema.FS, cfg.DatabaseURL)
@@ -207,9 +205,7 @@ func main() {
 		os.Exit(1)
 	}
 	defer analyticsPool.Close()
-	if cfg.MetricsEnabled {
-		telemetry.RegisterPGXPoolStats("analytics", analyticsPool)
-	}
+	telemetry.RegisterPGXPoolStats("analytics", analyticsPool)
 	analyticsSchemaCtx, cancelAnalyticsSchema := context.WithTimeout(ctx, 5*time.Minute)
 	migrationCount, err := storage.InitAnalyticsSchema(analyticsSchemaCtx, analyticsPool, analyticsschema.FS)
 	cancelAnalyticsSchema()
@@ -466,7 +462,6 @@ func main() {
 				slog.Info("control plane restart requested after admin settings update")
 				stop()
 			},
-			cfg.MetricsEnabled,
 			analyticsStore,
 		),
 		ReadHeaderTimeout: cfg.HTTPReadHeaderTimeout,

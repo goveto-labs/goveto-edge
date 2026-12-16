@@ -1,19 +1,23 @@
 package metrics
 
 import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/labstack/echo/v5"
+
+	"goveto-edge/internal/settings"
 )
 
 func TestMetricsEndpointExposesCoreFamilies(t *testing.T) {
 	e := echo.New()
 	e.Use(Middleware())
-	t.Setenv("METRICS_TOKEN", "test-scrape")
-	Register(e)
+	Register(e, testMetricsConfig)
 	e.GET("/api/v1/ping", func(c *echo.Context) error { return c.String(http.StatusOK, "pong") })
 
 	request := httptest.NewRequest(http.MethodGet, "/api/v1/ping", nil)
@@ -51,8 +55,7 @@ func TestMetricsEndpointExposesCoreFamilies(t *testing.T) {
 func TestResponseStatusFromError(t *testing.T) {
 	e := echo.New()
 	e.Use(Middleware())
-	t.Setenv("METRICS_TOKEN", "test-scrape")
-	Register(e)
+	Register(e, testMetricsConfig)
 	e.GET("/api/v1/fail", func(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusForbidden, "nope")
 	})
@@ -87,17 +90,29 @@ func TestMetricMethodBoundsLabelCardinality(t *testing.T) {
 	}
 }
 
+func testMetricsConfig(context.Context) (settings.MetricsConfig, error) {
+	digest := sha256.Sum256([]byte("test-scrape"))
+	return settings.MetricsConfig{Enabled: true, TokenHash: hex.EncodeToString(digest[:])}, nil
+}
+
 func TestMetricsRequiresToken(t *testing.T) {
-	for _, token := range []string{"", "test-scrape"} {
-		t.Setenv("METRICS_TOKEN", token)
+	for _, enabled := range []bool{false, true} {
 		e := echo.New()
-		Register(e)
+		Register(e, func(ctx context.Context) (settings.MetricsConfig, error) {
+			cfg, err := testMetricsConfig(ctx)
+			cfg.Enabled = enabled
+			return cfg, err
+		})
 		for _, header := range []string{"", "Bearer wrong"} {
 			r := httptest.NewRequest(http.MethodGet, "/metrics", nil)
 			r.Header.Set("Authorization", header)
 			w := httptest.NewRecorder()
 			e.ServeHTTP(w, r)
-			if w.Code < 400 || strings.Contains(w.Body.String(), "goveto_control") {
+			want := http.StatusNotFound
+			if enabled {
+				want = http.StatusUnauthorized
+			}
+			if w.Code != want || strings.Contains(w.Body.String(), "goveto_control") {
 				t.Fatal("unprotected metrics")
 			}
 		}

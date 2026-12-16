@@ -26,6 +26,8 @@ import (
 )
 
 type response struct {
+	MetricsEnabled            bool                        `json:"metrics_enabled"`
+	MetricsTokenConfigured    bool                        `json:"metrics_token_configured"`
 	AgentGatewayPublicAddress string                      `json:"agent_gateway_public_address"`
 	HTTPProxy                 settings.HTTPProxyConfig    `json:"http_proxy"`
 	Authentication            authenticationResponse      `json:"authentication"`
@@ -68,6 +70,8 @@ type authenticationProviderResponse struct {
 }
 
 type updateRequest struct {
+	MetricsEnabled            *bool                       `json:"metrics_enabled"`
+	MetricsToken              string                      `json:"metrics_token"`
 	AgentGatewayPublicAddress string                      `json:"agent_gateway_public_address"`
 	HTTPProxy                 settings.HTTPProxyConfig    `json:"http_proxy"`
 	Authentication            authenticationRequest       `json:"authentication"`
@@ -306,6 +310,8 @@ func update(
 		restartRequired := currentAddress != address || !reflect.DeepEqual(currentProxy, input.HTTPProxy)
 		addressChanged := currentAddress != address
 		settingsUpdate := settings.AdminSettingsUpdate{
+			MetricsEnabled:      input.MetricsEnabled,
+			MetricsToken:        input.MetricsToken,
 			RequireTOTP:         input.Authentication.RequireTOTP,
 			AuthProviders:       storedProviders,
 			RegistrationEnabled: input.Authentication.Registration.Enabled,
@@ -329,6 +335,9 @@ func update(
 		prepared, err := settings.PrepareAdminSettingsUpdate(
 			settingsUpdate, currentProviders, currentCaptcha, cipher,
 		)
+		if errors.Is(err, settings.ErrInvalidMetricsToken) {
+			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+		}
 		if err != nil {
 			return err
 		}
@@ -336,6 +345,9 @@ func update(
 			c.Request().Context(), prepared, addressChanged, address, authority, gateway,
 			settingStore.ApplyAdminSettingsUpdate,
 		); err != nil {
+			if errors.Is(err, settings.ErrInvalidMetricsToken) {
+				return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+			}
 			return err
 		}
 
@@ -458,6 +470,10 @@ func readResponse(c *echo.Context, settingStore *settings.Store, cipher settings
 	if err != nil {
 		return response{}, err
 	}
+	metrics, err := settingStore.Metrics(c.Request().Context())
+	if err != nil {
+		return response{}, err
+	}
 	agentAutoUpgradeEnabled, err := settingStore.AgentAutoUpgradeEnabled(c.Request().Context())
 	if err != nil {
 		return response{}, err
@@ -479,6 +495,8 @@ func readResponse(c *echo.Context, settingStore *settings.Store, cipher settings
 		HTTPProxy:                 proxy,
 		JobRetention:              retention,
 		AgentAutoUpgradeEnabled:   agentAutoUpgradeEnabled,
+		MetricsEnabled:            metrics.Enabled,
+		MetricsTokenConfigured:    metrics.TokenHash != "",
 		Authentication: authenticationResponse{
 			LocalLoginEnabled: localEnabled,
 			RequireTOTP:       requireTOTP,

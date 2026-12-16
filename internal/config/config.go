@@ -72,7 +72,6 @@ type Config struct {
 	GeoIPDatabasePath              string
 	GeoIPASNDatabasePath           string
 	GeoIPDatabasePollInterval      time.Duration
-	MetricsEnabled                 bool
 	LogpushEnabled                 bool
 	LogpushQueueSize               int
 	LogpushBatchLinger             time.Duration
@@ -207,7 +206,6 @@ func Load() (Config, error) {
 		GeoIPASNDatabasePath:           strings.TrimSpace(envString("GEOIP_ASN_DATABASE_PATH", defaultGeoIPASNPath)),
 		GeoIPDatabasePollInterval:      geoIPPollInterval,
 		SessionCookieSecure:            envBool("SESSION_COOKIE_SECURE", false),
-		MetricsEnabled:                 envBool("METRICS_ENABLED", false),
 		LogpushEnabled:                 envBool("LOGPUSH_ENABLED", true),
 		LogpushQueueSize:               logpushQueueSize,
 		LogpushBatchLinger:             logpushBatchLinger,

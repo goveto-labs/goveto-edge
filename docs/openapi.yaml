@@ -313,6 +313,10 @@ paths:
                                     data:
                                         type: object
                                         properties:
+                                            metrics_enabled:
+                                                type: boolean
+                                            metrics_token_configured:
+                                                type: boolean
                                             agent_auto_upgrade_enabled:
                                                 type: boolean
                                             agent_gateway_public_address:
@@ -353,6 +357,13 @@ paths:
                         schema:
                             type: object
                             properties:
+                                metrics_enabled:
+                                    type: boolean
+                                    description: Enable or disable /metrics without restarting.
+                                metrics_token:
+                                    type: string
+                                    writeOnly: true
+                                    description: Dedicated bearer token. Omit or leave blank to keep the current token.
                                 agent_auto_upgrade_enabled:
                                     type:
                                         - boolean
@@ -380,6 +391,10 @@ paths:
                                     data:
                                         type: object
                                         properties:
+                                            metrics_enabled:
+                                                type: boolean
+                                            metrics_token_configured:
+                                                type: boolean
                                             agent_auto_upgrade_enabled:
                                                 type: boolean
                                             agent_gateway_public_address:
@@ -13055,7 +13070,7 @@ paths:
         get:
             operationId: get_metrics
             summary: Scrape Prometheus metrics
-            description: Requires METRICS_ENABLED and a dedicated METRICS_TOKEN.
+            description: Enable the endpoint and configure its dedicated bearer token in Admin Settings.
             security:
                 - metrics_bearer: []
             tags:
@@ -13076,8 +13091,10 @@ paths:
                                 type: string
                 "401":
                     description: Missing or invalid metrics token
+                "404":
+                    description: Metrics endpoint disabled
                 "503":
-                    description: Metrics token is not configured
+                    description: Metrics settings unavailable
 components:
     schemas:
         IdentityVerification:
