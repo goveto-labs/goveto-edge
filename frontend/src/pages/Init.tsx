@@ -1,5 +1,5 @@
 import { Button, Input, useOverlayState } from '@heroui/react';
-import { Check, Copy, Globe, KeyRound, Loader2 } from 'lucide-react';
+import { Check, Copy, Globe, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

@@ -1,6 +1,8 @@
 # Goveto Edge
 
 [![CI](https://github.com/goveto-labs/goveto-edge/actions/workflows/ci.yml/badge.svg)](https://github.com/goveto-labs/goveto-edge/actions/workflows/ci.yml)
+![golang](https://img.shields.io/badge/Golang-1.27-blue)
+![caddy](https://img.shields.io/badge/Caddy-v2.11.9-green)
 
 Goveto Edge is a self-hosted, open-source CDN control plane. A Go control
 plane with a built-in web console manages sites, certificates, caching, WAF
