@@ -164,24 +164,26 @@ export function UpdateNotifier() {
                 clusterContext='none'
                 icon={<ArrowUpCircle aria-hidden='true' className='h-4 w-4' />}
                 isOpen={dialog.isOpen}
-                size='md'
+                size='lg'
                 subtitle={
                     status?.release_name && status.release_name !== latestVersion
                         ? `${latestVersion} — ${status.release_name}`
-                        : latestVersion || undefined
+                        : latestVersion
+                          ? `Version ${latestVersion} is ready`
+                          : undefined
                 }
-                title='Control-plane update available'
+                title='Update available'
                 onOpenChange={dialog.setOpen}
             >
-                <div className='space-y-4 text-sm'>
+                <div className='space-y-4 p-4 text-sm'>
                     <div className='flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-surface-secondary/40 px-3.5 py-2.5'>
                         <div className='flex flex-wrap items-center gap-2'>
-                            <Chip size='sm' variant='secondary'>
+                            <Chip className='px-2' size='sm' variant='secondary'>
                                 Current: {status?.current_version || 'unknown'}
                             </Chip>
                             {latestVersion && (
-                                <Chip color='warning' size='sm' variant='soft'>
-                                    Latest: {latestVersion}
+                                <Chip className='px-2' color='warning' size='sm' variant='soft'>
+                                    New: {latestVersion}
                                 </Chip>
                             )}
                         </div>
@@ -205,31 +207,21 @@ export function UpdateNotifier() {
                     )}
 
                     <p className='text-muted'>
-                        Pull the new container image from GitHub Container Registry and recreate{' '}
-                        <code className='rounded bg-surface-secondary px-1 py-0.5 font-mono text-xs text-foreground'>
-                            control-api
-                        </code>{' '}
-                        to complete the upgrade.
+                        Pull the updated image and restart your container to complete the upgrade.
                     </p>
 
-                    <CopyCommandBlock
-                        command={composeCommand}
-                        label='Docker Compose (pull & restart)'
-                    />
+                    <CopyCommandBlock command={composeCommand} label='Docker Compose' />
 
                     <p className='text-xs text-muted'>
-                        If your <code className='font-mono'>.env</code> pins{' '}
+                        If your <code className='font-mono'>.env</code> file pins{' '}
                         <code className='font-mono'>GOVETO_IMAGE_TAG</code>, update it to{' '}
                         <code className='font-mono text-foreground'>
                             {latestVersion || 'latest'}
                         </code>{' '}
-                        before running <code className='font-mono'>docker compose up -d</code>.
+                        so future restarts stay on this version.
                     </p>
 
-                    <CopyCommandBlock
-                        command={dockerPullCommand}
-                        label='Standalone container image'
-                    />
+                    <CopyCommandBlock command={dockerPullCommand} label='Docker CLI' />
                 </div>
 
                 <DialogFooter>

@@ -93,7 +93,7 @@ describe('UpdateNotifier', () => {
         });
         await user.click(trigger);
 
-        expect(await screen.findByText('Control-plane update available')).toBeTruthy();
+        expect(await screen.findByText('Update available')).toBeTruthy();
         expect(
             screen.getByText(
                 'GOVETO_IMAGE_TAG=v0.2.0 docker compose pull control-api && GOVETO_IMAGE_TAG=v0.2.0 docker compose up -d control-api'
