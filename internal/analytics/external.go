@@ -19,13 +19,16 @@ import (
 	"goveto-edge/internal/storage"
 )
 
+const defaultRawRetentionDays = 7
 const logServerKey = "analytics.external_log_server"
 const logServerScope = "settings:analytics.external_log_server"
 
 type LogServerStatus struct {
-	Host       string `json:"host"`
-	Configured bool   `json:"configured"`
-	Active     bool   `json:"active"`
+	DefaultRetentionDays  int    `json:"default_retention_days"`
+	ExternalRetentionDays int    `json:"external_retention_days"`
+	Host                  string `json:"host"`
+	Configured            bool   `json:"configured"`
+	Active                bool   `json:"active"`
 }
 
 type LogServerTestResult struct {
@@ -36,7 +39,9 @@ type LogServerTestResult struct {
 }
 
 type logServerSetting struct {
-	Secret string `json:"secret"`
+	DefaultDays  int    `json:"default_retention_days,omitempty"`
+	ExternalDays int    `json:"external_retention_days,omitempty"`
+	Secret       string `json:"secret"`
 }
 
 type logServer struct {
@@ -44,7 +49,8 @@ type logServer struct {
 	active       atomic.Pointer[pgxpool.Pool]
 	secret, host string
 	maxConns     int32
-	retention    int
+	defaultDays  int
+	externalDays int
 	cancel       context.CancelFunc
 	done         chan struct{}
 }
@@ -60,7 +66,7 @@ func (s *Store) LogServerStatus() LogServerStatus {
 	l := &s.external
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return LogServerStatus{Host: l.host, Configured: l.secret != "", Active: l.active.Load() != nil}
+	return LogServerStatus{DefaultRetentionDays: l.defaultDays, ExternalRetentionDays: l.externalDays, Host: l.host, Configured: l.secret != "", Active: l.active.Load() != nil}
 }
 
 // Accept only a single TCP destination. In particular, never pass arbitrary
@@ -91,7 +97,7 @@ func logServerURL(raw string) (*url.URL, error) {
 	return u, nil
 }
 
-func (l *logServer) open(ctx context.Context, u *url.URL) (*pgxpool.Pool, error) {
+func (l *logServer) open(ctx context.Context, u *url.URL, days int) (*pgxpool.Pool, error) {
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	connect, stop := context.WithTimeout(ctx, 5*time.Second)
@@ -101,7 +107,7 @@ func (l *logServer) open(ctx context.Context, u *url.URL) (*pgxpool.Pool, error)
 		return nil, errors.New("cannot connect to external log server, check network, credentials and TLS")
 	}
 	if _, err = storage.InitAnalyticsSchema(ctx, pool, schema.FS); err == nil {
-		err = NewStore(pool, 0).ConfigureRawRetention(ctx, l.retention)
+		err = configureRawRetention(ctx, pool, days)
 	}
 	if err != nil {
 		pool.Close()
@@ -194,11 +200,39 @@ func (s *Store) TestLogServer(ctx context.Context, cipher settings.SecretCipher,
 	}, nil
 }
 
-func (s *Store) UpdateLogServer(ctx context.Context, store *settings.Store, cipher settings.SecretCipher, raw string) error {
+func readLogServerSettings(ctx context.Context, store *settings.Store) (logServerSetting, error) {
+	saved := logServerSetting{DefaultDays: defaultRawRetentionDays, ExternalDays: defaultRawRetentionDays}
+	if _, err := store.Get(ctx, logServerKey, &saved); err != nil {
+		return saved, errors.New("cannot read log storage settings")
+	}
+	if err := validateRawRetention(saved.DefaultDays); err != nil {
+		return saved, err
+	}
+	return saved, validateRawRetention(saved.ExternalDays)
+}
+
+func (saved logServerSetting) save(ctx context.Context, store *settings.Store) error {
+	if err := store.Set(ctx, logServerKey, saved, "Access log databases and raw log retention"); err != nil {
+		return errors.New("cannot save log storage settings")
+	}
+	return nil
+}
+
+func (s *Store) UpdateLogServer(ctx context.Context, store *settings.Store, cipher settings.SecretCipher, raw string, days *int) error {
 	l := &s.external
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	var saved logServerSetting
+	saved, err := readLogServerSettings(ctx, store)
+	if err != nil {
+		return err
+	}
+	saved.Secret = ""
+	if days != nil {
+		if err := validateRawRetention(*days); err != nil {
+			return err
+		}
+		saved.ExternalDays = *days
+	}
 	var pool *pgxpool.Pool
 	var host string
 	if raw != "" {
@@ -211,24 +245,81 @@ func (s *Store) UpdateLogServer(ctx context.Context, store *settings.Store, ciph
 		if err != nil {
 			return errors.New("cannot encrypt log server credentials")
 		}
-		pool, err = l.open(ctx, u)
+		pool, err = l.open(ctx, u, saved.ExternalDays)
 		if err != nil {
 			return err
 		}
+	} else {
+		saved.ExternalDays = defaultRawRetentionDays
 	}
-	if err := store.Set(ctx, logServerKey, saved, "External TimescaleDB for access logs"); err != nil {
+	if err := saved.save(ctx, store); err != nil {
 		if pool != nil {
 			pool.Close()
 		}
-		return errors.New("cannot save log server settings")
+		return err
 	}
+	l.externalDays = saved.ExternalDays
 	l.replace(saved.Secret, host, pool)
 	return nil
 }
 
-func (s *Store) StartLogServer(ctx context.Context, store *settings.Store, cipher settings.SecretCipher, maxConns int32, retention int) {
+// UpdateRawRetention changes one database without replacing its connection.
+// Offline external servers receive their saved policy on reconnect.
+func (s *Store) UpdateRawRetention(ctx context.Context, store *settings.Store, external bool, days int) error {
+	if err := validateRawRetention(days); err != nil {
+		return err
+	}
 	l := &s.external
-	l.maxConns, l.retention = maxConns, retention
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	saved, err := readLogServerSettings(ctx, store)
+	if err != nil {
+		return err
+	}
+	pool, previous := s.db, saved.DefaultDays
+	if external {
+		if saved.Secret == "" || saved.Secret != l.secret {
+			return errors.New("external log server changed or missing, refresh and retry")
+		}
+		pool, previous = l.active.Load(), saved.ExternalDays
+		saved.ExternalDays = days
+	} else {
+		saved.DefaultDays = days
+	}
+	if pool != nil && days != previous {
+		if err := configureRawRetention(ctx, pool, days); err != nil {
+			return errors.New("cannot update TimescaleDB retention policy")
+		}
+	}
+	if err := saved.save(ctx, store); err != nil {
+		if pool != nil && days != previous {
+			rollback, cancel := context.WithTimeout(context.WithoutCancel(ctx), 15*time.Second)
+			defer cancel()
+			if configureRawRetention(rollback, pool, previous) != nil {
+				return errors.New("settings save failed and the previous retention policy could not be restored")
+			}
+		}
+		return err
+	}
+	if external {
+		l.externalDays = days
+	} else {
+		l.defaultDays = days
+	}
+	return nil
+}
+
+func (s *Store) StartLogServer(ctx context.Context, store *settings.Store, cipher settings.SecretCipher, maxConns int32) error {
+	l := &s.external
+	l.maxConns = maxConns
+	saved, err := readLogServerSettings(ctx, store)
+	if err != nil {
+		return err
+	}
+	if err = s.ConfigureRawRetention(ctx, saved.DefaultDays); err != nil {
+		return err
+	}
+	l.defaultDays = saved.DefaultDays
 	ctx, l.cancel = context.WithCancel(ctx)
 	l.done = make(chan struct{})
 	l.refresh(ctx, store, cipher)
@@ -245,16 +336,22 @@ func (s *Store) StartLogServer(ctx context.Context, store *settings.Store, ciphe
 			}
 		}
 	}()
+	return nil
 }
 
 func (l *logServer) refresh(ctx context.Context, store *settings.Store, cipher settings.SecretCipher) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	var saved logServerSetting
-	if _, err := store.Get(ctx, logServerKey, &saved); err != nil {
+	saved, err := readLogServerSettings(ctx, store)
+	if err != nil {
 		slog.Warn("cannot read external log server settings")
 		return
 	}
+	// A peer applies the policy before publishing a change. The default
+	// database is shared, so polling only needs to update the displayed value.
+	l.defaultDays = saved.DefaultDays
+	previousDays := l.externalDays
+	l.externalDays = saved.ExternalDays
 	if saved.Secret == "" {
 		l.replace("", "", nil)
 		return
@@ -263,6 +360,13 @@ func (l *logServer) refresh(ctx context.Context, store *settings.Store, cipher s
 		probe, cancel := context.WithTimeout(ctx, 3*time.Second)
 		defer cancel()
 		if pool.Ping(probe) == nil {
+			// The replica accepting a change may have been offline from this database.
+			if previousDays != saved.ExternalDays {
+				if err := configureRawRetention(ctx, pool, saved.ExternalDays); err != nil {
+					l.externalDays = previousDays
+					slog.Warn("cannot apply external log retention, will retry")
+				}
+			}
 			return
 		}
 		slog.Warn("external log server unavailable, switching to default analytics database")
@@ -281,7 +385,7 @@ func (l *logServer) refresh(ctx context.Context, store *settings.Store, cipher s
 		slog.Warn("invalid external log server settings")
 		return
 	}
-	pool, err := l.open(ctx, u)
+	pool, err := l.open(ctx, u, saved.ExternalDays)
 	if err != nil {
 		slog.Warn("using default analytics database", "reason", err)
 	}
@@ -308,5 +412,6 @@ func RewrapLogServer(ctx context.Context, store *settings.Store, cipher settings
 	if err != nil || !changed {
 		return err
 	}
-	return store.Set(ctx, logServerKey, logServerSetting{Secret: secret}, "External TimescaleDB for access logs")
+	saved.Secret = secret
+	return saved.save(ctx, store)
 }

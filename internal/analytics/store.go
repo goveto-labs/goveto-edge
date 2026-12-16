@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -154,11 +155,22 @@ var continuousAggregateRefreshPolicies = []continuousAggregateRefreshPolicy{
 	{view: "analytics.node_traffic_metrics_minute", endOffset: "1 minute", scheduleInterval: "1 minute"},
 }
 
-func (s *Store) ConfigureRawRetention(ctx context.Context, days int) error {
+func validateRawRetention(days int) error {
 	if days < 1 || days > 3650 {
 		return fmt.Errorf("raw analytics retention days must be between 1 and 3650")
 	}
-	tx, err := s.db.Begin(ctx)
+	return nil
+}
+
+func (s *Store) ConfigureRawRetention(ctx context.Context, days int) error {
+	return configureRawRetention(ctx, s.db, days)
+}
+
+func configureRawRetention(ctx context.Context, pool *pgxpool.Pool, days int) error {
+	if err := validateRawRetention(days); err != nil {
+		return err
+	}
+	tx, err := pool.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("begin analytics retention configuration: %w", err)
 	}
@@ -175,16 +187,22 @@ func (s *Store) ConfigureRawRetention(ctx context.Context, days int) error {
 		return fmt.Errorf("configure analytics retention policy: %w", err)
 	}
 	for _, policy := range continuousAggregateRefreshPolicies {
+		// TimescaleDB requires at least two full buckets between offsets.
+		// Daily views end one hour ago, even with only 1-2 days of raw data.
+		hours := days * 24
+		if strings.HasSuffix(policy.view, "_daily") {
+			hours = max(hours, 49)
+		}
 		if _, err = tx.Exec(ctx, `SELECT remove_continuous_aggregate_policy(
 			$1::regclass, if_exists => TRUE)`, policy.view); err != nil {
 			return fmt.Errorf("remove refresh policy for %s: %w", policy.view, err)
 		}
 		if _, err = tx.Exec(ctx, `SELECT add_continuous_aggregate_policy(
 			$1::regclass,
-			start_offset => make_interval(days => $2),
+			start_offset => make_interval(hours => $2),
 			end_offset => $3::interval,
 			schedule_interval => $4::interval,
-			if_not_exists => TRUE)`, policy.view, days, policy.endOffset, policy.scheduleInterval); err != nil {
+			if_not_exists => TRUE)`, policy.view, hours, policy.endOffset, policy.scheduleInterval); err != nil {
 			return fmt.Errorf("configure refresh policy for %s: %w", policy.view, err)
 		}
 	}

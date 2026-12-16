@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	schema "goveto-edge/configs/analytics"
 	"goveto-edge/internal/node"
@@ -64,9 +65,33 @@ func TestExternalLogServerIntegration(t *testing.T) {
 	cipher, err := node.NewCredentialCipher(oldKey)
 	check(err)
 	s := NewStore(pool, 5*time.Second)
-	s.StartLogServer(ctx, cfg, cipher, 4, 7)
+	check(s.StartLogServer(ctx, cfg, cipher, 4))
 	defer s.Close()
-	check(s.UpdateLogServer(ctx, cfg, cipher, remote))
+	verifyDays := func(db *pgxpool.Pool, want int) {
+		t.Helper()
+		var ok bool
+		check(db.QueryRow(ctx, `SELECT (config->>'drop_after')::interval = make_interval(days => $1)
+ FROM timescaledb_information.jobs WHERE proc_name='policy_retention'
+ AND hypertable_schema='analytics' AND hypertable_name='web_request_logs'`, want).Scan(&ok))
+		if !ok {
+			t.Fatalf("raw log retention differs from %d days", want)
+		}
+	}
+	verifyDays(pool, 7)
+	if status := s.LogServerStatus(); status.DefaultRetentionDays != 7 || status.ExternalRetentionDays != 7 {
+		t.Fatalf("unexpected initial retention: %+v", status)
+	}
+	check(s.UpdateRawRetention(ctx, cfg, false, 1))
+	verifyDays(pool, 1)
+	days := 30
+	check(s.UpdateLogServer(ctx, cfg, cipher, remote, &days))
+	verifyDays(s.logDB(), 30)
+	check(s.UpdateRawRetention(ctx, cfg, true, 14))
+	verifyDays(s.logDB(), 14)
+	verifyDays(pool, 1)
+	check(s.UpdateRawRetention(ctx, cfg, false, 2))
+	verifyDays(pool, 2)
+	verifyDays(s.logDB(), 14)
 	if !s.LogServerStatus().Active {
 		t.Fatal("external inactive")
 	}
@@ -76,14 +101,14 @@ func TestExternalLogServerIntegration(t *testing.T) {
 	if saved.Secret == "" || strings.Contains(saved.Secret, remote) {
 		t.Fatal("expected encrypted setting")
 	}
-	if err = s.UpdateLogServer(ctx, cfg, cipher, "invalid"); err == nil || !s.LogServerStatus().Active {
+	if err = s.UpdateLogServer(ctx, cfg, cipher, "invalid", nil); err == nil || !s.LogServerStatus().Active {
 		t.Fatal("invalid replacement changed active server")
 	}
 	unreachable, err := url.Parse(remote)
 	check(err)
 	unreachable.Host = "127.0.0.1:1"
 	unreachable.User = url.UserPassword("test", "password-marker")
-	if err = s.UpdateLogServer(ctx, cfg, cipher, unreachable.String()); err == nil || strings.Contains(err.Error(), "password-marker") || !s.LogServerStatus().Active {
+	if err = s.UpdateLogServer(ctx, cfg, cipher, unreachable.String(), nil); err == nil || strings.Contains(err.Error(), "password-marker") || !s.LogServerStatus().Active {
 		t.Fatal("failed connection exposed credentials or disabled working server")
 	}
 	event := WebRequestLog{
@@ -111,13 +136,21 @@ func TestExternalLogServerIntegration(t *testing.T) {
 	write(1)
 	verify(s, 1)
 	verify(original, 0)
+	peer := NewStore(pool, 0)
+	check(peer.StartLogServer(ctx, cfg, cipher, 4))
+	defer peer.Close()
 	s.logDB().Close()
 	write(2)
 	verify(original, 1)
 	if s.LogServerStatus().Active {
 		t.Fatal("failed to fall back")
 	}
+	check(s.UpdateRawRetention(ctx, cfg, true, 21))
+	verifyDays(peer.logDB(), 14)
+	peer.external.refresh(ctx, cfg, cipher)
+	verifyDays(peer.logDB(), 21)
 	s.external.refresh(ctx, cfg, cipher)
+	verifyDays(s.logDB(), 21)
 	write(3)
 	verify(s, 2)
 	newKey := base64.StdEncoding.EncodeToString([]byte(strings.Repeat("a", 32)))
@@ -127,14 +160,20 @@ func TestExternalLogServerIntegration(t *testing.T) {
 	current, err := node.NewCredentialCipher(newKey)
 	check(err)
 	replica := NewStore(pool, 0)
-	replica.StartLogServer(ctx, cfg, current, 4, 7)
+	check(replica.StartLogServer(ctx, cfg, current, 4))
 	defer replica.Close()
 	verify(replica, 2)
-	check(s.UpdateLogServer(ctx, cfg, cipher, ""))
+	verifyDays(pool, 2)
+	verifyDays(replica.logDB(), 21)
+	if status := replica.LogServerStatus(); status.DefaultRetentionDays != 2 || status.ExternalRetentionDays != 21 {
+		t.Fatalf("bad retention after rotation: %+v", status)
+	}
+	check(s.UpdateLogServer(ctx, cfg, cipher, "", nil))
 	replica.external.refresh(ctx, cfg, current)
 	if replica.LogServerStatus().Configured {
 		t.Fatal("replica did not switch back")
 	}
+	verifyDays(pool, 2)
 	write(4)
 	verify(original, 2)
 	if s.LogServerStatus().Configured {
@@ -157,5 +196,13 @@ func TestTestLogServerValidation(t *testing.T) {
 	}
 	if _, err := store.TestLogServer(context.Background(), cipher, "postgres://invalid"); err == nil {
 		t.Fatal("expected invalid URL error")
+	}
+}
+
+func TestRawRetentionBounds(t *testing.T) {
+	for _, days := range []int{-1, 0, 1, 3650, 3651} {
+		if (validateRawRetention(days) == nil) != (days >= 1 && days <= 3650) {
+			t.Errorf("incorrect validation for %d", days)
+		}
 	}
 }

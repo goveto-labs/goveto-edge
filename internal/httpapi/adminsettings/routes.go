@@ -501,11 +501,27 @@ func updateLogServer(store *settings.Store, cipher settings.SecretCipher, logs *
 		var input struct {
 			DatabaseSecret string `json:"database_secret"`
 			Remove         bool   `json:"remove"`
+			DefaultDays    *int   `json:"default_retention_days"`
+			ExternalDays   *int   `json:"external_retention_days"`
 		}
-		if err := c.Bind(&input); err != nil || input.Remove != (input.DatabaseSecret == "") {
-			return echo.NewHTTPError(http.StatusBadRequest, "provide a database URL or explicitly remove the server")
+		if err := c.Bind(&input); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "invalid log storage settings")
 		}
-		if err := logs.UpdateLogServer(c.Request().Context(), store, cipher, input.DatabaseSecret); err != nil {
+		ctx := c.Request().Context()
+		var err error
+		switch {
+		case input.Remove && input.DatabaseSecret == "" && input.DefaultDays == nil && input.ExternalDays == nil:
+			err = logs.UpdateLogServer(ctx, store, cipher, "", nil)
+		case !input.Remove && input.DatabaseSecret != "" && input.DefaultDays == nil:
+			err = logs.UpdateLogServer(ctx, store, cipher, input.DatabaseSecret, input.ExternalDays)
+		case !input.Remove && input.DatabaseSecret == "" && input.DefaultDays != nil && input.ExternalDays == nil:
+			err = logs.UpdateRawRetention(ctx, store, false, *input.DefaultDays)
+		case !input.Remove && input.DatabaseSecret == "" && input.DefaultDays == nil && input.ExternalDays != nil:
+			err = logs.UpdateRawRetention(ctx, store, true, *input.ExternalDays)
+		default:
+			return echo.NewHTTPError(http.StatusBadRequest, "update one database at a time")
+		}
+		if err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 		}
 		return types.JSON(c, http.StatusOK, logs.LogServerStatus())

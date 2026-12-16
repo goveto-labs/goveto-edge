@@ -100,4 +100,30 @@ describe('AdminLogServer', () => {
         });
         expect(await screen.findByText('Connection verified')).toBeTruthy();
     });
+
+    test('saves each retention period independently without resending credentials', async () => {
+        const status = {
+            configured: true,
+            active: true,
+            host: 'tsdb.internal:5432',
+            default_retention_days: 7,
+            external_retention_days: 30,
+        };
+        apiMocks.logServer.mockResolvedValue(status);
+        apiMocks.updateLogServer.mockImplementation(async (input) => Object.assign(status, input));
+        const user = userEvent.setup();
+        render(<AdminLogServer />);
+        const local = await screen.findByDisplayValue('7');
+        const external = screen.getByDisplayValue('30');
+        await user.clear(external);
+        await user.type(external, '90');
+        await user.clear(local);
+        await user.type(local, '3');
+        await user.click(screen.getByRole('button', { name: 'Save built-in retention' }));
+        await screen.findByText('Built-in retention saved.');
+        expect(apiMocks.updateLogServer).toHaveBeenCalledWith({ default_retention_days: 3 });
+        await user.click(screen.getByRole('button', { name: 'Save external retention' }));
+        await screen.findByText('External storage settings saved.');
+        expect(apiMocks.updateLogServer).toHaveBeenLastCalledWith({ external_retention_days: 90 });
+    });
 });

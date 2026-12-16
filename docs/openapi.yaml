@@ -142,8 +142,8 @@ paths:
     /api/v1/admin/settings/log-server:
         get:
             operationId: getLogServer
-            summary: Get external log server
-            description: Return the destination host and status without credentials.
+            summary: Get log storage settings
+            description: Return raw access log retention for both databases and external server status without credentials.
             tags:
                 - admin-settings
             security:
@@ -174,10 +174,12 @@ paths:
                                             host: {type: string}
                                             configured: {type: boolean}
                                             active: {type: boolean}
+                                            default_retention_days: {type: integer, minimum: 1, maximum: 3650}
+                                            external_retention_days: {type: integer, minimum: 1, maximum: 3650}
         put:
             operationId: putLogServer
-            summary: Update external log server
-            description: Initialize a dedicated TimescaleDB database or remove the override.
+            summary: Update log storage settings
+            description: Change retention for one database, connect an external TimescaleDB database with optional retention, or disconnect it. Offline external servers apply saved retention on reconnect.
             tags:
                 - admin-settings
             security:
@@ -201,10 +203,22 @@ paths:
                             type: object
                             oneOf:
                                 - required: [database_secret]
+                                  additionalProperties: false
+                                  properties:
+                                      database_secret: {type: string, format: password, writeOnly: true, minLength: 1}
+                                      external_retention_days: {type: integer, minimum: 1, maximum: 3650}
                                 - required: [remove]
-                            properties:
-                                database_secret: {type: string, format: password, writeOnly: true, minLength: 1}
-                                remove: {type: boolean, enum: [true]}
+                                  additionalProperties: false
+                                  properties:
+                                      remove: {type: boolean, enum: [true]}
+                                - required: [default_retention_days]
+                                  additionalProperties: false
+                                  properties:
+                                      default_retention_days: {type: integer, minimum: 1, maximum: 3650}
+                                - required: [external_retention_days]
+                                  additionalProperties: false
+                                  properties:
+                                      external_retention_days: {type: integer, minimum: 1, maximum: 3650}
             responses:
                 "200":
                     description: Log server status on this replica
@@ -220,6 +234,8 @@ paths:
                                             host: {type: string}
                                             configured: {type: boolean}
                                             active: {type: boolean}
+                                            default_retention_days: {type: integer, minimum: 1, maximum: 3650}
+                                            external_retention_days: {type: integer, minimum: 1, maximum: 3650}
     /api/v1/admin/settings/log-server/test:
         post:
             operationId: testLogServer

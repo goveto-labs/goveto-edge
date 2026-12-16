@@ -47,7 +47,6 @@ type Config struct {
 	AnalyticsDBMaxConns            int
 	AnalyticsQueryTimeout          time.Duration
 	AnalyticsIngestConcurrency     int
-	AnalyticsRawRetentionDays      int
 	AnalyticsArchiveDir            string
 	AnalyticsArchiveS3Endpoint     string
 	AnalyticsArchiveS3Bucket       string
@@ -146,10 +145,6 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	analyticsRawRetentionDays, err := envInt("ANALYTICS_RAW_RETENTION_DAYS", 7)
-	if err != nil {
-		return Config{}, err
-	}
 	analyticsDBMaxConns, err := envInt("ANALYTICS_DB_MAX_CONNS", 16)
 	if err != nil {
 		return Config{}, err
@@ -204,7 +199,6 @@ func Load() (Config, error) {
 		AnalyticsDBMaxConns:            analyticsDBMaxConns,
 		AnalyticsQueryTimeout:          analyticsQueryTimeout,
 		AnalyticsIngestConcurrency:     analyticsIngestConcurrency,
-		AnalyticsRawRetentionDays:      analyticsRawRetentionDays,
 		AnalyticsArchiveDir:            strings.TrimSpace(os.Getenv("ANALYTICS_ARCHIVE_DIR")),
 		AnalyticsArchiveS3Endpoint:     strings.TrimSpace(os.Getenv("ANALYTICS_ARCHIVE_S3_ENDPOINT")),
 		AnalyticsArchiveS3Bucket:       strings.TrimSpace(os.Getenv("ANALYTICS_ARCHIVE_S3_BUCKET")),
@@ -267,9 +261,6 @@ func Load() (Config, error) {
 	}
 	if cfg.AnalyticsIngestConcurrency < 1 || cfg.AnalyticsIngestConcurrency > 64 {
 		return Config{}, errors.New("ANALYTICS_INGEST_CONCURRENCY must be between 1 and 64")
-	}
-	if cfg.AnalyticsRawRetentionDays < 1 || cfg.AnalyticsRawRetentionDays > 3650 {
-		return Config{}, errors.New("ANALYTICS_RAW_RETENTION_DAYS must be between 1 and 3650")
 	}
 	if cfg.AnalyticsDBMaxConns < 1 || cfg.AnalyticsDBMaxConns > 1024 {
 		return Config{}, errors.New("ANALYTICS_DB_MAX_CONNS must be between 1 and 1024")

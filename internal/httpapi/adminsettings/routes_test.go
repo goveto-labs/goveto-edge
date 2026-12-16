@@ -2,6 +2,7 @@ package adminsettings
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"goveto-edge/internal/analytics"
+	"goveto-edge/internal/node"
 	"goveto-edge/internal/releasecheck"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage/gen/client"
@@ -239,5 +241,31 @@ func TestTestLogServerEndpointValidation(t *testing.T) {
 	e.ServeHTTP(recBad, reqBad)
 	if recBad.Code != http.StatusBadRequest || strings.Contains(recBad.Body.String(), "hidden") {
 		t.Fatalf("expected sanitized 400 error, got %d (%s)", recBad.Code, recBad.Body.String())
+	}
+}
+
+func TestLogRetentionRejectsInvalidUpdates(t *testing.T) {
+	cipher, err := node.NewCredentialCipher(base64.StdEncoding.EncodeToString(make([]byte, 32)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := echo.New()
+	e.PUT("/", updateLogServer(nil, cipher, analytics.NewStore(nil, 0)))
+	for _, body := range []string{
+		`{}`,
+		`{"default_retention_days":0}`,
+		`{"external_retention_days":3651}`,
+		`{"default_retention_days":2.5}`,
+		`{"remove":true,"external_retention_days":30}`,
+		`{"default_retention_days":7,"external_retention_days":30}`,
+		`{"database_secret":"invalid","default_retention_days":7}`,
+	} {
+		req := httptest.NewRequest(http.MethodPut, "/", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, req)
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("%s returned %d, want 400", body, rec.Code)
+		}
 	}
 }

@@ -221,11 +221,10 @@ func main() {
 	slog.Info("analytics schema is up to date", "migrations_applied", migrationCount)
 	analyticsStore := analytics.NewStore(analyticsPool, cfg.AnalyticsQueryTimeout, redisClient)
 	defer analyticsStore.Close()
-	if err = analyticsStore.ConfigureRawRetention(ctx, cfg.AnalyticsRawRetentionDays); err != nil {
+	if err = analyticsStore.StartLogServer(ctx, settingStore, credentialCipher, int32(cfg.AnalyticsDBMaxConns)); err != nil {
 		slog.Error("configure analytics retention", "error", err)
 		os.Exit(1)
 	}
-	analyticsStore.StartLogServer(ctx, settingStore, credentialCipher, int32(cfg.AnalyticsDBMaxConns), cfg.AnalyticsRawRetentionDays)
 	analyticsIngest := analytics.NewIngestWithConcurrency(orm, analyticsStore, cfg.AnalyticsIngestConcurrency)
 	analyticsIngest.ConfigureGeoIP(cfg.GeoIPDatabasePath, cfg.GeoIPASNDatabasePath)
 	if cfg.AnalyticsArchiveS3Endpoint != "" {

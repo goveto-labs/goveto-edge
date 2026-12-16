@@ -9,11 +9,22 @@ import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { FormError, FormField } from '@/components/FormField.tsx';
 
+function validDays(value: string) {
+    const days = Number(value);
+    return Number.isInteger(days) && days >= 1 && days <= 3650;
+}
+
 export function AdminLogServer() {
     const [status, setStatus] = useState<LogServerStatus | null>(null);
     const [secret, setSecret] = useState('');
     const [error, setError] = useState('');
-    const [saving, setSaving] = useState(false);
+    const [saving, setSaving] = useState<'default' | 'external' | 'remove' | null>(null);
+    const [defaultDraft, setDefaultDraft] = useState<string | null>(null);
+    const [externalDraft, setExternalDraft] = useState<string | null>(null);
+    const [notice, setNotice] = useState('');
+    const defaultDays = defaultDraft ?? String(status?.default_retention_days ?? '');
+    const externalDays = externalDraft ?? String(status?.external_retention_days ?? '');
+    const busy = saving !== null;
     const [testing, setTesting] = useState(false);
     const [testResult, setTestResult] = useState<LogServerTestResult | null>(null);
     const [removing, setRemoving] = useState(false);
@@ -43,6 +54,7 @@ export function AdminLogServer() {
 
     async function testConnection() {
         setTesting(true);
+        setNotice('');
         setError('');
         setTestResult(null);
         try {
@@ -58,26 +70,64 @@ export function AdminLogServer() {
         }
     }
 
-    async function save(remove: boolean) {
-        setSaving(true);
+    async function save(target: 'default' | 'external' | 'remove') {
+        setSaving(target);
         setError('');
+        setNotice('');
         setTestResult(null);
         try {
             const next = await adminSettingsApi.updateLogServer(
-                remove ? { remove: true } : { database_secret: secret.trim() }
+                target === 'remove'
+                    ? { remove: true }
+                    : target === 'default'
+                      ? { default_retention_days: Number(defaultDays) }
+                      : secret.trim()
+                        ? {
+                              database_secret: secret.trim(),
+                              external_retention_days: Number(externalDays),
+                          }
+                        : { external_retention_days: Number(externalDays) }
             );
             setStatus(next);
-            setSecret('');
-            setRemoving(false);
+            if (target === 'default') {
+                setDefaultDraft(null);
+                setNotice('Built-in retention saved.');
+            } else {
+                setSecret('');
+                setExternalDraft(null);
+                setRemoving(false);
+                if (target === 'external') {
+                    setNotice(
+                        next.active
+                            ? 'External storage settings saved.'
+                            : 'Retention saved. It will apply when the external server reconnects.'
+                    );
+                }
+            }
         } catch (err) {
             setError(
                 err instanceof ApiError ? err.message : 'Failed to update log storage settings.'
             );
         } finally {
-            setSaving(false);
+            setSaving(null);
         }
     }
 
+    const canSaveExternal = Boolean(
+        status &&
+            !busy &&
+            !testing &&
+            validDays(externalDays) &&
+            (secret.trim() ||
+                (status.configured && Number(externalDays) !== status.external_retention_days))
+    );
+    const canSaveDefault = Boolean(
+        status &&
+            !busy &&
+            !testing &&
+            validDays(defaultDays) &&
+            Number(defaultDays) !== status.default_retention_days
+    );
     const canTest = Boolean(status && !saving && !testing && (secret.trim() || status.configured));
 
     return (
@@ -141,11 +191,58 @@ export function AdminLogServer() {
                     stored in the active database.
                 </p>
 
+                <div className='space-y-3 border-t border-border/70 pt-4'>
+                    <h3 className='font-medium'>Raw access log retention</h3>
+                    <p className='text-xs leading-5 text-muted'>
+                        Choose 1–3650 days per database. TimescaleDB removes expired chunks on a
+                        schedule. Shortening retention can permanently delete older logs. With fewer
+                        than 3 days, daily reports may be incomplete. Archive files are managed
+                        separately.
+                    </p>
+                    <form
+                        className='flex flex-wrap items-end gap-3'
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            if (canSaveDefault) void save('default');
+                        }}
+                    >
+                        <FormField label='Built-in database (days)' htmlFor='default-log-days'>
+                            <Input
+                                type='number'
+                                id='default-log-days'
+                                min={1}
+                                max={3650}
+                                step={1}
+                                required
+                                variant='secondary'
+                                disabled={!status || busy || testing}
+                                value={defaultDays}
+                                onChange={(event) => {
+                                    setDefaultDraft(event.target.value);
+                                    setNotice('');
+                                }}
+                            />
+                        </FormField>
+                        <Button type='submit' variant='secondary' isDisabled={!canSaveDefault}>
+                            {saving === 'default' ? 'Saving…' : 'Save built-in retention'}
+                        </Button>
+                    </form>
+                    <p className='text-xs text-muted'>
+                        Also applies to logs written here during external server outages.
+                    </p>
+                </div>
+                {notice && (
+                    <p role='status' className='text-sm text-success'>
+                        {notice}
+                    </p>
+                )}
+                {error && !removing && <FormError message={error} />}
+
                 <form
-                    className='space-y-4'
+                    className='space-y-4 border-t border-border/70 pt-4'
                     onSubmit={(event) => {
                         event.preventDefault();
-                        if (secret.trim() && !saving && !testing) void save(false);
+                        if (canSaveExternal) void save('external');
                     }}
                 >
                     <FormField
@@ -160,7 +257,7 @@ export function AdminLogServer() {
                         <Input
                             autoComplete='new-password'
                             className='w-full'
-                            disabled={saving || testing}
+                            disabled={busy || testing}
                             id='log-server-url'
                             placeholder={
                                 status?.configured
@@ -172,8 +269,32 @@ export function AdminLogServer() {
                             variant='secondary'
                             onChange={(event) => {
                                 setSecret(event.target.value);
+                                setNotice('');
                                 setError('');
                                 setTestResult(null);
+                            }}
+                        />
+                    </FormField>
+
+                    <FormField
+                        label='External database (days)'
+                        htmlFor='external-log-days'
+                        hint='Change retention without entering the saved URL again. Offline servers apply changes on reconnect.'
+                    >
+                        <Input
+                            type='number'
+                            id='external-log-days'
+                            min={1}
+                            max={3650}
+                            step={1}
+                            required
+                            className='max-w-56'
+                            variant='secondary'
+                            disabled={!status || busy || testing}
+                            value={externalDays}
+                            onChange={(event) => {
+                                setExternalDraft(event.target.value);
+                                setNotice('');
                             }}
                         />
                     </FormField>
@@ -200,8 +321,6 @@ export function AdminLogServer() {
                         </Alert>
                     )}
 
-                    {error && !removing && <FormError message={error} />}
-
                     <div className='flex flex-wrap items-center justify-between gap-2 pt-1'>
                         <div className='flex flex-wrap items-center gap-2'>
                             <Button
@@ -217,21 +336,21 @@ export function AdminLogServer() {
                                 )}
                                 {testing ? 'Testing…' : 'Test connection'}
                             </Button>
-                            <Button
-                                isDisabled={!secret.trim() || saving || testing || !status}
-                                type='submit'
-                                variant='primary'
-                            >
-                                {saving && !removing && (
+                            <Button isDisabled={!canSaveExternal} type='submit' variant='primary'>
+                                {saving === 'external' && (
                                     <Loader2 aria-hidden='true' className='h-4 w-4 animate-spin' />
                                 )}
-                                {saving && !removing ? 'Connecting…' : 'Connect and save'}
+                                {saving === 'external'
+                                    ? 'Saving…'
+                                    : secret.trim() || !status?.configured
+                                      ? 'Connect and save'
+                                      : 'Save external retention'}
                             </Button>
                         </div>
 
                         {status?.configured && (
                             <Button
-                                isDisabled={saving || testing}
+                                isDisabled={busy || testing}
                                 type='button'
                                 variant='ghost'
                                 onPress={() => {
@@ -252,9 +371,9 @@ export function AdminLogServer() {
                 description='This disconnects the external TimescaleDB server for the entire instance. Logs already stored there will remain untouched.'
                 error={error}
                 isOpen={removing}
-                loading={saving}
+                loading={saving === 'remove'}
                 title='Switch to the built-in database?'
-                onConfirm={() => void save(true)}
+                onConfirm={() => void save('remove')}
                 onOpenChange={setRemoving}
             />
         </ContentCard>
