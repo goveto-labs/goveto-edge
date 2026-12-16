@@ -188,14 +188,18 @@ export function DomainAddField({
                             setError('');
                         }}
                     >
-                        <Tabs.List className='w-full'>
-                            <Tabs.Tab className='flex-1' id='single'>
-                                Single domain
-                            </Tabs.Tab>
-                            <Tabs.Tab className='flex-1' id='multiple'>
-                                Multiple domains
-                            </Tabs.Tab>
-                        </Tabs.List>
+                        <Tabs.ListContainer>
+                            <Tabs.List aria-label='Domain input mode' className='w-full'>
+                                <Tabs.Tab className='flex-1' id='single'>
+                                    Single domain
+                                    <Tabs.Indicator />
+                                </Tabs.Tab>
+                                <Tabs.Tab className='flex-1' id='multiple'>
+                                    Multiple domains
+                                    <Tabs.Indicator />
+                                </Tabs.Tab>
+                            </Tabs.List>
+                        </Tabs.ListContainer>
 
                         <Tabs.Panel className='pt-2' id='single'>
                             <FormField

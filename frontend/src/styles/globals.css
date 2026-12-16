@@ -145,6 +145,15 @@
     animation: local-loading-progress 1.1s ease-in-out infinite;
 }
 
+/* Dialog tabs already show active selection via Tabs.Indicator; suppress the focus ring/outline inside modals. */
+:is(.modal__dialog, [role="dialog"])
+    .tabs__tab:is(:focus, :focus-visible, [data-focused="true"], [data-focus-visible="true"]) {
+    outline: none;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+}
+
 .waf-rule-list {
     container-type: inline-size;
 }
