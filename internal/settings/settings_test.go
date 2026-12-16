@@ -103,9 +103,23 @@ func TestHTTPProxyConfigNormalizeAndValidate(t *testing.T) {
 	}
 }
 
+func TestHTTPProxyConfigDefaultsToNoTrustedHeaders(t *testing.T) {
+	if len(DefaultClientIPHeaders) != 0 {
+		t.Fatalf("DefaultClientIPHeaders = %#v, want empty", DefaultClientIPHeaders)
+	}
+	config := HTTPProxyConfig{ClientIPHeaders: append([]string(nil), DefaultClientIPHeaders...)}
+	if err := config.NormalizeAndValidate(); err != nil {
+		t.Fatalf("default proxy config rejected: %v", err)
+	}
+	if config.TrustAll || config.ClientIPHeaders == nil || len(config.ClientIPHeaders) != 0 {
+		t.Fatalf("normalized default proxy config = %#v, want TrustAll=false and empty non-nil headers", config)
+	}
+}
+
 func TestHTTPProxyConfigRejectsInvalidValues(t *testing.T) {
 	for _, config := range []HTTPProxyConfig{
-		{ClientIPHeaders: nil},
+		{TrustAll: true, ClientIPHeaders: nil},
+		{TrustAll: true, ClientIPHeaders: []string{}},
 		{ClientIPHeaders: []string{"X-Real-IP: injected"}},
 	} {
 		if err := config.NormalizeAndValidate(); err == nil {

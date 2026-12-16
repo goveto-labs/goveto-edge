@@ -52,7 +52,7 @@ const (
 	captchaSecretScope        = "settings:auth.captcha:secret_key"
 )
 
-var DefaultClientIPHeaders = []string{"X-Forwarded-For", "X-Real-IP", "Forwarded"}
+var DefaultClientIPHeaders = []string{}
 
 type SecretCipher interface {
 	EncryptScoped(scope, value string) (string, error)
@@ -374,7 +374,8 @@ func (s *Store) SetLocalLoginEnabled(ctx context.Context, enabled bool) error {
 }
 
 func (s *Store) HTTPProxy(ctx context.Context) (HTTPProxyConfig, bool, error) {
-	config := HTTPProxyConfig{ClientIPHeaders: append([]string(nil), DefaultClientIPHeaders...)}
+	config := HTTPProxyConfig{ClientIPHeaders: make([]string, 0, len(DefaultClientIPHeaders))}
+	config.ClientIPHeaders = append(config.ClientIPHeaders, DefaultClientIPHeaders...)
 	found, err := s.Get(ctx, HTTPProxyKey, &config)
 	if err != nil {
 		return HTTPProxyConfig{}, false, err
@@ -429,8 +430,8 @@ func (c *HTTPProxyConfig) NormalizeAndValidate() error {
 			headers = append(headers, value)
 		}
 	}
-	if len(headers) == 0 {
-		return errors.New("at least one client IP header is required")
+	if c.TrustAll && len(headers) == 0 {
+		return errors.New("at least one client IP header is required when trusting forwarding headers")
 	}
 	if len(headers) > 16 {
 		return errors.New("HTTP proxy setting contains too many entries")

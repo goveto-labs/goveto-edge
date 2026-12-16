@@ -165,14 +165,18 @@ func TestRateLimiterEnforcesQuota(t *testing.T) {
 }
 
 func TestProxyIPExtractorDisabledIgnoresForwardingHeaders(t *testing.T) {
-	extractor, err := ProxyIPExtractor(settings.HTTPProxyConfig{
-		ClientIPHeaders: []string{"X-Forwarded-For"},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if extractor != nil {
-		t.Fatal("disabled forwarding headers configured an IP extractor")
+	for _, config := range []settings.HTTPProxyConfig{
+		{},
+		{ClientIPHeaders: []string{}},
+		{ClientIPHeaders: []string{"X-Forwarded-For"}},
+	} {
+		extractor, err := ProxyIPExtractor(config)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if extractor != nil {
+			t.Fatalf("disabled forwarding headers (%#v) configured an IP extractor", config)
+		}
 	}
 }
 

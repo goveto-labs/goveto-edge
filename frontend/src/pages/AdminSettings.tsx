@@ -61,6 +61,11 @@ const tabs: Array<{
 
 const headerPresets = [
     {
+        id: 'none',
+        label: 'None (direct connection)',
+        headers: [],
+    },
+    {
         id: 'standard',
         label: 'Standard proxy',
         headers: ['X-Forwarded-For', 'X-Real-Ip', 'Forwarded'],
@@ -260,6 +265,10 @@ export default function AdminSettings() {
     const saveSettings = async (event: React.FormEvent) => {
         event.preventDefault();
         if (!form || !dirty) return;
+        if (form.http_proxy.trust_all && form.http_proxy.client_ip_headers.length === 0) {
+            setError('Add at least one client IP header when trusting forwarding headers.');
+            return;
+        }
         if (!form.authentication.local_login_enabled && enabledProviderCount === 0) {
             setError('Local login or an external provider must remain enabled.');
             return;
@@ -534,6 +543,10 @@ export default function AdminSettings() {
                                                             ...form,
                                                             http_proxy: {
                                                                 ...form.http_proxy,
+                                                                trust_all:
+                                                                    preset.id === 'none'
+                                                                        ? false
+                                                                        : form.http_proxy.trust_all,
                                                                 client_ip_headers: [
                                                                     ...preset.headers,
                                                                 ],

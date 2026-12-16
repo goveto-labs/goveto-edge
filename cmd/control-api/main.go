@@ -134,9 +134,6 @@ func main() {
 		os.Exit(1)
 	}
 	if !proxyConfigured {
-		httpProxyConfig = settings.HTTPProxyConfig{
-			ClientIPHeaders: append([]string(nil), settings.DefaultClientIPHeaders...),
-		}
 		if err = settingStore.SetHTTPProxy(ctx, httpProxyConfig); err != nil {
 			slog.Error("initialize HTTP proxy settings", "error", err)
 			os.Exit(1)
