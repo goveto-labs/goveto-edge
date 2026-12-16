@@ -29,7 +29,10 @@ func logPolicyFromEnv() LogPolicy {
 		"EDGE_AGENT_LOG_REDACT_HEADERS",
 		"authorization,cf-connecting-ip,cookie,forwarded,proxy-authorization,set-cookie,true-client-ip,x-api-key,x-forwarded-for,x-real-ip",
 	)
-	redactedHeaders := map[string]struct{}{}
+	// Debug cache keys can include queries, cookies and request headers.
+	// Keep them out of both the Caddy encoder and the queue's fallback policy,
+	// even when the operator supplies a custom header list.
+	redactedHeaders := map[string]struct{}{"cache-status": {}}
 	for header := range strings.SplitSeq(headers, ",") {
 		header = strings.ToLower(strings.TrimSpace(header))
 		if header != "" {

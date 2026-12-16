@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -25,10 +26,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/shirou/gopsutil/v4/disk"
-	bolt "go.etcd.io/bbolt"
 	core "goveto-edge/internal/cachecore"
 	"goveto-edge/internal/cacherange"
+
+	"github.com/shirou/gopsutil/v4/disk"
+	bolt "go.etcd.io/bbolt"
 )
 
 const (
@@ -62,21 +64,30 @@ var providers sync.Map
 // Enforce applies the latest node policy even when no new cache object is
 // being written. Cache writers also enforce the same policy before each write.
 func Enforce(path string, auto bool, maxBytes uint64, maxDiskUsagePercent int) error {
-	value, ok := providers.Load(path)
-	if !ok {
+	if path == "" {
 		return nil
 	}
-	provider, ok := value.(*provider)
-	if !ok {
-		return nil
+	root, err := filepath.Abs(path)
+	if err != nil {
+		return err
 	}
-	provider.operationMu.Lock()
-	defer provider.operationMu.Unlock()
-	return provider.ensureSpace(0, limits{
+	configured := limits{
 		auto:                auto,
 		maxBytes:            maxBytes,
 		maxDiskUsagePercent: normalizePercent(maxDiskUsagePercent),
-	})
+	}
+	var result error
+	for _, p := range providersForPath(root) {
+		p.operationMu.Lock()
+		// The last storage handle may have closed since the registry snapshot.
+		if p.index != nil {
+			if err := p.ensureSpace(0, configured); err != nil {
+				result = errors.Join(result, fmt.Errorf("enforce cache limit at %s: %w", p.path, err))
+			}
+		}
+		p.operationMu.Unlock()
+	}
+	return result
 }
 
 // Stats returns aggregate cache activity for providers below path.
@@ -139,8 +150,8 @@ func Drain(path string) {
 		provider.operationMu.Lock()
 	}
 	defer func() {
-		for index := len(active) - 1; index >= 0; index-- {
-			active[index].operationMu.Unlock()
+		for _, a := range slices.Backward(active) {
+			a.operationMu.Unlock()
 		}
 	}()
 	for _, provider := range active {

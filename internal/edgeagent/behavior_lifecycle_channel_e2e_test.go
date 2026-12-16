@@ -332,13 +332,13 @@ func TestBehaviorLifecycleChannelEndToEnd(t *testing.T) {
 		t.Fatalf("expected Redis available when %q is set, got err=%q", redisURL, hello1.Redis.Error)
 	}
 
-	// 2. Task: NODE_CACHE_CONFIG (production default DebugMode=false so Cache-Status does not emit raw keys).
+	// 2. Task: NODE_CACHE_CONFIG with visible debug keys to exercise access log redaction.
 	nodeCfgRes := gw.dispatchTask(t, "task-node-cache", edgeprotocol.TaskNodeCacheConfig, NodeConfig{
 		CacheDirectory:      cacheDir,
 		AutoMaxSize:         false,
 		MaxSizeBytes:        64 << 20,
 		MaxDiskUsagePercent: 85,
-		DebugMode:           false,
+		DebugMode:           true,
 	})
 	if !nodeCfgRes.Success {
 		t.Fatalf("NODE_CACHE_CONFIG failed: %s", nodeCfgRes.Error)
@@ -400,6 +400,11 @@ func TestBehaviorLifecycleChannelEndToEnd(t *testing.T) {
 	if r2.status != http.StatusOK || r2.header.Get("X-Cache") != "HIT" || string(r2.body) != "origin-hit-1" {
 		t.Fatalf("r2 unexpected: status=%d cache=%q body=%q", r2.status, r2.header.Get("X-Cache"), r2.body)
 	}
+	for _, header := range []http.Header{r1.header, r2.header} {
+		if !strings.Contains(header.Get("Cache-Status"), "token=supersecret") {
+			t.Fatal("expected debug cache key on both MISS and HIT")
+		}
+	}
 	rGeo := requestEdgeRaw(t, httpPort, "channel.example.test", http.MethodGet, "/cacheable", http.Header{
 		"X-Forwarded-For": {"81.2.69.160"},
 	}, nil)
@@ -440,35 +445,43 @@ func TestBehaviorLifecycleChannelEndToEnd(t *testing.T) {
 		if len(gw.logBatches) < 2 {
 			return false
 		}
+		var miss, hit bool
 		for _, batch := range gw.logBatches {
 			for _, rec := range batch.Records {
-				if rec.Type == "access" && rec.SiteID == "site-channel-e2e" && rec.ConfigVersion == 1 {
-					return true
+				if rec.Type != "access" || rec.SiteID != "site-channel-e2e" || rec.ConfigVersion != 1 {
+					continue
 				}
-			}
-		}
-		return false
-	})
-	gw.mu.Lock()
-	var foundSanitized bool
-	for _, batch := range gw.logBatches {
-		for _, rec := range batch.Records {
-			if rec.Type == "access" && rec.SiteID == "site-channel-e2e" {
 				raw := string(rec.Payload)
 				if strings.Contains(raw, "supersecret") || strings.Contains(raw, "api-secret-key") {
-					gw.mu.Unlock()
-					t.Fatalf("unredacted secret leaked in uploaded access log: %s", raw)
+					t.Fatalf("unredacted secret in uploaded access log %d", rec.ID)
 				}
-				if strings.Contains(raw, `"/cacheable"`) && strings.Contains(raw, `"[REDACTED]"`) {
-					foundSanitized = true
+				var event struct {
+					Request struct {
+						URI string `json:"uri"`
+					} `json:"request"`
+					Response http.Header `json:"resp_headers"`
+				}
+				if err := json.Unmarshal(rec.Payload, &event); err != nil {
+					t.Fatal(err)
+				}
+				if event.Request.URI != "/cacheable" {
+					continue
+				}
+				switch event.Response.Get("X-Cache") {
+				case "MISS":
+					miss = true
+				case "HIT":
+					hit = true
+				default:
+					continue
+				}
+				if event.Response.Get("Cache-Status") != "[REDACTED]" {
+					t.Fatalf("Cache-Status was not redacted for log %d", rec.ID)
 				}
 			}
 		}
-	}
-	gw.mu.Unlock()
-	if !foundSanitized {
-		t.Fatal("did not find sanitized /cacheable access log in uploaded batches")
-	}
+		return miss && hit
+	})
 
 	// 9. Credential rotation over live mTLS gRPC stream -> persist -> reconnect with new cert.
 	gw.send(&edgeprotocol.ServerMessage{RotateCredential: true})

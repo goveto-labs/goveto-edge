@@ -94,3 +94,16 @@ func TestLogPolicyKeepsMalformedPayload(t *testing.T) {
 		t.Fatalf("malformed payload changed: keep=%t payload=%q", keep, redacted)
 	}
 }
+
+func TestLogPolicyRedactsCacheStatus(t *testing.T) {
+	t.Setenv("EDGE_AGENT_LOG_SAMPLE_RATE", "1")
+	for _, custom := range []string{"", "X-Custom"} {
+		t.Setenv("EDGE_AGENT_LOG_REDACT_HEADERS", custom)
+		policy := logPolicyFromEnv()
+		payload := []byte(`{"request":{"uri":"/asset"},"resp_headers":{"cAcHe-StAtUs":["Goveto; hit; key=secret","second secret"],"X-Cache":["HIT"]}}`)
+		got, keep := policy.Apply(payload)
+		if !keep || strings.Contains(string(got), "secret") || !strings.Contains(string(got), "[REDACTED]") || !strings.Contains(string(got), `"HIT"`) {
+			t.Errorf("custom=%q: redaction or X-Cache preservation failed", custom)
+		}
+	}
+}

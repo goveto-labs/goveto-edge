@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shirou/gopsutil/v4/disk"
 	bolt "go.etcd.io/bbolt"
 	"go.uber.org/zap"
 	core "goveto-edge/internal/cachecore"
@@ -1418,5 +1419,61 @@ func TestDeleteEntryRemovesMappingAndVariantBodies(t *testing.T) {
 				t.Fatal("deleting all entries left accounting or index state")
 			}
 		})
+	}
+}
+
+func TestEnforceVisitsOnlyProvidersWithinRoot(t *testing.T) {
+	parent := t.TempDir()
+	root := filepath.Join(parent, "cache")
+	t.Cleanup(OverrideDiskUsageForTesting(parent, 1<<40, 0))
+	open := func(path string) *provider {
+		t.Helper()
+		s, err := Acquire(Config{Path: path, MaxSizeBytes: 1 << 20}, zap.NewNop().Sugar())
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := s.Close(); err != nil {
+				t.Error(err)
+			}
+		})
+		if err := s.Put("key", "key", cachedResponse(strings.Repeat("a", 4096)), nil, "", time.Minute, "key"); err != nil {
+			t.Fatal(err)
+		}
+		return s.provider
+	}
+	a := open(filepath.Join(root, "site-a"))
+	b := open(filepath.Join(root, "site-b"))
+	outside := open(filepath.Join(parent, "cache-other", "site-c"))
+	if err := Enforce(root, false, 2048, 80); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []*provider{a, b} {
+		if p.bodyEntries.Load() != 0 || p.evictions.Load() != 1 {
+			t.Errorf("provider %s was not evicted", p.path)
+		}
+	}
+	if outside.bodyEntries.Load() != 1 {
+		t.Fatal("enforcement crossed a directory boundary")
+	}
+	if err := Enforce(outside.path, false, 2048, 80); err != nil || outside.bodyEntries.Load() != 0 {
+		t.Fatalf("exact-path enforcement failed: %v", err)
+	}
+}
+
+func TestEnforceContinuesAfterProviderError(t *testing.T) {
+	root := t.TempDir()
+	first := newTestProvider(t, filepath.Join(root, "a"), 0)
+	second := newTestProvider(t, filepath.Join(root, "b"), 0)
+	for _, p := range []*provider{first, second} {
+		providers.Store(p.path, p)
+		t.Cleanup(func() { providers.Delete(p.path) })
+	}
+	firstErr, secondErr := errors.New("a unavailable"), errors.New("b unavailable")
+	first.diskUsage = func(string) (*disk.UsageStat, error) { return nil, firstErr }
+	second.diskUsage = func(string) (*disk.UsageStat, error) { return nil, secondErr }
+	err := Enforce(root, true, 0, 80)
+	if !errors.Is(err, firstErr) || !errors.Is(err, secondErr) {
+		t.Fatalf("missing provider errors: %v", err)
 	}
 }

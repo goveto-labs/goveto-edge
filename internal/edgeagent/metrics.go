@@ -127,12 +127,14 @@ func collectMetrics(ctx context.Context, queue *LogQueue, configs *NodeConfigSto
 }
 
 func enforceCacheLimit(config NodeConfig) {
-	_ = cachefs.Enforce(
+	if err := cachefs.Enforce(
 		config.CacheDirectory,
 		config.AutoMaxSize,
 		config.MaxSizeBytes,
 		config.MaxDiskUsagePercent,
-	)
+	); err != nil {
+		slog.Warn("enforce cache limit", "error", err)
+	}
 }
 
 func appendMetrics(queue *LogQueue, config NodeConfig) error {

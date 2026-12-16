@@ -1,6 +1,7 @@
 package edgeagent
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -207,12 +208,16 @@ func TestBehaviorListenerTLSProtocolsHSTSRedirectAndIdentity(t *testing.T) {
 }
 
 func TestBehaviorListenerACMEChallengePrecedesRedirect(t *testing.T) {
-	// ACME HTTP-01 always binds port 80 in renderManagedCaddyConfig; verify live socket if port 80 is bindable.
+	// Keep the production HTTP-01 binding in the rendered config. If port 80
+	// is unavailable, remap just that listener at the test loader boundary.
+	httpPort := 80
 	probe, err := net.Listen("tcp", "127.0.0.1:80")
 	if err != nil {
-		t.Skipf("skipping live port-80 ACME socket test (unprivileged environment): %v", err)
+		httpPort = freePort(t)
+		t.Logf("testing HTTP-01 routing on loopback port %d: %v", httpPort, err)
+	} else {
+		_ = probe.Close()
 	}
-	_ = probe.Close()
 
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("origin"))
@@ -224,6 +229,17 @@ func TestBehaviorListenerACMEChallengePrecedesRedirect(t *testing.T) {
 	httpsPort := freePort(t)
 	manager, _ := newBehaviorManager(t, 80)
 	manager.defaultListen = "127.0.0.1:80"
+	if httpPort != 80 {
+		load := manager.loadCaddy
+		manager.loadCaddy = func(data []byte, force bool) error {
+			original := []byte(`"listen":["tcp/127.0.0.1:80"]`)
+			if bytes.Count(data, original) != 1 {
+				t.Fatal("expected exactly one HTTP-01 listener on port 80")
+			}
+			replacement := []byte(`"listen":["tcp/127.0.0.1:` + strconv.Itoa(httpPort) + `"]`)
+			return load(bytes.Replace(data, original, replacement, 1), force)
+		}
+	}
 
 	site := SiteConfig{
 		SiteID:  "site-acme",
@@ -244,11 +260,11 @@ func TestBehaviorListenerACMEChallengePrecedesRedirect(t *testing.T) {
 		t.Fatalf("apply ACME site: %v", err)
 	}
 
-	acmeResp := requestEdgeRaw(t, 80, "acme.example.test", http.MethodGet, "/.well-known/acme-challenge/tok123", nil, nil)
+	acmeResp := requestEdgeRaw(t, httpPort, "acme.example.test", http.MethodGet, "/.well-known/acme-challenge/tok123", nil, nil)
 	if acmeResp.status != http.StatusOK || string(acmeResp.body) != "tok123.thumbprint" {
 		t.Fatalf("ACME response status=%d body=%q", acmeResp.status, acmeResp.body)
 	}
-	normalResp := requestEdgeRaw(t, 80, "acme.example.test", http.MethodGet, "/normal", nil, nil)
+	normalResp := requestEdgeRaw(t, httpPort, "acme.example.test", http.MethodGet, "/normal", nil, nil)
 	if normalResp.status != http.StatusMovedPermanently {
 		t.Fatalf("non-ACME path should still redirect 301, got %d", normalResp.status)
 	}
