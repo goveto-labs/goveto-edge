@@ -4,11 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
+	"log"
 	"log/slog"
 	"net"
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -16,6 +19,7 @@ import (
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/keepalive"
 
 	analyticsschema "goveto-edge/configs/analytics"
 	"goveto-edge/internal/alerting"
@@ -50,20 +54,20 @@ import (
 // @description Control-plane API for managing edge clusters, nodes, sites, certificates, publish, purge and analytics.
 // @BasePath /
 func main() {
-	fmt.Print("\n  ███   ███  █   █ █████ █████  ███     █████ ████   ███  █████ \n" +
-		" █     █   █ █   █ █       █   █   █    █     █   █ █     █     \n" +
-		" █  ██ █   █ █   █ ████    █   █   █    ████  █   █ █  ██ ████  \n" +
-		" █   █ █   █  █ █  █       █   █   █    █     █   █ █   █ █     \n" +
-		"  ███   ███    █   █████   █    ███     █████ ████   ███  █████\n\n")
-
 	if buildinfo.PrintCommand(os.Args[1:], os.Stdout, "control-api") {
 		return
 	}
+
 	cfg, err := config.Load()
 	if err != nil {
+		writeBanner(os.Stdout, nil)
 		slog.Error("load config", "error", err)
 		os.Exit(1)
 	}
+	writeBanner(os.Stdout, &cfg)
+	bootErrLogger := slog.Default()
+	configureBootLogging(cfg.AppEnv)
+
 	if err = node.ValidateAgentArtifactVersion(buildinfo.Current()); err != nil {
 		slog.Error("validate embedded agent artifact", "error", err)
 		os.Exit(1)
@@ -406,6 +410,14 @@ func main() {
 		grpc.ForceServerCodec(edgeprotocol.JSONCodec{}),
 		grpc.MaxRecvMsgSize(32<<20),
 		grpc.MaxSendMsgSize(32<<20),
+		grpc.KeepaliveParams(keepalive.ServerParameters{
+			Time:    30 * time.Second,
+			Timeout: 10 * time.Second,
+		}),
+		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
+			MinTime:             10 * time.Second,
+			PermitWithoutStream: true,
+		}),
 	)
 	edgeprotocol.RegisterManagementServer(agentServer, gateway)
 	go func() {
@@ -488,8 +500,9 @@ func main() {
 	}()
 
 	slog.Info("control API listening", "address", server.Addr, "environment", cfg.AppEnv)
+	configureRuntimeLogging(cfg.AppEnv)
 	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		slog.Error("serve control API", "error", err)
+		bootErrLogger.Error("serve control API", "error", err)
 		os.Exit(1)
 	}
 	stop()
@@ -509,4 +522,39 @@ func skipRewrapAfterDeadline(ctx context.Context, err error) error {
 		return nil
 	}
 	return err
+}
+
+const startupLogo = "\n  ███   ███  █   █ █████ █████  ███     █████ ████   ███  █████ \n" +
+	" █     █   █ █   █ █       █   █   █    █     █   █ █     █     \n" +
+	" █  ██ █   █ █   █ ████    █   █   █    ████  █   █ █  ██ ████  \n" +
+	" █   █ █   █  █ █  █       █   █   █    █     █   █ █   █ █     \n" +
+	"  ███   ███    █   █████   █    ███     █████ ████   ███  █████\n\n"
+
+func writeBanner(w io.Writer, cfg *config.Config) {
+	_, _ = io.WriteString(w, startupLogo)
+	_, _ = fmt.Fprintf(w, "  Version  : %s\n", buildinfo.Current())
+	_, _ = fmt.Fprintf(w, "  Runtime  : %s (%s/%s)\n", runtime.Version(), runtime.GOOS, runtime.GOARCH)
+	if cfg != nil {
+		_, _ = fmt.Fprintf(w, "  Env      : %s\n", cfg.AppEnv)
+		_, _ = fmt.Fprintf(w, "  Listen   : http=%s  gateway=%s\n", cfg.HTTPAddress(), cfg.AgentGatewayAddress())
+	}
+	_, _ = io.WriteString(w, "\n")
+}
+
+func isProductionEnv(appEnv string) bool {
+	return strings.EqualFold(strings.TrimSpace(appEnv), "production")
+}
+
+func configureBootLogging(appEnv string) {
+	if isProductionEnv(appEnv) {
+		slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError})))
+		log.SetOutput(io.Discard)
+	}
+}
+
+func configureRuntimeLogging(appEnv string) {
+	if isProductionEnv(appEnv) {
+		slog.SetDefault(slog.New(slog.DiscardHandler))
+		log.SetOutput(io.Discard)
+	}
 }

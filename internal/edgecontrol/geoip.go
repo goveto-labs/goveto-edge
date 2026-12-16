@@ -119,9 +119,9 @@ func (g *Gateway) refreshGeoIP() (bool, error) {
 	}
 	statusValue := edgeprotocol.GeoIPStatus{SHA256: metadata.SHA256, Size: metadata.Size, BuildEpoch: metadata.BuildEpoch}
 	g.geoIP.mu.Lock()
-	defer g.geoIP.mu.Unlock()
 	if g.geoIP.current.SHA256 == statusValue.SHA256 {
 		g.geoIP.sourceInfo = sourceInfo
+		g.geoIP.mu.Unlock()
 		return false, nil
 	}
 	g.geoIP.current = statusValue
@@ -129,6 +129,7 @@ func (g *Gateway) refreshGeoIP() (bool, error) {
 	g.geoIP.sourceInfo = sourceInfo
 	g.geoIP.tasksPending = true
 	g.geoIP.publishPending = true
+	g.geoIP.mu.Unlock()
 	slog.Info("GeoIP database version discovered", "sha256", statusValue.SHA256, "size", statusValue.Size, "build_epoch", statusValue.BuildEpoch)
 	return true, nil
 }
@@ -227,13 +228,15 @@ func (g *Gateway) DownloadGeoIP(request *edgeprotocol.GeoIPDownloadRequest, stre
 	if g.geoIP == nil {
 		return status.Error(codes.NotFound, "GeoIP database is unavailable")
 	}
+	// Snapshot metadata and the immutable byte slice before network I/O so a
+	// slow or stalled stream never holds RLock across stream.Send.
 	g.geoIP.mu.RLock()
-	defer g.geoIP.mu.RUnlock()
 	current := g.geoIP.current
+	data := g.geoIP.data
+	g.geoIP.mu.RUnlock()
 	if current.SHA256 == "" || request.SHA256 != current.SHA256 {
 		return status.Error(codes.NotFound, "requested GeoIP version is unavailable")
 	}
-	data := g.geoIP.data
 	if len(data) == 0 {
 		return status.Error(codes.Unavailable, "GeoIP snapshot is unavailable")
 	}
