@@ -113,7 +113,7 @@ function DetailValue({
     return (
         <div className={wide ? 'sm:col-span-2' : undefined}>
             <dt className='text-xs text-muted'>{label}</dt>
-            <dd className={`mt-1 break-words text-sm tabular ${mono ? 'font-mono text-xs' : ''}`}>
+            <dd className={`mt-1 wrap-break-word text-sm tabular ${mono ? 'font-mono text-xs' : ''}`}>
                 {value === '' || value === undefined || value === null ? '-' : value}
             </dd>
         </div>
@@ -410,7 +410,7 @@ export function SiteAccessLogsView({ embeddedSiteId }: SitesAccessLogsProps) {
                                         </div>
                                     </td>
                                 )}
-                                <td className='max-w-[34rem]'>
+                                <td className='max-w-136'>
                                     <div className='flex min-w-0 items-center gap-2'>
                                         <span className='shrink-0 font-mono text-xs font-semibold'>
                                             {entry.method}

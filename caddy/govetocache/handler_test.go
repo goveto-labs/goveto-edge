@@ -1174,3 +1174,31 @@ func TestCacheResultHeadersIndependent(t *testing.T) {
 		}
 	}
 }
+
+func TestEventStreamBypassesCacheAndForwardsFlush(t *testing.T) {
+	storage, dir := newTestCache(t)
+	h := &Handler{SiteID: "events", storage: storage, Path: dir, DefaultTTL: 300, XCache: true}
+	recorder := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "http://example.test/events", nil)
+	origin := caddyhttp.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+		w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+		if _, err := io.WriteString(w, "data: first\n\n"); err != nil {
+			return err
+		}
+		if err := http.NewResponseController(w).Flush(); err != nil {
+			return err
+		}
+		if !recorder.Flushed || recorder.Body.String() != "data: first\n\n" {
+			t.Fatal("first event did not reach downstream on flush")
+		}
+		return nil
+	})
+	if err := h.ServeHTTP(recorder, req, origin); err != nil {
+		t.Fatal(err)
+	}
+	if recorder.Header().Get("X-Cache") != "BYPASS" || !strings.Contains(recorder.Header().Get("Cache-Control"), "no-store") {
+		t.Fatalf("headers=%v", recorder.Header())
+	}
+	assertNoCacheEntry(t, storage, h.storageKey(h.cacheKey(req, nil)), req)
+	assertNoBodyObjects(t, dir)
+}

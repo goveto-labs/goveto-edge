@@ -84,7 +84,7 @@ function DetailValue({ label, value, mono }: { label: string; value?: ReactNode;
     return (
         <div className='min-w-0'>
             <dt className='text-xs text-muted'>{label}</dt>
-            <dd className={`mt-1 break-words text-sm tabular ${mono ? 'font-mono text-xs' : ''}`}>
+            <dd className={`mt-1 wrap-break-word text-sm tabular ${mono ? 'font-mono text-xs' : ''}`}>
                 {value === '' || value === undefined || value === null ? '-' : value}
             </dd>
         </div>

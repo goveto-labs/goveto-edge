@@ -113,13 +113,16 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 	writer := bufferedWriterPool.Get().(*bufferedResponseWriter)
 	writer.ResponseWriter = w
 	writer.buffer.Reset()
-	writer.maximumLength = h.MaximumLength
+	writer.policy = h
+	writer.requestPath = r.URL.Path
 	writer.status = http.StatusOK
 	writer.wroteHeader = false
 	writer.passthrough = false
 	writer.writeErr = nil
 	defer func() {
 		writer.ResponseWriter = nil
+		writer.policy = Handler{}
+		writer.requestPath = ""
 		if writer.buffer.Cap() > maxPooledBufferCap {
 			writer.buffer = bytes.Buffer{}
 		} else {
@@ -132,17 +135,18 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 	if err != nil {
 		return err
 	}
-	return writer.finish(r, h, algorithm)
+	return writer.finish(r, algorithm)
 }
 
 type bufferedResponseWriter struct {
 	http.ResponseWriter
-	buffer        bytes.Buffer
-	maximumLength int64
-	status        int
-	wroteHeader   bool
-	passthrough   bool
-	writeErr      error
+	buffer      bytes.Buffer
+	policy      Handler
+	requestPath string
+	status      int
+	wroteHeader bool
+	passthrough bool
+	writeErr    error
 }
 
 func (w *bufferedResponseWriter) WriteHeader(status int) {
@@ -155,6 +159,11 @@ func (w *bufferedResponseWriter) WriteHeader(status int) {
 	}
 	w.status = status
 	w.wroteHeader = true
+	// An explicit type can rule out compression before the first body byte.
+	// Keep buffering unknown types for content sniffing at finish.
+	if contentType := w.Header().Get("Content-Type"); contentType != "" && !w.policy.matches(w.requestPath, contentType) {
+		_ = w.startPassthrough()
+	}
 }
 
 func (w *bufferedResponseWriter) Write(body []byte) (int, error) {
@@ -165,14 +174,14 @@ func (w *bufferedResponseWriter) Write(body []byte) (int, error) {
 		return w.ResponseWriter.Write(body)
 	}
 	if w.buffer.Len() == 0 {
-		if contentLength, err := strconv.ParseInt(w.Header().Get("Content-Length"), 10, 64); err == nil && contentLength > w.maximumLength {
+		if contentLength, err := strconv.ParseInt(w.Header().Get("Content-Length"), 10, 64); err == nil && contentLength > w.policy.MaximumLength {
 			if err = w.startPassthrough(); err != nil {
 				return 0, err
 			}
 			return w.ResponseWriter.Write(body)
 		}
 	}
-	if int64(w.buffer.Len()+len(body)) > w.maximumLength {
+	if int64(w.buffer.Len()+len(body)) > w.policy.MaximumLength {
 		if err := w.startPassthrough(); err != nil {
 			return 0, err
 		}
@@ -201,6 +210,7 @@ func (w *bufferedResponseWriter) startPassthrough() error {
 		return w.writeErr
 	}
 	w.passthrough = true
+	w.wroteHeader = true
 	w.ResponseWriter.WriteHeader(w.status)
 	if w.buffer.Len() > 0 {
 		_, w.writeErr = w.ResponseWriter.Write(w.buffer.Bytes())
@@ -209,7 +219,8 @@ func (w *bufferedResponseWriter) startPassthrough() error {
 	return w.writeErr
 }
 
-func (w *bufferedResponseWriter) finish(r *http.Request, h Handler, algorithm string) error {
+func (w *bufferedResponseWriter) finish(r *http.Request, algorithm string) error {
+	h := w.policy
 	if w.passthrough {
 		return w.writeErr
 	}
@@ -241,12 +252,14 @@ func (w *bufferedResponseWriter) finish(r *http.Request, h Handler, algorithm st
 	}
 
 	contentType := header.Get("Content-Type")
-	if contentType == "" && len(body) > 0 {
-		contentType = http.DetectContentType(body)
-		header.Set("Content-Type", contentType)
-	}
-	if !h.matches(r.URL.Path, contentType) {
-		return w.writeResponse(w.buffer.Bytes())
+	if contentType == "" {
+		if len(body) > 0 {
+			contentType = http.DetectContentType(body)
+			header.Set("Content-Type", contentType)
+		}
+		if !h.matches(w.requestPath, contentType) {
+			return w.writeResponse(w.buffer.Bytes())
+		}
 	}
 
 	output := acquireBuffer()
@@ -282,6 +295,11 @@ func (w *bufferedResponseWriter) writeResponse(body []byte) error {
 }
 
 func (h Handler) matches(requestPath, contentType string) bool {
+	// Event streams must stay live even for text/* or a matching extension.
+	mediaType, _, err := mime.ParseMediaType(contentType)
+	if mediaType == "text/event-stream" {
+		return false
+	}
 	extension := strings.TrimPrefix(strings.ToLower(path.Ext(requestPath)), ".")
 	if extension != "" {
 		if _, excluded := h.excludedExtensions[extension]; excluded {
@@ -291,11 +309,9 @@ func (h Handler) matches(requestPath, contentType string) bool {
 			return true
 		}
 	}
-	mediaType, _, err := mime.ParseMediaType(contentType)
 	if err != nil {
 		return false
 	}
-	mediaType = strings.ToLower(mediaType)
 	for _, allowed := range h.MIMETypes {
 		if allowed == mediaType || (strings.HasSuffix(allowed, "/*") && strings.HasPrefix(mediaType, strings.TrimSuffix(allowed, "*"))) {
 			return true

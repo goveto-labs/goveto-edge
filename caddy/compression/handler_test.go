@@ -225,3 +225,51 @@ func TestCompressionPoolIsolation(t *testing.T) {
 		})
 	}
 }
+
+func TestHandlerPassesThroughBeforeFinish(t *testing.T) {
+	for _, tc := range []struct {
+		name, path, contentType string
+		implicit                bool
+	}{
+		{"event stream with wildcard and extension", "/stream.json", "Text/Event-Stream; charset=utf-8", false},
+		{"implicit event stream", "/events", "text/event-stream", true},
+		{"unmatched media type", "/file", "application/octet-stream", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := testHandler()
+			recorder := httptest.NewRecorder()
+			req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+			req.Header.Set("Accept-Encoding", "gzip")
+			const chunk = "data: first event\n\n"
+			err := h.ServeHTTP(recorder, req, caddyhttp.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) error {
+				w.Header().Set("Content-Type", tc.contentType)
+				if !tc.implicit {
+					w.WriteHeader(http.StatusAccepted)
+					if recorder.Code != http.StatusAccepted {
+						t.Fatal("response headers buffered")
+					}
+				}
+				if _, err := w.Write([]byte(chunk)); err != nil {
+					return err
+				}
+				if recorder.Body.String() != chunk {
+					t.Fatal("first chunk buffered before explicit flush")
+				}
+				if err := http.NewResponseController(w).Flush(); err != nil {
+					return err
+				}
+				if !recorder.Flushed {
+					t.Fatal("downstream flush missing")
+				}
+				_, err := w.Write([]byte(chunk))
+				return err
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if recorder.Body.String() != chunk+chunk || recorder.Header().Get("Content-Encoding") != "" {
+				t.Fatal("stream changed at finish")
+			}
+		})
+	}
+}

@@ -1313,6 +1313,7 @@ type capturedResponse struct {
 	wroteHeader    bool
 	wrote1xx       bool
 	streamed       bool
+	eventStream    bool
 	suppressBody   bool
 	stream         func(http.Header, int)
 	captureErr     error
@@ -1361,6 +1362,16 @@ func (w *capturedResponse) WriteHeader(status int) {
 	// Cache the declared length once headers are final so per-chunk Write
 	// calls do not re-parse Content-Length on the hot path.
 	w.declaredSize = declaredResponseSize(w.header)
+	mediaType, _, _ := strings.Cut(w.header.Get("Content-Type"), ";")
+	w.eventStream = strings.EqualFold(strings.TrimSpace(mediaType), "text/event-stream")
+	if w.eventStream {
+		// Never spool an open-ended stream, including during stale revalidation.
+		w.header.Set("Cache-Control", "private, no-store")
+		if w.stream == nil {
+			w.discardCapture()
+			w.stream = w.bypass
+		}
+	}
 	if w.stream != nil && w.downstream != nil {
 		w.stream(w.header, status)
 		transferHeader(w.downstream.Header(), w.header)
@@ -1445,9 +1456,13 @@ func (w *capturedResponse) Flush() {
 	if !w.wroteHeader {
 		w.WriteHeader(http.StatusOK)
 	}
-	// Do not force the downstream writer to flush. Middleware such as response
-	// compression needs to finish transforming the current representation; body
-	// chunks are already passed downstream as they arrive.
+	// Preserve explicit event boundaries. For other responses, a proxy
+	// flush must not prematurely disable downstream compression.
+	if w.eventStream && w.streamed && w.downstreamErr == nil {
+		if err := http.NewResponseController(w.downstream).Flush(); err != nil && !errors.Is(err, http.ErrNotSupported) {
+			w.downstreamErr = err
+		}
+	}
 }
 func (w *capturedResponse) Status() int {
 	if w.status == 0 {

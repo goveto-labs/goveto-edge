@@ -62,7 +62,6 @@
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: 13px;
             letter-spacing: .14em;
-            text-transform: uppercase;
         }
         body.state-checking .status { color: var(--info); }
         body.state-passed .status { color: var(--ok); }
@@ -125,7 +124,6 @@
         <span class="sr-only" id="live-status" aria-live="polite"></span>
         <noscript><p class="copy">JavaScript is required to complete this security check.</p></noscript>
     </main>
-    <footer>Protected by Goveto Edge</footer>
     <script>
         const token = document.body.dataset.token;
         const started = Date.now();

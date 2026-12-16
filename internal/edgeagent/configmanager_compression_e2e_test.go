@@ -8,7 +8,9 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/andybalholm/brotli"
 
@@ -88,5 +90,67 @@ func TestAgentCompressionEndToEnd(t *testing.T) {
 	}
 	if !bytes.Equal(skippedBody, body) {
 		t.Fatal("excluded path response changed")
+	}
+}
+
+func TestAgentCompressionStreamsEvents(t *testing.T) {
+	for _, cache := range []bool{false, true} {
+		t.Run("cache="+strconv.FormatBool(cache), func(t *testing.T) {
+			const first = "data: event-1\n\n"
+			const second = "data: event-2\n\n"
+			// The origin cannot finish until the client receives the first event.
+			resume := make(chan struct{})
+			origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+				_, _ = io.WriteString(w, first)
+				w.(http.Flusher).Flush()
+				select {
+				case <-resume:
+					_, _ = io.WriteString(w, second)
+				case <-r.Context().Done():
+				}
+			}))
+			t.Cleanup(origin.Close)
+			port := freePort(t)
+			manager, _ := newBehaviorManager(t, port)
+			cp := compressionpolicy.DefaultCompressionPolicy()
+			cp.Enabled = true
+			cp.MIMETypes = []string{"application/json"}
+			site := SiteConfig{SiteID: "events", Version: 1, Domains: []string{"events.example.test"},
+				Listener: ListenerConfig{HTTPEnabled: true, HTTPPort: port},
+				Origins:  []OriginConfig{{Protocol: "http", Address: origin.Listener.Addr().String()}}, Compression: toMap(t, cp)}
+			if cache {
+				site.Cache = toMap(t, cachePolicyWithCatchAllRule())
+			}
+			if err := manager.ApplySite(site); err != nil {
+				t.Fatal(err)
+			}
+			release := sync.OnceFunc(func() { close(resume) })
+			defer release()
+			client := http.Client{Timeout: 3 * time.Second}
+			req, err := http.NewRequest(http.MethodGet, "http://127.0.0.1:"+strconv.Itoa(port)+"/events", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			req.Host = site.Domains[0]
+			req.Header.Set("Accept-Encoding", "gzip")
+			res, err := client.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer res.Body.Close()
+			if res.StatusCode != 200 || res.Header.Get("Content-Encoding") != "" {
+				t.Fatalf("status=%d headers=%v", res.StatusCode, res.Header)
+			}
+			buf := make([]byte, len(first))
+			if _, err := io.ReadFull(res.Body, buf); err != nil || string(buf) != first {
+				t.Fatalf("first event %q: %v", buf, err)
+			}
+			release()
+			tail, err := io.ReadAll(res.Body)
+			if err != nil || string(tail) != second {
+				t.Fatalf("second event %q: %v", tail, err)
+			}
+		})
 	}
 }

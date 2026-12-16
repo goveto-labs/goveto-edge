@@ -856,7 +856,7 @@ func writeWAFResponse(w http.ResponseWriter, status int, ruleID string, response
 
 func appendTag(header http.Header, name, tag string) {
 	for _, value := range header.Values(name) {
-		for _, existing := range strings.Split(value, ",") {
+		for existing := range strings.SplitSeq(value, ",") {
 			if strings.TrimSpace(existing) == tag {
 				return
 			}
