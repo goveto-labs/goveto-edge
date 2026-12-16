@@ -3,10 +3,8 @@ package waf
 import (
 	"bytes"
 	"context"
-	"embed"
 	"errors"
 	"fmt"
-	"html/template"
 	"io"
 	"net"
 	"net/http"
@@ -214,11 +212,6 @@ type readCloser struct {
 	io.Reader
 	io.Closer
 }
-
-//go:embed templates/*.html templates/*.js
-var pageFiles embed.FS
-
-var pageTemplates = template.Must(template.ParseFS(pageFiles, "templates/*.html"))
 
 func init() {
 	uuid.EnableRandPool()
@@ -642,7 +635,7 @@ func (h Handler) executeDecision(w http.ResponseWriter, r *http.Request, ip stri
 	switch decision.action {
 	case policy.WAFActionShowPage:
 		w.Header().Set("X-Goveto-WAF", "BLOCK")
-		writeWAFResponse(w, decision.status, decision.id, decision.response)
+		return writeWAFResponse(w, decision.status, decision.id, decision.response)
 	case policy.WAFActionBlock:
 		w.Header().Set("X-Goveto-WAF", "BLOCK")
 		w.WriteHeader(decision.status)
@@ -674,16 +667,9 @@ func (h Handler) executeDecision(w http.ResponseWriter, r *http.Request, ip stri
 			return err
 		}
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:")
-		page, err := renderPage("captcha.html", struct {
-			Token        string
-			WorkerSource template.JS
-		}{Token: token, WorkerSource: powWorkerSourceJSON})
-		if err != nil {
-			return err
-		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusServiceUnavailable)
-		_, _ = io.WriteString(w, page)
+		return captchaPage.writeTo(w, token)
 	}
 	return nil
 }
@@ -833,8 +819,7 @@ func containsPrefix(prefixes []netip.Prefix, address netip.Addr) bool {
 	return false
 }
 
-func writeWAFResponse(w http.ResponseWriter, status int, ruleID string, response policy.WAFResponse) {
-	body := response.Body
+func writeWAFResponse(w http.ResponseWriter, status int, ruleID string, response policy.WAFResponse) error {
 	contentType := "text/html; charset=utf-8"
 	switch response.Type {
 	case policy.WAFResponseHTML:
@@ -844,14 +829,14 @@ func writeWAFResponse(w http.ResponseWriter, status int, ruleID string, response
 		contentType = "application/json; charset=utf-8"
 	default:
 		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
-		body, _ = renderPage("block.html", struct {
-			Status int
-			RuleID string
-		}{Status: status, RuleID: ruleID})
+		w.Header().Set("Content-Type", contentType)
+		w.WriteHeader(status)
+		return blockPage.writeTo(w, ruleID)
 	}
 	w.Header().Set("Content-Type", contentType)
 	w.WriteHeader(status)
-	_, _ = io.WriteString(w, body)
+	_, err := io.WriteString(w, response.Body)
+	return err
 }
 
 func appendTag(header http.Header, name, tag string) {
@@ -863,14 +848,6 @@ func appendTag(header http.Header, name, tag string) {
 		}
 	}
 	header.Add(name, tag)
-}
-
-func renderPage(name string, data any) (string, error) {
-	var output bytes.Buffer
-	if err := pageTemplates.ExecuteTemplate(&output, name, data); err != nil {
-		return "", err
-	}
-	return output.String(), nil
 }
 
 func compileRule(rule policy.WAFRule) (compiledRule, error) {

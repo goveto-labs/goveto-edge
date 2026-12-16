@@ -10,11 +10,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html/template"
 	"io"
 	"math/big"
 	"net/http"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -43,7 +41,6 @@ const (
 
 var (
 	powDomain                  = []byte("goveto-edge/waf-scrypt/v3\x00")
-	powWorkerSourceJSON        = template.JS(strconv.Quote(mustEmbeddedFile("templates/pow-worker.js")))
 	powGenerationSlots         = make(chan struct{}, 2)
 	powGenerationQueue         = make(chan struct{}, powGenerationQueueSize)
 	powChallengeCache          sync.Map
@@ -99,14 +96,6 @@ type challengeGenerationLimitError struct {
 
 func (e *challengeGenerationLimitError) Error() string {
 	return "CAPTCHA challenge generation rate limit exceeded"
-}
-
-func mustEmbeddedFile(name string) string {
-	value, err := pageFiles.ReadFile(name)
-	if err != nil {
-		panic(err)
-	}
-	return string(value)
 }
 
 func decodeChallengeSecret(encoded string) ([]byte, error) {

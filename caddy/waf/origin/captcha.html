@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Checking your browser</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #475569;
+            --faint: #64748b;
+            --accent: #b91c1c;
+            --hover: #f1f5f9;
+            --info: #2563eb;
+            --ok: #15803d;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b0d10;
+                --panel: #14181d;
+                --border: #262d36;
+                --text: #e8eaed;
+                --muted: #9aa7b4;
+                --faint: #7c8896;
+                --accent: #f87171;
+                --hover: #1c222a;
+                --info: #60a5fa;
+                --ok: #4ade80;
+            }
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; }
+        body {
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        main { width: 100%; max-width: 460px; text-align: center; }
+        .mascot {
+            width: min(56vw, 260px);
+            aspect-ratio: 1 / 1;
+            margin: 0 auto 24px;
+            display: grid;
+            place-items: center;
+        }
+        .mascot img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        body.state-checking #icon-checking,
+        body.state-passed #icon-passed,
+        body.state-failed #icon-failed { display: block; }
+        .status {
+            margin: 0 0 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
+            letter-spacing: .14em;
+        }
+        body.state-checking .status { color: var(--info); }
+        body.state-passed .status { color: var(--ok); }
+        body.state-failed .status { color: var(--accent); }
+        body.state-passed .meter i { background: var(--ok); }
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(26px, 5vw, 34px);
+            line-height: 1.1;
+            letter-spacing: -.02em;
+            font-weight: 650;
+        }
+        .copy {
+            margin: 0 0 28px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+        .meter {
+            height: 3px;
+            margin: 14px 8px 12px;
+            border-radius: 3px;
+            background: var(--hover);
+            overflow: hidden;
+        }
+        .meter i {
+            display: block;
+            height: 100%;
+            width: 40%;
+            border-radius: 3px;
+            background: var(--info);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .meter i { animation: scan 1.4s ease-in-out infinite; }
+            @keyframes scan {
+                0% { transform: translateX(-100%); }
+                100% { transform: translateX(250%); }
+            }
+        }
+        .status-detail { color: var(--muted); font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        footer { position: fixed; bottom: 10px; width: 100%; text-align: center; color: var(--faint); font-size: 12.5px; }
+        [hidden] { display: none !important; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
+</head>
+<body class="state-checking" data-token="{{.Token}}">
+    <main>
+        <div class="mascot" aria-hidden="true">
+            <img id="icon-checking" alt="" src="https://raw.githubusercontent.com/goveto-labs/goveto-images/refs/heads/main/edge/waf/goveto-waf-1.avif">
+            <img id="icon-passed" alt="" src="https://raw.githubusercontent.com/goveto-labs/goveto-images/refs/heads/main/edge/waf/goveto-waf-2.avif">
+            <img id="icon-failed" alt="" src="https://raw.githubusercontent.com/goveto-labs/goveto-images/refs/heads/main/edge/waf/goveto-waf-3.avif">
+        </div>
+        <div aria-live="polite">
+        <p class="status"><span id="state-label">In progress</span></p>
+        <h1 id="title">Checking your browser</h1>
+        <p class="copy">We're running a quick security check. This usually takes just a few seconds.</p>
+        </div>
+        <div class="meter"><i></i></div>
+        <div class="status-detail" id="status">Preparing challenge…</div>
+        <span class="sr-only" id="live-status" aria-live="polite"></span>
+        <noscript><p class="copy">JavaScript is required to complete this security check.</p></noscript>
+    </main>
+    <script>
+        const token = document.body.dataset.token;
+        const started = Date.now();
+        const status = document.getElementById('status');
+        const stateLabel = document.getElementById('state-label');
+        const title = document.getElementById('title');
+        const liveStatus = document.getElementById('live-status');
+        const meter = document.querySelector('.meter');
+
+        function setState(state, label, heading) {
+            document.body.className = `state-${state}`;
+            stateLabel.textContent = label;
+            title.textContent = heading;
+            liveStatus.textContent = heading;
+            meter.hidden = state === 'failed';
+        }
+
+        setState('checking', 'In progress', 'Checking your browser');
+        const workerSource = {{.WorkerSource}};
+        function decodeBase64URL(value) {
+            value = value.replace(/-/g, '+').replace(/_/g, '/');
+            value += '='.repeat((4 - value.length % 4) % 4);
+            return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+        }
+        function decodeClaim(value) {
+            return JSON.parse(new TextDecoder().decode(decodeBase64URL(value.split('.')[0])));
+        }
+        function storageAvailable(name) {
+            try {
+                const storage = window[name];
+                const key = '__goveto_waf_test__';
+                storage.setItem(key, key);
+                storage.removeItem(key);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+        function collectEnvironment() {
+            const automationSignals = [];
+            if (navigator.webdriver === true) automationSignals.push('navigator.webdriver');
+            for (const name of ['_phantom', 'callPhantom', '__nightmare', 'domAutomation', 'domAutomationController', '__playwright__binding__', '__pwInitScripts', 'Cypress', '_selenium', 'calledSelenium']) {
+                if (name in window) automationSignals.push(name);
+            }
+            for (const name of ['__webdriver_evaluate', '__selenium_evaluate', '__webdriver_script_function', '__driver_evaluate', '__webdriver_script_func', '__fxdriver_evaluate', '$cdc_asdjflasutopfhvcZLmcfl_']) {
+                if (name in document) automationSignals.push(name);
+            }
+            if (document.documentElement.getAttribute('webdriver')) automationSignals.push('webdriver-attribute');
+            const nativeTampering = [];
+            const nativeCheck = (name, value) => {
+                if (typeof value === 'function' && !Function.prototype.toString.call(value).includes('[native code]')) nativeTampering.push(name);
+            };
+            nativeCheck('permissions.query', navigator.permissions?.query);
+            nativeCheck('worker', window.Worker);
+            nativeCheck('webassembly.instantiate', window.WebAssembly?.instantiate);
+
+            let canvas = false, webgl = false, webglVendor = '', webglRenderer = '';
+            try {
+                const element = document.createElement('canvas');
+                canvas = Boolean(element.getContext('2d'));
+                const context = element.getContext('webgl') || element.getContext('experimental-webgl');
+                webgl = Boolean(context);
+                if (context) {
+                    const extension = context.getExtension('WEBGL_debug_renderer_info');
+                    if (extension) {
+                        webglVendor = String(context.getParameter(extension.UNMASKED_VENDOR_WEBGL) || '');
+                        webglRenderer = String(context.getParameter(extension.UNMASKED_RENDERER_WEBGL) || '');
+                    }
+                }
+            } catch {}
+
+            return {
+                v: 1,
+                user_agent: navigator.userAgent,
+                platform: navigator.platform || '',
+                vendor: navigator.vendor || '',
+                languages: Array.from(navigator.languages || []),
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+                webdriver: navigator.webdriver === true,
+                cookies: navigator.cookieEnabled,
+                worker: Boolean(window.Worker && window.Blob && URL.createObjectURL),
+                webassembly: typeof WebAssembly === 'object',
+                crypto: Boolean(window.crypto?.getRandomValues),
+                canvas,
+                webgl,
+                webgl_vendor: webglVendor,
+                webgl_renderer: webglRenderer,
+                local_storage: storageAvailable('localStorage'),
+                session_storage: storageAvailable('sessionStorage'),
+                indexed_db: Boolean(window.indexedDB),
+                hardware_concurrency: navigator.hardwareConcurrency || 0,
+                device_memory: navigator.deviceMemory || 0,
+                touch_points: navigator.maxTouchPoints || 0,
+                screen_width: screen.width || 0,
+                screen_height: screen.height || 0,
+                color_depth: screen.colorDepth || 0,
+                outer_width: window.outerWidth || 0,
+                outer_height: window.outerHeight || 0,
+                automation_signals: automationSignals,
+                native_tampering: nativeTampering,
+            };
+        }
+        function encodeSolution(value) {
+            const bytes = new TextEncoder().encode(JSON.stringify(value));
+            let binary = '';
+            for (const byte of bytes) binary += String.fromCharCode(byte);
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+        }
+        async function solveWithWorkers(claim) {
+            if (!window.Worker || !window.Blob || !URL.createObjectURL) throw new Error('Web Worker is unavailable');
+            const count = navigator.deviceMemory && navigator.deviceMemory >= 4 && navigator.hardwareConcurrency >= 4 ? 2 : 1;
+            const sourceURL = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
+            const workers = [];
+            let exhausted = 0;
+            try {
+                return await new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => reject(new Error('challenge timeout')), 90000);
+                    for (let index = 0; index < count; index++) {
+                        const worker = new Worker(sourceURL);
+                        workers.push(worker);
+                        worker.onerror = () => reject(new Error('worker failed'));
+                        worker.onmessage = ({ data }) => {
+                            if (data.type === 'solved') {
+                                clearTimeout(timeout);
+                                resolve({ counter: data.counter, key: data.key });
+                            } else if (data.type === 'progress') {
+                                status.textContent = `Computing proof · ${data.counter.toLocaleString()} attempts`;
+                            } else if (data.type === 'exhausted' && ++exhausted === count) {
+                                clearTimeout(timeout);
+                                reject(new Error('challenge exhausted'));
+                            }
+                        };
+                        worker.postMessage({ nonce: claim.nonce, salt: claim.salt, target: claim.target, maxCounter: claim.max_counter, N: claim.scrypt_n, r: claim.scrypt_r, p: claim.scrypt_p, start: index, step: count });
+                    }
+                });
+            } finally {
+                workers.forEach((worker) => worker.terminate());
+                URL.revokeObjectURL(sourceURL);
+            }
+        }
+        async function solve() {
+            const claim = decodeClaim(token);
+            const solved = await solveWithWorkers(claim);
+            const proof = encodeSolution({ ...solved, environment: collectEnvironment() });
+            const wait = Math.max(0, 5000 - (Date.now() - started));
+            status.textContent = 'Redirecting…';
+            setState('passed', 'Complete', 'Complete, waiting to redirect');
+            setTimeout(() => {
+                const target = new URL(location.href);
+                target.searchParams.set('__goveto_challenge', token);
+                target.searchParams.set('__goveto_proof', String(proof));
+                location.replace(target);
+            }, wait);
+        }
+        solve().catch(() => {
+            status.textContent = 'Challenge failed. Reload to try again.';
+            setState('failed', 'Failed', 'Check failed');
+        });
+    </script>
+</body>
+</html>
