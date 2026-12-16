@@ -18,6 +18,7 @@ import { FormError, FormField } from '@/components/FormField.tsx';
 import { PageLoadingBar } from '@/components/LoadingSurface.tsx';
 import { PageTransition } from '@/components/PageTransition.tsx';
 import { ClusterPicker, navigationFor, Sidebar } from '@/components/Sidebar.tsx';
+import { UpdateNotifier } from '@/components/UpdateNotifier.tsx';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges.tsx';
@@ -330,6 +331,8 @@ export function Layout() {
                                 <Moon aria-hidden='true' className='h-4 w-4' />
                             )}
                         </Button>
+
+                        <UpdateNotifier />
 
                         <AlertBell />
 

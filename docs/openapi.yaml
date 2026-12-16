@@ -80,6 +80,65 @@ paths:
                                         type: string
                                     msg:
                                         type: string
+    /api/v1/admin/update-check:
+        get:
+            operationId: checkUpdate
+            summary: Check for control-plane updates
+            description: Query GitHub Releases for a newer control-plane container image release.
+            tags:
+                - admin-settings
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.RequirePlatform
+            parameters:
+                - name: refresh
+                  in: query
+                  required: false
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        type: object
+                                        properties:
+                                            checked_at:
+                                                type: string
+                                                format: date-time
+                                            current_version:
+                                                type: string
+                                            error:
+                                                type: string
+                                            image:
+                                                type: string
+                                            latest_version:
+                                                type: string
+                                            published_at:
+                                                type: string
+                                                format: date-time
+                                            release_name:
+                                                type: string
+                                            release_url:
+                                                type: string
+                                            update_available:
+                                                type: boolean
     /api/v1/admin/settings:
         get:
             operationId: get

@@ -4,9 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/labstack/echo/v5"
+
+	"goveto-edge/internal/releasecheck"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage/gen/client"
 )
@@ -162,5 +167,54 @@ func TestBuildProviderConfigsPreservesExistingSecret(t *testing.T) {
 	}
 	if stored[0].ClientSecret != "" {
 		t.Fatal("unchanged secret was included in the stored provider request")
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (fn roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return fn(req)
+}
+
+func TestCheckUpdateEndpointPassesRefreshQuery(t *testing.T) {
+	hits := 0
+	client := &http.Client{
+		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			hits++
+			rec := httptest.NewRecorder()
+			rec.Header().Set("Content-Type", "application/json")
+			_, _ = rec.WriteString(`{"tag_name":"v0.2.0","html_url":"https://github.com/goveto-labs/goveto-edge/releases/tag/v0.2.0"}`)
+			return rec.Result(), nil
+		}),
+	}
+
+	checker := releasecheck.NewChecker(releasecheck.Options{
+		APIURL:         "https://api.github.test/repos/goveto-labs/goveto-edge/releases/latest",
+		CurrentVersion: func() string { return "v0.1.0" },
+		HTTPClient:     client,
+	})
+
+	e := echo.New()
+	e.GET("/api/v1/admin/update-check", checkUpdate(checker))
+
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/admin/update-check", nil)
+	rec := httptest.NewRecorder()
+	e.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"update_available":true`) {
+		t.Fatalf("unexpected response: status=%d body=%s", rec.Code, rec.Body.String())
+	}
+
+	reqCached := httptest.NewRequest(http.MethodGet, "/api/v1/admin/update-check", nil)
+	recCached := httptest.NewRecorder()
+	e.ServeHTTP(recCached, reqCached)
+	if hits != 1 {
+		t.Fatalf("expected cached check (hits=%d)", hits)
+	}
+
+	reqRefresh := httptest.NewRequest(http.MethodGet, "/api/v1/admin/update-check?refresh=1", nil)
+	recRefresh := httptest.NewRecorder()
+	e.ServeHTTP(recRefresh, reqRefresh)
+	if hits != 2 {
+		t.Fatalf("expected forced refresh (hits=%d)", hits)
 	}
 }

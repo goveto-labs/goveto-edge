@@ -39,6 +39,18 @@ export interface AdminSettings {
     restarting: boolean;
 }
 
+export interface ReleaseUpdateStatus {
+    current_version: string;
+    latest_version?: string;
+    update_available: boolean;
+    image?: string;
+    release_url?: string;
+    release_name?: string;
+    published_at?: string;
+    checked_at: string;
+    error?: string;
+}
+
 export interface JobRetentionSettings {
     history_days: number;
     versions_per_site: number;

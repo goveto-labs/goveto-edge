@@ -2,6 +2,12 @@ import { createContext, createElement, useContext, useMemo, useSyncExternalStore
 
 import { apiClient } from '@/api/client.ts';
 
+declare module 'axios' {
+    export interface AxiosRequestConfig {
+        skipGlobalLoading?: boolean;
+    }
+}
+
 interface ApiLoadingStore {
     pending: number;
     listeners: Set<() => void>;
@@ -36,20 +42,29 @@ function installInterceptors() {
     interceptorsInstalled = true;
 
     apiClient.interceptors.request.use((config) => {
-        store.pending += 1;
-        notify();
+        if (!config.skipGlobalLoading) {
+            store.pending += 1;
+            notify();
+        }
         return config;
     });
 
     apiClient.interceptors.response.use(
         (response) => {
-            store.pending = Math.max(0, store.pending - 1);
-            notify();
+            if (!response.config?.skipGlobalLoading) {
+                store.pending = Math.max(0, store.pending - 1);
+                notify();
+            }
             return response;
         },
         (error) => {
-            store.pending = Math.max(0, store.pending - 1);
-            notify();
+            const config = (
+                error as { config?: { skipGlobalLoading?: boolean } } | null | undefined
+            )?.config;
+            if (!config?.skipGlobalLoading) {
+                store.pending = Math.max(0, store.pending - 1);
+                notify();
+            }
             return Promise.reject(error);
         }
     );

@@ -19,6 +19,7 @@ import (
 	"goveto-edge/internal/edgecontrol"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/releasecheck"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage/gen/client"
 )
@@ -175,13 +176,27 @@ func Register(
 	gateway *edgecontrol.Gateway,
 	restartControlPlane func(),
 ) {
-	group := e.Group(
-		"/api/v1/admin/settings",
+	adminGroup := e.Group(
+		"/api/v1/admin",
 		authn.RequireAuth,
 		clusteraccess.RequirePlatform(db, rbac.PermissionPlatformSettingsManage),
 	)
+	adminGroup.GET("/update-check", checkUpdate(releasecheck.NewChecker()))
+
+	group := adminGroup.Group("/settings")
 	group.GET("", get(settingStore, cipher))
 	group.PUT("", update(settingStore, cipher, authority, gateway, restartControlPlane))
+}
+
+// @summary Check for control-plane updates
+// @description Query GitHub Releases for a newer control-plane container image release.
+// @Tags admin settings
+func checkUpdate(checker *releasecheck.Checker) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		refresh := strings.EqualFold(c.QueryParam("refresh"), "1") ||
+			strings.EqualFold(c.QueryParam("refresh"), "true")
+		return types.JSON(c, http.StatusOK, checker.Check(c.Request().Context(), refresh))
+	}
 }
 
 // @summary Get instance settings

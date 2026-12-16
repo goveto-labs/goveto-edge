@@ -60,6 +60,10 @@ vi.mock('@/components/AlertBell.tsx', () => ({
     AlertBell: () => <div data-testid='alert-bell' />,
 }));
 
+vi.mock('@/components/UpdateNotifier.tsx', () => ({
+    UpdateNotifier: () => <div data-testid='update-notifier' />,
+}));
+
 vi.mock('@/components/Sidebar.tsx', () => ({
     ClusterPicker: () => <div data-testid='cluster-picker' />,
     Sidebar: ({ headerSlot }: { headerSlot?: React.ReactNode }) => (
