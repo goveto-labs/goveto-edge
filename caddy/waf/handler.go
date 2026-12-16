@@ -149,6 +149,7 @@ type requestData struct {
 	country          string
 	region           string
 	queryParsed      bool
+	queryErr         error
 	singleQuery      [1]queryEntry
 	queryEntries     []queryEntry
 	queryMap         url.Values
@@ -174,49 +175,7 @@ func (d *requestData) requestURI() string {
 	return d.requestURICached
 }
 
-func (d *requestData) ensureQuery() {
-	if d.queryParsed {
-		return
-	}
-	d.queryParsed = true
-	raw := d.request.URL.RawQuery
-	if raw == "" {
-		return
-	}
-	// Fast path: single parameter without '&' avoids map allocation + sorting.
-	if strings.IndexByte(raw, '&') < 0 && strings.IndexByte(raw, ';') < 0 {
-		key, value, _ := strings.Cut(raw, "=")
-		if decoded, err := url.QueryUnescape(key); err == nil {
-			key = decoded
-		} else {
-			return
-		}
-		if decoded, err := url.QueryUnescape(value); err == nil {
-			value = decoded
-		} else {
-			return
-		}
-		d.singleQuery[0] = queryEntry{key: key, value: value}
-		d.queryEntries = d.singleQuery[:1]
-		return
-	}
-	query := d.request.URL.Query()
-	d.queryMap = query
-	if len(query) == 0 {
-		return
-	}
-	names := sortedQueryNames(query)
-	entries := make([]queryEntry, 0, len(names))
-	for _, name := range names {
-		for _, value := range query[name] {
-			entries = append(entries, queryEntry{key: name, value: value})
-		}
-	}
-	d.queryEntries = entries
-}
-
 func (d *requestData) queryParam(name string) string {
-	d.ensureQuery()
 	if d.queryMap != nil {
 		return d.queryMap.Get(name)
 	}
@@ -272,6 +231,11 @@ func (Handler) CaddyModule() caddy.ModuleInfo {
 
 func (h *Handler) Provision(ctx caddy.Context) error {
 	h.logger = ctx.Logger(h)
+	if registry := ctx.GetMetricsRegistry(); registry != nil {
+		if err := registerQueryMetrics(registry); err != nil {
+			return err
+		}
+	}
 	h.distributed = nil
 	h.distributedErr = nil
 	h.rateBackend = nil
@@ -393,6 +357,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyht
 	w.Header()["X-Request-Id"] = idSlice
 
 	data := requestData{handler: h, request: r}
+	// Validate before body inspection and any terminal rule decision.
+	if h.WAF.Enabled {
+		if err := data.ensureQuery(); err != nil {
+			rejectQuery(w, err)
+			return nil
+		}
+	}
 	if h.geo != nil {
 		ipStr := data.clientIP()
 		if ip, err := parseAddress(ipStr); err == nil {
@@ -527,6 +498,9 @@ func (h *Handler) matchRule(data requestData, rule *compiledRule) (bool, string,
 }
 
 func (h *Handler) matchRulePtr(data *requestData, rule *compiledRule) (bool, string, time.Duration, error) {
+	if err := data.ensureQuery(); err != nil {
+		return false, "", 0, err
+	}
 	if rule.Type == policy.WAFRuleTypeRateLimit {
 		if len(rule.conditions.groups) > 0 {
 			matched, detail := rule.conditions.match(data)
@@ -1123,7 +1097,6 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 		return r.matchSingle("QUERY:"+r.FieldName, data.queryParam(r.FieldName))
 	case fieldQueryValues:
 		if req.URL.RawQuery != "" {
-			data.ensureQuery()
 			for _, entry := range data.queryEntries {
 				if r.matchValue(entry.value) {
 					if r.Negate {
@@ -1148,7 +1121,6 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 			return true, r.formatMatch("PATH", req.URL.Path, false)
 		}
 		if req.URL.RawQuery != "" {
-			data.ensureQuery()
 			for _, entry := range data.queryEntries {
 				if r.matchValue(entry.value) {
 					if r.Negate {
@@ -1304,69 +1276,6 @@ func (r *compiledCondition) matchValue(actual string) bool {
 		}
 	}
 	return false
-}
-
-func requestValues(condition policy.WAFCondition, data requestData) []requestCandidate {
-	r := data.request
-	single := func(name, value string) []requestCandidate {
-		return []requestCandidate{{name: name, value: value, sensitive: sensitiveMatchKey(name)}}
-	}
-	switch condition.Field {
-	case "METHOD":
-		return single("METHOD", r.Method)
-	case "HOST":
-		return single("HOST", r.Host)
-	case "PATH":
-		return single("PATH", r.URL.Path)
-	case "RAW_QUERY":
-		return single("RAW_QUERY", r.URL.RawQuery)
-	case "QUERY":
-		return single("QUERY:"+condition.FieldName, r.URL.Query().Get(condition.FieldName))
-	case "QUERY_VALUES":
-		query := r.URL.Query()
-		result := make([]requestCandidate, 0, len(query))
-		for _, name := range sortedQueryNames(query) {
-			for _, value := range query[name] {
-				result = append(result, requestCandidate{name: "QUERY:" + name, value: value, sensitive: sensitiveMatchKey(name)})
-			}
-		}
-		return result
-	case "REQUEST_TARGET":
-		result := []requestCandidate{{name: "REQUEST_TARGET", value: r.URL.RequestURI()}, {name: "PATH", value: r.URL.Path}}
-		for _, candidate := range requestValues(policy.WAFCondition{Field: "QUERY_VALUES"}, data) {
-			result = append(result, candidate)
-		}
-		return result
-	case "HEADER":
-		return single("HEADER:"+condition.FieldName, r.Header.Get(condition.FieldName))
-	case "COOKIE":
-		cookie, err := r.Cookie(condition.FieldName)
-		if err == nil {
-			return single("COOKIE:"+condition.FieldName, cookie.Value)
-		}
-		return single("COOKIE:"+condition.FieldName, "")
-	case "BODY":
-		if condition.FieldName == "" {
-			return append(single("BODY", data.body), data.bodyValues...)
-		}
-		name := "BODY:" + condition.FieldName
-		result := make([]requestCandidate, 0, len(data.bodyValues))
-		for _, candidate := range data.bodyValues {
-			if candidate.name == name {
-				result = append(result, candidate)
-			}
-		}
-		return result
-	case "CLIENT_IP":
-		return single("CLIENT_IP", data.clientIP())
-	case "USER_AGENT":
-		return single("USER_AGENT", r.UserAgent())
-	case "COUNTRY":
-		return single("COUNTRY", data.country)
-	case "REGION":
-		return single("REGION", data.region)
-	}
-	return nil
 }
 
 func rateKey(rule policy.WAFRule, data *requestData) string {

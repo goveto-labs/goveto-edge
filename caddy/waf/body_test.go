@@ -93,21 +93,19 @@ func TestBodyConditionScopesDecodedCandidatesToFieldName(t *testing.T) {
 		body:       body,
 		bodyValues: decodedBodyCandidates("application/x-www-form-urlencoded", body),
 	}
-	scoped := requestValues(policy.WAFCondition{Field: "BODY", FieldName: "safe"}, data)
-	for _, candidate := range scoped {
-		if candidate.name != "BODY:safe" {
-			t.Fatalf("unscoped candidate %q", candidate.name)
+	for _, tc := range []struct {
+		field, value string
+		want         bool
+	}{
+		{"safe", "ok", true}, {"safe", "blocked", false}, {"", "blocked", true},
+	} {
+		condition, err := compileCondition(policy.WAFCondition{Field: "BODY", FieldName: tc.field, Operator: "CONTAINS", Value: tc.value})
+		if err != nil {
+			t.Fatal(err)
 		}
-		if strings.Contains(candidate.value, "blocked") {
-			t.Fatalf("scoped candidates include %q", candidate.value)
+		if got, _ := condition.match(&data); got != tc.want {
+			t.Fatalf("field %q value %q: got %v", tc.field, tc.value, got)
 		}
-	}
-	if len(scoped) == 0 {
-		t.Fatal("named field produced no candidates")
-	}
-	unscoped := requestValues(policy.WAFCondition{Field: "BODY"}, data)
-	if len(unscoped) <= len(scoped) {
-		t.Fatalf("unscoped=%d scoped=%d", len(unscoped), len(scoped))
 	}
 }
 
