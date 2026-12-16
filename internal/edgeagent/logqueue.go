@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -149,12 +150,12 @@ func (q *LogQueue) AppendBatch(records []LogRecord) ([]uint64, error) {
 	return q.appendBatch(records, false)
 }
 
-func (q *LogQueue) appendBatch(records []LogRecord, trustedJSON bool) ([]uint64, error) {
+func (q *LogQueue) appendBatch(records []LogRecord, validatedJSON bool) ([]uint64, error) {
 	if len(records) == 0 {
 		return nil, nil
 	}
 	now := time.Now().UTC()
-	chunks, err := buildLogChunks(records, now, q.maxBytes, trustedJSON)
+	chunks, err := buildLogChunks(records, now, q.maxBytes, validatedJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -228,6 +229,19 @@ func (q *LogQueue) Batch(limit int) ([]LogRecord, error) {
 }
 
 func (q *LogQueue) BatchSized(limit int, maxBytes uint64) ([]LogRecord, uint64, error) {
+	return q.batchSized(limit, maxBytes, false)
+}
+
+// uploadBatch preserves contiguous IDs. Send a valid prefix first, then discard
+// damaged records only at the head after the previous batch is acknowledged.
+func (q *LogQueue) uploadBatch(limit int, maxBytes uint64) ([]LogRecord, uint64, error) {
+	if _, err := q.dropHead(maxBytes, true); err != nil {
+		return nil, 0, err
+	}
+	return q.batchSized(limit, maxBytes, true)
+}
+
+func (q *LogQueue) batchSized(limit int, maxBytes uint64, allowPrefix bool) ([]LogRecord, uint64, error) {
 	if limit <= 0 {
 		limit = 1000
 	}
@@ -245,6 +259,7 @@ func (q *LogQueue) BatchSized(limit int, maxBytes uint64) ([]LogRecord, uint64, 
 		totalPayload := 0
 		counted := 0
 		var countedBytes uint64
+		var sizeErr error
 		for key, value := cursor.First(); key != nil && counted < limit; key, value = cursor.Next() {
 			stopped := false
 			visitErr := visitLogChunk(value, func(_ int, envelope []byte) bool {
@@ -253,15 +268,28 @@ func (q *LogQueue) BatchSized(limit int, maxBytes uint64) ([]LogRecord, uint64, 
 					stopped = true
 					return false
 				}
-				if len(envelope) >= 25 {
-					totalPayload += int(binary.BigEndian.Uint32(envelope[21:25]))
+				var payloadSize int
+				payloadSize, sizeErr = logPayloadSize(envelope)
+				if sizeErr != nil {
+					return false
 				}
+				if payloadSize > math.MaxInt-totalPayload {
+					sizeErr = errors.New("log batch size overflow")
+					return false
+				}
+				totalPayload += payloadSize
 				counted++
 				countedBytes += recordBytes
 				return true
 			})
 			if visitErr != nil {
 				return visitErr
+			}
+			if sizeErr != nil {
+				if allowPrefix && counted > 0 {
+					break
+				}
+				return sizeErr
 			}
 			if stopped || counted >= limit {
 				break
@@ -270,13 +298,13 @@ func (q *LogQueue) BatchSized(limit int, maxBytes uint64) ([]LogRecord, uint64, 
 		if totalPayload > 0 {
 			slab = make([]byte, 0, totalPayload)
 		}
-		for key, value := cursor.First(); key != nil && len(result) < limit; key, value = cursor.Next() {
+		for key, value := cursor.First(); key != nil && len(result) < counted; key, value = cursor.Next() {
 			firstID := binary.BigEndian.Uint64(key)
 			var chunkErr error
 			stopped := false
 			visitErr := visitLogChunk(value, func(index int, envelope []byte) bool {
 				recordBytes := uint64(len(envelope) + 4)
-				if len(result) >= limit || maxBytes > 0 && size+recordBytes > maxBytes {
+				if len(result) >= counted {
 					stopped = true
 					return false
 				}
@@ -295,9 +323,12 @@ func (q *LogQueue) BatchSized(limit int, maxBytes uint64) ([]LogRecord, uint64, 
 				return visitErr
 			}
 			if chunkErr != nil {
+				if allowPrefix && len(result) > 0 {
+					break
+				}
 				return chunkErr
 			}
-			if stopped || len(result) >= limit {
+			if stopped || len(result) >= counted {
 				break
 			}
 		}
@@ -307,6 +338,10 @@ func (q *LogQueue) BatchSized(limit int, maxBytes uint64) ([]LogRecord, uint64, 
 }
 
 func (q *LogQueue) DropOversizedHead(maxBytes uint64) (uint64, error) {
+	return q.dropHead(maxBytes, false)
+}
+
+func (q *LogQueue) dropHead(maxBytes uint64, checkPayload bool) (uint64, error) {
 	if maxBytes == 0 {
 		return 0, nil
 	}
@@ -318,15 +353,15 @@ func (q *LogQueue) DropOversizedHead(maxBytes uint64) (uint64, error) {
 		totalRecords := readUint64(meta.Get(totalRecordsKey))
 		cursor := bucket.Cursor()
 		for key, value := cursor.First(); key != nil; key, value = cursor.First() {
-			oversized, err := oversizedLogChunkHead(value, maxBytes)
+			remove, err := unshippableHead(value, maxBytes, checkPayload)
 			if err != nil {
 				return err
 			}
-			if oversized == 0 {
+			if remove == 0 {
 				break
 			}
 			firstID := binary.BigEndian.Uint64(key)
-			trimmed, err := trimLogChunk(value, oversized)
+			trimmed, err := trimLogChunk(value, remove)
 			if err != nil {
 				return err
 			}
@@ -334,11 +369,11 @@ func (q *LogQueue) DropOversizedHead(maxBytes uint64) (uint64, error) {
 				return err
 			}
 			total -= min(total, uint64(len(value)))
-			totalRecords -= min(totalRecords, uint64(oversized))
-			dropped += uint64(oversized)
+			totalRecords -= min(totalRecords, uint64(remove))
+			dropped += uint64(remove)
 			if len(trimmed) > 0 {
 				var nextKey [8]byte
-				binary.BigEndian.PutUint64(nextKey[:], firstID+uint64(oversized))
+				binary.BigEndian.PutUint64(nextKey[:], firstID+uint64(remove))
 				if err = bucket.Put(nextKey[:], trimmed); err != nil {
 					return err
 				}
@@ -472,7 +507,7 @@ type encodedLogChunk struct {
 	data  []byte
 }
 
-func buildLogChunks(records []LogRecord, defaultTime time.Time, maxBytes uint64, trustedJSON bool) ([]encodedLogChunk, error) {
+func buildLogChunks(records []LogRecord, defaultTime time.Time, maxBytes uint64, validatedJSON bool) ([]encodedLogChunk, error) {
 	const maxChunkRecords = 1024
 	chunks := make([]encodedLogChunk, 0, (len(records)+maxChunkRecords-1)/maxChunkRecords)
 	for start := 0; start < len(records); {
@@ -483,7 +518,7 @@ func buildLogChunks(records []LogRecord, defaultTime time.Time, maxBytes uint64,
 			if len(record.Payload) == 0 {
 				return nil, fmt.Errorf("log record %d: log payload is empty", end)
 			}
-			if !trustedJSON && !json.Valid(record.Payload) {
+			if !validatedJSON && !json.Valid(record.Payload) {
 				return nil, fmt.Errorf("log record %d: log payload is invalid JSON", end)
 			}
 			recordSize, err := logEnvelopeSize(record)
@@ -582,16 +617,28 @@ func trimLogChunk(data []byte, remove int) ([]byte, error) {
 	return trimmed, nil
 }
 
-func oversizedLogChunkHead(data []byte, maxBytes uint64) (int, error) {
-	oversized := 0
+func unshippableHead(data []byte, maxBytes uint64, checkPayload bool) (int, error) {
+	count := 0
+	var formatErr error
 	err := visitLogChunk(data, func(_ int, envelope []byte) bool {
 		if uint64(len(envelope)+4) <= maxBytes {
-			return false
+			if !checkPayload {
+				return false
+			}
+			// Do not discard records from an unknown format.
+			if envelope[0] != logEnvelopeVersion {
+				formatErr = errors.New("unsupported log queue record format")
+				return false
+			}
+			size, err := logPayloadSize(envelope)
+			if err == nil && json.Valid(envelope[len(envelope)-size:]) {
+				return false
+			}
 		}
-		oversized++
+		count++
 		return true
 	})
-	return oversized, err
+	return count, errors.Join(err, formatErr)
 }
 
 func encodeLogEnvelope(record LogRecord, defaultTime time.Time) ([]byte, error) {
@@ -608,7 +655,7 @@ func logEnvelopeSize(record LogRecord) (int, error) {
 	if len(record.Type) > 1<<16-1 || len(record.SiteID) > 1<<16-1 || uint64(len(record.Payload)) > 1<<32-1 {
 		return 0, errors.New("log record metadata is too long")
 	}
-	return 1 + 2 + 2 + 8 + 8 + 4 + len(record.Type) + len(record.SiteID) + len(record.Payload), nil
+	return logHeaderSize + len(record.Type) + len(record.SiteID) + len(record.Payload), nil
 }
 
 func encodeLogEnvelopeInto(data []byte, record LogRecord, defaultTime time.Time) {
@@ -616,14 +663,13 @@ func encodeLogEnvelopeInto(data []byte, record LogRecord, defaultTime time.Time)
 	if createdAt.IsZero() {
 		createdAt = defaultTime
 	}
-	const headerSize = 1 + 2 + 2 + 8 + 8 + 4
 	data[0] = logEnvelopeVersion
 	binary.BigEndian.PutUint16(data[1:3], uint16(len(record.Type)))
 	binary.BigEndian.PutUint16(data[3:5], uint16(len(record.SiteID)))
 	binary.BigEndian.PutUint64(data[5:13], record.ConfigVersion)
 	binary.BigEndian.PutUint64(data[13:21], uint64(createdAt.UnixNano()))
 	binary.BigEndian.PutUint32(data[21:25], uint32(len(record.Payload)))
-	offset := headerSize
+	offset := logHeaderSize
 	offset += copy(data[offset:], record.Type)
 	offset += copy(data[offset:], record.SiteID)
 	copy(data[offset:], record.Payload)
@@ -647,18 +693,28 @@ func decodeLogEnvelope(data []byte, id uint64) (LogRecord, error) {
 	return record, err
 }
 
+const logHeaderSize = 1 + 2 + 2 + 8 + 8 + 4
+
+// Validate lengths against the actual chunk before using them for allocation or slicing.
+func logPayloadSize(data []byte) (int, error) {
+	if len(data) < logHeaderSize || data[0] != logEnvelopeVersion {
+		return 0, errors.New("unsupported log queue record format")
+	}
+	size := len(data) - logHeaderSize - int(binary.BigEndian.Uint16(data[1:3])) - int(binary.BigEndian.Uint16(data[3:5]))
+	if size <= 0 || uint64(size) != uint64(binary.BigEndian.Uint32(data[21:25])) {
+		return 0, errors.New("invalid log queue record length")
+	}
+	return size, nil
+}
+
 func decodeLogEnvelopeInto(data []byte, id uint64, slab []byte, siteCache string) (LogRecord, []byte, string, error) {
-	const headerSize = 1 + 2 + 2 + 8 + 8 + 4
-	if len(data) < headerSize || data[0] != logEnvelopeVersion {
-		return LogRecord{}, slab, siteCache, errors.New("unsupported log queue record format")
+	if _, err := logPayloadSize(data); err != nil {
+		return LogRecord{}, slab, siteCache, err
 	}
 	typeSize := int(binary.BigEndian.Uint16(data[1:3]))
 	siteSize := int(binary.BigEndian.Uint16(data[3:5]))
-	payloadSize := int(binary.BigEndian.Uint32(data[21:25]))
-	if headerSize+typeSize+siteSize+payloadSize != len(data) {
-		return LogRecord{}, slab, siteCache, errors.New("invalid log queue record length")
-	}
-	offset := headerSize
+	offset := logHeaderSize
+
 	record := LogRecord{
 		ID:            id,
 		Type:          internLogType(data[offset : offset+typeSize]),
@@ -677,16 +733,8 @@ func decodeLogEnvelopeInto(data []byte, id uint64, slab []byte, siteCache string
 	}
 	offset += siteSize
 	payloadBytes := data[offset:]
-	if len(payloadBytes) == 0 {
+	if !json.Valid(payloadBytes) {
 		return LogRecord{}, slab, siteCache, errors.New("invalid log queue JSON payload")
-	}
-	// Records written into bbolt were already validated on write. Fast-check
-	// JSON object boundaries to catch disk truncation without full re-parsing.
-	first, last := payloadBytes[0], payloadBytes[len(payloadBytes)-1]
-	if !((first == '{' && last == '}') || (first == '[' && last == ']')) {
-		if !json.Valid(payloadBytes) {
-			return LogRecord{}, slab, siteCache, errors.New("invalid log queue JSON payload")
-		}
 	}
 	if cap(slab)-len(slab) >= len(payloadBytes) {
 		start := len(slab)

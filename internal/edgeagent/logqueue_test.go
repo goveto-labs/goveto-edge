@@ -2,6 +2,7 @@ package edgeagent
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"path/filepath"
@@ -700,5 +701,147 @@ func TestAgentLogSinkTreatsAccessOverloadAsSuccessfulWrite(t *testing.T) {
 	stats, err := queue.Stats()
 	if err != nil || stats.MemoryDroppedRecords != 1 {
 		t.Fatalf("overload stats=%#v error=%v", stats, err)
+	}
+}
+
+func TestInvalidAccessDoesNotBlockValidRecords(t *testing.T) {
+	q, err := OpenLogQueue(filepath.Join(t.TempDir(), "logs.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer q.Close()
+	if err := q.StartAccessPipeline(LogPolicy{SampleRate: 1}, AccessLogConfig{FlushInterval: time.Hour}); err != nil {
+		t.Fatal(err)
+	}
+	valid := LogRecord{Type: "access", Payload: json.RawMessage(`{"status":200}`)}
+	invalid := LogRecord{Type: "access", Payload: json.RawMessage(`{"status":}`)}
+	if !q.EnqueueSanitizedAccess(valid) || q.EnqueueSanitizedAccess(invalid) || q.EnqueueAccess(invalid) || !q.EnqueueAccess(valid) {
+		t.Fatal("unexpected access admission")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	if err := q.ShutdownAccess(ctx); err != nil {
+		t.Fatal(err)
+	}
+	batch, err := q.Batch(10)
+	if err != nil || len(batch) != 2 || batch[1].ID != batch[0].ID+1 {
+		t.Fatalf("batch=%v err=%v", batch, err)
+	}
+}
+
+func TestLogEnvelopeRejectsCorruption(t *testing.T) {
+	for _, payload := range []string{`{"status":}`, `[1,]`, `{}{}`} {
+		data, err := encodeLogEnvelope(LogRecord{Payload: json.RawMessage(payload)}, time.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := decodeLogEnvelope(data, 1); err == nil {
+			t.Fatalf("accepted %q", payload)
+		}
+	}
+	data, err := encodeLogEnvelope(LogRecord{Type: "access", SiteID: "a", Payload: json.RawMessage("{}")}, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < len(data); i++ {
+		if _, err := logPayloadSize(data[:i]); err == nil {
+			t.Fatalf("accepted truncation at %d", i)
+		}
+	}
+	for _, n := range []uint32{0, 1, 3, ^uint32(0)} {
+		binary.BigEndian.PutUint32(data[21:25], n)
+		if _, err := logPayloadSize(data); err == nil {
+			t.Fatalf("accepted length %d", n)
+		}
+	}
+}
+
+func TestLogBatchValidatesOnlySelectedEnvelopes(t *testing.T) {
+	q, err := OpenLogQueue(filepath.Join(t.TempDir(), "logs.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer q.Close()
+	record := LogRecord{Type: "access", SiteID: "site", Payload: json.RawMessage(`{"ok":true}`)}
+	if _, err := q.AppendBatch([]LogRecord{record, record}); err != nil {
+		t.Fatal(err)
+	}
+	first, size, err := q.BatchSized(1, 0)
+	if err != nil || len(first) != 1 {
+		t.Fatalf("first batch: %v %v", first, err)
+	}
+	if err := q.db.Update(func(tx *bolt.Tx) error {
+		bucket := tx.Bucket(logsBucket)
+		key, value := bucket.Cursor().First()
+		chunk := append([]byte(nil), value...)
+		// Skip the chunk header, first record and second record's length prefix.
+		offset := 5 + int(size) + 4
+		binary.BigEndian.PutUint32(chunk[offset+21:offset+25], 1<<20)
+		return bucket.Put(key, chunk)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	limited, n, err := q.BatchSized(2, size)
+	if err != nil || len(limited) != 1 || n != size {
+		t.Fatalf("limited batch: %v %d %v", limited, n, err)
+	}
+	if batch, _, err := q.BatchSized(2, 0); err == nil || len(batch) != 0 {
+		t.Fatalf("expected error before allocation and decoding, got %v %v", batch, err)
+	}
+}
+
+func TestUploadBatchIsolatesCorruptionAfterAck(t *testing.T) {
+	q, err := OpenLogQueue(filepath.Join(t.TempDir(), "logs.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer q.Close()
+	rec := LogRecord{Type: "access", Payload: json.RawMessage(`{"ok":1}`)}
+	ids, err := q.AppendBatch([]LogRecord{rec, rec, rec, rec})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := q.db.Update(func(tx *bolt.Tx) error {
+		b := tx.Bucket(logsBucket)
+		key, value := b.Cursor().First()
+		chunk := append([]byte(nil), value...)
+		if err := visitLogChunk(chunk, func(i int, envelope []byte) bool {
+			switch i {
+			case 1:
+				envelope[len(envelope)-2] = '?'
+			case 2:
+				binary.BigEndian.PutUint32(envelope[21:25], 1<<20)
+			}
+			return true
+		}); err != nil {
+			return err
+		}
+		return b.Put(key, chunk)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		records, n, err := q.uploadBatch(10, 4096)
+		if err != nil || len(records) != 1 || records[0].ID != ids[0] || n == 0 {
+			t.Fatalf("expected %d, got %v, %d bytes, %v", ids[0], records, n, err)
+		}
+		stats, err := q.Stats()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stats.Records != 4 || stats.DiskDroppedRecords != 0 {
+			t.Fatalf("dropped ahead of ack: %+v", stats)
+		}
+	}
+	if err := q.Ack(ids[0]); err != nil {
+		t.Fatal(err)
+	}
+	records, _, err := q.uploadBatch(10, 4096)
+	if err != nil || len(records) != 1 || records[0].ID != ids[3] {
+		t.Fatalf("valid tail blocked: %v %v", records, err)
+	}
+	stats, err := q.Stats()
+	if err != nil || stats.Records != 1 || stats.DiskDroppedRecords != 2 {
+		t.Fatalf("bad drop accounting: %+v %v", stats, err)
 	}
 }

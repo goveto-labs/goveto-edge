@@ -2,6 +2,7 @@ package edgeagent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -108,7 +109,8 @@ func (q *LogQueue) setBenchmarkAccessLogsEnabled(enabled bool) {
 }
 
 func (q *LogQueue) enqueueAccess(record LogRecord, sanitized bool) bool {
-	if len(record.Payload) == 0 {
+	// Reject malformed records individually before they can stall an entire batch.
+	if !json.Valid(record.Payload) {
 		return false
 	}
 	if record.CreatedAt.IsZero() {
@@ -237,14 +239,12 @@ func (q *LogQueue) persistAccessBatch(ctx context.Context, raw []queuedAccessRec
 		clear(processed)
 		q.accessProcessed = processed[:0]
 	}()
-	allSanitized := true
 	for _, queued := range raw {
 		record := queued.record
 		payload, keep := record.Payload, false
 		if queued.sanitized {
 			keep = true
 		} else {
-			allSanitized = false
 			payload, keep = q.accessPolicy.Apply(record.Payload)
 		}
 		if !keep {
@@ -267,7 +267,8 @@ func (q *LogQueue) persistAccessBatch(ctx context.Context, raw []queuedAccessRec
 		if persist != nil {
 			ids, err = persist(processed)
 		} else {
-			ids, err = q.appendBatch(processed, allSanitized)
+			// enqueueAccess validates the input. Apply preserves it or marshals new JSON.
+			ids, err = q.appendBatch(processed, true)
 		}
 		if err == nil {
 			q.accessMu.Lock()

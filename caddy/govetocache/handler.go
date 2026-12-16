@@ -29,12 +29,12 @@ import (
 )
 
 type Handler struct {
-	SiteID                  string         `json:"site_id"`
-	Path                    string         `json:"path"`
-	AutoMaxSize             bool           `json:"auto_max_size"`
-	MaxSizeBytes            uint64         `json:"max_size_bytes"`
-	MaxDiskUsagePercent     int            `json:"max_disk_usage_percent"`
-	KeyParts                []string       `json:"key_parts"`
+	SiteID              string   `json:"site_id"`
+	Path                string   `json:"path"`
+	AutoMaxSize         bool     `json:"auto_max_size"`
+	MaxSizeBytes        uint64   `json:"max_size_bytes"`
+	MaxDiskUsagePercent int      `json:"max_disk_usage_percent"`
+	KeyParts            []string `json:"key_parts"`
 	// KeyNamespace partitions keys sharing one storage. purgeKey deliberately
 	// ignores it, so a URL purge clears every namespace variant of that URL.
 	KeyNamespace            string         `json:"key_namespace,omitempty"`
@@ -543,18 +543,18 @@ func (h *Handler) serveDirectCached(w http.ResponseWriter, request *http.Request
 	suppressBody := false
 
 	wHeader := w.Header()
-	simplefs.CopyHeaderPairs(wHeader, direct.HeaderPairs)
+	direct.CopyHeaderTo(wHeader)
 	if request != nil && request.Method == http.MethodHead {
 		wHeader.Del("X-Goveto-Cache-Method")
 	}
 
-	if condStatus := httpconditional.StatusHeader(request, status, direct.Header); condStatus != 0 {
+	if condStatus := httpconditional.StatusHeader(request, status, wHeader); condStatus != 0 {
 		status = condStatus
 		wHeader.Del("Content-Length")
 		wHeader.Del("Content-Range")
 		suppressBody = true
 	} else if request != nil && request.Method != http.MethodHead {
-		if spec, ranged := cacherange.FromContext(request.Context()); ranged && httpconditional.RangeAllowed(request, direct.Header) {
+		if spec, ranged := cacherange.FromContext(request.Context()); ranged && httpconditional.RangeAllowed(request, wHeader) {
 			total := uint64(len(body))
 			if total > 0 {
 				start := spec.Start
@@ -569,16 +569,16 @@ func (h *Handler) serveDirectCached(w http.ResponseWriter, request *http.Request
 				}
 				if start >= total {
 					status = http.StatusRequestedRangeNotSatisfiable
-					wHeader["Accept-Ranges"] = acceptRangesBytes
+					wHeader.Set("Accept-Ranges", "bytes")
 					wHeader.Set("Content-Range", "bytes */"+strconv.FormatUint(total, 10))
-					wHeader["Content-Length"] = contentLengthZero
+					wHeader.Set("Content-Length", "0")
 					suppressBody = true
 				} else {
 					end = min(end, total-1)
 					length := end - start + 1
 					body = body[start : end+1]
 					status = http.StatusPartialContent
-					wHeader["Accept-Ranges"] = acceptRangesBytes
+					wHeader.Set("Accept-Ranges", "bytes")
 					wHeader.Set("Content-Range", formatContentRange(start, end, total))
 					wHeader.Set("Content-Length", strconv.FormatUint(length, 10))
 				}
@@ -593,15 +593,11 @@ func (h *Handler) serveDirectCached(w http.ResponseWriter, request *http.Request
 	if !direct.Metadata.FreshUntil.IsZero() {
 		ttl = max(0, int(direct.Metadata.FreshUntil.Sub(direct.Now).Seconds()))
 	} else {
-		ttl = cacheStatusTTL(direct.Header.Get("Cache-Control"))
+		ttl = cacheStatusTTL(wHeader.Get("Cache-Control"))
 	}
 	if h.Age && !direct.Metadata.StoredAt.IsZero() {
 		age := max(0, int64(direct.Now.Sub(direct.Metadata.StoredAt)/time.Second))
-		if age == 0 {
-			wHeader["Age"] = headerZero
-		} else {
-			wHeader.Set("Age", strconv.FormatInt(age, 10))
-		}
+		wHeader.Set("Age", strconv.FormatInt(age, 10))
 	}
 	h.setResultHeaders(wHeader, "HIT", key, ttl)
 	w.WriteHeader(status)
@@ -614,16 +610,6 @@ func (h *Handler) serveDirectCached(w http.ResponseWriter, request *http.Request
 	}
 	return nil
 }
-
-var (
-	acceptRangesBytes = []string{"bytes"}[:1:1]
-	contentLengthZero = []string{"0"}[:1:1]
-	headerZero        = []string{"0"}[:1:1]
-	xCacheHit         = []string{"HIT"}[:1:1]
-	xCacheMiss        = []string{"MISS"}[:1:1]
-	xCacheStale       = []string{"STALE"}[:1:1]
-	xCacheBypass      = []string{"BYPASS"}[:1:1]
-)
 
 func formatContentRange(start, end, total uint64) string {
 	var stack [64]byte
@@ -1098,24 +1084,13 @@ func (h *Handler) setResultHeaders(header http.Header, result, key string, ttl i
 		delete(header, "Cache-Status")
 	}
 	if h.XCache {
-		switch result {
-		case "HIT":
-			header["X-Cache"] = xCacheHit
-		case "MISS":
-			header["X-Cache"] = xCacheMiss
-		case "STALE":
-			header["X-Cache"] = xCacheStale
-		case "BYPASS":
-			header["X-Cache"] = xCacheBypass
-		default:
-			header.Set("X-Cache", result)
-		}
+		header.Set("X-Cache", result)
 	} else {
 		delete(header, "X-Cache")
 	}
 	if h.Age && (result == "HIT" || result == "STALE") {
 		if len(header["Age"]) == 0 || header["Age"][0] == "" {
-			header["Age"] = headerZero
+			header.Set("Age", "0")
 		}
 	} else {
 		delete(header, "Age")

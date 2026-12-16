@@ -199,3 +199,29 @@ func TestHandlerSkipsUnsupportedOrUnacceptedEncodings(t *testing.T) {
 		}
 	}
 }
+
+func TestCompressionPoolIsolation(t *testing.T) {
+	for _, algorithm := range []string{"br", "gzip", "zstd", "deflate"} {
+		t.Run(algorithm, func(t *testing.T) {
+			t.Parallel()
+			h := testHandler()
+			for i := range 12 {
+				// Alternate passthrough and compressed responses with distinct contents.
+				large := bytes.Repeat([]byte{byte(i + 1)}, int(h.MaximumLength)+1)
+				plain := serveResponse(t, h, "/file.html", algorithm, responseHandler{status: http.StatusCreated, body: large})
+				if plain.Code != http.StatusCreated || plain.Header().Get("Content-Encoding") != "" || !bytes.Equal(plain.Body.Bytes(), large) {
+					t.Fatalf("passthrough response %d: status %d, length %d", i, plain.Code, plain.Body.Len())
+				}
+				body := bytes.Repeat([]byte{byte('a' + i)}, 80+i)
+				rec := serveResponse(t, h, "/file.html", algorithm, responseHandler{body: body})
+				if rec.Code != http.StatusOK || rec.Header().Get("Content-Encoding") != algorithm {
+					t.Fatalf("response %d: status %d, headers %v", i, rec.Code, rec.Header())
+				}
+				decoded, err := decodeBody(algorithm, rec.Body.Bytes(), h.MaximumLength)
+				if err != nil || !bytes.Equal(decoded, body) {
+					t.Fatalf("response %d: decoded length %d, error %v", i, len(decoded), err)
+				}
+			}
+		})
+	}
+}

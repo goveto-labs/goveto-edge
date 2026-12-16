@@ -38,13 +38,19 @@ type LookupMetadata struct {
 // HTTP handler can serve it directly without allocating an intermediate
 // *http.Response, cloned header map, or streaming body reader.
 type DirectEntry struct {
-	StatusCode    int
-	Header        http.Header
-	HeaderPairs   []HeaderPair
-	ContentLength int64
-	Body          []byte
-	Metadata      LookupMetadata
-	Now           time.Time
+	StatusCode        int
+	headerPairs       []headerPair
+	headerValuesCount int
+	ContentLength     int64
+	Body              []byte
+	Metadata          LookupMetadata
+	Now               time.Time
+}
+
+// CopyHeaderTo gives middleware its own writable header values.
+func (e DirectEntry) CopyHeaderTo(target http.Header) {
+	clear(target)
+	copyHeaderPairs(target, e.headerPairs, e.headerValuesCount)
 }
 
 var providerLifecycle sync.Mutex
@@ -104,6 +110,7 @@ func (s *Storage) Close() error {
 		}
 		p.operationMu.Lock()
 		p.drain()
+		p.hot.setLimit(p, 0)
 		p.closeIndex()
 		p.operationMu.Unlock()
 		providers.Delete(p.path)
@@ -129,7 +136,7 @@ func (s *Storage) LookupEntry(key string, request *http.Request) (fresh, stale *
 	return fresh, stale, metadata
 }
 
-// LookupDirectFreshBytes attempts a zero-syscall, zero-clone, zero-key-alloc
+// LookupDirectFreshBytes attempts a zero-syscall, zero-key-alloc
 // lookup for a verified hot fresh cache entry. When it returns ok=false,
 // callers should fall back to LookupEntryFull.
 func (s *Storage) LookupDirectFreshBytes(key []byte, request *http.Request) (DirectEntry, bool) {

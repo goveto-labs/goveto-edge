@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"strconv"
-	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -143,7 +142,7 @@ func (JSONCodec) Marshal(value any) ([]byte, error) {
 func (JSONCodec) Unmarshal(data []byte, value any) error { return json.Unmarshal(data, value) }
 
 // marshalLogBatchMessage encodes a ClientMessage carrying only AgentLogBatch
-// directly without re-running encoding/json's checkValid + appendCompact pass
+// directly without re-running encoding/json's appendCompact pass
 // over every already-compact JSON access-log payload.
 func marshalLogBatchMessage(batch *AgentLogBatch) ([]byte, bool) {
 	if batch == nil {
@@ -152,7 +151,7 @@ func marshalLogBatchMessage(batch *AgentLogBatch) ([]byte, bool) {
 	est := 96 + len(batch.Records)*144
 	for i := range batch.Records {
 		p := batch.Records[i].Payload
-		if len(p) < 2 || p[0] != '{' || p[len(p)-1] != '}' {
+		if len(p) < 2 || p[0] != '{' || p[len(p)-1] != '}' || !json.Valid(p) {
 			return nil, false
 		}
 		if !isSimpleJSONString(batch.Records[i].Type) || !isSimpleJSONString(batch.Records[i].SiteID) {
@@ -203,7 +202,11 @@ func marshalLogBatchMessage(batch *AgentLogBatch) ([]byte, bool) {
 			buf = strconv.AppendUint(buf, rec.ConfigVersion, 10)
 		}
 		buf = append(buf, `,"created_at":"`...)
-		buf = rec.CreatedAt.AppendFormat(buf, time.RFC3339Nano)
+		var err error
+		buf, err = rec.CreatedAt.AppendText(buf)
+		if err != nil {
+			return nil, false
+		}
 		buf = append(buf, `","payload":`...)
 		buf = append(buf, rec.Payload...)
 		buf = append(buf, '}')
@@ -215,7 +218,7 @@ func marshalLogBatchMessage(batch *AgentLogBatch) ([]byte, bool) {
 func isSimpleJSONString(s string) bool {
 	for i := 0; i < len(s); i++ {
 		c := s[i]
-		if c < 0x20 || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+		if c < 0x20 || c >= 0x80 || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
 			return false
 		}
 	}

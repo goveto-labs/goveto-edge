@@ -236,8 +236,8 @@ type responseDecoder struct {
 	buffered *bufio.Reader
 }
 
-// HeaderPair is an immutable pre-flattened HTTP header entry for fast copying.
-type HeaderPair struct {
+// headerPair is an immutable pre-flattened HTTP header entry for fast copying.
+type headerPair struct {
 	Name   string
 	Values []string
 }
@@ -248,17 +248,10 @@ type cachedResponseTemplate struct {
 	proto             string
 	protoMajor        int
 	protoMinor        int
-	header            http.Header
-	headerPairs       []HeaderPair
+	headerPairs       []headerPair
 	headerValuesCount int
 	contentLength     int64
 	bodyStart         int64
-}
-
-type hotBodyEntry struct {
-	data  []byte
-	state *cachedObjectState
-	elem  *list.Element
 }
 
 type cachedObjectState struct {
@@ -266,39 +259,33 @@ type cachedObjectState struct {
 	ready    atomic.Bool
 	layout   *objectLayout
 	response cachedResponseTemplate
+	loadMu   sync.Mutex
 	body     atomic.Pointer[hotBodyEntry]
 	err      error
 }
 
-func flattenHeader(header http.Header) ([]HeaderPair, int) {
-	pairs := make([]HeaderPair, 0, len(header))
+func flattenHeader(header http.Header) ([]headerPair, int) {
+	pairs := make([]headerPair, 0, len(header))
 	totalValues := 0
 	for name, values := range header {
-		copied := make([]string, len(values))
-		copy(copied, values)
-		pairs = append(pairs, HeaderPair{Name: name, Values: copied[:len(copied):len(copied)]})
-		totalValues += len(copied)
+		pairs = append(pairs, headerPair{Name: name, Values: values})
+		totalValues += len(values)
 	}
 	return pairs, totalValues
 }
 
-func cloneHeaderFromPairs(pairs []HeaderPair, totalValues int) http.Header {
+func cloneHeaderFromPairs(pairs []headerPair, totalValues int) http.Header {
 	cloned := make(http.Header, len(pairs))
-	sv := make([]string, totalValues)
-	for _, pair := range pairs {
-		n := copy(sv, pair.Values)
-		cloned[pair.Name] = sv[:n:n]
-		sv = sv[n:]
-	}
+	copyHeaderPairs(cloned, pairs, totalValues)
 	return cloned
 }
 
-// CopyHeaderPairs copies immutable header pairs into target, replacing existing
-// entries while reusing target's map capacity.
-func CopyHeaderPairs(target http.Header, pairs []HeaderPair) {
-	clear(target)
+func copyHeaderPairs(target http.Header, pairs []headerPair, totalValues int) {
+	sv := make([]string, totalValues)
 	for _, pair := range pairs {
-		target[pair.Name] = pair.Values
+		n := copy(sv, pair.Values)
+		target[pair.Name] = sv[:n:n]
+		sv = sv[n:]
 	}
 }
 
@@ -589,7 +576,7 @@ func diskUsageForProvider(path string) diskUsageFunc {
 type provider struct {
 	mu                sync.RWMutex
 	capacityMu        sync.Mutex
-	captureBytes      uint64 // capacityMu; origin/encoder staging bytes held by ReserveCapture admission
+	captureBytes      uint64          // capacityMu; origin/encoder staging bytes held by ReserveCapture admission
 	captureUsage      *disk.UsageStat // capacityMu; last admission disk snapshot
 	captureUsageAt    time.Time       // capacityMu; when captureUsage was read
 	operationMu       sync.RWMutex
@@ -640,7 +627,7 @@ type provider struct {
 	captureRejections atomic.Uint64
 	nextVersion       uint64
 	refs              int
-	hotMu             sync.Mutex
+	hot               *hotCache
 	hotLRU            list.List
 	hotBytes          uint64
 	hotLimit          uint64
@@ -651,85 +638,6 @@ func computeHotCacheLimit(configured limits) uint64 {
 		return configured.maxBytes
 	}
 	return hotCacheDefaultLimit
-}
-
-func (p *provider) setHotLimit(configured limits) {
-	limit := computeHotCacheLimit(configured)
-	p.hotMu.Lock()
-	p.hotLimit = limit
-	for p.hotBytes > p.hotLimit && p.hotLRU.Len() > 0 {
-		p.evictOldestHotLocked()
-	}
-	p.hotMu.Unlock()
-}
-
-func (p *provider) putHotBody(state *cachedObjectState, data []byte) {
-	if state == nil || len(data) == 0 {
-		return
-	}
-	size := uint64(len(data))
-	p.hotMu.Lock()
-	defer p.hotMu.Unlock()
-	if size > p.hotLimit {
-		return
-	}
-	if existing := state.body.Load(); existing != nil {
-		if existing.elem != nil {
-			p.hotLRU.MoveToBack(existing.elem)
-		}
-		return
-	}
-	for p.hotBytes+size > p.hotLimit && p.hotLRU.Len() > 0 {
-		p.evictOldestHotLocked()
-	}
-	if p.hotBytes+size > p.hotLimit {
-		return
-	}
-	entry := &hotBodyEntry{data: data, state: state}
-	entry.elem = p.hotLRU.PushBack(entry)
-	p.hotBytes += size
-	state.body.Store(entry)
-}
-
-func (p *provider) evictOldestHotLocked() {
-	front := p.hotLRU.Front()
-	if front == nil {
-		return
-	}
-	entry := p.hotLRU.Remove(front).(*hotBodyEntry)
-	entry.elem = nil
-	entry.state.body.CompareAndSwap(entry, nil)
-	p.hotBytes -= min(p.hotBytes, uint64(len(entry.data)))
-}
-
-func (p *provider) evictHotState(state *cachedObjectState) {
-	if state == nil {
-		return
-	}
-	if state.body.Load() == nil {
-		return
-	}
-	p.hotMu.Lock()
-	if entry := state.body.Swap(nil); entry != nil {
-		if entry.elem != nil {
-			p.hotLRU.Remove(entry.elem)
-			entry.elem = nil
-		}
-		p.hotBytes -= min(p.hotBytes, uint64(len(entry.data)))
-	}
-	p.hotMu.Unlock()
-}
-
-func (p *provider) clearHotCache() {
-	p.hotMu.Lock()
-	for element := p.hotLRU.Front(); element != nil; element = element.Next() {
-		entry := element.Value.(*hotBodyEntry)
-		entry.elem = nil
-		entry.state.body.Store(nil)
-	}
-	p.hotLRU.Init()
-	p.hotBytes = 0
-	p.hotMu.Unlock()
 }
 
 func newProvider(config core.Config, logger core.Logger, stale time.Duration) (*provider, error) {
@@ -825,6 +733,7 @@ func buildProvider(config core.Config, logger core.Logger, stale time.Duration) 
 		limits:          configured,
 		logger:          logger,
 		diskUsage:       diskUsageForProvider(path),
+		hot:             nodeHotCache,
 		hotLimit:        computeHotCacheLimit(configured),
 	}
 	provider.batchCond = sync.NewCond(&provider.batchMu)
@@ -1101,7 +1010,7 @@ func (p *provider) tryFastHotMultiLevel(key string, request *http.Request, valid
 	if bodyNeedsTouch {
 		p.touchItem(matchedKey, bodyGen, now, bodyMod)
 	}
-	resp, err := buildHotHTTPResponse(state, request)
+	resp, err := p.buildHotHTTPResponse(state, request)
 	if err != nil || resp == nil {
 		return nil, nil, "", false
 	}
@@ -1176,7 +1085,7 @@ func (p *provider) lookupDirectFreshBytes(baseKey []byte, request *http.Request)
 	template := &state.response
 	var body []byte
 	if template.contentLength > 0 {
-		hot := state.body.Load()
+		hot := p.hot.get(state)
 		if hot == nil {
 			return DirectEntry{}, false
 		}
@@ -1192,11 +1101,11 @@ func (p *provider) lookupDirectFreshBytes(baseKey []byte, request *http.Request)
 	}
 	p.hits.Add(1)
 	return DirectEntry{
-		StatusCode:    template.statusCode,
-		Header:        template.header,
-		HeaderPairs:   template.headerPairs,
-		ContentLength: template.contentLength,
-		Body:          body,
+		StatusCode:        template.statusCode,
+		headerPairs:       template.headerPairs,
+		headerValuesCount: template.headerValuesCount,
+		ContentLength:     template.contentLength,
+		Body:              body,
 		Metadata: LookupMetadata{
 			StoredAt:   matchedIndex.StoredAt,
 			FreshUntil: matchedIndex.FreshTime,
@@ -1306,7 +1215,9 @@ func (p *provider) readHTTPResponse(key string, request *http.Request) (*http.Re
 func (p *provider) readHTTPResponseAt(key string, request *http.Request, now time.Time) (*http.Response, error) {
 	// Fast path: serve verified hot object directly from RAM without syscalls.
 	if state, ok := p.lookupHotObject(key, now); ok {
-		return buildHotHTTPResponse(state, request)
+		if resp, err := p.buildHotHTTPResponse(state, request); resp != nil || err != nil {
+			return resp, err
+		}
 	}
 	file, item, err := p.openCachedObjectAt(key, now)
 	if err != nil {
@@ -1351,7 +1262,10 @@ func (p *provider) readHTTPResponseAt(key string, request *http.Request, now tim
 	}
 	// Promote verified objects up to hotCacheMaxObjectBytes into the bounded hot RAM cache.
 	if template.contentLength > 0 && template.contentLength <= hotCacheMaxObjectBytes {
-		if hot := state.body.Load(); hot != nil {
+		// Only one reader per object decompresses and verifies a cold body.
+		state.loadMu.Lock()
+		defer state.loadMu.Unlock()
+		if hot := p.hot.get(state); hot != nil {
 			_ = file.Close()
 			return buildHotHTTPResponseWithData(template, hot.data, request)
 		}
@@ -1361,7 +1275,12 @@ func (p *provider) readHTTPResponseAt(key string, request *http.Request, now tim
 			p.removeCorrupt(key, item.generation)
 			return nil, readErr
 		}
-		p.putHotBody(state, bodyBytes)
+		// A purge or replacement may have completed during disk I/O.
+		p.mu.RLock()
+		if current, ok := p.items[key]; ok && current.object == state {
+			p.hot.put(p, state, bodyBytes)
+		}
+		p.mu.RUnlock()
 		return buildHotHTTPResponseWithData(template, bodyBytes, request)
 	}
 	response := &http.Response{
@@ -1429,7 +1348,7 @@ func (p *provider) lookupHotObject(key string, now time.Time) (*cachedObjectStat
 	return state, true
 }
 
-func buildHotHTTPResponse(state *cachedObjectState, request *http.Request) (*http.Response, error) {
+func (p *provider) buildHotHTTPResponse(state *cachedObjectState, request *http.Request) (*http.Response, error) {
 	template := &state.response
 	if template.contentLength == 0 || request.Method == http.MethodHead {
 		response := &http.Response{
@@ -1441,7 +1360,7 @@ func buildHotHTTPResponse(state *cachedObjectState, request *http.Request) (*htt
 		response.Header.Del("X-Goveto-Cache-Method")
 		return response, nil
 	}
-	hot := state.body.Load()
+	hot := p.hot.get(state)
 	if hot == nil {
 		return nil, nil
 	}
@@ -1484,15 +1403,15 @@ func (state *cachedObjectState) load(file *os.File, encodedSize uint64) {
 		state.err = errors.New("cached response has no fixed content length")
 		return
 	}
-	clonedHeader := response.Header.Clone()
-	pairs, totalValues := flattenHeader(clonedHeader)
+	pairs, totalValues := flattenHeader(response.Header)
 	state.layout = layout
 	state.response = cachedResponseTemplate{
 		status: response.Status, statusCode: response.StatusCode, proto: response.Proto,
 		protoMajor: response.ProtoMajor, protoMinor: response.ProtoMinor,
-		header: clonedHeader, headerPairs: pairs, headerValuesCount: totalValues,
-		contentLength: response.ContentLength,
-		bodyStart:     object.pos - int64(decoder.buffered.Buffered()),
+		headerPairs:       pairs,
+		headerValuesCount: totalValues,
+		contentLength:     response.ContentLength,
+		bodyStart:         object.pos - int64(decoder.buffered.Buffered()),
 	}
 }
 
@@ -2018,7 +1937,7 @@ func (p *provider) resetLocked() (map[string]struct{}, error) {
 	if err := p.replaceWithEmptyIndexLocked(); err != nil {
 		return nil, err
 	}
-	p.clearHotCache()
+	p.hot.clear(p)
 	p.items = map[string]cacheItem{}
 	p.mappingByBase = map[string]string{}
 	p.groups = map[string]map[string]struct{}{}
@@ -2315,7 +2234,7 @@ func (p *provider) forgetItemLocked(key string, item cacheItem) {
 
 func (p *provider) removeItemAccountingLocked(item cacheItem) {
 	if item.object != nil {
-		p.evictHotState(item.object)
+		p.hot.evict(item.object)
 	}
 	if item.lru != nil {
 		p.lru.Remove(item.lru)
@@ -2773,6 +2692,7 @@ func (p *provider) rebuildIndex(path string) error {
 }
 
 func (p *provider) closeIndex() {
+	p.hot.clear(p)
 	if p.index != nil {
 		_ = p.index.Close()
 		p.index = nil

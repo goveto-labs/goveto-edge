@@ -88,3 +88,43 @@ func BenchmarkJSONCodecLogBatch1000(b *testing.B) {
 		}
 	})
 }
+
+func TestLogBatchCodecRejectsMalformedRecords(t *testing.T) {
+	for _, rec := range []LogRecord{
+		{Payload: json.RawMessage(`{"status":}`)},
+		{Payload: json.RawMessage(`{}{}`)},
+		{Payload: json.RawMessage(`{"key":[1,]}`)},
+		{CreatedAt: time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC), Payload: json.RawMessage("{}")},
+	} {
+		msg := &ClientMessage{Logs: &AgentLogBatch{Records: []LogRecord{{Payload: json.RawMessage("{}")}, rec}}}
+		if data, err := (JSONCodec{}).Marshal(msg); err == nil {
+			t.Fatalf("accepted invalid batch: %s", data)
+		}
+	}
+}
+
+func FuzzLogBatchCodec(f *testing.F) {
+	for _, payload := range []string{`{"ok":true}`, `{"status":}`, `{}{}`, `{"text":"<>&"}`, `[1,2]`} {
+		f.Add(payload)
+	}
+	f.Fuzz(func(t *testing.T, payload string) {
+		msg := &ClientMessage{Logs: &AgentLogBatch{Records: []LogRecord{{ID: 1, Type: "access", Payload: json.RawMessage(payload)}}}}
+		encoded, err := (JSONCodec{}).Marshal(msg)
+		want, stdErr := json.Marshal(msg)
+		if (err == nil) != (stdErr == nil) {
+			t.Fatalf("codec error %v, stdlib error %v", err, stdErr)
+		}
+		if err != nil {
+			return
+		}
+		var normalized bytes.Buffer
+		if err := json.Compact(&normalized, encoded); err != nil {
+			t.Fatal(err)
+		}
+		var escaped bytes.Buffer
+		json.HTMLEscape(&escaped, normalized.Bytes())
+		if !bytes.Equal(escaped.Bytes(), want) {
+			t.Fatalf("got %s want %s", encoded, want)
+		}
+	})
+}

@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/caddyserver/caddy/v2"
+
 	"goveto-edge/internal/cacherange"
 	"goveto-edge/internal/policy"
 )
@@ -221,4 +223,33 @@ func matchFirst(matchers []Matcher, request *http.Request) bool {
 		}
 	}
 	return false
+}
+
+func TestProvisionedMatcherParity(t *testing.T) {
+	m := Matcher{BypassCacheControl: []string{"no-cache", "max-age=0"}, Conditions: policy.CacheConditions{GroupOperator: "AND", Groups: []policy.CacheConditionGroup{
+		{Operator: "OR", Rules: []policy.CacheConditionRule{{Type: "EXTENSION", Values: []string{"css", "js", "jpg", "webp", "html"}}, {Type: "PATH_PREFIX", Values: []string{"/assets/fonts/"}}}},
+		{Operator: "AND", Rules: []policy.CacheConditionRule{{Type: "PATH_REGEX", Value: "^/assets/"}}},
+	}}}
+	if err := m.Provision(caddy.Context{}); err != nil {
+		t.Fatal(err)
+	}
+	reference := m
+	reference.provisioned = false
+	for _, tc := range []struct {
+		path, control string
+		want          bool
+	}{
+		{"/assets/app.JS", "public", true},
+		{"/assets/fonts/font.woff", "max-age=60", true},
+		{"/assets/app.css", "public, MaX-AgE = 0", false},
+		{"/assets/app.css", "NO-CACHE", false},
+		{"/assets/app.css/path", "", false},
+		{"/other/app.css", "", false},
+	} {
+		r := httptest.NewRequest("GET", "http://example.test"+tc.path, nil)
+		r.Header["Cache-Control"] = []string{"public", tc.control}
+		if got, baseline := m.Match(r), reference.Match(r); got != tc.want || got != baseline {
+			t.Errorf("%+v: compiled=%v reference=%v", tc, got, baseline)
+		}
+	}
 }

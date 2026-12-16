@@ -50,11 +50,11 @@ import (
 // @description Control-plane API for managing edge clusters, nodes, sites, certificates, publish, purge and analytics.
 // @BasePath /
 func main() {
-	fmt.Println("\n  ███   ███  █   █ █████ █████  ███     █████ ████   ███  █████ \n" +
+	fmt.Print("\n  ███   ███  █   █ █████ █████  ███     █████ ████   ███  █████ \n" +
 		" █     █   █ █   █ █       █   █   █    █     █   █ █     █     \n" +
 		" █  ██ █   █ █   █ ████    █   █   █    ████  █   █ █  ██ ████  \n" +
 		" █   █ █   █  █ █  █       █   █   █    █     █   █ █   █ █     \n" +
-		"  ███   ███    █   █████   █    ███     █████ ████   ███  █████\n")
+		"  ███   ███    █   █████   █    ███     █████ ████   ███  █████\n\n")
 
 	if buildinfo.PrintCommand(os.Args[1:], os.Stdout, "control-api") {
 		return

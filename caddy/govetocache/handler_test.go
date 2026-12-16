@@ -1115,3 +1115,62 @@ func TestUncacheable200DropsStaleEntry(t *testing.T) {
 		}
 	}
 }
+
+func TestHotCacheHeaderOwnership(t *testing.T) {
+	storage, dir := newTestCache(t)
+	h := Handler{SiteID: "site", Path: dir, storage: storage, DefaultTTL: 300, XCache: true, Age: true}
+	origin := caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+		w.Header()["X-Test"] = []string{"original", "second"}
+		_, err := w.Write([]byte("body"))
+		return err
+	})
+	get := func(start uint64) *httptest.ResponseRecorder {
+		t.Helper()
+		r := httptest.NewRequest("GET", "http://example.test/asset", nil)
+		r = r.WithContext(cacherange.WithContext(r.Context(), cacherange.Spec{Start: start, End: start + 1}))
+		w := httptest.NewRecorder()
+		if err := h.ServeHTTP(w, r, origin); err != nil {
+			t.Fatal(err)
+		}
+		return w
+	}
+	for range 2 {
+		w := httptest.NewRecorder()
+		if err := h.ServeHTTP(w, httptest.NewRequest("GET", "http://example.test/asset", nil), origin); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, start := range []uint64{1, 10} {
+		for range 2 {
+			w := get(start)
+			hdr := w.Header()
+			if hdr.Get("X-Cache") != "HIT" || hdr.Get("Accept-Ranges") != "bytes" || strings.Join(hdr.Values("X-Test"), ",") != "original,second" || hdr.Get("Age") == "changed" {
+				t.Fatalf("header contamination: %v", hdr)
+			}
+			if start == 1 && (w.Code != 206 || w.Body.String() != "od") || start == 10 && (w.Code != 416 || hdr.Get("Content-Length") != "0") {
+				t.Fatalf("range %d: %d %v", start, w.Code, hdr)
+			}
+			for _, values := range hdr {
+				for i := range values {
+					values[i] = "changed"
+				}
+			}
+		}
+	}
+}
+
+func TestCacheResultHeadersIndependent(t *testing.T) {
+	h := Handler{XCache: true, Age: true}
+	for _, status := range []string{"HIT", "MISS", "STALE", "BYPASS"} {
+		a, b := http.Header{}, http.Header{}
+		h.setResultHeaders(a, status, "", 0)
+		h.setResultHeaders(b, status, "", 0)
+		a["X-Cache"][0] = "changed"
+		if len(a["Age"]) > 0 {
+			a["Age"][0] = "changed"
+		}
+		if b.Get("X-Cache") != status || b.Get("Age") == "changed" {
+			t.Fatalf("%s shared header: %v", status, b)
+		}
+	}
+}

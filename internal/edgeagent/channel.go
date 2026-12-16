@@ -144,10 +144,7 @@ func (c *channelClient) runSession(ctx context.Context) error {
 
 	for {
 		if !logsOutstanding && !time.Now().Before(logsRetryAt) {
-			if _, dropErr := c.logs.DropOversizedHead(maxLogBatchBytes); dropErr != nil {
-				return dropErr
-			}
-			batch, batchBytes, batchErr := c.logs.BatchSized(maxLogBatchRecords, maxLogBatchBytes)
+			batch, batchBytes, batchErr := c.logs.uploadBatch(maxLogBatchRecords, maxLogBatchBytes)
 			if batchErr != nil {
 				return batchErr
 			}
