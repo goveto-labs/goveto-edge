@@ -113,7 +113,9 @@ function DetailValue({
     return (
         <div className={wide ? 'sm:col-span-2' : undefined}>
             <dt className='text-xs text-muted'>{label}</dt>
-            <dd className={`mt-1 wrap-break-word text-sm tabular ${mono ? 'font-mono text-xs' : ''}`}>
+            <dd
+                className={`mt-1 wrap-break-word text-sm tabular ${mono ? 'font-mono text-xs' : ''}`}
+            >
                 {value === '' || value === undefined || value === null ? '-' : value}
             </dd>
         </div>

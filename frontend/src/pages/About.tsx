@@ -3,7 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { useConsoleVersion } from '@/hooks/useConsoleVersion.ts';
 
-const docsURL = '#'
+const docsURL = '#';
 const repositoryURL = 'https://github.com/goveto-labs/goveto-edge';
 const releasesURL = 'https://github.com/goveto-labs/goveto-edge/releases';
 
@@ -18,7 +18,8 @@ export default function About() {
                     Goveto Edge
                 </h1>
                 <p className='mt-1.5 text-sm text-muted'>
-                    Self-hosted edge CDN control plane for managing nodes, sites, TLS certificates, DNS, and real-time analytics.
+                    Self-hosted edge CDN control plane for managing nodes, sites, TLS certificates,
+                    DNS, and real-time analytics.
                 </p>
             </div>
 
