@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/caddyserver/caddy/v2"
 	"github.com/shirou/gopsutil/v4/process"
 
 	_ "goveto-edge/caddy/cachematch"
@@ -173,6 +174,27 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		t.Fatalf("apply cache site: %v", err)
 	}
 	defer manager.Stop()
+
+	reloadSite := func(t *testing.T, site SiteConfig) {
+		t.Helper()
+		if err := manager.ApplySite(site); err != nil {
+			t.Fatal(err)
+		}
+		// Caddy starts shutting down the old server asynchronously. With
+		// SO_REUSEPORT even a fresh connection can reach the retiring listener.
+		addr := ":" + strconv.Itoa(site.Listener.HTTPPort)
+		deadline := time.Now().Add(2 * time.Second)
+		for {
+			time.Sleep(time.Millisecond)
+			refs := caddy.ListenerUsage("tcp", addr)
+			if refs == 1 {
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("after reload, tcp/%s has %d listener references, want 1", addr, refs)
+			}
+		}
+	}
 
 	t.Run("hit miss vary status and bypass semantics", func(t *testing.T) {
 		first := requestEdge(t, port, config.Domains[0], http.MethodGet, "/asset.css", nil)
@@ -419,9 +441,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		config.Version++
 		cache.CacheRangeRequests = false
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 		beforeBypass := counters.count("GET /video ")
 		for range 2 {
 			bypassed := requestEdge(t, port, config.Domains[0], http.MethodGet, "/video", http.Header{"Range": {"bytes=500-599"}})
@@ -435,9 +455,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		config.Version++
 		cache.CacheRangeRequests = true
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 
 		requestEdgeExpectReadError(t, port, config.Domains[0], "/interrupted")
 		complete := requestEdge(t, port, config.Domains[0], http.MethodGet, "/interrupted", nil)
@@ -600,9 +618,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		cache.Stale.IfErrorSeconds = 2
 		cache.Stale.WhileRevalidateSeconds = 0
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 		staleBodies := make(map[string]string)
 		staleOriginCounts := make(map[string]int)
 		primeStale := func(path string) edgeResponse {
@@ -653,9 +669,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		config.Version++
 		cache.Stale.WhileRevalidateSeconds = 30
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 		swrFirst := requestEdge(t, port, config.Domains[0], http.MethodGet, "/swr", nil)
 		time.Sleep(2100 * time.Millisecond)
 		swrOriginDelay.Store(true)
@@ -687,9 +701,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		cache.ResponseHeaders.XCache = false
 		cache.ResponseHeaders.Age = false
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 		requestEdge(t, port, config.Domains[0], http.MethodGet, "/headers-off", nil)
 		headersOff := requestEdge(t, port, config.Domains[0], http.MethodGet, "/headers-off", nil)
 		if headersOff.header.Get("X-Cache") != "" || headersOff.header.Get("Age") != "" {
@@ -702,9 +714,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		cache.Rules[0].TTL.DefaultSeconds = 120
 		cache.Rules[0].TTL.Status["200"] = 120
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 		secondCounters := &originCounters{values: map[string]int{}}
 		secondOrigin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			count := secondCounters.increment(r.Method + " " + r.URL.Path + " ")
@@ -717,9 +727,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		second.Version = 1
 		second.Domains = []string{"cache-2.example.test"}
 		second.Origins = []OriginConfig{{Protocol: "http", Address: strings.TrimPrefix(secondOrigin.URL, "http://")}}
-		if err := manager.ApplySite(second); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, second)
 		primeCache(t, counters, port, config.Domains[0], "/isolation")
 		primeCache(t, secondCounters, port, second.Domains[0], "/isolation")
 		if err := manager.Purge(context.Background(), edgeprotocol.PurgeRequest{SiteID: config.SiteID, Type: "ALL"}); err != nil {
@@ -754,9 +762,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 			},
 		}
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 		asset := requestEdge(t, port, config.Domains[0], http.MethodGet, "/assets/per-rule", nil)
 		fallback := requestEdge(t, port, config.Domains[0], http.MethodGet, "/per-rule", nil)
 		if !strings.Contains(asset.header.Get("Cache-Control"), "s-maxage=7") {
@@ -781,9 +787,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 			},
 		}}
 		config.Cache = toMap(t, cache)
-		if err := manager.ApplySite(config); err != nil {
-			t.Fatal(err)
-		}
+		reloadSite(t, config)
 
 		requestEdge(t, port, config.Domains[0], http.MethodGet, "/assets/app.js", nil)
 		requestEdge(t, port, config.Domains[0], http.MethodGet, "/assets/app.js", nil)
