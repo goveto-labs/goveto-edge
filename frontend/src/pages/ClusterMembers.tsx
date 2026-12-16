@@ -11,6 +11,7 @@ import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
 import { FormError, FormField } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
+import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
 
@@ -146,7 +147,7 @@ export default function ClusterMembers() {
                     emptyDescription='Add a member to share access to this cluster.'
                     emptyTitle='No cluster members'
                     loading={loading && members.length === 0}
-                    title={`${members.length} members`}
+                    title={`${members.length} ${members.length === 1 ? 'member' : 'members'}`}
                 >
                     <thead>
                         <tr>
@@ -160,26 +161,25 @@ export default function ClusterMembers() {
                     <tbody>
                         {members.map((member) => {
                             const isOwner = member.permission === 'OWNER';
+                            const primaryLabel = member.name || member.email || member.user_id;
+                            const secondaryLabel =
+                                member.email && member.email !== primaryLabel ? member.email : '';
                             return (
                                 <tr key={member.user_id}>
                                     <td>
-                                        <div className='text-sm font-medium'>
-                                            {member.name || member.email || member.user_id}
-                                        </div>
-                                        <div className='text-xs text-muted'>
-                                            {member.email || member.user_id}
-                                        </div>
+                                        <div className='text-sm font-medium'>{primaryLabel}</div>
+                                        {secondaryLabel && (
+                                            <div className='text-xs text-muted'>
+                                                {secondaryLabel}
+                                            </div>
+                                        )}
                                     </td>
                                     <td>
-                                        <span
-                                            className={
-                                                member.status === 'ACTIVE'
-                                                    ? 'text-success'
-                                                    : 'text-danger'
-                                            }
-                                        >
-                                            {member.status || 'ACTIVE'}
-                                        </span>
+                                        {member.status ? (
+                                            <StatusBadge status={member.status} />
+                                        ) : (
+                                            <span className='text-xs text-muted'>—</span>
+                                        )}
                                     </td>
                                     <td className='text-xs font-semibold'>{member.permission}</td>
                                     <td className='whitespace-nowrap text-xs text-muted'>
@@ -190,7 +190,7 @@ export default function ClusterMembers() {
                                             <div className='flex items-center justify-end gap-1'>
                                                 <Button
                                                     isIconOnly
-                                                    aria-label={`Edit ${member.name || member.email}`}
+                                                    aria-label={`Edit ${primaryLabel}`}
                                                     isDisabled={Boolean(busy)}
                                                     size='sm'
                                                     variant='ghost'
@@ -207,7 +207,7 @@ export default function ClusterMembers() {
                                                 </Button>
                                                 <Button
                                                     isIconOnly
-                                                    aria-label={`Remove ${member.name || member.email}`}
+                                                    aria-label={`Remove ${primaryLabel}`}
                                                     isDisabled={Boolean(busy)}
                                                     size='sm'
                                                     variant='ghost'
@@ -231,11 +231,15 @@ export default function ClusterMembers() {
             <DialogShell
                 clusterContext='target'
                 icon={<Users className='h-5 w-5' />}
+                isDismissable={!busy}
                 isOpen={addOpen}
-                size='sm'
+                size='lg'
                 subtitle='Grant access to an active Goveto account.'
                 title='Add cluster member'
-                onOpenChange={setAddOpen}
+                onOpenChange={(open) => {
+                    if (!open) setError('');
+                    setAddOpen(open);
+                }}
             >
                 <form onSubmit={add}>
                     <div className='space-y-4 px-6 py-5'>
@@ -244,6 +248,7 @@ export default function ClusterMembers() {
                             <Input
                                 autoComplete='off'
                                 id='member-email'
+                                required
                                 spellCheck={false}
                                 type='email'
                                 variant='secondary'
@@ -280,12 +285,16 @@ export default function ClusterMembers() {
 
             <DialogShell
                 icon={<Pencil className='h-5 w-5' />}
+                isDismissable={!busy}
                 isOpen={editing !== null}
                 size='sm'
-                subtitle={editing?.email}
+                subtitle={editing ? editing.email || editing.name || editing.user_id : undefined}
                 title='Change member role'
                 onOpenChange={(open) => {
-                    if (!open) setEditing(null);
+                    if (!open) {
+                        setError('');
+                        setEditing(null);
+                    }
                 }}
             >
                 <form onSubmit={update}>
@@ -324,7 +333,7 @@ export default function ClusterMembers() {
                 confirmLabel='Remove member'
                 description={
                     removeTarget
-                        ? `Remove ${removeTarget.name || removeTarget.email} from this cluster?`
+                        ? `Remove ${removeTarget.name || removeTarget.email || removeTarget.user_id} from this cluster?`
                         : undefined
                 }
                 isOpen={removeTarget !== null}

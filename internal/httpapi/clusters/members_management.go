@@ -130,6 +130,7 @@ func updateMember(db *client.Client) echo.HandlerFunc {
 		if err != nil {
 			return err
 		}
+		updated.User = member.User
 		audit.SetResourceID(c, clusterID+":"+targetUserID)
 		audit.SetChange(c, types.NewClusterMember(before), types.NewClusterMember(updated))
 		return types.JSON(c, http.StatusOK, types.NewClusterMember(updated))
@@ -217,6 +218,11 @@ func transferOwnership(ctx context.Context, db *client.Client, clusterID, target
 			ClusterID: clusterID, UserID: targetUserID,
 			Permission: model.ClusterPermissionOWNER, CreatedAt: cluster.CreatedAt,
 		}
+		if target.User != nil {
+			result.Member.Email = target.User.Email
+			result.Member.Name = target.User.Name
+			result.Member.Status = target.User.Status
+		}
 		return nil
 	})
 	return result, err
@@ -265,6 +271,7 @@ func loadMember(c *echo.Context, db *client.Client, clusterID, userID string) (*
 func findMember(ctx context.Context, db *client.Client, clusterID, userID string) (*model.ClusterMember, error) {
 	current, err := storage.Optional(db.ClusterMember.Query().
 		Where(query.ClusterMember.ClusterId.Equals(clusterID), query.ClusterMember.UserId.Equals(userID)).
+		Include(query.ClusterMember.User.Fetch()).
 		First(ctx))
 	if err != nil {
 		return nil, err
