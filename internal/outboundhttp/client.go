@@ -55,9 +55,10 @@ type resolver interface {
 
 // Policy validates and connects to user-controlled network destinations.
 type Policy struct {
-	resolver         resolver
-	dialer           net.Dialer
-	privateAllowlist []netip.Prefix
+	resolver      resolver
+	dialer        net.Dialer
+	allowPrivate  bool
+	allowLoopback bool
 }
 
 // NewPolicy creates a policy that only permits public destinations.
@@ -68,75 +69,35 @@ func NewPolicy() *Policy {
 	}
 }
 
-// NewPolicyWithAllowlist returns a policy that additionally permits the
-// supplied private network ranges. This is the only way a non-public address is
-// accepted, so the list must be curated by a platform operator; any cluster
-// owner can otherwise only reach public destinations.
-func NewPolicyWithAllowlist(allowlist []netip.Prefix) *Policy {
-	policy := NewPolicy()
-	policy.privateAllowlist = allowlist
-	return policy
+// NewOriginPolicy allows private origins but never loopback on the edge node.
+func NewOriginPolicy() *Policy {
+	p := NewPolicy()
+	p.allowPrivate = true
+	return p
 }
 
-// ParseAllowlist parses a comma-separated list of CIDR prefixes (IPv4/IPv6).
-// Empty input returns nil. Invalid entries error so misconfiguration is caught
-// at startup instead of silently widening access.
-func ParseAllowlist(raw string) ([]netip.Prefix, error) {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return nil, nil
-	}
-	allowlist := make([]netip.Prefix, 0, 4)
-	for _, entry := range strings.Split(raw, ",") {
-		entry = strings.TrimSpace(entry)
-		if entry == "" {
-			continue
-		}
-		prefix, err := netip.ParsePrefix(entry)
-		if err != nil {
-			return nil, fmt.Errorf("invalid destination allowlist entry %q: %w", entry, err)
-		}
-		allowlist = append(allowlist, prefix.Masked())
-	}
-	return allowlist, nil
+// NewDataServicePolicy also permits Kafka and TimescaleDB on the control host.
+func NewDataServicePolicy() *Policy {
+	p := NewOriginPolicy()
+	p.allowLoopback = true
+	return p
 }
 
-var controlPolicy = NewPolicy()
 var ec2Metadata = netip.MustParseAddr("fd00:ec2::254")
 
-// ConfigureControl sets the operator policy before control-plane workers start.
-
-func ConfigureControl(allowlist []netip.Prefix) { controlPolicy = NewPolicyWithAllowlist(allowlist) }
-func ControlPolicy() *Policy                    { return controlPolicy }
-
-// allows reports whether an address is public or covered by the allowlist.
-// Loopback, link-local (including cloud metadata services such as
-// 169.254.169.254), unspecified and multicast addresses are always rejected,
-// even if they appear in the operator allowlist: these are the self-SSRF and
-// metadata-exfiltration vectors SSRF protection must never expose.
-func (p *Policy) allows(address netip.Addr) bool {
-	if !address.IsValid() {
-		return false
-	}
+// AllowsAddress applies the same checks to literal IPs and DNS results.
+func (p *Policy) AllowsAddress(address netip.Addr) bool {
 	address = address.Unmap()
-	if !address.IsGlobalUnicast() {
-		return false
+	if address.IsLoopback() {
+		return p.allowLoopback
 	}
-	if IsPublicAddress(address) {
-		return true
+	if address.IsPrivate() {
+		return p.allowPrivate && address.WithZone("") != ec2Metadata
 	}
-	if !address.IsPrivate() || address.WithZone("") == ec2Metadata {
-		return false
-	}
-	for _, prefix := range p.privateAllowlist {
-		if prefix.Contains(address) {
-			return true
-		}
-	}
-	return false
+	return IsPublicAddress(address)
 }
 
-// ValidateURL rejects malformed URLs, credentials, unsupported schemes, and non-public destinations.
+// ValidateURL rejects malformed URLs, credentials, unsupported schemes, and blocked destinations.
 func (p *Policy) ValidateURL(ctx context.Context, target *url.URL, schemes ...string) error {
 	if target == nil || target.Host == "" || target.Hostname() == "" {
 		return errors.New("destination URL must include a host")
@@ -157,8 +118,7 @@ func (p *Policy) ValidateURL(ctx context.Context, target *url.URL, schemes ...st
 	return p.ValidateHost(ctx, target.Hostname())
 }
 
-// ValidateHost resolves a host and requires every result to be a public address
-// or covered by the configured private allowlist.
+// ValidateHost requires every DNS result to satisfy the destination policy.
 func (p *Policy) ValidateHost(ctx context.Context, host string) error {
 	host = strings.TrimSpace(strings.TrimSuffix(host, "."))
 	if host == "" {
@@ -169,8 +129,8 @@ func (p *Policy) ValidateHost(ctx context.Context, host string) error {
 		return err
 	}
 	for _, address := range addresses {
-		if !p.allows(address) {
-			return fmt.Errorf("destination resolves to a non-public address")
+		if !p.AllowsAddress(address) {
+			return fmt.Errorf("destination address is blocked by policy")
 		}
 	}
 	return nil
@@ -204,8 +164,8 @@ func (p *Policy) DialContext(ctx context.Context, network, address string) (net.
 		return nil, err
 	}
 	for _, candidate := range addresses {
-		if !p.allows(candidate) {
-			return nil, errors.New("destination resolves to a non-public address")
+		if !p.AllowsAddress(candidate) {
+			return nil, errors.New("destination address is blocked by policy")
 		}
 	}
 	var failures []error

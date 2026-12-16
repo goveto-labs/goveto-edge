@@ -44,19 +44,6 @@ var (
 	sendSlots      = make(chan struct{}, SendConcurrency)
 )
 
-// ConfigureOutbound replaces the outbound policy used to deliver
-// notifications. Pass a policy built with NewPolicyWithAllowlist to permit a
-// curated set of private destinations (e.g. an internal gotify or SMTP host);
-// the default policy only permits public destinations. Call once at startup
-// before serving traffic.
-func ConfigureOutbound(policy *outboundhttp.Policy) {
-	if policy == nil {
-		return
-	}
-	outboundPolicy = policy
-	httpClient = policy.Client("http", "https")
-}
-
 // Message is one notification to deliver to a raw Shoutrrr URL. Timeout may
 // shorten the limit for direct and Shoutrrr-backed delivery, but cannot extend
 // it beyond SendTimeout. Non-positive values use SendTimeout.

@@ -43,6 +43,7 @@ func kafkaOptions(dest Destination) ([]kgo.Opt, error) {
 
 // A custom franz-go dialer owns TLS as well as broker address validation.
 func brokerDialer(useTLS bool) func(context.Context, string, string) (net.Conn, error) {
+	policy := outboundhttp.NewDataServicePolicy()
 	return func(ctx context.Context, network, address string) (net.Conn, error) {
 		ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		defer cancel()
@@ -50,7 +51,7 @@ func brokerDialer(useTLS bool) func(context.Context, string, string) (net.Conn, 
 		if err != nil {
 			return nil, err
 		}
-		conn, err := outboundhttp.ControlPolicy().DialContext(ctx, network, address)
+		conn, err := policy.DialContext(ctx, network, address)
 		if err != nil || !useTLS {
 			return conn, err
 		}

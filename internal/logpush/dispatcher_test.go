@@ -3,6 +3,7 @@ package logpush
 import (
 	"context"
 	"encoding/json"
+	"net"
 	"strings"
 	"sync"
 	"testing"
@@ -401,12 +402,25 @@ func TestDestinationFromModelRoundTrip(t *testing.T) {
 	}
 }
 
-func TestBrokerDialerBlocksPrivateEndpoints(t *testing.T) {
+func TestBrokerDialerBlocksMetadata(t *testing.T) {
 	for _, secure := range []bool{false, true} {
-		for _, address := range []string{"127.0.0.1:9092", "10.0.0.1:9092", "169.254.169.254:9092"} {
-			if _, err := brokerDialer(secure)(t.Context(), "tcp", address); err == nil || !strings.Contains(err.Error(), "non-public") {
+		for _, address := range []string{"[fd00:ec2::254]:9092", "100.100.100.200:9092", "169.254.169.254:9092"} {
+			if _, err := brokerDialer(secure)(t.Context(), "tcp", address); err == nil || !strings.Contains(err.Error(), "blocked by policy") {
 				t.Fatalf("TLS=%t %s: %v", secure, address, err)
 			}
 		}
 	}
+}
+
+func TestBrokerDialerAllowsLocalBroker(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	conn, err := brokerDialer(false)(t.Context(), "tcp", listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
 }

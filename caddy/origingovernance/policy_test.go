@@ -218,8 +218,8 @@ func TestResponseHasStatus(t *testing.T) {
 
 func TestOriginTransportRejectsUnregisteredLocalDestinations(t *testing.T) {
 	transport := new(HTTPTransport)
-	for _, address := range []string{"localhost:80", "[::ffff:127.0.0.1]:443", "100.100.100.200:80", "192.168.10.1:80"} {
-		if _, err := transport.dialOrigin(t.Context(), "tcp", address); err == nil || !strings.Contains(err.Error(), "non-public") {
+	for _, address := range []string{"localhost:80", "[::ffff:127.0.0.1]:443", "100.100.100.200:80", "[fd00:ec2::254]:80"} {
+		if _, err := transport.dialOrigin(t.Context(), "tcp", address); err == nil || !strings.Contains(err.Error(), "blocked by policy") {
 			t.Errorf("%s: %v", address, err)
 		}
 	}

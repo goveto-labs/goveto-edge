@@ -106,7 +106,7 @@ func (t *HTTPTransport) dialOrigin(ctx context.Context, network, address string)
 		ctx, cancel = context.WithTimeout(ctx, time.Duration(t.DialTimeout))
 		defer cancel()
 	}
-	dial := outboundhttp.NewPolicy().DialContext
+	dial := outboundhttp.NewOriginPolicy().DialContext
 	if _, ok := testOrigins.Load(address); testing.Testing() && ok {
 		dial = (&net.Dialer{}).DialContext
 	}

@@ -120,8 +120,7 @@ func customHostHTTPRequest(service string, serviceURL *url.URL, message, title s
 
 // customHostScheme derives the HTTP scheme for a custom-host service from the
 // Shoutrrr-style URL. A service+http scheme or disabletls flag selects HTTP;
-// everything else defaults to HTTPS. The destination is still SSRF-validated,
-// so private hosts require the operator allowlist regardless of scheme.
+// everything else defaults to HTTPS. Both schemes require a public destination.
 func customHostScheme(serviceURL *url.URL) string {
 	if disable := strings.ToLower(strings.TrimSpace(serviceURL.Query().Get("disabletls"))); disable == "yes" || disable == "true" {
 		return "http"
@@ -341,8 +340,7 @@ func deliverSMTP(ctx context.Context, serviceURL *url.URL, message, title string
 // smtpPlainAuth performs SASL PLAIN authentication. Unlike smtp.PlainAuth it
 // does not require a TLS connection, so SMTP servers that cannot upgrade via
 // STARTTLS remain usable for internal relays. STARTTLS is still attempted when
-// the server supports it, and the destination must clear SSRF validation (public
-// or on the operator allowlist) before credentials are sent.
+// the server supports it, and the destination must be public before credentials are sent.
 type smtpPlainAuth struct {
 	identity string
 	username string

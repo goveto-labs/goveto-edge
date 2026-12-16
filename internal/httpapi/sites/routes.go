@@ -388,8 +388,8 @@ func normalizeOrigin(protocol model.OriginProtocol, value string) (string, error
 			return "", fmt.Errorf("invalid origin host")
 		}
 	}
-	if ip, err := netip.ParseAddr(host); err == nil && !outboundhttp.IsPublicAddress(ip) {
-		return "", fmt.Errorf("origin must use a public IP address")
+	if ip, err := netip.ParseAddr(host); err == nil && !outboundhttp.NewOriginPolicy().AllowsAddress(ip) {
+		return "", fmt.Errorf("origin IP address is blocked by policy")
 	}
 	return net.JoinHostPort(host, strconv.Itoa(int(n))), nil
 }

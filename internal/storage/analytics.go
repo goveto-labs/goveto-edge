@@ -20,7 +20,7 @@ func OpenAnalyticsPostgreSQL(ctx context.Context, databaseURL string, maxConns i
 }
 
 func OpenExternalAnalytics(ctx context.Context, databaseURL string, maxConns int32) (*pgxpool.Pool, error) {
-	return openAnalytics(ctx, databaseURL, maxConns, outboundhttp.ControlPolicy())
+	return openAnalytics(ctx, databaseURL, maxConns, outboundhttp.NewDataServicePolicy())
 }
 
 func openAnalytics(ctx context.Context, databaseURL string, maxConns int32, policy *outboundhttp.Policy) (*pgxpool.Pool, error) {

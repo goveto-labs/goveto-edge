@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"strings"
 	"testing"
 )
 
@@ -106,92 +107,53 @@ func TestClientUsesConfiguredRedirectSchemes(t *testing.T) {
 	}
 }
 
-func TestParseAllowlist(t *testing.T) {
-	tests := []struct {
-		name    string
-		raw     string
-		wantErr bool
-		wantLen int
+func TestDestinationPolicies(t *testing.T) {
+	for _, tc := range []struct {
+		host                    string
+		public, origin, service bool
 	}{
-		{name: "empty", raw: "", wantLen: 0},
-		{name: "whitespace only", raw: "   ", wantLen: 0},
-		{name: "single ipv4", raw: "192.168.0.0/16", wantLen: 1},
-		{name: "mixed", raw: "192.168.0.0/16, 10.0.0.0/8, fc00::/7", wantLen: 3},
-		{name: "host bits masked", raw: "192.168.1.5/24", wantLen: 1},
-		{name: "invalid", raw: "not-a-cidr", wantErr: true},
-		{name: "partial invalid", raw: "192.168.0.0/16,bad", wantErr: true},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			allowlist, err := ParseAllowlist(test.raw)
-			if (err != nil) != test.wantErr {
-				t.Fatalf("ParseAllowlist(%q) err = %v, wantErr %t", test.raw, err, test.wantErr)
+		{"8.8.8.8", true, true, true},
+		{"10.0.0.1", false, true, true},
+		{"172.16.0.2", false, true, true},
+		{"192.168.0.1", false, true, true},
+		{"fd00::1", false, true, true},
+		{"::ffff:10.0.0.2", false, true, true},
+		{"127.0.0.1", false, false, true},
+		{"::1", false, false, true},
+		{"::ffff:127.0.0.1", false, false, true},
+		{"169.254.169.254", false, false, false},
+		{"100.100.100.200", false, false, false},
+		{"fd00:ec2::254", false, false, false},
+		{"64:ff9b::7f00:1", false, false, false},
+		{"0.0.0.0", false, false, false},
+		{"fe80::1", false, false, false},
+	} {
+		for _, test := range []struct {
+			name   string
+			policy *Policy
+			want   bool
+		}{
+			{"public", NewPolicy(), tc.public},
+			{"origin", NewOriginPolicy(), tc.origin},
+			{"service", NewDataServicePolicy(), tc.service},
+		} {
+			if got := test.policy.ValidateHost(t.Context(), tc.host) == nil; got != test.want {
+				t.Errorf("%s %s: allowed=%v", test.name, tc.host, got)
 			}
-			if err != nil {
-				return
-			}
-			if len(allowlist) != test.wantLen {
-				t.Fatalf("ParseAllowlist(%q) = %d entries, want %d", test.raw, len(allowlist), test.wantLen)
-			}
-			if test.wantLen > 0 && allowlist[0] != allowlist[0].Masked() {
-				t.Fatalf("ParseAllowlist entry %v is not masked", allowlist[0])
-			}
-		})
-	}
-}
-
-func TestAllowlistPermitsConfiguredPrivateRange(t *testing.T) {
-	allowlist := []netip.Prefix{netip.MustParsePrefix("192.168.1.0/24")}
-	policy := NewPolicyWithAllowlist(allowlist)
-	policy.resolver = staticResolver{
-		"internal.example": {netip.MustParseAddr("192.168.1.10")},
-		"other.example":    {netip.MustParseAddr("10.0.0.5")},
-		"public.example":   {netip.MustParseAddr("8.8.8.8")},
-	}
-	if err := policy.ValidateHost(context.Background(), "internal.example"); err != nil {
-		t.Fatalf("allowlisted private host rejected: %v", err)
-	}
-	if err := policy.ValidateHost(context.Background(), "public.example"); err != nil {
-		t.Fatalf("public host rejected: %v", err)
-	}
-	if err := policy.ValidateHost(context.Background(), "other.example"); err == nil {
-		t.Fatal("non-allowlisted private host was accepted")
-	}
-}
-
-func TestDefaultPolicyStillRejectsPrivateRange(t *testing.T) {
-	policy := NewPolicy()
-	policy.resolver = staticResolver{"internal.example": {netip.MustParseAddr("192.168.1.10")}}
-	if err := policy.ValidateHost(context.Background(), "internal.example"); err == nil {
-		t.Fatal("default policy accepted a private destination without an allowlist")
-	}
-}
-
-func TestMetadataBlockedEvenWithBroadAllowlist(t *testing.T) {
-	p := NewPolicyWithAllowlist([]netip.Prefix{netip.MustParsePrefix("0.0.0.0/0"), netip.MustParsePrefix("::/0")})
-	for _, ip := range []string{"100.100.100.200", "fd00:ec2::254", "64:ff9b::7f00:1", "::ffff:169.254.169.254"} {
-		if p.allows(netip.MustParseAddr(ip)) {
-			t.Errorf("allowed %s", ip)
 		}
 	}
 }
 
-// Loopback and link-local (cloud metadata) are blocked even when explicitly
-// listed: the operator cannot widen access to self-SSRF / metadata targets.
-func TestAllowsNeverUnblocksLoopbackOrMetadata(t *testing.T) {
-	policy := NewPolicyWithAllowlist([]netip.Prefix{
-		netip.MustParsePrefix("127.0.0.0/8"),
-		netip.MustParsePrefix("169.254.0.0/16"),
-		netip.MustParsePrefix("::1/128"),
-	})
-	policy.resolver = staticResolver{
-		"loopback.example": {netip.MustParseAddr("127.0.0.1")},
-		"metadata.example": {netip.MustParseAddr("169.254.169.254")},
-		"ipv6loop.example": {netip.MustParseAddr("::1")},
+func TestOriginRevalidatesPrivateDNSAtDial(t *testing.T) {
+	p := NewOriginPolicy()
+	p.resolver = &sequenceResolver{results: [][]netip.Addr{
+		{netip.MustParseAddr("10.0.0.1")},
+		{netip.MustParseAddr("10.0.0.1"), netip.MustParseAddr("::1")},
+	}}
+	if err := p.ValidateHost(t.Context(), "origin.example"); err != nil {
+		t.Fatal(err)
 	}
-	for _, host := range []string{"loopback.example", "metadata.example", "ipv6loop.example"} {
-		if err := policy.ValidateHost(context.Background(), host); err == nil {
-			t.Fatalf("hard-blocked destination %s was accepted via allowlist", host)
-		}
+	if _, err := p.DialContext(t.Context(), "tcp", "origin.example:80"); err == nil || !strings.Contains(err.Error(), "blocked by policy") {
+		t.Fatalf("mixed loopback resolution: %v", err)
 	}
 }

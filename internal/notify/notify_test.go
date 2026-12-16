@@ -6,13 +6,10 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"strings"
 	"testing"
 	"time"
-
-	"goveto-edge/internal/outboundhttp"
 )
 
 type roundTripperFunc func(*http.Request) (*http.Response, error)
@@ -91,33 +88,17 @@ func TestDeliverGenericRejectsPrivateDestination(t *testing.T) {
 	}
 }
 
-// An operator-curated allowlist is the only way a private destination is
-// accepted; verify the request then actually reaches the (stubbed) endpoint.
-func TestDeliverGenericAllowsAllowlistedPrivateDestination(t *testing.T) {
-	previousPolicy := outboundPolicy
-	previousClient := httpClient
-	t.Cleanup(func() {
-		outboundPolicy = previousPolicy
-		httpClient = previousClient
-	})
-	outboundPolicy = outboundhttp.NewPolicyWithAllowlist([]netip.Prefix{
-		netip.MustParsePrefix("10.0.0.0/8"),
-	})
-
-	called := false
-	stub := &http.Client{Transport: roundTripperFunc(func(*http.Request) (*http.Response, error) {
-		called = true
-		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader("ok")), Header: make(http.Header)}, nil
+func TestPrivateWebhookRejectedBeforeDispatch(t *testing.T) {
+	client := &http.Client{Transport: roundTripperFunc(func(*http.Request) (*http.Response, error) {
+		t.Fatal("private webhook dispatched")
+		return nil, nil
 	})}
 	target, err := url.Parse("generic+http://10.0.0.5/webhook")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = deliverGenericWithClient(context.Background(), stub, target, "message", "title"); err != nil {
-		t.Fatalf("allowlisted private destination rejected: %v", err)
-	}
-	if !called {
-		t.Fatal("request was not dispatched to the allowlisted private destination")
+	if err := deliverGenericWithClient(t.Context(), client, target, "message", "title"); err == nil {
+		t.Fatal("private webhook accepted")
 	}
 }
 
