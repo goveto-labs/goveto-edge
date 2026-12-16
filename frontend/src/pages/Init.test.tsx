@@ -41,6 +41,7 @@ afterEach(() => {
 describe('Init', () => {
     test('opens initialization token help dialog with Docker command and instructions', async () => {
         const user = userEvent.setup();
+        const title = 'Where to find the initialization token?';
         render(
             <MemoryRouter>
                 <Init />
@@ -48,15 +49,11 @@ describe('Init', () => {
         );
 
         expect(screen.getByText(/Don't know where to find it\?/i)).toBeTruthy();
-        expect(
-            screen.queryByRole('heading', { name: 'Where to find the initialization token' })
-        ).toBeNull();
+        expect(screen.queryByRole('heading', { name: title })).toBeNull();
 
         await user.click(screen.getByRole('button', { name: 'Click here' }));
 
-        expect(
-            screen.getByRole('heading', { name: 'Where to find the initialization token' })
-        ).toBeTruthy();
+        expect(screen.getByRole('heading', { name: title })).toBeTruthy();
         expect(screen.getByText('Why is this required?')).toBeTruthy();
         expect(
             screen.getByText(
@@ -65,8 +62,6 @@ describe('Init', () => {
         ).toBeTruthy();
 
         await user.click(screen.getByRole('button', { name: 'Got it' }));
-        expect(
-            screen.queryByRole('heading', { name: 'Where to find the initialization token' })
-        ).toBeNull();
+        expect(screen.queryByRole('heading', { name: title })).toBeNull();
     });
 });
