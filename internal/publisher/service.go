@@ -74,10 +74,14 @@ func NewWithCiphers(db *client.Client, certificateCipher, derivationCipher, conf
 	if configSecretCipher == nil {
 		panic("publisher: config secret cipher is required")
 	}
+	var dispatcher Dispatcher
+	if gateway != nil {
+		dispatcher = gateway
+	}
 	return &Service{
 		db: db, certificateCipher: certificateCipher, derivationCipher: derivationCipher,
 		configSecrets: configseal.New(configSecretCipher),
-		gateway:       gateway, jobs: jobqueue.New(db), concurrency: 8,
+		gateway:       dispatcher, jobs: jobqueue.New(db), concurrency: 8,
 	}
 }
 
@@ -267,7 +271,7 @@ func (s *Service) enqueueWithOptions(ctx context.Context, siteID, idempotencyKey
 			}
 		}
 		// Serialize version allocation and the active-job check per site.
-		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", siteID); err != nil {
+		if err := LockSiteTx(ctx, tx, siteID); err != nil {
 			return err
 		}
 
@@ -683,6 +687,17 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 		err = errors.New("publish site not found")
 		return publishOutcome(model.JobStatusFAILED, nil, err, false)
 	}
+	if job.Version < site.Version {
+		_, _ = s.db.ConfigVersion.Update().
+			Where(
+				query.ConfigVersion.SiteId.Equals(site.Id),
+				query.ConfigVersion.Version.Equals(job.Version),
+				query.ConfigVersion.Status.Equals(model.ConfigStatusDRAFT),
+			).
+			Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).
+			DoMany(ctx)
+		return publishOutcome(model.JobStatusFAILED, nil, errors.New("publish superseded by a newer site version"), false)
+	}
 
 	version, err := optionalRow(s.db.ConfigVersion.Query().
 		Where(
@@ -709,11 +724,43 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 	results := s.fanout(ctx, config, targets)
 	succeeded, failed := successfulTargets(results, targets)
 	if len(failed) == 0 {
-		if _, err = s.db.Site.Update().
-			Where(query.Site.Id.Equals(site.Id)).
-			Set(query.Site.Version.Set(job.Version)).
-			Do(ctx); err != nil {
-			return publishOutcome(model.JobStatusFAILED, results, err, true)
+		currentSite, reloadErr := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(site.Id)))
+		if reloadErr != nil {
+			return publishOutcome(model.JobStatusFAILED, results, reloadErr, true)
+		}
+		if currentSite == nil || currentSite.ClusterId != site.ClusterId {
+			if currentSite != nil {
+				_, _ = s.db.ConfigVersion.Update().
+					Where(
+						query.ConfigVersion.SiteId.Equals(site.Id),
+						query.ConfigVersion.Version.Equals(job.Version),
+					).
+					Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).
+					DoMany(ctx)
+			}
+			return publishOutcome(model.JobStatusFAILED, results, errSiteRemovedFromCluster, false)
+		}
+		if currentSite.Version < job.Version {
+			var affected int64
+			if affected, err = s.db.Site.Update().
+				Where(
+					query.Site.Id.Equals(site.Id),
+					query.Site.ClusterId.Equals(site.ClusterId),
+					query.Site.Version.Lt(job.Version),
+				).
+				Set(query.Site.Version.Set(job.Version)).
+				DoMany(ctx); err != nil {
+				return publishOutcome(model.JobStatusFAILED, results, err, true)
+			}
+			if affected == 0 {
+				rechecked, recheckErr := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(site.Id)))
+				if recheckErr != nil {
+					return publishOutcome(model.JobStatusFAILED, results, recheckErr, true)
+				}
+				if rechecked == nil || rechecked.ClusterId != site.ClusterId {
+					return publishOutcome(model.JobStatusFAILED, results, errSiteRemovedFromCluster, false)
+				}
+			}
 		}
 
 		if _, err = s.db.ConfigVersion.Update().
@@ -753,8 +800,11 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 		)
 	}
 
-	plan, err := s.reserveRollback(ctx, job, results, succeeded)
+	plan, err := s.reserveRollback(ctx, job, site.ClusterId, results, succeeded)
 	if err != nil {
+		if errors.Is(err, errSiteRemovedFromCluster) {
+			return publishOutcome(model.JobStatusFAILED, results, err, false)
+		}
 		return publishOutcome(model.JobStatusFAILED, results, err, true)
 	}
 	return s.finishRollback(ctx, job, plan)
@@ -814,20 +864,29 @@ func (s *Service) finishRollback(ctx context.Context, job *model.PublishJob, pla
 
 	if rollbackComplete {
 		if _, err = s.db.Site.Update().
-			Where(query.Site.Id.Equals(site.Id)).
+			Where(
+				query.Site.Id.Equals(site.Id),
+				query.Site.Version.Lt(rollbackVersion),
+			).
 			Set(query.Site.Version.Set(rollbackVersion)).
-			Do(ctx); err != nil {
+			DoMany(ctx); err != nil {
 			s.recordRollback(ctx, site.Id, job.Version, rollbackVersion, results, rollbackResults, rollbackComplete, err)
 			return rollbackOutcome(results, err, true)
 		}
 	}
 
-	for _, rolled := range rollbackResults {
-		if rolled.Success {
-			if err := s.setNodeVersion(
-				ctx, rolled.NodeID, site.Id, rollbackVersion, model.ConfigStatusROLLED_BACK,
-			); err != nil {
-				return rollbackOutcome(results, err, true)
+	currentSite, findErr := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(site.Id)))
+	if findErr != nil {
+		return rollbackOutcome(results, findErr, true)
+	}
+	if currentSite != nil {
+		for _, rolled := range rollbackResults {
+			if rolled.Success {
+				if err := s.setNodeVersion(
+					ctx, rolled.NodeID, site.Id, rollbackVersion, model.ConfigStatusROLLED_BACK,
+				); err != nil {
+					return rollbackOutcome(results, err, true)
+				}
 			}
 		}
 	}

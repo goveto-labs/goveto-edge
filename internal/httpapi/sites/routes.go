@@ -77,7 +77,7 @@ func Register(e *echo.Echo, db *client.Client, publishService *publisher.Service
 	e.GET("/api/v1/clusters/:cluster_id/sites/:site_id/export", exportSite(db, configSecrets), auth.RequireAuth, read)
 	e.POST("/api/v1/clusters/:cluster_id/sites/:site_id/clone", cloneSite(db, publishService, configSecrets), auth.RequireAuth, write)
 	e.PATCH("/api/v1/clusters/:cluster_id/sites/:site_id", updateDetails(db, publishService, configSecrets), auth.RequireAuth, write)
-	e.DELETE("/api/v1/clusters/:cluster_id/sites/:site_id", deleteSite(db), auth.RequireAuth, clusteraccess.RequirePermission(db, rbac.PermissionSiteDelete))
+	e.DELETE("/api/v1/clusters/:cluster_id/sites/:site_id", deleteSite(db, publishService), auth.RequireAuth, clusteraccess.RequirePermission(db, rbac.PermissionSiteDelete))
 	e.GET("/api/v1/clusters/:cluster_id/sites/:site_id/listener", getListener(db), auth.RequireAuth, read)
 	e.PATCH("/api/v1/clusters/:cluster_id/sites/:site_id/listener", updateListener(db, publishService), auth.RequireAuth, write)
 	e.GET("/api/v1/clusters/:cluster_id/sites/:site_id/cache", getCache(db), auth.RequireAuth, read)

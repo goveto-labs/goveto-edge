@@ -65,11 +65,18 @@ func (s *Service) execute(ctx context.Context, job *model.PublishJob) (outcome j
 	return outcome
 }
 
-func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, results []targetResult, targets []target) (plan rollbackPlan, err error) {
+func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, expectedClusterID string, results []targetResult, targets []target) (plan rollbackPlan, err error) {
 	err = s.db.Tx(ctx, func(tx *client.Client) error {
 		// Use exactly the ordinary publication allocation lock.
-		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", job.SiteId); err != nil {
+		if err := LockSiteTx(ctx, tx, job.SiteId); err != nil {
 			return err
+		}
+		currentSite, err := optionalRow(tx.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId)))
+		if err != nil {
+			return err
+		}
+		if currentSite == nil || currentSite.ClusterId != expectedClusterID {
+			return errSiteRemovedFromCluster
 		}
 		latest, err := optionalRow(tx.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(job.SiteId)).OrderBy(query.ConfigVersion.Version.Desc()).First(ctx))
 		if err != nil {
