@@ -737,6 +737,9 @@ func (p *provider) addReverseMappingLocked(mappingKey string, item cacheItem) {
 	if item.file || len(item.value) == 0 {
 		return
 	}
+	if len(mappingKey) > len(core.MappingKeyPrefix) && mappingKey[:len(core.MappingKeyPrefix)] == core.MappingKeyPrefix {
+		p.mappingByBase[mappingKey[len(core.MappingKeyPrefix):]] = mappingKey
+	}
 	for variant := range mappingVariants(item) {
 		if p.variantMappings[variant] == nil {
 			p.variantMappings[variant] = map[string]struct{}{}
@@ -748,6 +751,9 @@ func (p *provider) addReverseMappingLocked(mappingKey string, item cacheItem) {
 func (p *provider) removeReverseMappingLocked(mappingKey string, item cacheItem) {
 	if item.file || len(item.value) == 0 {
 		return
+	}
+	if len(mappingKey) > len(core.MappingKeyPrefix) && mappingKey[:len(core.MappingKeyPrefix)] == core.MappingKeyPrefix {
+		delete(p.mappingByBase, mappingKey[len(core.MappingKeyPrefix):])
 	}
 	for variant := range mappingVariants(item) {
 		delete(p.variantMappings[variant], mappingKey)

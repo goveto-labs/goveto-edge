@@ -32,13 +32,15 @@ import (
 )
 
 const (
-	indexName         = ".goveto-cache-index.db"
-	oldIndexName      = ".goveto-cache-index.json"
-	formatMarkerName  = ".goveto-cache-format"
-	formatMarkerValue = "goveto-http-cache-v1\n"
-	bodyPrefix        = "body-"
-	indexVersion      = 3
-	itemIndexOverhead = uint64(512)
+	indexName              = ".goveto-cache-index.db"
+	oldIndexName           = ".goveto-cache-index.json"
+	formatMarkerName       = ".goveto-cache-format"
+	formatMarkerValue      = "goveto-http-cache-v1\n"
+	bodyPrefix             = "body-"
+	indexVersion           = 3
+	itemIndexOverhead      = uint64(512)
+	hotCacheDefaultLimit   = uint64(64 << 20)
+	hotCacheMaxObjectBytes = int64(2 << 20)
 )
 
 var (
@@ -234,22 +236,70 @@ type responseDecoder struct {
 	buffered *bufio.Reader
 }
 
+// HeaderPair is an immutable pre-flattened HTTP header entry for fast copying.
+type HeaderPair struct {
+	Name   string
+	Values []string
+}
+
 type cachedResponseTemplate struct {
-	status        string
-	statusCode    int
-	proto         string
-	protoMajor    int
-	protoMinor    int
-	header        http.Header
-	contentLength int64
-	bodyStart     int64
+	status            string
+	statusCode        int
+	proto             string
+	protoMajor        int
+	protoMinor        int
+	header            http.Header
+	headerPairs       []HeaderPair
+	headerValuesCount int
+	contentLength     int64
+	bodyStart         int64
+}
+
+type hotBodyEntry struct {
+	data  []byte
+	state *cachedObjectState
+	elem  *list.Element
 }
 
 type cachedObjectState struct {
 	once     sync.Once
+	ready    atomic.Bool
 	layout   *objectLayout
 	response cachedResponseTemplate
+	body     atomic.Pointer[hotBodyEntry]
 	err      error
+}
+
+func flattenHeader(header http.Header) ([]HeaderPair, int) {
+	pairs := make([]HeaderPair, 0, len(header))
+	totalValues := 0
+	for name, values := range header {
+		copied := make([]string, len(values))
+		copy(copied, values)
+		pairs = append(pairs, HeaderPair{Name: name, Values: copied[:len(copied):len(copied)]})
+		totalValues += len(copied)
+	}
+	return pairs, totalValues
+}
+
+func cloneHeaderFromPairs(pairs []HeaderPair, totalValues int) http.Header {
+	cloned := make(http.Header, len(pairs))
+	sv := make([]string, totalValues)
+	for _, pair := range pairs {
+		n := copy(sv, pair.Values)
+		cloned[pair.Name] = sv[:n:n]
+		sv = sv[n:]
+	}
+	return cloned
+}
+
+// CopyHeaderPairs copies immutable header pairs into target, replacing existing
+// entries while reusing target's map capacity.
+func CopyHeaderPairs(target http.Header, pairs []HeaderPair) {
+	clear(target)
+	for _, pair := range pairs {
+		target[pair.Name] = pair.Values
+	}
 }
 
 func newResponseDecoder() *responseDecoder {
@@ -272,6 +322,7 @@ func releaseResponseDecoder(decoder *responseDecoder) {
 
 type pooledResponseBody struct {
 	body      io.Reader
+	mem       []byte
 	remaining int64
 	file      *os.File
 	object    *objectReader
@@ -282,7 +333,15 @@ type pooledResponseBody struct {
 }
 
 func (b *pooledResponseBody) seekBody(offset uint64) error {
-	if b.object == nil || offset > uint64(b.remaining) {
+	if offset > uint64(b.remaining) {
+		return errors.New("cached body seek is unavailable")
+	}
+	if b.mem != nil {
+		b.mem = b.mem[offset:]
+		b.remaining -= int64(offset)
+		return nil
+	}
+	if b.object == nil {
 		return errors.New("cached body seek is unavailable")
 	}
 	if _, err := b.object.Seek(b.bodyStart+int64(offset), io.SeekStart); err != nil {
@@ -334,6 +393,34 @@ func (b *rangedResponseBody) Read(target []byte) (int, error) {
 	return count, err
 }
 
+func (b *rangedResponseBody) WriteTo(w io.Writer) (int64, error) {
+	if b.closed || b.remaining == 0 {
+		_ = b.Close()
+		return 0, nil
+	}
+	if pooled, ok := b.body.(*pooledResponseBody); ok && pooled.mem != nil {
+		if b.skip > 0 {
+			if err := pooled.seekBody(b.skip); err != nil {
+				_ = b.Close()
+				return 0, err
+			}
+			b.skip = 0
+		}
+		limit := min(int64(b.remaining), int64(len(pooled.mem)))
+		n, err := w.Write(pooled.mem[:limit])
+		pooled.mem = pooled.mem[n:]
+		pooled.remaining -= int64(n)
+		b.remaining -= uint64(n)
+		closeErr := b.Close()
+		if err == nil {
+			err = closeErr
+		}
+		return int64(n), err
+	}
+	var buf [32 << 10]byte
+	return io.CopyBuffer(w, struct{ io.Reader }{b}, buf[:])
+}
+
 func (b *rangedResponseBody) Close() error {
 	if b.closed {
 		return nil
@@ -346,6 +433,18 @@ func (b *pooledResponseBody) Read(target []byte) (int, error) {
 	if b.remaining == 0 {
 		_ = b.release()
 		return 0, io.EOF
+	}
+	if b.mem != nil {
+		if int64(len(target)) > b.remaining {
+			target = target[:b.remaining]
+		}
+		count := copy(target, b.mem)
+		b.mem = b.mem[count:]
+		b.remaining -= int64(count)
+		if b.remaining == 0 {
+			_ = b.release()
+		}
+		return count, nil
 	}
 	if int64(len(target)) > b.remaining {
 		target = target[:b.remaining]
@@ -370,6 +469,25 @@ func (b *pooledResponseBody) Read(target []byte) (int, error) {
 	return count, err
 }
 
+func (b *pooledResponseBody) WriteTo(w io.Writer) (int64, error) {
+	if b.remaining == 0 {
+		_ = b.release()
+		return 0, nil
+	}
+	if b.mem != nil {
+		limit := min(b.remaining, int64(len(b.mem)))
+		n, err := w.Write(b.mem[:limit])
+		b.mem = b.mem[n:]
+		b.remaining -= int64(n)
+		if b.remaining == 0 || err != nil {
+			_ = b.release()
+		}
+		return int64(n), err
+	}
+	var buf [32 << 10]byte
+	return io.CopyBuffer(w, struct{ io.Reader }{b}, buf[:])
+}
+
 func (b *pooledResponseBody) Close() error {
 	return b.release()
 }
@@ -377,13 +495,16 @@ func (b *pooledResponseBody) Close() error {
 func (b *pooledResponseBody) release() error {
 	var err error
 	b.once.Do(func() {
-		err = b.file.Close()
+		if b.file != nil {
+			err = b.file.Close()
+		}
 		if b.object != nil {
 			b.object.release()
 		}
 		if b.decoder != nil {
 			releaseResponseDecoder(b.decoder)
 		}
+		b.mem = nil
 		b.file = nil
 		b.object = nil
 		b.decoder = nil
@@ -479,6 +600,7 @@ type provider struct {
 	pendingBytes      uint64
 	flushing          bool
 	items             map[string]cacheItem
+	mappingByBase     map[string]string
 	groups            map[string]map[string]struct{}
 	variantMappings   map[string]map[string]struct{}
 	itemGroups        map[string]map[string]struct{}
@@ -518,6 +640,96 @@ type provider struct {
 	captureRejections atomic.Uint64
 	nextVersion       uint64
 	refs              int
+	hotMu             sync.Mutex
+	hotLRU            list.List
+	hotBytes          uint64
+	hotLimit          uint64
+}
+
+func computeHotCacheLimit(configured limits) uint64 {
+	if configured.maxBytes > 0 && configured.maxBytes < hotCacheDefaultLimit {
+		return configured.maxBytes
+	}
+	return hotCacheDefaultLimit
+}
+
+func (p *provider) setHotLimit(configured limits) {
+	limit := computeHotCacheLimit(configured)
+	p.hotMu.Lock()
+	p.hotLimit = limit
+	for p.hotBytes > p.hotLimit && p.hotLRU.Len() > 0 {
+		p.evictOldestHotLocked()
+	}
+	p.hotMu.Unlock()
+}
+
+func (p *provider) putHotBody(state *cachedObjectState, data []byte) {
+	if state == nil || len(data) == 0 {
+		return
+	}
+	size := uint64(len(data))
+	p.hotMu.Lock()
+	defer p.hotMu.Unlock()
+	if size > p.hotLimit {
+		return
+	}
+	if existing := state.body.Load(); existing != nil {
+		if existing.elem != nil {
+			p.hotLRU.MoveToBack(existing.elem)
+		}
+		return
+	}
+	for p.hotBytes+size > p.hotLimit && p.hotLRU.Len() > 0 {
+		p.evictOldestHotLocked()
+	}
+	if p.hotBytes+size > p.hotLimit {
+		return
+	}
+	entry := &hotBodyEntry{data: data, state: state}
+	entry.elem = p.hotLRU.PushBack(entry)
+	p.hotBytes += size
+	state.body.Store(entry)
+}
+
+func (p *provider) evictOldestHotLocked() {
+	front := p.hotLRU.Front()
+	if front == nil {
+		return
+	}
+	entry := p.hotLRU.Remove(front).(*hotBodyEntry)
+	entry.elem = nil
+	entry.state.body.CompareAndSwap(entry, nil)
+	p.hotBytes -= min(p.hotBytes, uint64(len(entry.data)))
+}
+
+func (p *provider) evictHotState(state *cachedObjectState) {
+	if state == nil {
+		return
+	}
+	if state.body.Load() == nil {
+		return
+	}
+	p.hotMu.Lock()
+	if entry := state.body.Swap(nil); entry != nil {
+		if entry.elem != nil {
+			p.hotLRU.Remove(entry.elem)
+			entry.elem = nil
+		}
+		p.hotBytes -= min(p.hotBytes, uint64(len(entry.data)))
+	}
+	p.hotMu.Unlock()
+}
+
+func (p *provider) clearHotCache() {
+	p.hotMu.Lock()
+	for element := p.hotLRU.Front(); element != nil; element = element.Next() {
+		entry := element.Value.(*hotBodyEntry)
+		entry.elem = nil
+		entry.state.body.Store(nil)
+	}
+	p.hotLRU.Init()
+	p.hotBytes = 0
+	p.hotMu.Unlock()
 }
 
 func newProvider(config core.Config, logger core.Logger, stale time.Duration) (*provider, error) {
@@ -600,6 +812,7 @@ func buildProvider(config core.Config, logger core.Logger, stale time.Duration) 
 	}
 	provider := &provider{
 		items:           map[string]cacheItem{},
+		mappingByBase:   map[string]string{},
 		groups:          map[string]map[string]struct{}{},
 		variantMappings: map[string]map[string]struct{}{},
 		itemGroups:      map[string]map[string]struct{}{},
@@ -612,6 +825,7 @@ func buildProvider(config core.Config, logger core.Logger, stale time.Duration) 
 		limits:          configured,
 		logger:          logger,
 		diskUsage:       diskUsageForProvider(path),
+		hotLimit:        computeHotCacheLimit(configured),
 	}
 	provider.batchCond = sync.NewCond(&provider.batchMu)
 	heap.Init(&provider.expirations)
@@ -783,8 +997,14 @@ func (p *provider) GetMultiLevel(key string, request *http.Request, validator *c
 }
 
 func (p *provider) getMultiLevel(key string, request *http.Request, validator *core.Revalidator) (*http.Response, *http.Response, *core.KeyIndex, string) {
+	now := time.Now()
+	// Single-RLock fast path for hot fresh cache hits (no "IDX_" concat).
+	if fresh, index, storageKey, ok := p.tryFastHotMultiLevel(key, request, validator, now); ok {
+		p.hits.Add(1)
+		return fresh, nil, index, storageKey
+	}
 	mappingKey := core.MappingKeyPrefix + key
-	decoded, err := p.getDecodedMapping(mappingKey)
+	decoded, err := p.getDecodedMappingAt(mappingKey, now)
 	if err != nil || decoded == nil || decoded.GetMapping() == nil {
 		if err != nil {
 			p.corruptions.Add(1)
@@ -792,7 +1012,7 @@ func (p *provider) getMultiLevel(key string, request *http.Request, validator *c
 		p.misses.Add(1)
 		return nil, nil, nil, ""
 	}
-	fresh, stale, index, storageKey, _ := p.mappingElection(decoded, request, validator)
+	fresh, stale, index, storageKey, _ := p.mappingElectionAt(decoded, request, validator, now)
 	if fresh == nil && stale == nil {
 		p.misses.Add(1)
 	} else {
@@ -804,8 +1024,194 @@ func (p *provider) getMultiLevel(key string, request *http.Request, validator *c
 	return fresh, stale, index, storageKey
 }
 
-func (p *provider) getDecodedMapping(key string) (*core.StorageMapper, error) {
+func (p *provider) tryFastHotMultiLevel(key string, request *http.Request, validator *core.Revalidator, now time.Time) (*http.Response, *core.KeyIndex, string, bool) {
+	p.mu.RLock()
+	mappingKey, ok := p.mappingByBase[key]
+	if !ok {
+		p.mu.RUnlock()
+		return nil, nil, "", false
+	}
+	mapItem, ok := p.items[mappingKey]
+	if !ok || mapItem.file || mapItem.mapping == nil {
+		p.mu.RUnlock()
+		return nil, nil, "", false
+	}
+	if !mapItem.expiresAt.IsZero() && !mapItem.expiresAt.After(now) {
+		p.mu.RUnlock()
+		return nil, nil, "", false
+	}
+	decoded := mapItem.mapping
+	mapGen := mapItem.generation
+	mapNeedsTouch := now.Sub(mapItem.lastAccess) >= time.Second
+
+	var matchedKey string
+	var matchedIndex *core.KeyIndex
+	var state *cachedObjectState
+	var bodyGen uint64
+	var bodyMod int64
+	var bodyNeedsTouch bool
+
+	for storageKey, index := range decoded.Mapping {
+		matched := true
+		for name, values := range index.VariedHeaders {
+			if !headerMatchesVaried(request.Header, name, values.GetHeaderValue()) {
+				matched = false
+				break
+			}
+		}
+		if !matched {
+			continue
+		}
+		core.ValidateETagFromHeader(index.GetEtag(), validator)
+		if !validator.Matched {
+			continue
+		}
+		if !index.FreshTime.After(now) {
+			p.mu.RUnlock()
+			return nil, nil, "", false
+		}
+		bodyItem, exists := p.items[storageKey]
+		if !exists || !bodyItem.file || bodyItem.object == nil {
+			p.mu.RUnlock()
+			return nil, nil, "", false
+		}
+		if !bodyItem.expiresAt.IsZero() && !bodyItem.expiresAt.After(now) {
+			p.mu.RUnlock()
+			return nil, nil, "", false
+		}
+		matchedKey = storageKey
+		matchedIndex = index
+		state = bodyItem.object
+		bodyGen = bodyItem.generation
+		bodyMod = bodyItem.modifiedAt
+		bodyNeedsTouch = now.Sub(bodyItem.lastAccess) >= time.Second
+		break
+	}
+	p.mu.RUnlock()
+
+	if state == nil || !state.ready.Load() || state.err != nil {
+		return nil, nil, "", false
+	}
+	if state.body.Load() == nil && !(state.layout != nil && state.response.contentLength == 0) {
+		return nil, nil, "", false
+	}
+	if mapNeedsTouch {
+		p.touchItem(mappingKey, mapGen, now, 0)
+	}
+	if bodyNeedsTouch {
+		p.touchItem(matchedKey, bodyGen, now, bodyMod)
+	}
+	resp, err := buildHotHTTPResponse(state, request)
+	if err != nil || resp == nil {
+		return nil, nil, "", false
+	}
+	return resp, matchedIndex, matchedKey, true
+}
+
+func (p *provider) lookupDirectFreshBytes(baseKey []byte, request *http.Request) (DirectEntry, bool) {
 	now := time.Now()
+	p.mu.RLock()
+	mappingKey, ok := p.mappingByBase[string(baseKey)]
+	if !ok {
+		p.mu.RUnlock()
+		return DirectEntry{}, false
+	}
+	mapItem, ok := p.items[mappingKey]
+	if !ok || mapItem.file || mapItem.mapping == nil {
+		p.mu.RUnlock()
+		return DirectEntry{}, false
+	}
+	if !mapItem.expiresAt.IsZero() && !mapItem.expiresAt.After(now) {
+		p.mu.RUnlock()
+		return DirectEntry{}, false
+	}
+	decoded := mapItem.mapping
+	mapGen := mapItem.generation
+	mapNeedsTouch := now.Sub(mapItem.lastAccess) >= time.Second
+
+	var matchedKey string
+	var matchedIndex *core.KeyIndex
+	var state *cachedObjectState
+	var bodyGen uint64
+	var bodyMod int64
+	var bodyNeedsTouch bool
+
+	for storageKey, index := range decoded.Mapping {
+		matched := true
+		for name, values := range index.VariedHeaders {
+			if !headerMatchesVaried(request.Header, name, values.GetHeaderValue()) {
+				matched = false
+				break
+			}
+		}
+		if !matched {
+			continue
+		}
+		if !index.FreshTime.After(now) || len(index.Revalidated) > 0 {
+			p.mu.RUnlock()
+			return DirectEntry{}, false
+		}
+		bodyItem, exists := p.items[storageKey]
+		if !exists || !bodyItem.file || bodyItem.object == nil {
+			p.mu.RUnlock()
+			return DirectEntry{}, false
+		}
+		if !bodyItem.expiresAt.IsZero() && !bodyItem.expiresAt.After(now) {
+			p.mu.RUnlock()
+			return DirectEntry{}, false
+		}
+		matchedKey = storageKey
+		matchedIndex = index
+		state = bodyItem.object
+		bodyGen = bodyItem.generation
+		bodyMod = bodyItem.modifiedAt
+		bodyNeedsTouch = now.Sub(bodyItem.lastAccess) >= time.Second
+		break
+	}
+	p.mu.RUnlock()
+
+	if state == nil || !state.ready.Load() || state.err != nil || state.response.statusCode == http.StatusPartialContent {
+		return DirectEntry{}, false
+	}
+	template := &state.response
+	var body []byte
+	if template.contentLength > 0 {
+		hot := state.body.Load()
+		if hot == nil {
+			return DirectEntry{}, false
+		}
+		body = hot.data
+	} else if state.layout == nil {
+		return DirectEntry{}, false
+	}
+	if mapNeedsTouch {
+		p.touchItem(mappingKey, mapGen, now, 0)
+	}
+	if bodyNeedsTouch {
+		p.touchItem(matchedKey, bodyGen, now, bodyMod)
+	}
+	p.hits.Add(1)
+	return DirectEntry{
+		StatusCode:    template.statusCode,
+		Header:        template.header,
+		HeaderPairs:   template.headerPairs,
+		ContentLength: template.contentLength,
+		Body:          body,
+		Metadata: LookupMetadata{
+			StoredAt:   matchedIndex.StoredAt,
+			FreshUntil: matchedIndex.FreshTime,
+			StaleUntil: matchedIndex.StaleTime,
+			StorageKey: matchedKey,
+		},
+		Now: now,
+	}, true
+}
+
+func (p *provider) getDecodedMapping(key string) (*core.StorageMapper, error) {
+	return p.getDecodedMappingAt(key, time.Now())
+}
+
+func (p *provider) getDecodedMappingAt(key string, now time.Time) (*core.StorageMapper, error) {
 	p.mu.RLock()
 	item, ok := p.items[key]
 	if !ok || item.file {
@@ -820,6 +1226,7 @@ func (p *provider) getDecodedMapping(key string) (*core.StorageMapper, error) {
 	mapping := item.mapping
 	value := item.value
 	generation := item.generation
+	needsTouch := now.Sub(item.lastAccess) >= time.Second
 	p.mu.RUnlock()
 	if mapping == nil {
 		decoded, err := decodeMapping(value)
@@ -837,15 +1244,33 @@ func (p *provider) getDecodedMapping(key string) (*core.StorageMapper, error) {
 			p.mu.Unlock()
 		}
 	}
-	p.touchItem(key, generation, now, 0)
+	if needsTouch {
+		p.touchItem(key, generation, now, 0)
+	}
 	return mapping, nil
 }
 
+func headerMatchesVaried(header http.Header, name string, values []string) bool {
+	actual := header.Get(name)
+	switch len(values) {
+	case 0:
+		return actual == ""
+	case 1:
+		return actual == values[0]
+	default:
+		return actual == strings.Join(values, ", ")
+	}
+}
+
 func (p *provider) mappingElection(mapping *core.StorageMapper, request *http.Request, validator *core.Revalidator) (fresh, stale *http.Response, selected *core.KeyIndex, storageKey string, err error) {
+	return p.mappingElectionAt(mapping, request, validator, time.Now())
+}
+
+func (p *provider) mappingElectionAt(mapping *core.StorageMapper, request *http.Request, validator *core.Revalidator, now time.Time) (fresh, stale *http.Response, selected *core.KeyIndex, storageKey string, err error) {
 	for key, index := range mapping.GetMapping() {
 		matched := true
 		for name, values := range index.GetVariedHeaders() {
-			if request.Header.Get(name) != strings.Join(values.GetHeaderValue(), ", ") {
+			if !headerMatchesVaried(request.Header, name, values.GetHeaderValue()) {
 				matched = false
 				break
 			}
@@ -858,14 +1283,14 @@ func (p *provider) mappingElection(mapping *core.StorageMapper, request *http.Re
 		if !validator.Matched {
 			continue
 		}
-		if time.Until(index.GetFreshTime()) > 0 {
-			fresh, err = p.readHTTPResponse(key, request)
+		if index.GetFreshTime().After(now) {
+			fresh, err = p.readHTTPResponseAt(key, request, now)
 			if fresh != nil || err != nil {
 				return fresh, nil, index, key, err
 			}
 		}
-		if time.Until(index.GetStaleTime()) > 0 {
-			stale, err = p.readHTTPResponse(key, request)
+		if index.GetStaleTime().After(now) {
+			stale, err = p.readHTTPResponseAt(key, request, now)
 			if stale != nil || err != nil {
 				return nil, stale, index, key, err
 			}
@@ -875,7 +1300,15 @@ func (p *provider) mappingElection(mapping *core.StorageMapper, request *http.Re
 }
 
 func (p *provider) readHTTPResponse(key string, request *http.Request) (*http.Response, error) {
-	file, item, err := p.openCachedObject(key)
+	return p.readHTTPResponseAt(key, request, time.Now())
+}
+
+func (p *provider) readHTTPResponseAt(key string, request *http.Request, now time.Time) (*http.Response, error) {
+	// Fast path: serve verified hot object directly from RAM without syscalls.
+	if state, ok := p.lookupHotObject(key, now); ok {
+		return buildHotHTTPResponse(state, request)
+	}
+	file, item, err := p.openCachedObjectAt(key, now)
 	if err != nil {
 		p.removeCorrupt(key, item.generation)
 		return nil, nil
@@ -905,16 +1338,36 @@ func (p *provider) readHTTPResponse(key string, request *http.Request) (*http.Re
 		return nil, state.err
 	}
 	template := &state.response
+	if template.contentLength == 0 || request.Method == http.MethodHead {
+		_ = file.Close()
+		response := &http.Response{
+			Status: template.status, StatusCode: template.statusCode, Proto: template.proto,
+			ProtoMajor: template.protoMajor, ProtoMinor: template.protoMinor,
+			Header: cloneHeaderFromPairs(template.headerPairs, template.headerValuesCount), ContentLength: template.contentLength, Request: request,
+			Body: http.NoBody,
+		}
+		response.Header.Del("X-Goveto-Cache-Method")
+		return response, nil
+	}
+	// Promote verified objects up to hotCacheMaxObjectBytes into the bounded hot RAM cache.
+	if template.contentLength > 0 && template.contentLength <= hotCacheMaxObjectBytes {
+		if hot := state.body.Load(); hot != nil {
+			_ = file.Close()
+			return buildHotHTTPResponseWithData(template, hot.data, request)
+		}
+		bodyBytes, readErr := readVerifiedBody(file, state.layout, template.bodyStart, template.contentLength)
+		_ = file.Close()
+		if readErr != nil {
+			p.removeCorrupt(key, item.generation)
+			return nil, readErr
+		}
+		p.putHotBody(state, bodyBytes)
+		return buildHotHTTPResponseWithData(template, bodyBytes, request)
+	}
 	response := &http.Response{
 		Status: template.status, StatusCode: template.statusCode, Proto: template.proto,
 		ProtoMajor: template.protoMajor, ProtoMinor: template.protoMinor,
-		Header: template.header.Clone(), ContentLength: template.contentLength, Request: request,
-	}
-	if response.ContentLength == 0 || request.Method == http.MethodHead {
-		_ = file.Close()
-		response.Body = http.NoBody
-		response.Header.Del("X-Goveto-Cache-Method")
-		return response, nil
+		Header: cloneHeaderFromPairs(template.headerPairs, template.headerValuesCount), ContentLength: template.contentLength, Request: request,
 	}
 	object := newObjectReaderFromLayout(file, state.layout)
 	if _, err = object.Seek(template.bodyStart, io.SeekStart); err != nil {
@@ -935,7 +1388,84 @@ func (p *provider) readHTTPResponse(key string, request *http.Request) (*http.Re
 	return response, nil
 }
 
+func readVerifiedBody(file *os.File, layout *objectLayout, bodyStart, contentLength int64) ([]byte, error) {
+	object := newObjectReaderFromLayout(file, layout)
+	defer object.release()
+	if _, err := object.Seek(bodyStart, io.SeekStart); err != nil {
+		return nil, err
+	}
+	data := make([]byte, contentLength)
+	if _, err := io.ReadFull(object, data); err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+
+func (p *provider) lookupHotObject(key string, now time.Time) (*cachedObjectState, bool) {
+	p.mu.RLock()
+	item, ok := p.items[key]
+	if !ok || !item.file || item.object == nil {
+		p.mu.RUnlock()
+		return nil, false
+	}
+	if !item.expiresAt.IsZero() && !item.expiresAt.After(now) {
+		p.mu.RUnlock()
+		return nil, false
+	}
+	state := item.object
+	generation := item.generation
+	modifiedAt := item.modifiedAt
+	needsTouch := now.Sub(item.lastAccess) >= time.Second
+	p.mu.RUnlock()
+	if !state.ready.Load() || state.err != nil {
+		return nil, false
+	}
+	if state.body.Load() == nil && !(state.layout != nil && state.response.contentLength == 0) {
+		return nil, false
+	}
+	if needsTouch {
+		p.touchItem(key, generation, now, modifiedAt)
+	}
+	return state, true
+}
+
+func buildHotHTTPResponse(state *cachedObjectState, request *http.Request) (*http.Response, error) {
+	template := &state.response
+	if template.contentLength == 0 || request.Method == http.MethodHead {
+		response := &http.Response{
+			Status: template.status, StatusCode: template.statusCode, Proto: template.proto,
+			ProtoMajor: template.protoMajor, ProtoMinor: template.protoMinor,
+			Header: cloneHeaderFromPairs(template.headerPairs, template.headerValuesCount), ContentLength: template.contentLength, Request: request,
+			Body: http.NoBody,
+		}
+		response.Header.Del("X-Goveto-Cache-Method")
+		return response, nil
+	}
+	hot := state.body.Load()
+	if hot == nil {
+		return nil, nil
+	}
+	return buildHotHTTPResponseWithData(template, hot.data, request)
+}
+
+func buildHotHTTPResponseWithData(template *cachedResponseTemplate, data []byte, request *http.Request) (*http.Response, error) {
+	response := &http.Response{
+		Status: template.status, StatusCode: template.statusCode, Proto: template.proto,
+		ProtoMajor: template.protoMajor, ProtoMinor: template.protoMinor,
+		Header: cloneHeaderFromPairs(template.headerPairs, template.headerValuesCount), ContentLength: template.contentLength, Request: request,
+		Body: &pooledResponseBody{mem: data, remaining: int64(len(data))},
+	}
+	if requested, ok := cacherange.FromContext(request.Context()); ok {
+		if err := applyCachedRange(response, requested); err != nil {
+			_ = response.Body.Close()
+			return nil, err
+		}
+	}
+	return response, nil
+}
+
 func (state *cachedObjectState) load(file *os.File, encodedSize uint64) {
+	defer state.ready.Store(true)
 	layout, err := readObjectLayout(file, encodedSize)
 	if err != nil {
 		state.err = err
@@ -954,17 +1484,23 @@ func (state *cachedObjectState) load(file *os.File, encodedSize uint64) {
 		state.err = errors.New("cached response has no fixed content length")
 		return
 	}
+	clonedHeader := response.Header.Clone()
+	pairs, totalValues := flattenHeader(clonedHeader)
 	state.layout = layout
 	state.response = cachedResponseTemplate{
 		status: response.Status, statusCode: response.StatusCode, proto: response.Proto,
 		protoMajor: response.ProtoMajor, protoMinor: response.ProtoMinor,
-		header: response.Header.Clone(), contentLength: response.ContentLength,
-		bodyStart: object.pos - int64(decoder.buffered.Buffered()),
+		header: clonedHeader, headerPairs: pairs, headerValuesCount: totalValues,
+		contentLength: response.ContentLength,
+		bodyStart:     object.pos - int64(decoder.buffered.Buffered()),
 	}
 }
 
 func (p *provider) openCachedObject(key string) (*os.File, cacheItem, error) {
-	now := time.Now()
+	return p.openCachedObjectAt(key, time.Now())
+}
+
+func (p *provider) openCachedObjectAt(key string, now time.Time) (*os.File, cacheItem, error) {
 	p.mu.RLock()
 	item, ok := p.items[key]
 	if !ok || !item.file {
@@ -977,11 +1513,14 @@ func (p *provider) openCachedObject(key string) (*os.File, cacheItem, error) {
 		return nil, item, nil
 	}
 	file, err := os.Open(string(item.value))
+	needsTouch := now.Sub(item.lastAccess) >= time.Second
 	p.mu.RUnlock()
 	if err != nil {
 		return nil, item, err
 	}
-	p.touchItem(key, item.generation, now, item.modifiedAt)
+	if needsTouch {
+		p.touchItem(key, item.generation, now, item.modifiedAt)
+	}
 	return file, item, nil
 }
 
@@ -1020,7 +1559,7 @@ func applyCachedRange(response *http.Response, requested cacherange.Spec) error 
 	}
 	length := end - start + 1
 	skip := start - bodyStart
-	if pooled, ok := response.Body.(*pooledResponseBody); ok && pooled.object != nil {
+	if pooled, ok := response.Body.(*pooledResponseBody); ok && (pooled.mem != nil || pooled.object != nil) {
 		if err := pooled.seekBody(skip); err != nil {
 			return err
 		}
@@ -1097,15 +1636,11 @@ func (p *provider) SetMultiLevelStream(baseKey, variedKey string, source io.Read
 	p.operationMu.RLock()
 	defer p.operationMu.RUnlock()
 	temporaryTarget := filepath.Join(p.path, bodyFileName(variedKey))
-	temporaryPath, encodedSize, err := writeObjectReader(temporaryTarget, source, originalSize)
+	temporaryPath, encodedSize, checksum, err := writeObjectReaderWithChecksum(temporaryTarget, source, originalSize)
 	if err != nil {
 		return err
 	}
 	defer os.Remove(temporaryPath)
-	checksum, err := checksumFile(temporaryPath)
-	if err != nil {
-		return err
-	}
 	write := &pendingWrite{
 		baseKey: baseKey, variedKey: variedKey, temporaryPath: temporaryPath,
 		finalPath:      filepath.Join(p.path, contentBodyFileName(variedKey, checksum)),
@@ -1483,7 +2018,9 @@ func (p *provider) resetLocked() (map[string]struct{}, error) {
 	if err := p.replaceWithEmptyIndexLocked(); err != nil {
 		return nil, err
 	}
+	p.clearHotCache()
 	p.items = map[string]cacheItem{}
+	p.mappingByBase = map[string]string{}
 	p.groups = map[string]map[string]struct{}{}
 	p.variantMappings = map[string]map[string]struct{}{}
 	p.itemGroups = map[string]map[string]struct{}{}
@@ -1777,6 +2314,9 @@ func (p *provider) forgetItemLocked(key string, item cacheItem) {
 }
 
 func (p *provider) removeItemAccountingLocked(item cacheItem) {
+	if item.object != nil {
+		p.evictHotState(item.object)
+	}
 	if item.lru != nil {
 		p.lru.Remove(item.lru)
 	}
@@ -2336,16 +2876,7 @@ func readCachedObjectFile(file *os.File, expectedSize uint64, expectedChecksum [
 }
 
 func writeCompressedTemporary(target string, value []byte) (path string, size uint64, checksum [sha256.Size]byte, err error) {
-	path, size, err = writeObject(target, value)
-	if err != nil {
-		return "", 0, checksum, err
-	}
-	checksum, err = checksumFile(path)
-	if err != nil {
-		_ = os.Remove(path)
-		return "", 0, checksum, err
-	}
-	return path, size, checksum, nil
+	return writeObjectWithChecksum(target, value)
 }
 
 func validateCachedResponse(value []byte) error {

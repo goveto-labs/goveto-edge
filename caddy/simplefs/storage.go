@@ -34,6 +34,19 @@ type LookupMetadata struct {
 	StorageKey string
 }
 
+// DirectEntry holds an immutable snapshot of a verified hot cache hit so the
+// HTTP handler can serve it directly without allocating an intermediate
+// *http.Response, cloned header map, or streaming body reader.
+type DirectEntry struct {
+	StatusCode    int
+	Header        http.Header
+	HeaderPairs   []HeaderPair
+	ContentLength int64
+	Body          []byte
+	Metadata      LookupMetadata
+	Now           time.Time
+}
+
 var providerLifecycle sync.Mutex
 
 func Acquire(config Config, logger *zap.SugaredLogger) (*Storage, error) {
@@ -56,7 +69,9 @@ func Acquire(config Config, logger *zap.SugaredLogger) (*Storage, error) {
 		}
 		p.stale = config.Stale
 		p.refs++
+		updatedLimits := p.limits
 		p.capacityMu.Unlock()
+		p.setHotLimit(updatedLimits)
 		return &Storage{provider: p}, nil
 	}
 	p, err := newProvider(core.Config{
@@ -114,16 +129,28 @@ func (s *Storage) LookupEntry(key string, request *http.Request) (fresh, stale *
 	return fresh, stale, metadata
 }
 
+// LookupDirectFreshBytes attempts a zero-syscall, zero-clone, zero-key-alloc
+// lookup for a verified hot fresh cache entry. When it returns ok=false,
+// callers should fall back to LookupEntryFull.
+func (s *Storage) LookupDirectFreshBytes(key []byte, request *http.Request) (DirectEntry, bool) {
+	return s.provider.lookupDirectFreshBytes(key, request)
+}
+
 // LookupEntryFull leaves range selection to the handler after revalidation
 // and client preconditions have been evaluated.
 func (s *Storage) LookupEntryFull(key string, request *http.Request) (fresh, stale *http.Response, metadata LookupMetadata) {
-	lookup := request.WithContext(cacherange.WithoutRange(request.Context()))
-	fresh, stale, metadata = s.LookupEntry(key, lookup)
-	if fresh != nil {
-		fresh.Request = request
+	lookup := request
+	if _, ranged := cacherange.FromContext(request.Context()); ranged {
+		lookup = request.WithContext(cacherange.WithoutRange(request.Context()))
 	}
-	if stale != nil {
-		stale.Request = request
+	fresh, stale, metadata = s.LookupEntry(key, lookup)
+	if lookup != request {
+		if fresh != nil {
+			fresh.Request = request
+		}
+		if stale != nil {
+			stale.Request = request
+		}
 	}
 	return
 }

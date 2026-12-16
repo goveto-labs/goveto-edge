@@ -1,6 +1,7 @@
 package edgeagent
 
 import (
+	"compress/flate"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
@@ -22,6 +23,10 @@ import (
 	"goveto-edge/caddy/waf"
 	"goveto-edge/internal/edgeprotocol"
 )
+
+func init() {
+	_ = gzip.SetLevel(flate.BestSpeed)
+}
 
 var errCredentialRotated = errors.New("agent credential rotated")
 

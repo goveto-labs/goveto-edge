@@ -65,6 +65,10 @@ type Handler struct {
 	flightsMu          sync.Mutex
 	flights            map[string]*flight
 	logger             *zap.Logger
+	statusTTL          map[int]int
+	canonicalKeyHdrs   []string
+	lowerQueryInclude  []string
+	lowerQueryExclude  []string
 }
 
 type flight struct {
@@ -84,6 +88,34 @@ func (*Handler) CaddyModule() caddy.ModuleInfo {
 func (h *Handler) Provision(ctx caddy.Context) error {
 	h.logger = ctx.Logger(h)
 	h.flights = map[string]*flight{}
+	if len(h.StatusTTL) > 0 {
+		h.statusTTL = make(map[int]int, len(h.StatusTTL))
+		for codeStr, ttl := range h.StatusTTL {
+			if code, err := strconv.Atoi(codeStr); err == nil {
+				h.statusTTL[code] = ttl
+			}
+		}
+	}
+	if len(h.KeyHeaders) > 0 {
+		h.canonicalKeyHdrs = make([]string, 0, len(h.KeyHeaders))
+		for _, name := range h.KeyHeaders {
+			if !strings.EqualFold(name, "Accept-Encoding") {
+				h.canonicalKeyHdrs = append(h.canonicalKeyHdrs, http.CanonicalHeaderKey(name))
+			}
+		}
+	}
+	if len(h.KeyQueryInclude) > 0 {
+		h.lowerQueryInclude = make([]string, len(h.KeyQueryInclude))
+		for i, name := range h.KeyQueryInclude {
+			h.lowerQueryInclude[i] = strings.ToLower(name)
+		}
+	}
+	if len(h.KeyQueryExclude) > 0 {
+		h.lowerQueryExclude = make([]string, len(h.KeyQueryExclude))
+		for i, name := range h.KeyQueryExclude {
+			h.lowerQueryExclude[i] = strings.ToLower(name)
+		}
+	}
 	maxStale := max(h.StaleIfErrorTTL, h.StaleWhileRevalidateTTL)
 	storage, err := simplefs.Acquire(simplefs.Config{
 		Path: h.Path, AutoMaxSize: h.AutoMaxSize, MaxSizeBytes: h.MaxSizeBytes,
@@ -104,14 +136,42 @@ func (h *Handler) Cleanup() error {
 }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
-	if r.Header.Get("Authorization") != "" {
+	if len(r.Header["Authorization"]) > 0 && r.Header["Authorization"][0] != "" {
 		return next.ServeHTTP(w, r)
 	}
-	baseRaw := h.cacheKey(r, nil)
-	baseKey := h.storageKey(baseRaw)
+	var stack [256]byte
+	rawBuf := h.appendCacheKey(stack[:0], r, nil)
+	var hexBuf [sha256.Size * 2]byte
+	lookupBuf := rawBuf
+	if h.HashKey {
+		sum := sha256.Sum256(rawBuf)
+		hex.Encode(hexBuf[:], sum[:])
+		lookupBuf = hexBuf[:]
+	}
+	if direct, ok := h.storage.LookupDirectFreshBytes(lookupBuf, r); ok {
+		debugKey := ""
+		if h.Debug && !h.HideKey {
+			debugKey = string(rawBuf)
+		}
+		return h.serveDirectCached(w, r, direct, debugKey)
+	}
+	var baseRaw, baseKey string
+	if h.HashKey {
+		baseKey = string(lookupBuf)
+		if h.Debug && !h.HideKey {
+			baseRaw = string(rawBuf)
+		} else {
+			baseRaw = baseKey
+		}
+	} else {
+		baseRaw = string(rawBuf)
+		baseKey = baseRaw
+	}
 	fresh, stale, metadata := h.storage.LookupEntryFull(baseKey, r)
-	applyRevalidatedHeaders(fresh, metadata.Headers)
-	applyRevalidatedHeaders(stale, metadata.Headers)
+	if len(metadata.Headers) > 0 {
+		applyRevalidatedHeaders(fresh, metadata.Headers)
+		applyRevalidatedHeaders(stale, metadata.Headers)
+	}
 	if fresh != nil {
 		if stale != nil {
 			_ = stale.Body.Close()
@@ -477,6 +537,105 @@ func varyNamesEqual(a, b http.Header) bool {
 	return true
 }
 
+func (h *Handler) serveDirectCached(w http.ResponseWriter, request *http.Request, direct simplefs.DirectEntry, key string) error {
+	status := direct.StatusCode
+	body := direct.Body
+	suppressBody := false
+
+	wHeader := w.Header()
+	simplefs.CopyHeaderPairs(wHeader, direct.HeaderPairs)
+	if request != nil && request.Method == http.MethodHead {
+		wHeader.Del("X-Goveto-Cache-Method")
+	}
+
+	if condStatus := httpconditional.StatusHeader(request, status, direct.Header); condStatus != 0 {
+		status = condStatus
+		wHeader.Del("Content-Length")
+		wHeader.Del("Content-Range")
+		suppressBody = true
+	} else if request != nil && request.Method != http.MethodHead {
+		if spec, ranged := cacherange.FromContext(request.Context()); ranged && httpconditional.RangeAllowed(request, direct.Header) {
+			total := uint64(len(body))
+			if total > 0 {
+				start := spec.Start
+				end := spec.End
+				if spec.SuffixLength > 0 {
+					if spec.SuffixLength >= total {
+						start = 0
+					} else {
+						start = total - spec.SuffixLength
+					}
+					end = total - 1
+				}
+				if start >= total {
+					status = http.StatusRequestedRangeNotSatisfiable
+					wHeader["Accept-Ranges"] = acceptRangesBytes
+					wHeader.Set("Content-Range", "bytes */"+strconv.FormatUint(total, 10))
+					wHeader["Content-Length"] = contentLengthZero
+					suppressBody = true
+				} else {
+					end = min(end, total-1)
+					length := end - start + 1
+					body = body[start : end+1]
+					status = http.StatusPartialContent
+					wHeader["Accept-Ranges"] = acceptRangesBytes
+					wHeader.Set("Content-Range", formatContentRange(start, end, total))
+					wHeader.Set("Content-Length", strconv.FormatUint(length, 10))
+				}
+			}
+		}
+	}
+
+	if h.SurrogateKeyHeader != "" && !strings.EqualFold(h.SurrogateKeyHeader, "Surrogate-Key") {
+		wHeader.Del("Surrogate-Key")
+	}
+	ttl := 0
+	if !direct.Metadata.FreshUntil.IsZero() {
+		ttl = max(0, int(direct.Metadata.FreshUntil.Sub(direct.Now).Seconds()))
+	} else {
+		ttl = cacheStatusTTL(direct.Header.Get("Cache-Control"))
+	}
+	if h.Age && !direct.Metadata.StoredAt.IsZero() {
+		age := max(0, int64(direct.Now.Sub(direct.Metadata.StoredAt)/time.Second))
+		if age == 0 {
+			wHeader["Age"] = headerZero
+		} else {
+			wHeader.Set("Age", strconv.FormatInt(age, 10))
+		}
+	}
+	h.setResultHeaders(wHeader, "HIT", key, ttl)
+	w.WriteHeader(status)
+	if suppressBody || status == http.StatusNotModified || status == http.StatusPreconditionFailed || (request != nil && request.Method == http.MethodHead) {
+		return nil
+	}
+	if len(body) > 0 {
+		_, err := w.Write(body)
+		return err
+	}
+	return nil
+}
+
+var (
+	acceptRangesBytes = []string{"bytes"}[:1:1]
+	contentLengthZero = []string{"0"}[:1:1]
+	headerZero        = []string{"0"}[:1:1]
+	xCacheHit         = []string{"HIT"}[:1:1]
+	xCacheMiss        = []string{"MISS"}[:1:1]
+	xCacheStale       = []string{"STALE"}[:1:1]
+	xCacheBypass      = []string{"BYPASS"}[:1:1]
+)
+
+func formatContentRange(start, end, total uint64) string {
+	var stack [64]byte
+	buf := append(stack[:0], "bytes "...)
+	buf = strconv.AppendUint(buf, start, 10)
+	buf = append(buf, '-')
+	buf = strconv.AppendUint(buf, end, 10)
+	buf = append(buf, '/')
+	buf = strconv.AppendUint(buf, total, 10)
+	return string(buf)
+}
+
 func (h *Handler) serveCached(w http.ResponseWriter, response *http.Response, result, key string, metadata ...simplefs.LookupMetadata) error {
 	defer response.Body.Close()
 	if status := httpconditional.Status(response.Request, response); status != 0 {
@@ -494,14 +653,15 @@ func (h *Handler) serveCached(w http.ResponseWriter, response *http.Response, re
 	if h.SurrogateKeyHeader != "" && !strings.EqualFold(h.SurrogateKeyHeader, "Surrogate-Key") {
 		header.Del("Surrogate-Key")
 	}
-	ttl := cacheStatusTTL(response.Header.Get("Cache-Control"))
-	if len(metadata) > 0 {
-		if !metadata[0].FreshUntil.IsZero() {
-			ttl = max(0, int(time.Until(metadata[0].FreshUntil).Seconds()))
-		}
-		if h.Age && !metadata[0].StoredAt.IsZero() {
-			header.Set("Age", strconv.FormatInt(max(0, int64(time.Since(metadata[0].StoredAt)/time.Second)), 10))
-		}
+	ttl := 0
+	hasFreshUntil := len(metadata) > 0 && !metadata[0].FreshUntil.IsZero()
+	if hasFreshUntil {
+		ttl = max(0, int(time.Until(metadata[0].FreshUntil).Seconds()))
+	} else {
+		ttl = cacheStatusTTL(response.Header.Get("Cache-Control"))
+	}
+	if len(metadata) > 0 && h.Age && !metadata[0].StoredAt.IsZero() {
+		header.Set("Age", strconv.FormatInt(max(0, int64(time.Since(metadata[0].StoredAt)/time.Second)), 10))
 	}
 	h.setResultHeaders(header, result, key, ttl)
 	transferHeader(w.Header(), header)
@@ -577,8 +737,16 @@ func (h *Handler) cacheStorageHeader(header http.Header) http.Header {
 }
 
 func (h *Handler) ttl(status int) int {
-	if configured, ok := h.StatusTTL[strconv.Itoa(status)]; ok {
-		return configured
+	if h.statusTTL != nil {
+		if configured, ok := h.statusTTL[status]; ok {
+			return configured
+		}
+		return h.DefaultTTL
+	}
+	if len(h.StatusTTL) > 0 {
+		if configured, ok := h.StatusTTL[strconv.Itoa(status)]; ok {
+			return configured
+		}
 	}
 	return h.DefaultTTL
 }
@@ -609,19 +777,40 @@ func (h *Handler) variedHeaders(request *http.Request, response http.Header) (ht
 	return result, true
 }
 
+func (h *Handler) baseKeys(request *http.Request) (baseRaw, baseKey string) {
+	var stack [256]byte
+	buf := h.appendCacheKey(stack[:0], request, nil)
+	if !h.HashKey {
+		s := string(buf)
+		return s, s
+	}
+	sum := sha256.Sum256(buf)
+	var hexBuf [sha256.Size * 2]byte
+	hex.Encode(hexBuf[:], sum[:])
+	baseKey = string(hexBuf[:])
+	if h.Debug && !h.HideKey {
+		return string(buf), baseKey
+	}
+	return baseKey, baseKey
+}
+
 func (h *Handler) cacheKey(request *http.Request, varied http.Header) string {
-	var key strings.Builder
-	appendField(&key, "site", h.SiteID)
+	var stack [256]byte
+	return string(h.appendCacheKey(stack[:0], request, varied))
+}
+
+func (h *Handler) appendCacheKey(buf []byte, request *http.Request, varied http.Header) []byte {
+	buf = appendFieldBytes(buf, "site", h.SiteID)
 	if h.KeyNamespace != "" {
 		// The in-key field name "origin-route" predates the key_namespace
 		// config name; both denote the same namespace token. Keep the wire
 		// name stable so existing cache entries remain addressable.
-		appendField(&key, "origin-route", h.KeyNamespace)
+		buf = appendFieldBytes(buf, "origin-route", h.KeyNamespace)
 	}
 	for _, part := range h.KeyParts {
 		switch part {
 		case policy.CacheKeyPartMethod:
-			appendField(&key, "method", request.Method)
+			buf = appendFieldBytes(buf, "method", request.Method)
 		case policy.CacheKeyPartScheme:
 			scheme := request.URL.Scheme
 			if scheme == "" {
@@ -631,65 +820,123 @@ func (h *Handler) cacheKey(request *http.Request, varied http.Header) string {
 					scheme = "http"
 				}
 			}
-			appendField(&key, "scheme", scheme)
+			buf = appendFieldBytes(buf, "scheme", scheme)
 		case policy.CacheKeyPartHost:
-			appendField(&key, "host", strings.ToLower(request.Host))
+			buf = appendFieldBytes(buf, "host", lowerASCIIFast(request.Host))
 		case policy.CacheKeyPartPath:
-			appendField(&key, "path", request.URL.EscapedPath())
+			buf = appendFieldBytes(buf, "path", request.URL.EscapedPath())
 		case policy.CacheKeyPartQuery:
-			appendField(&key, "query", normalizeQuery(request.URL.RawQuery, h.KeyQueryNormalize, h.KeyQueryInclude, h.KeyQueryExclude))
+			query := request.URL.RawQuery
+			if h.KeyQueryNormalize || len(h.KeyQueryInclude) > 0 || len(h.KeyQueryExclude) > 0 {
+				query = h.normalizeQueryFast(query)
+			}
+			buf = appendFieldBytes(buf, "query", query)
 		}
 	}
 	if varied == nil {
-		for _, name := range h.KeyHeaders {
-			if !strings.EqualFold(name, "Accept-Encoding") {
-				appendHeaderField(&key, name, request.Header.Values(name))
+		if h.canonicalKeyHdrs != nil {
+			for _, name := range h.canonicalKeyHdrs {
+				buf = appendHeaderFieldCanonical(buf, name, request.Header[name])
+			}
+		} else {
+			for _, name := range h.KeyHeaders {
+				if !strings.EqualFold(name, "Accept-Encoding") {
+					canonical := http.CanonicalHeaderKey(name)
+					buf = appendHeaderFieldCanonical(buf, canonical, request.Header[canonical])
+				}
 			}
 		}
 	} else {
-		names := make([]string, 0, len(varied))
+		var nameStack [8]string
+		names := nameStack[:0]
+		if len(varied) > len(nameStack) {
+			names = make([]string, 0, len(varied))
+		}
 		for name := range varied {
 			names = append(names, name)
 		}
 		sortStrings(names)
 		for _, name := range names {
-			appendHeaderField(&key, name, varied.Values(name))
+			canonical := http.CanonicalHeaderKey(name)
+			buf = appendHeaderFieldCanonical(buf, canonical, varied[canonical])
 		}
 	}
 	if len(h.KeyCookies) > 0 {
 		cookies := request.Cookies()
 		for _, name := range h.KeyCookies {
-			var values []string
+			buf = appendFieldBytes(buf, "cookie", name)
+			count := 0
 			for _, cookie := range cookies {
 				if cookie.Name == name {
-					values = append(values, cookie.Value)
+					buf = appendFieldBytes(buf, "value", cookie.Value)
+					count++
 				}
 			}
-			appendField(&key, "cookie", name)
-			for _, value := range values {
-				appendField(&key, "value", value)
-			}
-			appendField(&key, "count", strconv.Itoa(len(values)))
+			buf = appendFieldInt(buf, "count", count)
 		}
 	}
-	return key.String()
+	return buf
 }
 
-func appendField(target *strings.Builder, name, value string) {
-	target.WriteString(strconv.Itoa(len(name)))
-	target.WriteByte(':')
-	target.WriteString(name)
-	target.WriteString(strconv.Itoa(len(value)))
-	target.WriteByte(':')
-	target.WriteString(value)
+func appendFieldBytes(buf []byte, name, value string) []byte {
+	buf = strconv.AppendInt(buf, int64(len(name)), 10)
+	buf = append(buf, ':')
+	buf = append(buf, name...)
+	buf = strconv.AppendInt(buf, int64(len(value)), 10)
+	buf = append(buf, ':')
+	buf = append(buf, value...)
+	return buf
 }
 
-func appendHeaderField(target *strings.Builder, name string, values []string) {
-	appendField(target, "header", http.CanonicalHeaderKey(name))
+func appendFieldInt(buf []byte, name string, value int) []byte {
+	buf = strconv.AppendInt(buf, int64(len(name)), 10)
+	buf = append(buf, ':')
+	buf = append(buf, name...)
+	var numStack [20]byte
+	num := strconv.AppendInt(numStack[:0], int64(value), 10)
+	buf = strconv.AppendInt(buf, int64(len(num)), 10)
+	buf = append(buf, ':')
+	buf = append(buf, num...)
+	return buf
+}
+
+func appendHeaderFieldCanonical(buf []byte, canonicalName string, values []string) []byte {
+	buf = appendFieldBytes(buf, "header", canonicalName)
 	for _, value := range values {
-		appendField(target, "value", value)
+		buf = appendFieldBytes(buf, "value", value)
 	}
-	appendField(target, "count", strconv.Itoa(len(values)))
+	return appendFieldInt(buf, "count", len(values))
+}
+
+func lowerASCIIFast(s string) string {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 'A' && c <= 'Z' || c >= 0x80 {
+			return strings.ToLower(s)
+		}
+	}
+	return s
+}
+
+func (h *Handler) normalizeQueryFast(raw string) string {
+	if raw == "" {
+		return ""
+	}
+	include := h.lowerQueryInclude
+	if include == nil && len(h.KeyQueryInclude) > 0 {
+		include = make([]string, len(h.KeyQueryInclude))
+		for i, name := range h.KeyQueryInclude {
+			include[i] = strings.ToLower(name)
+		}
+	}
+	exclude := h.lowerQueryExclude
+	if exclude == nil && len(h.KeyQueryExclude) > 0 {
+		exclude = make([]string, len(h.KeyQueryExclude))
+		for i, name := range h.KeyQueryExclude {
+			exclude[i] = strings.ToLower(name)
+		}
+	}
+	return normalizeQueryPrelowered(raw, h.KeyQueryNormalize, include, exclude)
 }
 
 // normalizeQuery canonicalizes the query component of a cache key. Sorting
@@ -701,19 +948,31 @@ func normalizeQuery(raw string, sorted bool, include, exclude []string) string {
 	if !sorted && len(include) == 0 && len(exclude) == 0 {
 		return raw
 	}
+	var includePatterns, excludePatterns []string
+	if len(include) > 0 {
+		includePatterns = make([]string, len(include))
+		for i, name := range include {
+			includePatterns[i] = strings.ToLower(name)
+		}
+	}
+	if len(exclude) > 0 {
+		excludePatterns = make([]string, len(exclude))
+		for i, name := range exclude {
+			excludePatterns[i] = strings.ToLower(name)
+		}
+	}
+	return normalizeQueryPrelowered(raw, sorted, includePatterns, excludePatterns)
+}
+
+func normalizeQueryPrelowered(raw string, sorted bool, includePatterns, excludePatterns []string) string {
+	if !sorted && len(includePatterns) == 0 && len(excludePatterns) == 0 {
+		return raw
+	}
 	pairs := parseQueryPairs(raw)
-	filter := len(include) > 0 || len(exclude) > 0
-	if filter {
-		var includePatterns, excludePatterns []string
-		for _, name := range include {
-			includePatterns = append(includePatterns, strings.ToLower(name))
-		}
-		for _, name := range exclude {
-			excludePatterns = append(excludePatterns, strings.ToLower(name))
-		}
+	if len(includePatterns) > 0 || len(excludePatterns) > 0 {
 		kept := pairs[:0]
 		for _, pair := range pairs {
-			lower := strings.ToLower(pair.key)
+			lower := lowerASCIIFast(pair.key)
 			if len(includePatterns) > 0 {
 				if !matchAnyParam(lower, includePatterns) {
 					continue
@@ -836,19 +1095,30 @@ func (h *Handler) setResultHeaders(header http.Header, result, key string, ttl i
 		}
 		header.Set("Cache-Status", status)
 	} else {
-		header.Del("Cache-Status")
+		delete(header, "Cache-Status")
 	}
 	if h.XCache {
-		header.Set("X-Cache", result)
-	} else {
-		header.Del("X-Cache")
-	}
-	if h.Age && (result == "HIT" || result == "STALE") {
-		if header.Get("Age") == "" {
-			header.Set("Age", "0")
+		switch result {
+		case "HIT":
+			header["X-Cache"] = xCacheHit
+		case "MISS":
+			header["X-Cache"] = xCacheMiss
+		case "STALE":
+			header["X-Cache"] = xCacheStale
+		case "BYPASS":
+			header["X-Cache"] = xCacheBypass
+		default:
+			header.Set("X-Cache", result)
 		}
 	} else {
-		header.Del("Age")
+		delete(header, "X-Cache")
+	}
+	if h.Age && (result == "HIT" || result == "STALE") {
+		if len(header["Age"]) == 0 || header["Age"][0] == "" {
+			header["Age"] = headerZero
+		}
+	} else {
+		delete(header, "Age")
 	}
 }
 

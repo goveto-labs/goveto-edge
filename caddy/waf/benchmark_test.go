@@ -5,6 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/caddyserver/caddy/v2"
+
 	"goveto-edge/internal/policy"
 )
 
@@ -100,5 +102,119 @@ func TestBenchmarkWAFBlockAllPolicy(t *testing.T) {
 	}
 	if rec.Body.Len() != 0 {
 		t.Fatalf("block-all wrote %d body bytes, want 0 (WAFActionBlock writes a header only): %q", rec.Body.Len(), rec.Body.String())
+	}
+}
+
+type noopWriter struct {
+	header http.Header
+	code   int
+}
+
+func (w *noopWriter) Header() http.Header         { return w.header }
+func (w *noopWriter) Write(p []byte) (int, error) { return len(p), nil }
+func (w *noopWriter) WriteHeader(code int)        { w.code = code }
+
+func BenchmarkWAFDefaultClean(b *testing.B) {
+	p := policy.DefaultWAFPolicy()
+	for i := range p.RuleSets {
+		if p.RuleSets[i].ID == "builtin-cc" {
+			p.RuleSets[i].Enabled = false
+		}
+	}
+	h := &Handler{SiteID: "bench-waf", WAF: p}
+	if err := h.Provision(caddy.Context{}); err != nil {
+		b.Fatal(err)
+	}
+	next := &nextHandler{}
+	baseReq := httptest.NewRequest(http.MethodGet, "http://example.test/bytes/1024?waf_bench=clean", nil)
+	baseReq.RemoteAddr = "198.51.100.10:12345"
+	w := &noopWriter{header: make(http.Header, 8)}
+	reqHeader := make(http.Header, 4)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		clear(w.header)
+		clear(reqHeader)
+		reqHeader["X-Request-Id"] = []string{"550e8400-e29b-41d4-a716-446655440000"}
+		req := *baseReq
+		req.Header = reqHeader
+		req.Body = http.NoBody
+		if err := h.ServeHTTP(w, &req, next); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkWAFBlockAll(b *testing.B) {
+	blockAll := policy.WAFPolicy{Enabled: true, RuleSets: []policy.WAFRuleSet{{
+		ID: "benchmark-block", Name: "benchmark terminal block", Enabled: true,
+		Rules: []policy.WAFRule{{
+			ID: "benchmark-block-all", Name: "block all requests", Enabled: true,
+			Type: policy.WAFRuleTypeMatch,
+			Conditions: policy.WAFConditions{Operator: "AND", Groups: []policy.WAFConditionGroup{{
+				Operator: "AND", Conditions: []policy.WAFCondition{{Field: "PATH", Operator: "PREFIX", Value: "/"}},
+			}}},
+			Action: policy.WAFAction{Type: policy.WAFActionBlock, StatusCode: http.StatusForbidden},
+		}},
+	}}}
+	h := &Handler{SiteID: "bench-waf-block", WAF: blockAll}
+	if err := h.Provision(caddy.Context{}); err != nil {
+		b.Fatal(err)
+	}
+	next := &nextHandler{}
+	baseReq := httptest.NewRequest(http.MethodGet, "http://example.test/bytes/1024?waf_bench=blockall", nil)
+	baseReq.RemoteAddr = "198.51.100.10:12345"
+	w := &noopWriter{header: make(http.Header, 8)}
+	reqHeader := make(http.Header, 4)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		clear(w.header)
+		clear(reqHeader)
+		reqHeader["X-Request-Id"] = []string{"550e8400-e29b-41d4-a716-446655440000"}
+		req := *baseReq
+		req.Header = reqHeader
+		req.Body = http.NoBody
+		if err := h.ServeHTTP(w, &req, next); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func BenchmarkWAF12PrefixRulesClean(b *testing.B) {
+	wafPolicy := policy.DefaultWAFPolicy()
+	wafPolicy.Enabled = true
+	wafPolicy.RuleSets = nil
+	for index := range 12 {
+		wafPolicy.RuleSets = append(wafPolicy.RuleSets, policy.WAFRuleSet{
+			ID: "set-" + string(rune('a'+index)), Name: "Rule set", Enabled: true,
+			Rules: []policy.WAFRule{{
+				ID: "rule-" + string(rune('a'+index)), Name: "Blocked path", Enabled: true, Type: policy.WAFRuleTypeMatch,
+				Conditions: policy.WAFConditions{Operator: "AND", Groups: []policy.WAFConditionGroup{{Operator: "AND", Conditions: []policy.WAFCondition{{Field: "PATH", Operator: "PREFIX", Value: "/blocked-" + string(rune('a'+index)) + "/"}}}}},
+				Action:     policy.WAFAction{Type: policy.WAFActionBlock, StatusCode: http.StatusForbidden},
+			}},
+		})
+	}
+	h := &Handler{SiteID: "bench-waf-12", WAF: wafPolicy}
+	if err := h.Provision(caddy.Context{}); err != nil {
+		b.Fatal(err)
+	}
+	next := &nextHandler{}
+	baseReq := httptest.NewRequest(http.MethodGet, "http://example.test/asset.bin", nil)
+	baseReq.RemoteAddr = "198.51.100.10:12345"
+	w := &noopWriter{header: make(http.Header, 8)}
+	reqHeader := make(http.Header, 4)
+	b.ReportAllocs()
+	b.ResetTimer()
+	for range b.N {
+		clear(w.header)
+		clear(reqHeader)
+		reqHeader["X-Request-Id"] = []string{"550e8400-e29b-41d4-a716-446655440000"}
+		req := *baseReq
+		req.Header = reqHeader
+		req.Body = http.NoBody
+		if err := h.ServeHTTP(w, &req, next); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

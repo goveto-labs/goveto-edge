@@ -193,20 +193,20 @@ export function Layout() {
             </a>
             <aside
                 className={`hidden flex-col overflow-y-auto border-r border-border bg-surface transition-[width] duration-300 ease-in-out md:flex ${
-                    sidebarCollapsed ? 'w-[72px]' : 'w-64'
+                    sidebarCollapsed ? 'w-18' : 'w-64'
                 }`}
             >
                 <Sidebar collapsed={sidebarCollapsed} />
             </aside>
 
             <div className='flex min-w-0 flex-1 flex-col'>
-                <header className='sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-surface/80'>
+                <header className='sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/95 px-4 backdrop-blur supports-backdrop-filter:bg-surface/80'>
                     <div className='flex items-center gap-3'>
                         <Drawer state={mobileMenu}>
                             <Drawer.Trigger aria-label='Open navigation' className='md:hidden'>
                                 <Menu aria-hidden='true' className='h-5 w-5' />
                             </Drawer.Trigger>
-                            <Drawer.Content className='w-[280px]'>
+                            <Drawer.Content className='w-70'>
                                 <Sidebar onNavigate={mobileMenu.close} />
                             </Drawer.Content>
                         </Drawer>
@@ -325,11 +325,6 @@ export function Layout() {
                 isDismissable={!requiresCluster}
                 isOpen={requiresCluster || createModal.isOpen}
                 size='sm'
-                subtitle={
-                    requiresCluster
-                        ? 'A cluster is required before you can add nodes, sites, or certificates.'
-                        : 'Create an isolated workspace for nodes and sites.'
-                }
                 title={requiresCluster ? 'Create your first cluster' : 'Create cluster'}
                 onOpenChange={(open) => {
                     if (!requiresCluster) createModal.setOpen(open);

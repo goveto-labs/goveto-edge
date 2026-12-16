@@ -21,7 +21,7 @@ require (
 	github.com/pierrec/lz4/v4 v4.1.35
 	github.com/pquerna/otp v1.5.0
 	github.com/prometheus/client_golang v1.25.0
-	github.com/quic-go/quic-go v0.66.0
+	github.com/quic-go/quic-go v0.64.1
 	github.com/redis/go-redis/v9 v9.24.1
 	github.com/shirou/gopsutil/v4 v4.26.11
 	github.com/twmb/franz-go v1.22.4

@@ -237,12 +237,14 @@ func (q *LogQueue) persistAccessBatch(ctx context.Context, raw []queuedAccessRec
 		clear(processed)
 		q.accessProcessed = processed[:0]
 	}()
+	allSanitized := true
 	for _, queued := range raw {
 		record := queued.record
 		payload, keep := record.Payload, false
 		if queued.sanitized {
 			keep = true
 		} else {
+			allSanitized = false
 			payload, keep = q.accessPolicy.Apply(record.Payload)
 		}
 		if !keep {
@@ -260,10 +262,13 @@ func (q *LogQueue) persistAccessBatch(ctx context.Context, raw []queuedAccessRec
 		q.accessMu.Lock()
 		persist := q.accessPersistOverride
 		q.accessMu.Unlock()
-		if persist == nil {
-			persist = q.AppendBatch
+		var ids []uint64
+		var err error
+		if persist != nil {
+			ids, err = persist(processed)
+		} else {
+			ids, err = q.appendBatch(processed, allSanitized)
 		}
-		ids, err := persist(processed)
 		if err == nil {
 			q.accessMu.Lock()
 			q.accessBatches++

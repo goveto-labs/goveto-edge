@@ -159,11 +159,6 @@ func (m *ConfigManager) ApplySite(config SiteConfig) error {
 		return errors.New("site config version is not newer")
 	}
 
-	previousEncoded, err := renderManagedCaddyConfig(m.sites, m.defaultListen, m.geoIPPath, m.nodeConfig)
-	if err != nil {
-		return fmt.Errorf("render previous site config: %w", err)
-	}
-
 	candidate := cloneSites(m.sites)
 	candidate[config.SiteID] = config
 
@@ -183,6 +178,11 @@ func (m *ConfigManager) ApplySite(config SiteConfig) error {
 	}
 
 	if err := os.Rename(pending, m.path); err != nil {
+		previousEncoded, renderErr := renderManagedCaddyConfig(m.sites, m.defaultListen, m.geoIPPath, m.nodeConfig)
+		if renderErr != nil {
+			_ = os.Remove(pending)
+			return fmt.Errorf("promote site config: %w; render previous site config: %v", err, renderErr)
+		}
 		if rollbackErr := m.applyCaddyJSON(previousEncoded, "rollback"); rollbackErr != nil {
 			return fmt.Errorf("promote site config: %w; restore caddy config: %v", err, rollbackErr)
 		}
@@ -407,34 +407,65 @@ func (builder *managedServerBuilder) config() map[string]any {
 func cloneRoutesWithIDSuffix(routes []any, suffix string) []any {
 	cloned := make([]any, len(routes))
 	for index, route := range routes {
-		cloned[index] = cloneConfigValueWithIDSuffix(route, suffix)
+		cloned[index] = cloneRouteWithIDSuffix(route, suffix)
 	}
 	return cloned
 }
 
-func cloneConfigValueWithIDSuffix(value any, suffix string) any {
-	switch typed := value.(type) {
-	case map[string]any:
-		cloned := make(map[string]any, len(typed))
-		for key, item := range typed {
-			if key == "@id" {
-				if id, ok := item.(string); ok {
-					cloned[key] = id + suffix
+// cloneRouteWithIDSuffix clones only route maps (and nested subroute handlers)
+// where "@id" fields live, sharing immutable sub-maps (match, transport,
+// headers, waf, etc.) across listeners instead of deep-cloning the entire tree.
+func cloneRouteWithIDSuffix(value any, suffix string) any {
+	route, ok := value.(map[string]any)
+	if !ok {
+		return value
+	}
+	cloned := make(map[string]any, len(route))
+	for key, item := range route {
+		switch key {
+		case "@id":
+			if id, ok := item.(string); ok {
+				cloned[key] = id + suffix
+				continue
+			}
+		case "handle":
+			if handlers, ok := item.([]any); ok {
+				hasSubroute := false
+				for _, h := range handlers {
+					if hm, ok := h.(map[string]any); ok {
+						if _, hasRoutes := hm["routes"]; hasRoutes {
+							hasSubroute = true
+							break
+						}
+					}
+				}
+				if hasSubroute {
+					clonedHandlers := make([]any, len(handlers))
+					for i, h := range handlers {
+						if hm, ok := h.(map[string]any); ok {
+							if subRoutes, hasRoutes := hm["routes"].([]any); hasRoutes {
+								clonedHM := make(map[string]any, len(hm))
+								for hk, hv := range hm {
+									if hk == "routes" {
+										clonedHM[hk] = cloneRoutesWithIDSuffix(subRoutes, suffix)
+									} else {
+										clonedHM[hk] = hv
+									}
+								}
+								clonedHandlers[i] = clonedHM
+								continue
+							}
+						}
+						clonedHandlers[i] = h
+					}
+					cloned[key] = clonedHandlers
 					continue
 				}
 			}
-			cloned[key] = cloneConfigValueWithIDSuffix(item, suffix)
 		}
-		return cloned
-	case []any:
-		cloned := make([]any, len(typed))
-		for index, item := range typed {
-			cloned[index] = cloneConfigValueWithIDSuffix(item, suffix)
-		}
-		return cloned
-	default:
-		return value
+		cloned[key] = item
 	}
+	return cloned
 }
 
 func managedListenAddress(defaultListen string, port int) (string, error) {

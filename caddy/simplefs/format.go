@@ -2,6 +2,7 @@ package simplefs
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"hash/crc32"
@@ -66,10 +67,23 @@ func writeObject(target string, value []byte) (path string, size uint64, err err
 	return writeObjectReader(target, bytes.NewReader(value), uint64(len(value)))
 }
 
+func writeObjectWithChecksum(target string, value []byte) (path string, size uint64, checksum [sha256.Size]byte, err error) {
+	return writeObjectReaderWithChecksum(target, bytes.NewReader(value), uint64(len(value)))
+}
+
 func writeObjectReader(target string, source io.Reader, logicalSize uint64) (path string, size uint64, err error) {
+	path, size, _, err = writeObjectReaderImpl(target, source, logicalSize, false)
+	return path, size, err
+}
+
+func writeObjectReaderWithChecksum(target string, source io.Reader, logicalSize uint64) (path string, size uint64, checksum [sha256.Size]byte, err error) {
+	return writeObjectReaderImpl(target, source, logicalSize, true)
+}
+
+func writeObjectReaderImpl(target string, source io.Reader, logicalSize uint64, wantChecksum bool) (path string, size uint64, checksum [sha256.Size]byte, err error) {
 	temporary, err := os.CreateTemp(filepathDir(target), "."+filepathBase(target)+".tmp-")
 	if err != nil {
-		return "", 0, err
+		return "", 0, checksum, err
 	}
 	path = temporary.Name()
 	cleanup := func() {
@@ -78,19 +92,21 @@ func writeObjectReader(target string, source io.Reader, logicalSize uint64) (pat
 	}
 	if err = temporary.Chmod(0o640); err != nil {
 		cleanup()
-		return "", 0, err
+		return "", 0, checksum, err
 	}
 	if logicalSize > uint64(^uint(0)>>1) {
 		cleanup()
-		return "", 0, errors.New("cache object is too large for this platform")
+		return "", 0, checksum, errors.New("cache object is too large for this platform")
 	}
 	count := int((logicalSize + objectChunkSize - 1) / objectChunkSize)
 	chunks := make([]objectChunk, count)
 	offset := uint64(objectHeaderSize + count*objectEntrySize)
 	header := make([]byte, objectHeaderSize+count*objectEntrySize)
-	if _, err = temporary.Write(header); err != nil {
-		cleanup()
-		return "", 0, err
+	if count > 1 {
+		if _, err = temporary.Write(header); err != nil {
+			cleanup()
+			return "", 0, checksum, err
+		}
 	}
 	remaining := logicalSize
 	rawBuffer := objectChunkBuffers.Get().([]byte)
@@ -103,12 +119,13 @@ func writeObjectReader(target string, source io.Reader, logicalSize uint64) (pat
 		defer objectEncodedBuffers.Put(compressedBuffer)
 		defer lz4HashTables.Put(hashTable)
 	}
+	var singleStored []byte
 	for index := range count {
 		rawSize := int(min(remaining, objectChunkSize))
 		raw := rawBuffer[:rawSize]
 		if _, err = io.ReadFull(source, raw); err != nil {
 			cleanup()
-			return "", 0, err
+			return "", 0, checksum, err
 		}
 		stored := raw
 		codec := codecRaw
@@ -118,7 +135,7 @@ func writeObjectReader(target string, source io.Reader, logicalSize uint64) (pat
 			compressedSize, compressErr := lz4.CompressBlock(raw, compressed, hashTable)
 			if compressErr != nil {
 				cleanup()
-				return "", 0, compressErr
+				return "", 0, checksum, compressErr
 			}
 			if compressedSize > 0 && compressedSize*8 <= len(raw)*7 {
 				stored = compressed[:compressedSize]
@@ -129,9 +146,13 @@ func writeObjectReader(target string, source io.Reader, logicalSize uint64) (pat
 			codec: codec, offset: offset, stored: uint32(len(stored)), raw: uint32(len(raw)),
 			crc: crc32.Checksum(raw, crcTable),
 		}
-		if _, err = temporary.Write(stored); err != nil {
-			cleanup()
-			return "", 0, err
+		if count > 1 {
+			if _, err = temporary.Write(stored); err != nil {
+				cleanup()
+				return "", 0, checksum, err
+			}
+		} else {
+			singleStored = stored
 		}
 		offset += uint64(len(stored))
 		remaining -= uint64(rawSize)
@@ -139,7 +160,7 @@ func writeObjectReader(target string, source io.Reader, logicalSize uint64) (pat
 	var extra [1]byte
 	if countRead, readErr := source.Read(extra[:]); countRead != 0 || (readErr != nil && !errors.Is(readErr, io.EOF)) {
 		cleanup()
-		return "", 0, errors.New("cache object source exceeds declared length")
+		return "", 0, checksum, errors.New("cache object source exceeds declared length")
 	}
 	copy(header, objectMagic)
 	binary.BigEndian.PutUint16(header[8:10], objectVersion)
@@ -154,19 +175,45 @@ func writeObjectReader(target string, source io.Reader, logicalSize uint64) (pat
 		binary.BigEndian.PutUint32(entry[16:20], chunk.raw)
 		binary.BigEndian.PutUint32(entry[20:24], chunk.crc)
 	}
-	if _, err = temporary.WriteAt(header, 0); err != nil {
-		cleanup()
-		return "", 0, err
+	if count <= 1 {
+		// Single-chunk fast path: write header + body sequentially without
+		// a trailing pwrite, and compute SHA-256 directly in memory.
+		if _, err = temporary.Write(header); err != nil {
+			cleanup()
+			return "", 0, checksum, err
+		}
+		if len(singleStored) > 0 {
+			if _, err = temporary.Write(singleStored); err != nil {
+				cleanup()
+				return "", 0, checksum, err
+			}
+		}
+		if wantChecksum {
+			hasher := sha256.New()
+			_, _ = hasher.Write(header)
+			if len(singleStored) > 0 {
+				_, _ = hasher.Write(singleStored)
+			}
+			hasher.Sum(checksum[:0])
+		}
+	} else {
+		if _, err = temporary.WriteAt(header, 0); err != nil {
+			cleanup()
+			return "", 0, checksum, err
+		}
 	}
-	info, err := temporary.Stat()
-	if closeErr := temporary.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
+	if closeErr := temporary.Close(); closeErr != nil {
 		_ = os.Remove(path)
-		return "", 0, err
+		return "", 0, checksum, closeErr
 	}
-	return path, uint64(info.Size()), nil
+	if wantChecksum && count > 1 {
+		checksum, err = checksumFile(path)
+		if err != nil {
+			_ = os.Remove(path)
+			return "", 0, checksum, err
+		}
+	}
+	return path, offset, checksum, nil
 }
 
 func newObjectReader(source io.ReaderAt, encodedSize uint64) (*objectReader, error) {

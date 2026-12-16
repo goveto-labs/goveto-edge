@@ -3,6 +3,8 @@ package edgeprotocol
 import (
 	"context"
 	"encoding/json"
+	"strconv"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -128,9 +130,97 @@ type ServerMessage struct {
 // as a whole, and avoids requiring protoc in edge-agent build environments.
 type JSONCodec struct{}
 
-func (JSONCodec) Name() string                           { return "json" }
-func (JSONCodec) Marshal(value any) ([]byte, error)      { return json.Marshal(value) }
+func (JSONCodec) Name() string { return "json" }
+func (JSONCodec) Marshal(value any) ([]byte, error) {
+	if msg, ok := value.(*ClientMessage); ok && msg != nil &&
+		msg.Logs != nil && msg.Hello == nil && msg.Heartbeat == nil && msg.TaskResult == nil && msg.CredentialRequest == nil {
+		if encoded, ok := marshalLogBatchMessage(msg.Logs); ok {
+			return encoded, nil
+		}
+	}
+	return json.Marshal(value)
+}
 func (JSONCodec) Unmarshal(data []byte, value any) error { return json.Unmarshal(data, value) }
+
+// marshalLogBatchMessage encodes a ClientMessage carrying only AgentLogBatch
+// directly without re-running encoding/json's checkValid + appendCompact pass
+// over every already-compact JSON access-log payload.
+func marshalLogBatchMessage(batch *AgentLogBatch) ([]byte, bool) {
+	if batch == nil {
+		return nil, false
+	}
+	est := 96 + len(batch.Records)*144
+	for i := range batch.Records {
+		p := batch.Records[i].Payload
+		if len(p) < 2 || p[0] != '{' || p[len(p)-1] != '}' {
+			return nil, false
+		}
+		if !isSimpleJSONString(batch.Records[i].Type) || !isSimpleJSONString(batch.Records[i].SiteID) {
+			return nil, false
+		}
+		est += len(p) + len(batch.Records[i].Type) + len(batch.Records[i].SiteID)
+	}
+	buf := make([]byte, 0, est)
+	buf = append(buf, `{"logs":{`...)
+	comma := false
+	if batch.FirstID != 0 {
+		buf = append(buf, `"first_id":`...)
+		buf = strconv.AppendUint(buf, batch.FirstID, 10)
+		comma = true
+	}
+	if comma {
+		buf = append(buf, ',')
+	}
+	buf = append(buf, `"through":`...)
+	buf = strconv.AppendUint(buf, batch.Through, 10)
+	if batch.Bytes != 0 {
+		buf = append(buf, `,"bytes":`...)
+		buf = strconv.AppendUint(buf, batch.Bytes, 10)
+	}
+	buf = append(buf, `,"records":`...)
+	if batch.Records == nil {
+		buf = append(buf, "null}}"...)
+		return buf, true
+	}
+	buf = append(buf, '[')
+	for i := range batch.Records {
+		if i > 0 {
+			buf = append(buf, ',')
+		}
+		rec := &batch.Records[i]
+		buf = append(buf, `{"id":`...)
+		buf = strconv.AppendUint(buf, rec.ID, 10)
+		buf = append(buf, `,"type":"`...)
+		buf = append(buf, rec.Type...)
+		buf = append(buf, '"')
+		if rec.SiteID != "" {
+			buf = append(buf, `,"site_id":"`...)
+			buf = append(buf, rec.SiteID...)
+			buf = append(buf, '"')
+		}
+		if rec.ConfigVersion != 0 {
+			buf = append(buf, `,"config_version":`...)
+			buf = strconv.AppendUint(buf, rec.ConfigVersion, 10)
+		}
+		buf = append(buf, `,"created_at":"`...)
+		buf = rec.CreatedAt.AppendFormat(buf, time.RFC3339Nano)
+		buf = append(buf, `","payload":`...)
+		buf = append(buf, rec.Payload...)
+		buf = append(buf, '}')
+	}
+	buf = append(buf, "]}}"...)
+	return buf, true
+}
+
+func isSimpleJSONString(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c < 0x20 || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&' {
+			return false
+		}
+	}
+	return true
+}
 
 func init() { encoding.RegisterCodec(JSONCodec{}) }
 

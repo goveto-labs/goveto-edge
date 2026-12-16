@@ -10,6 +10,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/andybalholm/brotli"
 	"github.com/caddyserver/caddy/v2"
@@ -19,7 +20,53 @@ import (
 	"github.com/klauspost/compress/zstd"
 )
 
-var algorithmPriority = []string{"br", "gzip", "zstd", "deflate"}
+const maxPooledBufferCap = 256 << 10
+
+var (
+	algorithmPriority = []string{"br", "gzip", "zstd", "deflate"}
+
+	bufferPool = sync.Pool{
+		New: func() any { return new(bytes.Buffer) },
+	}
+	bufferedWriterPool = sync.Pool{
+		New: func() any { return new(bufferedResponseWriter) },
+	}
+	brotliWriterPool = sync.Pool{
+		New: func() any { return brotli.NewWriterLevel(io.Discard, 5) },
+	}
+	gzipWriterPool = sync.Pool{
+		New: func() any {
+			w, _ := gzip.NewWriterLevel(io.Discard, 5)
+			return w
+		},
+	}
+	deflateWriterPool = sync.Pool{
+		New: func() any {
+			w, _ := zlib.NewWriterLevel(io.Discard, 5)
+			return w
+		},
+	}
+	zstdEncoderPool = sync.Pool{
+		New: func() any {
+			enc, _ := zstd.NewWriter(nil, zstd.WithEncoderConcurrency(1), zstd.WithEncoderLevel(zstd.SpeedDefault))
+			return enc
+		},
+	}
+)
+
+func acquireBuffer() *bytes.Buffer {
+	buf := bufferPool.Get().(*bytes.Buffer)
+	buf.Reset()
+	return buf
+}
+
+func releaseBuffer(buf *bytes.Buffer) {
+	if buf == nil || buf.Cap() > maxPooledBufferCap {
+		return
+	}
+	buf.Reset()
+	bufferPool.Put(buf)
+}
 
 type Handler struct {
 	Extensions         []string `json:"extensions,omitempty"`
@@ -63,11 +110,24 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 	}
 	stripEncodingETag(r.Header, algorithm)
 
-	writer := &bufferedResponseWriter{
-		ResponseWriter: w,
-		maximumLength:  h.MaximumLength,
-		status:         http.StatusOK,
-	}
+	writer := bufferedWriterPool.Get().(*bufferedResponseWriter)
+	writer.ResponseWriter = w
+	writer.buffer.Reset()
+	writer.maximumLength = h.MaximumLength
+	writer.status = http.StatusOK
+	writer.wroteHeader = false
+	writer.passthrough = false
+	writer.writeErr = nil
+	defer func() {
+		writer.ResponseWriter = nil
+		if writer.buffer.Cap() > maxPooledBufferCap {
+			writer.buffer = bytes.Buffer{}
+		} else {
+			writer.buffer.Reset()
+		}
+		bufferedWriterPool.Put(writer)
+	}()
+
 	err := next.ServeHTTP(writer, r)
 	if err != nil {
 		return err
@@ -189,7 +249,9 @@ func (w *bufferedResponseWriter) finish(r *http.Request, h Handler, algorithm st
 		return w.writeResponse(w.buffer.Bytes())
 	}
 
-	compressed, err := encodeBody(algorithm, body)
+	output := acquireBuffer()
+	defer releaseBuffer(output)
+	compressed, err := encodeBodyInto(output, algorithm, body)
 	if err != nil {
 		return err
 	}
@@ -270,6 +332,24 @@ func stripEncodingETag(header http.Header, algorithm string) {
 }
 
 func preferredAlgorithm(r *http.Request) string {
+	values := r.Header["Accept-Encoding"]
+	if len(values) == 0 {
+		return ""
+	}
+	if len(values) == 1 {
+		switch values[0] {
+		case "br":
+			return "br"
+		case "gzip":
+			return "gzip"
+		case "zstd":
+			return "zstd"
+		case "deflate":
+			return "deflate"
+		case "":
+			return ""
+		}
+	}
 	for _, algorithm := range encode.AcceptedEncodings(r, algorithmPriority) {
 		for _, supported := range algorithmPriority {
 			if algorithm == supported {
@@ -286,38 +366,62 @@ func responseCanHaveBody(method string, status int) bool {
 
 func encodeBody(algorithm string, body []byte) ([]byte, error) {
 	var output bytes.Buffer
-	var writer io.WriteCloser
+	return encodeBodyInto(&output, algorithm, body)
+}
+
+func encodeBodyInto(output *bytes.Buffer, algorithm string, body []byte) ([]byte, error) {
 	switch algorithm {
 	case "br":
-		writer = brotli.NewWriterLevel(&output, 5)
+		writer := brotliWriterPool.Get().(*brotli.Writer)
+		writer.Reset(output)
+		_, writeErr := writer.Write(body)
+		closeErr := writer.Close()
+		writer.Reset(io.Discard)
+		brotliWriterPool.Put(writer)
+		if writeErr != nil {
+			return nil, writeErr
+		}
+		if closeErr != nil {
+			return nil, closeErr
+		}
+		return output.Bytes(), nil
 	case "gzip":
-		value, err := gzip.NewWriterLevel(&output, 5)
-		if err != nil {
-			return nil, err
+		writer := gzipWriterPool.Get().(*gzip.Writer)
+		writer.Reset(output)
+		_, writeErr := writer.Write(body)
+		closeErr := writer.Close()
+		writer.Reset(io.Discard)
+		gzipWriterPool.Put(writer)
+		if writeErr != nil {
+			return nil, writeErr
 		}
-		writer = value
+		if closeErr != nil {
+			return nil, closeErr
+		}
+		return output.Bytes(), nil
 	case "zstd":
-		value, err := zstd.NewWriter(&output, zstd.WithEncoderConcurrency(1), zstd.WithEncoderLevel(zstd.SpeedDefault))
-		if err != nil {
-			return nil, err
-		}
-		writer = value
+		encoder := zstdEncoderPool.Get().(*zstd.Encoder)
+		output.Grow(len(body) + 128)
+		dst := encoder.EncodeAll(body, output.AvailableBuffer())
+		zstdEncoderPool.Put(encoder)
+		return dst, nil
 	case "deflate":
-		value, err := zlib.NewWriterLevel(&output, 5)
-		if err != nil {
-			return nil, err
+		writer := deflateWriterPool.Get().(*zlib.Writer)
+		writer.Reset(output)
+		_, writeErr := writer.Write(body)
+		closeErr := writer.Close()
+		writer.Reset(io.Discard)
+		deflateWriterPool.Put(writer)
+		if writeErr != nil {
+			return nil, writeErr
 		}
-		writer = value
+		if closeErr != nil {
+			return nil, closeErr
+		}
+		return output.Bytes(), nil
 	default:
 		return nil, fmt.Errorf("unsupported compression algorithm %q", algorithm)
 	}
-	if _, err := writer.Write(body); err != nil {
-		return nil, err
-	}
-	if err := writer.Close(); err != nil {
-		return nil, err
-	}
-	return output.Bytes(), nil
 }
 
 func decodeBody(algorithm string, body []byte, maximumLength int64) ([]byte, error) {

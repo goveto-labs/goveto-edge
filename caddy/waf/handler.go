@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
 	"regexp"
 	"sort"
 	"strconv"
@@ -40,6 +41,7 @@ type Handler struct {
 
 	ruleSets       []compiledRuleSet
 	inspectBody    bool
+	needsClientIP  bool
 	challengeKey   []byte
 	trustedProxies []netip.Prefix
 	geo            *geoip2.Reader
@@ -81,19 +83,149 @@ type compiledConditionGroup struct {
 	conditions []compiledCondition
 }
 
+type wafFieldID uint8
+
+const (
+	fieldUnknown wafFieldID = iota
+	fieldMethod
+	fieldHost
+	fieldPath
+	fieldRawQuery
+	fieldQuery
+	fieldQueryValues
+	fieldRequestTarget
+	fieldHeader
+	fieldCookie
+	fieldBody
+	fieldClientIP
+	fieldUserAgent
+	fieldCountry
+	fieldRegion
+)
+
+type wafOpID uint8
+
+const (
+	opUnknown wafOpID = iota
+	opExists
+	opEquals
+	opContains
+	opPrefix
+	opSuffix
+	opRegex
+	opIn
+	opCIDR
+)
+
 type compiledCondition struct {
 	policy.WAFCondition
-	regex *regexp.Regexp
-	cidrs []netip.Prefix
+	fieldID         wafFieldID
+	opID            wafOpID
+	canonicalHeader string
+	lowerValue      string
+	valueASCII      bool
+	inValues        []string
+	inValuesASCII   bool
+	inSet           map[string]struct{}
+	regex           *regexp.Regexp
+	regexEmptyMatch bool
+	prefilter       regexPrefilter
+	cidrs           []netip.Prefix
+	bodyFieldKey    string
+}
+
+type queryEntry struct {
+	key   string
+	value string
 }
 
 type requestData struct {
-	request    *http.Request
-	body       string
-	bodyValues []requestCandidate
-	ip         string
-	country    string
-	region     string
+	handler          *Handler
+	request          *http.Request
+	body             string
+	bodyValues       []requestCandidate
+	ip               string
+	ipResolved       bool
+	country          string
+	region           string
+	queryParsed      bool
+	singleQuery      [1]queryEntry
+	queryEntries     []queryEntry
+	queryMap         url.Values
+	requestURICached string
+	requestURISet    bool
+}
+
+func (d *requestData) clientIP() string {
+	if !d.ipResolved {
+		if d.ip == "" && d.handler != nil {
+			d.ip = d.handler.clientIP(d.request)
+		}
+		d.ipResolved = true
+	}
+	return d.ip
+}
+
+func (d *requestData) requestURI() string {
+	if !d.requestURISet {
+		d.requestURICached = d.request.URL.RequestURI()
+		d.requestURISet = true
+	}
+	return d.requestURICached
+}
+
+func (d *requestData) ensureQuery() {
+	if d.queryParsed {
+		return
+	}
+	d.queryParsed = true
+	raw := d.request.URL.RawQuery
+	if raw == "" {
+		return
+	}
+	// Fast path: single parameter without '&' avoids map allocation + sorting.
+	if strings.IndexByte(raw, '&') < 0 && strings.IndexByte(raw, ';') < 0 {
+		key, value, _ := strings.Cut(raw, "=")
+		if decoded, err := url.QueryUnescape(key); err == nil {
+			key = decoded
+		} else {
+			return
+		}
+		if decoded, err := url.QueryUnescape(value); err == nil {
+			value = decoded
+		} else {
+			return
+		}
+		d.singleQuery[0] = queryEntry{key: key, value: value}
+		d.queryEntries = d.singleQuery[:1]
+		return
+	}
+	query := d.request.URL.Query()
+	d.queryMap = query
+	if len(query) == 0 {
+		return
+	}
+	names := sortedQueryNames(query)
+	entries := make([]queryEntry, 0, len(names))
+	for _, name := range names {
+		for _, value := range query[name] {
+			entries = append(entries, queryEntry{key: name, value: value})
+		}
+	}
+	d.queryEntries = entries
+}
+
+func (d *requestData) queryParam(name string) string {
+	d.ensureQuery()
+	if d.queryMap != nil {
+		return d.queryMap.Get(name)
+	}
+	for _, entry := range d.queryEntries {
+		if entry.key == name {
+			return entry.value
+		}
+	}
+	return ""
 }
 
 type wafDecision struct {
@@ -129,7 +261,10 @@ var pageFiles embed.FS
 
 var pageTemplates = template.Must(template.ParseFS(pageFiles, "templates/*.html"))
 
-func init() { caddy.RegisterModule(Handler{}) }
+func init() {
+	uuid.EnableRandPool()
+	caddy.RegisterModule(Handler{})
+}
 
 func (Handler) CaddyModule() caddy.ModuleInfo {
 	return caddy.ModuleInfo{ID: "http.handlers.goveto_waf", New: func() caddy.Module { return new(Handler) }}
@@ -142,6 +277,7 @@ func (h *Handler) Provision(ctx caddy.Context) error {
 	h.rateBackend = nil
 	h.trustedProxies = nil
 	h.inspectBody = false
+	h.needsClientIP = false
 	if h.SiteID == "" {
 		return fmt.Errorf("site_id is required")
 	}
@@ -192,13 +328,22 @@ func (h *Handler) Provision(ctx caddy.Context) error {
 			}
 			if rule.Type == policy.WAFRuleTypeRateLimit {
 				compiled.limiter = limiterFor(h.SiteID, rule.ID)
+				h.needsClientIP = true
 				if rule.Backend == "REDIS" {
 					needsRedisRate = true
 				}
 			}
+			if rule.Action.Type == policy.WAFActionCaptcha {
+				h.needsClientIP = true
+			}
 			for _, group := range rule.Conditions.Groups {
 				for _, condition := range group.Conditions {
-					h.inspectBody = h.inspectBody || condition.Field == "BODY"
+					if condition.Field == "BODY" {
+						h.inspectBody = true
+					}
+					if condition.Field == "CLIENT_IP" {
+						h.needsClientIP = true
+					}
 				}
 			}
 			compiledSet.rules = append(compiledSet.rules, compiled)
@@ -232,12 +377,25 @@ func (h *Handler) Cleanup() error {
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhttp.Handler) error {
 	stripReservedWAFHeaders(r.Header)
-	requestID := normalizedRequestID(r.Header.Get("X-Request-ID"))
-	r.Header.Set("X-Request-ID", requestID)
-	w.Header().Set("X-Request-ID", requestID)
-	data := requestData{request: r, ip: h.clientIP(r)}
+	existingIDs := r.Header["X-Request-Id"]
+	var rawID string
+	if len(existingIDs) > 0 {
+		rawID = existingIDs[0]
+	}
+	requestID := normalizedRequestID(rawID)
+	var idSlice []string
+	if len(existingIDs) == 1 && rawID == requestID {
+		idSlice = existingIDs[:1:1]
+	} else {
+		idSlice = []string{requestID}[:1:1]
+		r.Header["X-Request-Id"] = idSlice
+	}
+	w.Header()["X-Request-Id"] = idSlice
+
+	data := requestData{handler: h, request: r}
 	if h.geo != nil {
-		if ip, err := parseAddress(data.ip); err == nil {
+		ipStr := data.clientIP()
+		if ip, err := parseAddress(ipStr); err == nil {
 			if record, lookupErr := h.geo.City(net.IP(ip.AsSlice())); lookupErr == nil {
 				data.country = strings.ToUpper(record.Country.IsoCode)
 				if len(record.Subdivisions) > 0 {
@@ -250,43 +408,51 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyht
 		}
 	}
 	if h.WAF.Enabled && h.inspectBody && r.Body != nil {
-		if encoding := strings.TrimSpace(r.Header.Get("Content-Encoding")); encoding != "" && !strings.EqualFold(encoding, "identity") {
-			w.Header().Set("Cache-Control", "private, no-store")
-			w.Header().Set("X-Content-Type-Options", "nosniff")
-			setSecurityEvent(w.Header(), "BLOCK", "request-body-encoding", "body_inspection", "unsupported_content_encoding")
-			http.Error(w, "unsupported request body encoding", http.StatusUnsupportedMediaType)
-			return nil
-		}
-		limit := h.WAF.BodyInspectLimitBytes
-		body, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
-		if err != nil {
-			return err
-		}
-		if int64(len(body)) > limit {
-			if h.WAF.BodyOverLimitAction == policy.WAFBodyOverLimitBlock {
-				_ = r.Body.Close()
+		if encodings := r.Header["Content-Encoding"]; len(encodings) > 0 {
+			if encoding := strings.TrimSpace(encodings[0]); encoding != "" && !strings.EqualFold(encoding, "identity") {
 				w.Header().Set("Cache-Control", "private, no-store")
 				w.Header().Set("X-Content-Type-Options", "nosniff")
-				setSecurityEvent(w.Header(), "BLOCK", "request-body-limit", "body_inspection", "body_too_large")
-				http.Error(w, http.StatusText(http.StatusRequestEntityTooLarge), http.StatusRequestEntityTooLarge)
+				setSecurityEvent(w.Header(), "BLOCK", "request-body-encoding", "body_inspection", "unsupported_content_encoding")
+				http.Error(w, "unsupported request body encoding", http.StatusUnsupportedMediaType)
 				return nil
 			}
-			// PARTIAL: inspect only the head of the body and stream the full
-			// request through to the upstream so large uploads keep working.
-			r.Body = readCloser{Reader: io.MultiReader(bytes.NewReader(body), r.Body), Closer: r.Body}
-			data.body = string(body[:limit])
-		} else {
-			if err = r.Body.Close(); err != nil {
+		}
+		if r.Body != http.NoBody {
+			limit := h.WAF.BodyInspectLimitBytes
+			body, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
+			if err != nil {
 				return err
 			}
-			r.Body = io.NopCloser(bytes.NewReader(body))
-			data.body = string(body)
+			if int64(len(body)) > limit {
+				if h.WAF.BodyOverLimitAction == policy.WAFBodyOverLimitBlock {
+					_ = r.Body.Close()
+					w.Header().Set("Cache-Control", "private, no-store")
+					w.Header().Set("X-Content-Type-Options", "nosniff")
+					setSecurityEvent(w.Header(), "BLOCK", "request-body-limit", "body_inspection", "body_too_large")
+					http.Error(w, http.StatusText(http.StatusRequestEntityTooLarge), http.StatusRequestEntityTooLarge)
+					return nil
+				}
+				// PARTIAL: inspect only the head of the body and stream the full
+				// request through to the upstream so large uploads keep working.
+				r.Body = readCloser{Reader: io.MultiReader(bytes.NewReader(body), r.Body), Closer: r.Body}
+				data.body = string(body[:limit])
+			} else {
+				if err = r.Body.Close(); err != nil {
+					return err
+				}
+				r.Body = io.NopCloser(bytes.NewReader(body))
+				data.body = string(body)
+			}
+			if len(data.body) > 0 {
+				if ct := r.Header["Content-Type"]; len(ct) > 0 && ct[0] != "" {
+					data.bodyValues = decodedBodyCandidates(ct[0], data.body)
+				}
+			}
 		}
-		data.bodyValues = decodedBodyCandidates(r.Header.Get("Content-Type"), data.body)
 	}
 
 	if h.WAF.Enabled {
-		soft, terminal, err := h.evaluateWAF(data)
+		soft, terminal, err := h.evaluateWAF(&data)
 		if err != nil {
 			var backendErr *rateBackendError
 			if errors.As(err, &backendErr) {
@@ -309,11 +475,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyht
 				setSecurityEvent(w.Header(), "ALLOW", terminal.id, terminal.source, terminal.match)
 				return next.ServeHTTP(w, r)
 			}
-			if terminal.action == policy.WAFActionCaptcha && h.hasClearance(r, terminal.id, data.ip) {
+			if terminal.action == policy.WAFActionCaptcha && h.hasClearance(r, terminal.id, data.clientIP()) {
 				setSecurityEvent(w.Header(), "CAPTCHA-PASS", terminal.id, terminal.source, terminal.match)
 				return next.ServeHTTP(w, r)
 			}
-			return h.executeDecision(w, r, data.ip, *terminal)
+			return h.executeDecision(w, r, data.clientIP(), *terminal)
 		}
 		if len(soft) > 0 {
 			decision := soft[0]
@@ -325,19 +491,19 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyht
 
 func stripReservedWAFHeaders(header http.Header) {
 	for name := range header {
-		if strings.EqualFold(name, "X-Goveto-WAF") || strings.HasPrefix(strings.ToLower(name), "x-goveto-waf-") {
+		if len(name) >= 12 && (len(name) == 12 || name[12] == '-') && hasPrefixFoldASCII(name, "x-goveto-waf") {
 			delete(header, name)
 		}
 	}
 }
 
-func (h *Handler) evaluateWAF(data requestData) ([]wafDecision, *wafDecision, error) {
-	soft := make([]wafDecision, 0, 2)
+func (h *Handler) evaluateWAF(data *requestData) ([]wafDecision, *wafDecision, error) {
+	var soft []wafDecision
 	for setIndex := range h.ruleSets {
 		set := &h.ruleSets[setIndex]
 		for ruleIndex := range set.rules {
 			rule := &set.rules[ruleIndex]
-			matched, detail, retry, err := h.matchRule(data, rule)
+			matched, detail, retry, err := h.matchRulePtr(data, rule)
 			if err != nil {
 				return nil, nil, err
 			}
@@ -356,6 +522,11 @@ func (h *Handler) evaluateWAF(data requestData) ([]wafDecision, *wafDecision, er
 }
 
 func (h *Handler) matchRule(data requestData, rule *compiledRule) (bool, string, time.Duration, error) {
+	data.handler = h
+	return h.matchRulePtr(&data, rule)
+}
+
+func (h *Handler) matchRulePtr(data *requestData, rule *compiledRule) (bool, string, time.Duration, error) {
 	if rule.Type == policy.WAFRuleTypeRateLimit {
 		if len(rule.conditions.groups) > 0 {
 			matched, detail := rule.conditions.match(data)
@@ -551,11 +722,93 @@ func setSecurityEvent(header http.Header, action, ruleID, source, match string) 
 }
 
 func normalizedRequestID(value string) string {
+	if isCanonicalUUID(value) {
+		return value
+	}
 	value = strings.TrimSpace(value)
-	if parsed, err := uuid.Parse(value); err == nil {
-		return parsed.String()
+	if isCanonicalUUID(value) {
+		return value
+	}
+	if value != "" {
+		if parsed, err := uuid.Parse(value); err == nil {
+			return parsed.String()
+		}
 	}
 	return uuid.NewString()
+}
+
+func isCanonicalUUID(s string) bool {
+	if len(s) != 36 || s[8] != '-' || s[13] != '-' || s[18] != '-' || s[23] != '-' {
+		return false
+	}
+	for i := 0; i < 36; i++ {
+		if i == 8 || i == 13 || i == 18 || i == 23 {
+			continue
+		}
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
+
+func isASCIIString(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= 128 {
+			return false
+		}
+	}
+	return true
+}
+
+func hasPrefixFoldASCII(s, lowerPrefix string) bool {
+	if len(s) < len(lowerPrefix) {
+		return false
+	}
+	for i := 0; i < len(lowerPrefix); i++ {
+		b := s[i]
+		if b >= 'A' && b <= 'Z' {
+			b += 'a' - 'A'
+		}
+		if b != lowerPrefix[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func hasSuffixFoldASCII(s, lowerSuffix string) bool {
+	if len(s) < len(lowerSuffix) {
+		return false
+	}
+	offset := len(s) - len(lowerSuffix)
+	for i := 0; i < len(lowerSuffix); i++ {
+		b := s[offset+i]
+		if b >= 'A' && b <= 'Z' {
+			b += 'a' - 'A'
+		}
+		if b != lowerSuffix[i] {
+			return false
+		}
+	}
+	return true
+}
+
+func equalFoldASCIILower(s, lowerTarget string) bool {
+	if len(s) != len(lowerTarget) {
+		return false
+	}
+	for i := 0; i < len(lowerTarget); i++ {
+		b := s[i]
+		if b >= 'A' && b <= 'Z' {
+			b += 'a' - 'A'
+		}
+		if b != lowerTarget[i] {
+			return false
+		}
+	}
+	return true
 }
 
 func remoteHost(address string) string {
@@ -672,9 +925,102 @@ func compileConditions(conditions policy.WAFConditions) (compiledConditions, err
 	return result, nil
 }
 
+func parseFieldID(field string) wafFieldID {
+	switch field {
+	case "METHOD":
+		return fieldMethod
+	case "HOST":
+		return fieldHost
+	case "PATH":
+		return fieldPath
+	case "RAW_QUERY":
+		return fieldRawQuery
+	case "QUERY":
+		return fieldQuery
+	case "QUERY_VALUES":
+		return fieldQueryValues
+	case "REQUEST_TARGET":
+		return fieldRequestTarget
+	case "HEADER":
+		return fieldHeader
+	case "COOKIE":
+		return fieldCookie
+	case "BODY":
+		return fieldBody
+	case "CLIENT_IP":
+		return fieldClientIP
+	case "USER_AGENT":
+		return fieldUserAgent
+	case "COUNTRY":
+		return fieldCountry
+	case "REGION":
+		return fieldRegion
+	default:
+		return fieldUnknown
+	}
+}
+
+func parseOpID(op string) wafOpID {
+	switch op {
+	case "EXISTS":
+		return opExists
+	case "EQUALS":
+		return opEquals
+	case "CONTAINS":
+		return opContains
+	case "PREFIX":
+		return opPrefix
+	case "SUFFIX":
+		return opSuffix
+	case "REGEX":
+		return opRegex
+	case "IN":
+		return opIn
+	case "CIDR":
+		return opCIDR
+	default:
+		return opUnknown
+	}
+}
+
 func compileCondition(condition policy.WAFCondition) (compiledCondition, error) {
-	result := compiledCondition{WAFCondition: condition}
-	if condition.Operator == "REGEX" {
+	result := compiledCondition{
+		WAFCondition: condition,
+		fieldID:      parseFieldID(condition.Field),
+		opID:         parseOpID(condition.Operator),
+	}
+	if result.fieldID == fieldHeader {
+		result.canonicalHeader = http.CanonicalHeaderKey(condition.FieldName)
+	}
+	if result.fieldID == fieldBody && condition.FieldName != "" {
+		result.bodyFieldKey = "BODY:" + condition.FieldName
+	}
+	if !condition.CaseSensitive && result.opID != opRegex && result.opID != opCIDR {
+		result.lowerValue = strings.ToLower(condition.Value)
+		result.valueASCII = isASCIIString(result.lowerValue)
+	}
+	if result.opID == opIn && len(condition.Values) > 0 {
+		result.inValues = make([]string, len(condition.Values))
+		allASCII := true
+		for i, v := range condition.Values {
+			if !condition.CaseSensitive {
+				v = strings.ToLower(v)
+				if !isASCIIString(v) {
+					allASCII = false
+				}
+			}
+			result.inValues[i] = v
+		}
+		result.inValuesASCII = allASCII
+		if len(result.inValues) > 4 {
+			set := make(map[string]struct{}, len(result.inValues))
+			for _, v := range result.inValues {
+				set[v] = struct{}{}
+			}
+			result.inSet = set
+		}
+	}
+	if result.opID == opRegex {
 		pattern := condition.Value
 		if !condition.CaseSensitive {
 			pattern = "(?i)" + pattern
@@ -684,8 +1030,10 @@ func compileCondition(condition policy.WAFCondition) (compiledCondition, error) 
 			return result, err
 		}
 		result.regex = compiled
+		result.regexEmptyMatch = compiled.MatchString("")
+		result.prefilter = buildRegexPrefilter(pattern)
 	}
-	if condition.Operator == "CIDR" {
+	if result.opID == opCIDR {
 		for _, value := range condition.Values {
 			prefix, err := netip.ParsePrefix(value)
 			if err != nil {
@@ -703,48 +1051,56 @@ type requestCandidate struct {
 	sensitive bool
 }
 
-func (c compiledConditions) match(data requestData) (bool, string) {
-	return evaluateExpression(c.operator, len(c.groups), func(index int) (bool, string) {
-		return c.groups[index].match(data)
-	})
-}
-
-func (g compiledConditionGroup) match(data requestData) (bool, string) {
-	return evaluateExpression(g.operator, len(g.conditions), func(index int) (bool, string) {
-		return g.conditions[index].match(data)
-	})
-}
-
-func evaluateExpression(operator string, length int, evaluate func(int) (bool, string)) (bool, string) {
+func (c *compiledConditions) match(data *requestData) (bool, string) {
+	isAnd := c.operator == "AND"
 	var firstDetail string
-	for index := 0; index < length; index++ {
-		matched, detail := evaluate(index)
+	for index := range c.groups {
+		matched, detail := c.groups[index].match(data)
 		if matched && firstDetail == "" {
 			firstDetail = detail
 		}
-		if operator == "OR" && matched {
+		if !isAnd && matched {
 			return true, detail
 		}
-		if operator == "AND" && !matched {
+		if isAnd && !matched {
 			return false, ""
 		}
 	}
-	return operator == "AND", firstDetail
+	return isAnd, firstDetail
 }
 
-func (r compiledCondition) match(data requestData) (bool, string) {
-	candidates := requestValues(r.WAFCondition, data)
-	for _, candidate := range candidates {
-		if r.matchValue(candidate.value) {
-			if r.Negate {
-				return false, ""
-			}
-			matchedValue := candidate.value
-			if r.Operator == "REGEX" && r.regex != nil {
-				matchedValue = r.regex.FindString(candidate.value)
-			}
-			return true, "variable=" + candidate.name + ";match=" + sanitizeMatchText(matchedValue, candidate.sensitive)
+func (g *compiledConditionGroup) match(data *requestData) (bool, string) {
+	isAnd := g.operator == "AND"
+	var firstDetail string
+	for index := range g.conditions {
+		matched, detail := g.conditions[index].match(data)
+		if matched && firstDetail == "" {
+			firstDetail = detail
 		}
+		if !isAnd && matched {
+			return true, detail
+		}
+		if isAnd && !matched {
+			return false, ""
+		}
+	}
+	return isAnd, firstDetail
+}
+
+func (r *compiledCondition) formatMatch(name, value string, sensitive bool) string {
+	matchedValue := value
+	if r.opID == opRegex && r.regex != nil {
+		matchedValue = r.regex.FindString(value)
+	}
+	return "variable=" + name + ";match=" + sanitizeMatchText(matchedValue, sensitive)
+}
+
+func (r *compiledCondition) matchSingle(name, value string) (bool, string) {
+	if r.matchValue(value) {
+		if r.Negate {
+			return false, ""
+		}
+		return true, r.formatMatch(name, value, sensitiveMatchKey(name))
 	}
 	if r.Negate {
 		return true, "negated=" + r.Field
@@ -752,34 +1108,192 @@ func (r compiledCondition) match(data requestData) (bool, string) {
 	return false, ""
 }
 
-func (r compiledCondition) matchValue(actual string) bool {
-	expected := r.Value
-	if !r.CaseSensitive && r.Operator != "REGEX" && r.Operator != "CIDR" {
-		actual, expected = strings.ToLower(actual), strings.ToLower(expected)
-	}
-	switch r.Operator {
-	case "EXISTS":
-		return actual != ""
-	case "EQUALS":
-		return actual == expected
-	case "CONTAINS":
-		return strings.Contains(actual, expected)
-	case "PREFIX":
-		return strings.HasPrefix(actual, expected)
-	case "SUFFIX":
-		return strings.HasSuffix(actual, expected)
-	case "REGEX":
-		return r.regex != nil && r.regex.MatchString(actual)
-	case "IN":
-		for _, candidate := range r.Values {
-			if !r.CaseSensitive {
-				candidate = strings.ToLower(candidate)
+func (r *compiledCondition) match(data *requestData) (bool, string) {
+	req := data.request
+	switch r.fieldID {
+	case fieldMethod:
+		return r.matchSingle("METHOD", req.Method)
+	case fieldHost:
+		return r.matchSingle("HOST", req.Host)
+	case fieldPath:
+		return r.matchSingle("PATH", req.URL.Path)
+	case fieldRawQuery:
+		return r.matchSingle("RAW_QUERY", req.URL.RawQuery)
+	case fieldQuery:
+		return r.matchSingle("QUERY:"+r.FieldName, data.queryParam(r.FieldName))
+	case fieldQueryValues:
+		if req.URL.RawQuery != "" {
+			data.ensureQuery()
+			for _, entry := range data.queryEntries {
+				if r.matchValue(entry.value) {
+					if r.Negate {
+						return false, ""
+					}
+					return true, r.formatMatch("QUERY:"+entry.key, entry.value, sensitiveMatchKey(entry.key))
+				}
 			}
-			if actual == candidate {
+		}
+	case fieldRequestTarget:
+		target := data.requestURI()
+		if r.matchValue(target) {
+			if r.Negate {
+				return false, ""
+			}
+			return true, r.formatMatch("REQUEST_TARGET", target, false)
+		}
+		if r.matchValue(req.URL.Path) {
+			if r.Negate {
+				return false, ""
+			}
+			return true, r.formatMatch("PATH", req.URL.Path, false)
+		}
+		if req.URL.RawQuery != "" {
+			data.ensureQuery()
+			for _, entry := range data.queryEntries {
+				if r.matchValue(entry.value) {
+					if r.Negate {
+						return false, ""
+					}
+					return true, r.formatMatch("QUERY:"+entry.key, entry.value, sensitiveMatchKey(entry.key))
+				}
+			}
+		}
+	case fieldHeader:
+		val := ""
+		if vals := req.Header[r.canonicalHeader]; len(vals) > 0 {
+			val = vals[0]
+		}
+		return r.matchSingle("HEADER:"+r.FieldName, val)
+	case fieldCookie:
+		val := ""
+		if cookie, err := req.Cookie(r.FieldName); err == nil {
+			val = cookie.Value
+		}
+		return r.matchSingle("COOKIE:"+r.FieldName, val)
+	case fieldBody:
+		if r.FieldName == "" {
+			if r.matchValue(data.body) {
+				if r.Negate {
+					return false, ""
+				}
+				return true, r.formatMatch("BODY", data.body, false)
+			}
+			for _, candidate := range data.bodyValues {
+				if r.matchValue(candidate.value) {
+					if r.Negate {
+						return false, ""
+					}
+					return true, r.formatMatch(candidate.name, candidate.value, candidate.sensitive)
+				}
+			}
+		} else {
+			for _, candidate := range data.bodyValues {
+				if candidate.name == r.bodyFieldKey && r.matchValue(candidate.value) {
+					if r.Negate {
+						return false, ""
+					}
+					return true, r.formatMatch(candidate.name, candidate.value, candidate.sensitive)
+				}
+			}
+		}
+	case fieldClientIP:
+		return r.matchSingle("CLIENT_IP", data.clientIP())
+	case fieldUserAgent:
+		val := ""
+		if vals := req.Header["User-Agent"]; len(vals) > 0 {
+			val = vals[0]
+		}
+		return r.matchSingle("USER_AGENT", val)
+	case fieldCountry:
+		return r.matchSingle("COUNTRY", data.country)
+	case fieldRegion:
+		return r.matchSingle("REGION", data.region)
+	}
+	if r.Negate {
+		return true, "negated=" + r.Field
+	}
+	return false, ""
+}
+
+func (r *compiledCondition) matchValue(actual string) bool {
+	switch r.opID {
+	case opExists:
+		return actual != ""
+	case opRegex:
+		if r.regex == nil {
+			return false
+		}
+		if len(actual) == 0 {
+			return r.regexEmptyMatch
+		}
+		if !r.prefilter.mightMatch(actual) {
+			return false
+		}
+		return r.regex.MatchString(actual)
+	case opEquals:
+		if r.CaseSensitive {
+			return actual == r.Value
+		}
+		if r.valueASCII && isASCIIString(actual) {
+			return equalFoldASCIILower(actual, r.lowerValue)
+		}
+		return strings.ToLower(actual) == r.lowerValue
+	case opContains:
+		if r.CaseSensitive {
+			return strings.Contains(actual, r.Value)
+		}
+		if r.valueASCII && isASCIIString(actual) {
+			return containsFoldASCIILower(actual, r.lowerValue)
+		}
+		return strings.Contains(strings.ToLower(actual), r.lowerValue)
+	case opPrefix:
+		if r.CaseSensitive {
+			return strings.HasPrefix(actual, r.Value)
+		}
+		if r.valueASCII && isASCIIString(actual) {
+			return hasPrefixFoldASCII(actual, r.lowerValue)
+		}
+		return strings.HasPrefix(strings.ToLower(actual), r.lowerValue)
+	case opSuffix:
+		if r.CaseSensitive {
+			return strings.HasSuffix(actual, r.Value)
+		}
+		if r.valueASCII && isASCIIString(actual) {
+			return hasSuffixFoldASCII(actual, r.lowerValue)
+		}
+		return strings.HasSuffix(strings.ToLower(actual), r.lowerValue)
+	case opIn:
+		if r.inSet != nil {
+			key := actual
+			if !r.CaseSensitive {
+				key = strings.ToLower(actual)
+			}
+			_, ok := r.inSet[key]
+			return ok
+		}
+		if r.CaseSensitive {
+			for _, candidate := range r.inValues {
+				if actual == candidate {
+					return true
+				}
+			}
+			return false
+		}
+		if r.inValuesASCII && isASCIIString(actual) {
+			for _, candidate := range r.inValues {
+				if equalFoldASCIILower(actual, candidate) {
+					return true
+				}
+			}
+			return false
+		}
+		lower := strings.ToLower(actual)
+		for _, candidate := range r.inValues {
+			if lower == candidate {
 				return true
 			}
 		}
-	case "CIDR":
+	case opCIDR:
 		address, err := netip.ParseAddr(actual)
 		if err == nil {
 			for _, prefix := range r.cidrs {
@@ -835,9 +1349,6 @@ func requestValues(condition policy.WAFCondition, data requestData) []requestCan
 		if condition.FieldName == "" {
 			return append(single("BODY", data.body), data.bodyValues...)
 		}
-		// Field-scoped rules inspect only the decoded values of that field,
-		// like the QUERY branch. JSON bodies flatten every string under the
-		// "json" name, so they match only when FieldName is "json".
 		name := "BODY:" + condition.FieldName
 		result := make([]requestCandidate, 0, len(data.bodyValues))
 		for _, candidate := range data.bodyValues {
@@ -847,7 +1358,7 @@ func requestValues(condition policy.WAFCondition, data requestData) []requestCan
 		}
 		return result
 	case "CLIENT_IP":
-		return single("CLIENT_IP", data.ip)
+		return single("CLIENT_IP", data.clientIP())
 	case "USER_AGENT":
 		return single("USER_AGENT", r.UserAgent())
 	case "COUNTRY":
@@ -858,24 +1369,24 @@ func requestValues(condition policy.WAFCondition, data requestData) []requestCan
 	return nil
 }
 
-func rateKey(rule policy.WAFRule, data requestData) string {
+func rateKey(rule policy.WAFRule, data *requestData) string {
 	switch rule.Key {
 	case "CLIENT_IP":
-		return data.ip
+		return data.clientIP()
 	case "CLIENT_IP_PATH":
-		return data.ip + "\x00" + data.request.URL.Path
+		return data.clientIP() + "\x00" + data.request.URL.Path
 	case "PATH":
 		return data.request.URL.Path
 	case "HEADER":
 		if value := data.request.Header.Get(rule.KeyName); value != "" {
 			return value
 		}
-		return "missing:" + data.ip
+		return "missing:" + data.clientIP()
 	case "COOKIE":
 		if cookie, err := data.request.Cookie(rule.KeyName); err == nil {
 			return cookie.Value
 		}
-		return "missing:" + data.ip
+		return "missing:" + data.clientIP()
 	case "GLOBAL":
 		return "global"
 	}
