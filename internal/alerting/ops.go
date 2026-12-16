@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -75,7 +76,7 @@ func mutateInstance(
 		if len(locked) != 1 {
 			return ErrAlertNotFound
 		}
-		instance, err := tx.AlertInstance.FindUnique(ctx, query.AlertInstance.Id.Equals(alertID))
+		instance, err := storage.Optional(tx.AlertInstance.FindUnique(ctx, query.AlertInstance.Id.Equals(alertID)))
 		if err != nil || instance == nil {
 			if err == nil {
 				err = ErrAlertNotFound

@@ -10,6 +10,7 @@ import (
 
 	"goveto-edge/internal/auth"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -32,7 +33,7 @@ func ListAuthorizedClusters(ctx context.Context, db *client.Client, uid string, 
 		if err != nil || !allowed {
 			return []AuthorizedCluster{}, err
 		}
-		cluster, err := db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(principal.ClusterID))
+		cluster, err := storage.Optional(db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(principal.ClusterID)))
 		if err != nil {
 			return nil, err
 		}
@@ -49,7 +50,7 @@ func ListAuthorizedClusters(ctx context.Context, db *client.Client, uid string, 
 	user, cached := auth.CurrentUser(ctx, uid)
 	if !cached {
 		var err error
-		user, err = db.User.FindUnique(ctx, query.User.Id.Equals(uid))
+		user, err = storage.Optional(db.User.FindUnique(ctx, query.User.Id.Equals(uid)))
 		if err != nil {
 			return nil, err
 		}
@@ -141,7 +142,7 @@ func Authorize(ctx context.Context, db *client.Client, clusterID, uid string, pe
 	user, cached := auth.CurrentUser(ctx, uid)
 	if !cached {
 		var err error
-		user, err = db.User.FindUnique(ctx, query.User.Id.Equals(uid))
+		user, err = storage.Optional(db.User.FindUnique(ctx, query.User.Id.Equals(uid)))
 		if err != nil {
 			return false, "", err
 		}
@@ -149,7 +150,7 @@ func Authorize(ctx context.Context, db *client.Client, clusterID, uid string, pe
 	if user == nil || user.Status != model.UserStatusACTIVE {
 		return false, "", nil
 	}
-	cluster, err := db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+	cluster, err := storage.Optional(db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 	if err != nil {
 		return false, "", err
 	}
@@ -162,7 +163,7 @@ func Authorize(ctx context.Context, db *client.Client, clusterID, uid string, pe
 	if cluster.CreatorId == uid {
 		return rbac.SubjectForRole(rbac.RoleOwner).Allows(permission), rbac.RoleOwner, nil
 	}
-	member, err := db.ClusterMember.Query().Where(query.ClusterMember.ClusterId.Equals(clusterID), query.ClusterMember.UserId.Equals(uid)).First(ctx)
+	member, err := storage.Optional(db.ClusterMember.Query().Where(query.ClusterMember.ClusterId.Equals(clusterID), query.ClusterMember.UserId.Equals(uid)).First(ctx))
 	if err != nil {
 		return false, "", err
 	}
@@ -237,7 +238,7 @@ func AuthorizePlatform(ctx context.Context, db *client.Client, uid string, permi
 	user, cached := auth.CurrentUser(ctx, uid)
 	if !cached {
 		var err error
-		user, err = db.User.FindUnique(ctx, query.User.Id.Equals(uid))
+		user, err = storage.Optional(db.User.FindUnique(ctx, query.User.Id.Equals(uid)))
 		if err != nil {
 			return false, err
 		}

@@ -11,6 +11,7 @@ import (
 	"goveto-edge/internal/edgecontrol"
 	"goveto-edge/internal/httpapi/types"
 	nodedomain "goveto-edge/internal/node"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -22,7 +23,7 @@ func deleteNode(db *client.Client, queue *nodedomain.InstallQueue, gateway *edge
 	return func(c *echo.Context) error {
 		ctx := c.Request().Context()
 		nodeID := c.Param("node_id")
-		node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID))
+		node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID)))
 		if err != nil {
 			return err
 		}

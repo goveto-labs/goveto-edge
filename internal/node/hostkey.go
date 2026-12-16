@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -197,7 +198,7 @@ func PinHostKey(ctx context.Context, db *client.Client, nodeID string, key ssh.P
 // LoadPinnedHostKey returns the node's pinned SSH host key, or nil when the
 // node has not been pinned yet.
 func LoadPinnedHostKey(ctx context.Context, db *client.Client, nodeID string) (*model.NodeSSHHostKey, error) {
-	pinned, err := db.NodeSSHHostKey.FindUnique(ctx, query.NodeSSHHostKey.NodeId.Equals(nodeID))
+	pinned, err := storage.Optional(db.NodeSSHHostKey.FindUnique(ctx, query.NodeSSHHostKey.NodeId.Equals(nodeID)))
 	if err != nil {
 		return nil, err
 	}

@@ -15,6 +15,7 @@ import (
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -100,7 +101,7 @@ func updateStatus(db *client.Client, sessions *authn.SessionStore) echo.HandlerF
 		var before, updated *model.User
 		err := db.Tx(ctx, func(tx *client.Client) error {
 			var err error
-			before, err = tx.User.FindUnique(ctx, query.User.Id.Equals(targetID))
+			before, err = storage.Optional(tx.User.FindUnique(ctx, query.User.Id.Equals(targetID)))
 			if err != nil {
 				return err
 			}

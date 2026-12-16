@@ -23,6 +23,7 @@ import (
 	"goveto-edge/internal/publisher"
 	"goveto-edge/internal/rbac"
 	siteconfig "goveto-edge/internal/site"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -210,7 +211,7 @@ func create(db *client.Client, publishService *publisher.Service, configSecrets 
 
 		ctx := c.Request().Context()
 		for _, certificateID := range input.CertificateIDs {
-			certificate, err := db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID))
+			certificate, err := storage.Optional(db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
 			if err != nil {
 				return err
 			}
@@ -230,10 +231,10 @@ func create(db *client.Client, publishService *publisher.Service, configSecrets 
 		}
 
 		err = db.Tx(ctx, func(tx *client.Client) error {
-			cluster, clusterErr := tx.Cluster.FindUnique(
+			cluster, clusterErr := storage.Optional(tx.Cluster.FindUnique(
 				ctx,
 				query.Cluster.Id.Equals(c.Param("cluster_id")),
-			)
+			))
 			if clusterErr != nil {
 				return clusterErr
 			}

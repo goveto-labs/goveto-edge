@@ -16,6 +16,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/jobqueue"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -73,7 +74,7 @@ func (w *InstallWorker) Run(ctx context.Context) {
 }
 func (w *InstallWorker) runOne(ctx context.Context) {
 	_, err := w.queue.RunOne(ctx, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		job, loadErr := w.db.InstallJob.FindUnique(runCtx, query.InstallJob.Id.Equals(lease.ID))
+		job, loadErr := storage.Optional(w.db.InstallJob.FindUnique(runCtx, query.InstallJob.Id.Equals(lease.ID)))
 		if loadErr != nil || job == nil {
 			if loadErr == nil {
 				loadErr = errors.New("installation job not found")
@@ -173,7 +174,7 @@ func (w *InstallWorker) resolveInstallPayload(ctx context.Context, payload *Inst
 	if payload.IdentityJSON != "" && payload.SSH != nil && payload.SSH.User != "" {
 		return payload, nil
 	}
-	node, err := w.db.Node.FindUnique(ctx, query.Node.Id.Equals(payload.NodeID))
+	node, err := storage.Optional(w.db.Node.FindUnique(ctx, query.Node.Id.Equals(payload.NodeID)))
 	if err != nil {
 		return nil, err
 	}
@@ -186,10 +187,10 @@ func (w *InstallWorker) resolveInstallPayload(ctx context.Context, payload *Inst
 	if *node.SshPort < 1 || *node.SshPort > 65535 {
 		return nil, permanentInstallError(errors.New("node SSH port is invalid"))
 	}
-	communicationCredential, err := w.db.NodeCredential.FindUnique(
+	communicationCredential, err := storage.Optional(w.db.NodeCredential.FindUnique(
 		ctx,
 		query.NodeCredential.NodeId.Equals(node.Id),
-	)
+	))
 	if err != nil {
 		return nil, err
 	}
@@ -350,10 +351,10 @@ func (w *InstallWorker) collectAndStoreHardwareProfile(
 	architecture, privileged string,
 ) error {
 	cacheDirectory := "/opt/goveto-edge/cache"
-	config, err := w.db.NodeCacheConfig.FindUnique(
+	config, err := storage.Optional(w.db.NodeCacheConfig.FindUnique(
 		ctx,
 		query.NodeCacheConfig.NodeId.Equals(payload.NodeID),
-	)
+	))
 	if err != nil {
 		return fmt.Errorf("load cache directory for hardware benchmark: %w", err)
 	}

@@ -21,6 +21,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -446,7 +447,7 @@ func lockKey(ctx context.Context, tx *client.Client, clusterID, keyID string) (*
 	if len(locked) == 0 {
 		return nil, ErrNotFound
 	}
-	key, err := tx.ClusterApiKey.FindUnique(ctx, query.ClusterApiKey.Id.Equals(keyID))
+	key, err := storage.Optional(tx.ClusterApiKey.FindUnique(ctx, query.ClusterApiKey.Id.Equals(keyID)))
 	if err != nil {
 		return nil, err
 	}
@@ -457,7 +458,7 @@ func lockKey(ctx context.Context, tx *client.Client, clusterID, keyID string) (*
 }
 
 func requireActiveCreator(ctx context.Context, db *client.Client, userID string) error {
-	user, err := db.User.FindUnique(ctx, query.User.Id.Equals(userID))
+	user, err := storage.Optional(db.User.FindUnique(ctx, query.User.Id.Equals(userID)))
 	if err != nil {
 		return err
 	}

@@ -12,6 +12,7 @@ import (
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -37,9 +38,9 @@ type updateMemberRequest struct {
 func listMembers(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		clusterID := c.Param("cluster_id")
-		cluster, err := db.Cluster.Query().
+		cluster, err := storage.Optional(db.Cluster.Query().
 			Where(query.Cluster.Id.Equals(clusterID)).
-			Include(query.Cluster.Creator.Fetch()).First(c.Request().Context())
+			Include(query.Cluster.Creator.Fetch()).First(c.Request().Context()))
 		if err != nil {
 			return err
 		}
@@ -162,7 +163,7 @@ func transferOwnership(ctx context.Context, db *client.Client, clusterID, target
 		if !allowed {
 			return echo.NewHTTPError(http.StatusForbidden, "permission denied: cluster.transfer")
 		}
-		cluster, err := tx.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+		cluster, err := storage.Optional(tx.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 		if err != nil {
 			return err
 		}
@@ -228,7 +229,7 @@ func removeMember(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		clusterID := c.Param("cluster_id")
 		targetUserID := c.Param("user_id")
-		cluster, err := db.Cluster.FindUnique(c.Request().Context(), query.Cluster.Id.Equals(clusterID))
+		cluster, err := storage.Optional(db.Cluster.FindUnique(c.Request().Context(), query.Cluster.Id.Equals(clusterID)))
 		if err != nil {
 			return err
 		}
@@ -262,9 +263,9 @@ func loadMember(c *echo.Context, db *client.Client, clusterID, userID string) (*
 }
 
 func findMember(ctx context.Context, db *client.Client, clusterID, userID string) (*model.ClusterMember, error) {
-	current, err := db.ClusterMember.Query().
+	current, err := storage.Optional(db.ClusterMember.Query().
 		Where(query.ClusterMember.ClusterId.Equals(clusterID), query.ClusterMember.UserId.Equals(userID)).
-		First(ctx)
+		First(ctx))
 	if err != nil {
 		return nil, err
 	}

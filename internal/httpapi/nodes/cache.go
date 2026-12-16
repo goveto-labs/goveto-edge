@@ -12,6 +12,7 @@ import (
 	"goveto-edge/internal/edgecontrol"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -31,12 +32,15 @@ func getCacheConfig(db *client.Client) echo.HandlerFunc {
 			return err
 		}
 
-		config, err := db.NodeCacheConfig.FindUnique(
+		config, err := storage.Optional(db.NodeCacheConfig.FindUnique(
 			c.Request().Context(),
 			query.NodeCacheConfig.NodeId.Equals(c.Param("node_id")),
-		)
+		))
 		if err != nil {
 			return err
+		}
+		if config == nil {
+			return echo.NewHTTPError(http.StatusNotFound, "node cache config not found")
 		}
 		return types.JSON(c, http.StatusOK, types.NewNodeCacheConfig(config))
 	}
@@ -60,7 +64,7 @@ func updateCacheConfig(db *client.Client, gateway *edgecontrol.Gateway) echo.Han
 			return err
 		}
 		ctx, nodeID := c.Request().Context(), c.Param("node_id")
-		current, err := db.NodeCacheConfig.FindUnique(ctx, query.NodeCacheConfig.NodeId.Equals(nodeID))
+		current, err := storage.Optional(db.NodeCacheConfig.FindUnique(ctx, query.NodeCacheConfig.NodeId.Equals(nodeID)))
 		if err != nil {
 			return err
 		}
@@ -113,7 +117,7 @@ func validateCacheConfigInput(input *edgeprotocol.NodeCacheConfig) error {
 }
 
 func ensureNodeInCluster(c *echo.Context, db *client.Client) error {
-	node, err := db.Node.FindUnique(c.Request().Context(), query.Node.Id.Equals(c.Param("node_id")))
+	node, err := storage.Optional(db.Node.FindUnique(c.Request().Context(), query.Node.Id.Equals(c.Param("node_id"))))
 	if err != nil {
 		return err
 	}

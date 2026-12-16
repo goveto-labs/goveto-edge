@@ -21,6 +21,7 @@ import (
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/purge"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -249,7 +250,7 @@ func get(db *client.Client) echo.HandlerFunc {
 			return err
 		}
 
-		job, err := db.PurgeJob.FindUnique(c.Request().Context(), query.PurgeJob.Id.Equals(c.Param("job_id")))
+		job, err := storage.Optional(db.PurgeJob.FindUnique(c.Request().Context(), query.PurgeJob.Id.Equals(c.Param("job_id"))))
 		if err != nil {
 			return err
 		}
@@ -260,7 +261,7 @@ func get(db *client.Client) echo.HandlerFunc {
 	}
 }
 func siteInCluster(c *echo.Context, db *client.Client) (*model.Site, error) {
-	site, err := db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(c.Param("site_id")))
+	site, err := storage.Optional(db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(c.Param("site_id"))))
 	if err != nil {
 		return nil, err
 	}

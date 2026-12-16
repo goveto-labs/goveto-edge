@@ -24,6 +24,7 @@ import (
 	"goveto-edge/internal/dnssync"
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -159,7 +160,7 @@ func discoveryCredentials(
 
 func loadDNSConfig(ctx context.Context, db *client.Client, clusterID string) (types.DNSConfig, error) {
 	var empty types.DNSConfig
-	cluster, err := db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+	cluster, err := storage.Optional(db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 	if err != nil {
 		return empty, err
 	}
@@ -185,7 +186,7 @@ func loadDNSConfig(ctx context.Context, db *client.Client, clusterID string) (ty
 }
 
 func ownedZoneConfig(ctx context.Context, db *client.Client, clusterID, configID string) (*model.DNSProviderConfig, error) {
-	config, err := db.DNSProviderConfig.FindUnique(ctx, query.DNSProviderConfig.Id.Equals(configID))
+	config, err := storage.Optional(db.DNSProviderConfig.FindUnique(ctx, query.DNSProviderConfig.Id.Equals(configID)))
 	if err != nil {
 		return nil, err
 	}
@@ -313,10 +314,10 @@ func updateConfig(
 			if lockErr := dnssync.LockClusterTx(ctx, tx, clusterID); lockErr != nil {
 				return lockErr
 			}
-			cluster, findClusterErr := tx.Cluster.FindUnique(
+			cluster, findClusterErr := storage.Optional(tx.Cluster.FindUnique(
 				ctx,
 				query.Cluster.Id.Equals(clusterID),
-			)
+			))
 			if findClusterErr != nil {
 				return findClusterErr
 			}
@@ -368,11 +369,11 @@ func updateConfig(
 			}
 			// Endpoint zone name cannot collide with an existing ACME zone.
 			if existing == nil || existing.Zone != zone {
-				conflict, conflictErr := tx.DNSProviderConfig.FindFirst(ctx,
+				conflict, conflictErr := storage.Optional(tx.DNSProviderConfig.FindFirst(ctx,
 					query.DNSProviderConfig.ClusterId.Equals(clusterID),
 					query.DNSProviderConfig.Zone.Equals(zone),
 					query.DNSProviderConfig.Kind.Equals(model.DNSProviderKindACME),
-				)
+				))
 				if conflictErr != nil {
 					return conflictErr
 				}
@@ -573,7 +574,7 @@ func rollbackDNS(db *client.Client, service *dnssync.Service) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		ctx := c.Request().Context()
 		clusterID := c.Param("cluster_id")
-		cluster, err := db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+		cluster, err := storage.Optional(db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 		if err != nil {
 			return err
 		}
@@ -715,12 +716,12 @@ func createLine(db *client.Client) echo.HandlerFunc {
 			if lockErr := dnssync.LockClusterTx(ctx, tx, clusterID); lockErr != nil {
 				return lockErr
 			}
-			existing, findErr := tx.DNSLine.Query().
+			existing, findErr := storage.Optional(tx.DNSLine.Query().
 				Where(
 					query.DNSLine.ClusterId.Equals(clusterID),
 					query.DNSLine.ProviderCode.Equals(input.ProviderCode),
 				).
-				First(ctx)
+				First(ctx))
 			if findErr != nil {
 				return findErr
 			}
@@ -767,10 +768,10 @@ func deleteLine(db *client.Client) echo.HandlerFunc {
 			if lockErr := dnssync.LockClusterTx(ctx, tx, clusterID); lockErr != nil {
 				return lockErr
 			}
-			line, findErr := tx.DNSLine.FindUnique(
+			line, findErr := storage.Optional(tx.DNSLine.FindUnique(
 				ctx,
 				query.DNSLine.Id.Equals(c.Param("line_id")),
-			)
+			))
 			if findErr != nil {
 				return findErr
 			}
@@ -873,17 +874,17 @@ func createZone(db *client.Client, cipher *node.CredentialCipher) echo.HandlerFu
 			if lockErr := dnssync.LockClusterTx(ctx, tx, clusterID); lockErr != nil {
 				return lockErr
 			}
-			cluster, findErr := tx.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+			cluster, findErr := storage.Optional(tx.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 			if findErr != nil {
 				return findErr
 			}
 			if cluster == nil {
 				return echo.NewHTTPError(http.StatusNotFound, "cluster not found")
 			}
-			existing, findErr := tx.DNSProviderConfig.FindFirst(ctx,
+			existing, findErr := storage.Optional(tx.DNSProviderConfig.FindFirst(ctx,
 				query.DNSProviderConfig.ClusterId.Equals(clusterID),
 				query.DNSProviderConfig.Zone.Equals(zone),
-			)
+			))
 			if findErr != nil {
 				return findErr
 			}
@@ -1009,10 +1010,10 @@ func updateZone(db *client.Client, cipher *node.CredentialCipher) echo.HandlerFu
 				return lockErr
 			}
 			if zone != config.Zone {
-				conflict, conflictErr := tx.DNSProviderConfig.FindFirst(ctx,
+				conflict, conflictErr := storage.Optional(tx.DNSProviderConfig.FindFirst(ctx,
 					query.DNSProviderConfig.ClusterId.Equals(clusterID),
 					query.DNSProviderConfig.Zone.Equals(zone),
-				)
+				))
 				if conflictErr != nil {
 					return conflictErr
 				}

@@ -13,6 +13,7 @@ import (
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -117,7 +118,7 @@ func apiKeyClusterChoices(ctx context.Context, db *client.Client, principal *aut
 	if principal == nil || principal.ClusterID == "" {
 		return []clusterChoice{}, nil
 	}
-	cluster, err := db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(principal.ClusterID))
+	cluster, err := storage.Optional(db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(principal.ClusterID)))
 	if err != nil {
 		return nil, err
 	}

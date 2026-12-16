@@ -20,6 +20,7 @@ import (
 	deliverypolicy "goveto-edge/internal/policy"
 	"goveto-edge/internal/publisher"
 	siteconfig "goveto-edge/internal/site"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -175,8 +176,11 @@ func createTemplate(db *client.Client, configSecrets *configseal.Sealer) echo.Ha
 		var bundle siteBundle
 		var err error
 		if input.SiteID != "" {
-			site, findErr := db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(input.SiteID))
-			if findErr != nil || site == nil || site.ClusterId != c.Param("cluster_id") {
+			site, findErr := storage.Optional(db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(input.SiteID)))
+			if findErr != nil {
+				return findErr
+			}
+			if site == nil || site.ClusterId != c.Param("cluster_id") {
 				return echo.NewHTTPError(http.StatusNotFound, "site not found")
 			}
 			bundle, err = loadSiteBundle(c.Request().Context(), db, configSecrets, input.SiteID)
@@ -217,7 +221,7 @@ func createTemplate(db *client.Client, configSecrets *configseal.Sealer) echo.Ha
 
 func getTemplate(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		item, err := db.SiteTemplate.FindUnique(c.Request().Context(), query.SiteTemplate.Id.Equals(c.Param("template_id")))
+		item, err := storage.Optional(db.SiteTemplate.FindUnique(c.Request().Context(), query.SiteTemplate.Id.Equals(c.Param("template_id"))))
 		if err != nil {
 			return err
 		}
@@ -235,7 +239,7 @@ func getTemplate(db *client.Client) echo.HandlerFunc {
 
 func deleteTemplate(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		item, err := db.SiteTemplate.FindUnique(c.Request().Context(), query.SiteTemplate.Id.Equals(c.Param("template_id")))
+		item, err := storage.Optional(db.SiteTemplate.FindUnique(c.Request().Context(), query.SiteTemplate.Id.Equals(c.Param("template_id"))))
 		if err != nil {
 			return err
 		}
@@ -283,8 +287,11 @@ func bulkSites(db *client.Client, publishService *publisher.Service) echo.Handle
 }
 
 func applyBulkSite(ctx context.Context, db *client.Client, publishService *publisher.Service, clusterID, siteID string, input bulkRequest) error {
-	site, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(siteID))
-	if err != nil || site == nil || site.ClusterId != clusterID {
+	site, err := storage.Optional(db.Site.FindUnique(ctx, query.Site.Id.Equals(siteID)))
+	if err != nil {
+		return err
+	}
+	if site == nil || site.ClusterId != clusterID {
 		return fmt.Errorf("site not found")
 	}
 	switch input.Action {
@@ -500,8 +507,11 @@ func createSiteBundle(ctx context.Context, db *client.Client, configSecrets *con
 			}
 		}
 		for _, certificateID := range bundle.CertificateIDs {
-			certificate, findErr := tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID))
-			if findErr != nil || certificate == nil || certificate.ClusterId != clusterID {
+			certificate, findErr := storage.Optional(tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
+			if findErr != nil {
+				return findErr
+			}
+			if certificate == nil || certificate.ClusterId != clusterID {
 				return fmt.Errorf("certificate %s does not belong to cluster", certificateID)
 			}
 			if certificate.CertPem == nil || certificate.ExpiresAt == nil || !time.Now().UTC().Before(*certificate.ExpiresAt) {

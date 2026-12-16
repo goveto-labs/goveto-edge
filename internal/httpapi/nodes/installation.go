@@ -12,6 +12,7 @@ import (
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/dnssync"
 	"goveto-edge/internal/node"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -40,7 +41,7 @@ type installationInfo struct {
 }
 
 func loadBootstrapIdentity(ctx context.Context, db *client.Client, cipher *node.CredentialCipher, nodeID string) (string, bool, error) {
-	credential, err := db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(nodeID))
+	credential, err := storage.Optional(db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(nodeID)))
 	if err != nil {
 		return "", false, err
 	}

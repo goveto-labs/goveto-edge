@@ -17,6 +17,7 @@ import (
 	"goveto-edge/internal/publisher"
 	"goveto-edge/internal/rbac"
 	siteconfig "goveto-edge/internal/site"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -48,7 +49,7 @@ type updateDetailsRequest struct {
 
 func loadDetails(c *echo.Context, db *client.Client, configSecrets *configseal.Sealer) (siteDetails, error) {
 	ctx := c.Request().Context()
-	site, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(c.Param("site_id")))
+	site, err := storage.Optional(db.Site.FindUnique(ctx, query.Site.Id.Equals(c.Param("site_id"))))
 	if err != nil {
 		return siteDetails{}, err
 	}
@@ -63,7 +64,7 @@ func loadDetails(c *echo.Context, db *client.Client, configSecrets *configseal.S
 	if err != nil {
 		return siteDetails{}, err
 	}
-	pool, err := db.OriginPool.FindUnique(ctx, query.OriginPool.Id.Equals(site.OriginPoolId))
+	pool, err := storage.Optional(db.OriginPool.FindUnique(ctx, query.OriginPool.Id.Equals(site.OriginPoolId)))
 	if err != nil {
 		return siteDetails{}, err
 	}
@@ -204,7 +205,7 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 				return echo.NewHTTPError(http.StatusBadRequest, "duplicate certificate")
 			}
 			seenCertificateIDs[certificateID] = struct{}{}
-			certificate, findErr := db.Certificate.FindUnique(c.Request().Context(), query.Certificate.Id.Equals(certificateID))
+			certificate, findErr := storage.Optional(db.Certificate.FindUnique(c.Request().Context(), query.Certificate.Id.Equals(certificateID)))
 			if findErr != nil {
 				return findErr
 			}

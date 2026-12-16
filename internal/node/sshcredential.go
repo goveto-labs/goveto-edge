@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -113,10 +114,10 @@ func ResolveSSHInstallInput(
 	if err := reference.Validate(); err != nil {
 		return nil, SSHInstallInput{}, permanentInstallError(err)
 	}
-	credential, err := db.SSHCredential.FindUnique(
+	credential, err := storage.Optional(db.SSHCredential.FindUnique(
 		ctx,
 		query.SSHCredential.Id.Equals(reference.CredentialID),
-	)
+	))
 	if err != nil {
 		return nil, SSHInstallInput{}, err
 	}

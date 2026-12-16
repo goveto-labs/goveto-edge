@@ -6,6 +6,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -38,10 +39,10 @@ func list(db *client.Client) echo.HandlerFunc {
 // @Tags nodes
 func get(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		node, err := db.Node.FindUnique(
+		node, err := storage.Optional(db.Node.FindUnique(
 			c.Request().Context(),
 			query.Node.Id.Equals(c.Param("node_id")),
-		)
+		))
 		if err != nil {
 			return err
 		}

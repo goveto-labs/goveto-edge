@@ -18,6 +18,7 @@ import (
 	"goveto-edge/internal/httpapi/types"
 	nodedomain "goveto-edge/internal/node"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -118,7 +119,7 @@ func reinstall(
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
 		ctx := c.Request().Context()
-		node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id")))
+		node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id"))))
 		if err != nil {
 			return err
 		}
@@ -148,10 +149,10 @@ func reinstall(
 			}
 			return echo.NewHTTPError(http.StatusBadGateway, "SSH connection test failed: "+err.Error())
 		}
-		credential, err := db.NodeCredential.FindUnique(
+		credential, err := storage.Optional(db.NodeCredential.FindUnique(
 			ctx,
 			query.NodeCredential.NodeId.Equals(node.Id),
-		)
+		))
 		if err != nil {
 			return err
 		}
@@ -378,7 +379,7 @@ func create(db *client.Client, queue *nodedomain.InstallQueue, cipher *nodedomai
 			return echo.NewHTTPError(http.StatusServiceUnavailable, "unable to queue node installation")
 		}
 
-		created, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID))
+		created, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID)))
 		if err != nil {
 			return err
 		}
@@ -403,7 +404,7 @@ func create(db *client.Client, queue *nodedomain.InstallQueue, cipher *nodedomai
 }
 
 func validateReferences(ctx context.Context, db *client.Client, input nodedomain.CreateInput) error {
-	cluster, err := db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(input.ClusterID))
+	cluster, err := storage.Optional(db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(input.ClusterID)))
 	if err != nil {
 		return err
 	}
@@ -417,7 +418,7 @@ func validateReferences(ctx context.Context, db *client.Client, input nodedomain
 			return echo.NewHTTPError(http.StatusBadRequest, "duplicate group")
 		}
 		seenGroups[groupID] = struct{}{}
-		group, err := db.ClusterGroup.FindUnique(ctx, query.ClusterGroup.Id.Equals(groupID))
+		group, err := storage.Optional(db.ClusterGroup.FindUnique(ctx, query.ClusterGroup.Id.Equals(groupID)))
 		if err != nil {
 			return err
 		}
@@ -432,7 +433,7 @@ func validateReferences(ctx context.Context, db *client.Client, input nodedomain
 			return echo.NewHTTPError(http.StatusBadRequest, "duplicate region")
 		}
 		seenRegions[regionID] = struct{}{}
-		region, err := db.ClusterRegion.FindUnique(ctx, query.ClusterRegion.Id.Equals(regionID))
+		region, err := storage.Optional(db.ClusterRegion.FindUnique(ctx, query.ClusterRegion.Id.Equals(regionID)))
 		if err != nil {
 			return err
 		}
@@ -447,7 +448,7 @@ func validateReferences(ctx context.Context, db *client.Client, input nodedomain
 			return echo.NewHTTPError(http.StatusBadRequest, "duplicate DNS line")
 		}
 		seen[lineID] = struct{}{}
-		line, err := db.DNSLine.FindUnique(ctx, query.DNSLine.Id.Equals(lineID))
+		line, err := storage.Optional(db.DNSLine.FindUnique(ctx, query.DNSLine.Id.Equals(lineID)))
 		if err != nil {
 			return err
 		}

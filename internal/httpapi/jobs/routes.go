@@ -20,6 +20,7 @@ import (
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/publisher"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -189,8 +190,11 @@ func mutate(db *client.Client, publishService *publisher.Service, cancel bool) e
 		} else if cancel {
 			err = manager.Cancel(c.Request().Context(), kind, c.Param("job_id"))
 		} else if kind == jobqueue.Publish {
-			oldJob, loadErr := db.PublishJob.FindUnique(c.Request().Context(), query.PublishJob.Id.Equals(c.Param("job_id")))
-			if loadErr != nil || oldJob == nil {
+			oldJob, loadErr := storage.Optional(db.PublishJob.FindUnique(c.Request().Context(), query.PublishJob.Id.Equals(c.Param("job_id"))))
+			if loadErr != nil {
+				return loadErr
+			}
+			if oldJob == nil {
 				return echo.NewHTTPError(http.StatusNotFound, "publish job not found")
 			}
 			switch oldJob.Status {

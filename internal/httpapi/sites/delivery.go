@@ -11,6 +11,7 @@ import (
 	"goveto-edge/internal/httpapi/types"
 	deliverypolicy "goveto-edge/internal/policy"
 	"goveto-edge/internal/publisher"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -33,7 +34,7 @@ func getDelivery(db *client.Client) echo.HandlerFunc {
 		}
 		result := deliverypolicy.DefaultDeliveryPolicy()
 		if site.PolicyId != nil {
-			stored, findErr := db.Policy.FindUnique(ctx, query.Policy.Id.Equals(*site.PolicyId))
+			stored, findErr := storage.Optional(db.Policy.FindUnique(ctx, query.Policy.Id.Equals(*site.PolicyId)))
 			if findErr != nil {
 				return findErr
 			}
@@ -74,7 +75,7 @@ func updateDelivery(db *client.Client, publishService *publisher.Service) echo.H
 		}
 		before := deliverypolicy.DefaultDeliveryPolicy()
 		if site.PolicyId != nil {
-			stored, findErr := db.Policy.FindUnique(ctx, query.Policy.Id.Equals(*site.PolicyId))
+			stored, findErr := storage.Optional(db.Policy.FindUnique(ctx, query.Policy.Id.Equals(*site.PolicyId)))
 			if findErr != nil {
 				return findErr
 			}

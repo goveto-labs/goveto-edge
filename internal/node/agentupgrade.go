@@ -19,6 +19,7 @@ import (
 
 	"goveto-edge/internal/buildinfo"
 	"goveto-edge/internal/jobqueue"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -303,14 +304,14 @@ func (s *AgentUpgradeService) runOne(ctx context.Context) {
 }
 
 func (s *AgentUpgradeService) execute(ctx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-	job, err := s.db.AgentUpgradeJob.FindUnique(ctx, query.AgentUpgradeJob.Id.Equals(lease.ID))
+	job, err := storage.Optional(s.db.AgentUpgradeJob.FindUnique(ctx, query.AgentUpgradeJob.Id.Equals(lease.ID)))
 	if err != nil || job == nil {
 		if err == nil {
 			err = errors.New("agent upgrade job not found")
 		}
 		return agentUpgradeFailure(lease, err)
 	}
-	node, err := s.db.Node.FindUnique(ctx, query.Node.Id.Equals(job.NodeId))
+	node, err := storage.Optional(s.db.Node.FindUnique(ctx, query.Node.Id.Equals(job.NodeId)))
 	if err != nil || node == nil {
 		if err == nil {
 			err = permanentInstallError(errors.New("agent upgrade node not found"))
@@ -344,7 +345,7 @@ func (s *AgentUpgradeService) execute(ctx context.Context, lease jobqueue.Lease)
 
 	// Re-read after acquiring the cluster lock: another control-plane replica
 	// may have upgraded this node while this job was waiting.
-	node, err = s.db.Node.FindUnique(ctx, query.Node.Id.Equals(job.NodeId))
+	node, err = storage.Optional(s.db.Node.FindUnique(ctx, query.Node.Id.Equals(job.NodeId)))
 	if err != nil || node == nil {
 		if err == nil {
 			err = permanentInstallError(errors.New("agent upgrade node not found"))

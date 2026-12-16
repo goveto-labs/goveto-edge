@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -25,6 +24,7 @@ import (
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/node"
 	siteconfig "goveto-edge/internal/site"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -96,10 +96,7 @@ type ConfigRewrapResult struct {
 
 // optionalRow maps absent publish history to nil while preserving database errors.
 func optionalRow[T any](row *T, err error) (*T, error) {
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
-	}
-	return row, err
+	return storage.Optional(row, err)
 }
 
 // RewrapSecrets reseals config_versions snapshots onto the current primary
@@ -261,7 +258,7 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 			return err
 		}
 
-		site, err := tx.Site.FindUnique(ctx, query.Site.Id.Equals(siteID))
+		site, err := optionalRow(tx.Site.FindUnique(ctx, query.Site.Id.Equals(siteID)))
 		if err != nil {
 			return err
 		}
@@ -631,7 +628,7 @@ func restorableConfigStatus(status model.ConfigStatus) bool {
 
 func (s *Service) runOne(ctx context.Context) {
 	_, err := s.jobs.RunOne(ctx, jobqueue.Publish, 15*time.Minute, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		job, loadErr := s.db.PublishJob.FindUnique(runCtx, query.PublishJob.Id.Equals(lease.ID))
+		job, loadErr := optionalRow(s.db.PublishJob.FindUnique(runCtx, query.PublishJob.Id.Equals(lease.ID)))
 		if loadErr != nil || job == nil {
 			if loadErr == nil {
 				loadErr = errors.New("publish job not found")
@@ -665,7 +662,7 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 			return s.finishRollback(ctx, job, plan)
 		}
 	}
-	site, err := s.db.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId))
+	site, err := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId)))
 	if err != nil {
 		return publishOutcome(model.JobStatusFAILED, nil, err, true)
 	}
@@ -674,12 +671,12 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 		return publishOutcome(model.JobStatusFAILED, nil, err, false)
 	}
 
-	version, err := s.db.ConfigVersion.Query().
+	version, err := optionalRow(s.db.ConfigVersion.Query().
 		Where(
 			query.ConfigVersion.SiteId.Equals(job.SiteId),
 			query.ConfigVersion.Version.Equals(job.Version),
 		).
-		First(ctx)
+		First(ctx))
 	if err != nil {
 		return publishOutcome(model.JobStatusFAILED, nil, err, true)
 	}
@@ -752,9 +749,9 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 
 func (s *Service) finishRollback(ctx context.Context, job *model.PublishJob, plan rollbackPlan) (outcome jobqueue.Outcome) {
 	defer func() { outcome.Compensation = plan }()
-	version, err := s.db.ConfigVersion.Query().Where(
+	version, err := optionalRow(s.db.ConfigVersion.Query().Where(
 		query.ConfigVersion.SiteId.Equals(job.SiteId), query.ConfigVersion.Version.Equals(plan.Version),
-	).First(ctx)
+	).First(ctx))
 	if err != nil || version == nil {
 		if err == nil {
 			err = errors.New("reserved rollback snapshot not found")
@@ -1187,7 +1184,7 @@ func (s *Service) buildWith(db *client.Client, ctx context.Context, site *model.
 
 	targets := make([]target, 0, len(nodes))
 	for _, n := range nodes {
-		credential, credentialErr := db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(n.Id))
+		credential, credentialErr := optionalRow(db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(n.Id)))
 		if credentialErr != nil {
 			return config, nil, errors.New("node " + n.Id + " has no management credential")
 		}

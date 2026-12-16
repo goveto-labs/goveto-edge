@@ -10,6 +10,7 @@ import (
 	"goveto-edge/internal/buildinfo"
 	"goveto-edge/internal/httpapi/types"
 	nodedomain "goveto-edge/internal/node"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -24,7 +25,7 @@ func retryAgentUpgrade(db *client.Client, queue *nodedomain.AgentUpgradeQueue) e
 			return echo.NewHTTPError(http.StatusConflict, "agent upgrades are unavailable in a development build")
 		}
 		ctx := c.Request().Context()
-		node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id")))
+		node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id"))))
 		if err != nil {
 			return err
 		}

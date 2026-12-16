@@ -16,6 +16,7 @@ import (
 
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/notify"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -183,10 +184,10 @@ func (e *Engine) evaluate(ctx context.Context) error {
 		ruleID := rules[index].Id
 		outcome := "ok"
 		err = e.db.Tx(ctx, func(tx *client.Client) error {
-			rule, findErr := tx.AlertRule.FindFirst(ctx,
+			rule, findErr := storage.Optional(tx.AlertRule.FindFirst(ctx,
 				query.AlertRule.Id.Equals(ruleID),
 				query.AlertRule.Enabled.Equals(true),
-			)
+			))
 			if findErr != nil || rule == nil {
 				return findErr
 			}

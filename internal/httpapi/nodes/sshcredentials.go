@@ -13,6 +13,7 @@ import (
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/httpapi/types"
 	nodedomain "goveto-edge/internal/node"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -259,10 +260,10 @@ func ensureUniqueSSHCredentialName(
 	db *client.Client,
 	clusterID, name, excludeID string,
 ) error {
-	item, err := db.SSHCredential.Query().Where(
+	item, err := storage.Optional(db.SSHCredential.Query().Where(
 		query.SSHCredential.ClusterId.Equals(clusterID),
 		query.SSHCredential.Name.Equals(name),
-	).First(ctx)
+	).First(ctx))
 	if err != nil {
 		return err
 	}
@@ -277,7 +278,7 @@ func findClusterSSHCredential(
 	db *client.Client,
 	clusterID, credentialID string,
 ) (*model.SSHCredential, error) {
-	item, err := db.SSHCredential.FindUnique(ctx, query.SSHCredential.Id.Equals(credentialID))
+	item, err := storage.Optional(db.SSHCredential.FindUnique(ctx, query.SSHCredential.Id.Equals(credentialID)))
 	if err != nil {
 		return nil, err
 	}

@@ -17,6 +17,7 @@ import (
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/password"
 	"goveto-edge/internal/settings"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -93,9 +94,9 @@ func login(db *client.Client, sessions *authn.SessionStore, settingStore *settin
 			return echo.NewHTTPError(http.StatusBadRequest, "email and password are required")
 		}
 
-		user, err := db.User.Query().
+		user, err := storage.Optional(db.User.Query().
 			Where(query.User.Email.Equals(input.Email)).
-			First(c.Request().Context())
+			First(c.Request().Context()))
 		if err != nil {
 			return err
 		}
@@ -173,10 +174,10 @@ func login(db *client.Client, sessions *authn.SessionStore, settingStore *settin
 // @Tags auth
 func me(db *client.Client, settingStore *settings.Store) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		user, err := db.User.FindUnique(
+		user, err := storage.Optional(db.User.FindUnique(
 			c.Request().Context(),
 			query.User.Id.Equals(authn.CurrentUID(c)),
-		)
+		))
 		if err != nil {
 			return err
 		}

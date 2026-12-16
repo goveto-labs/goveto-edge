@@ -12,6 +12,7 @@ import (
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/node"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -73,7 +74,7 @@ func (i *Ingest) Consume(ctx context.Context, nodeID string, records []edgeproto
 	case <-ctx.Done():
 		return ctx.Err()
 	}
-	nodeRecord, err := i.db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID))
+	nodeRecord, err := storage.Optional(i.db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID)))
 	if err != nil {
 		return err
 	}

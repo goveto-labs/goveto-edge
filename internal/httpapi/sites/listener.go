@@ -9,6 +9,7 @@ import (
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/publisher"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -44,12 +45,15 @@ func getListener(db *client.Client) echo.HandlerFunc {
 			return err
 		}
 
-		config, err := db.SiteListenerConfig.FindUnique(
+		config, err := storage.Optional(db.SiteListenerConfig.FindUnique(
 			c.Request().Context(),
 			query.SiteListenerConfig.SiteId.Equals(c.Param("site_id")),
-		)
+		))
 		if err != nil {
 			return err
+		}
+		if config == nil {
+			return echo.NewHTTPError(http.StatusNotFound, "site listener config not found")
 		}
 		return types.JSON(c, http.StatusOK, types.NewSiteListener(config))
 	}
@@ -64,12 +68,15 @@ func updateListener(db *client.Client, publishService *publisher.Service) echo.H
 			return err
 		}
 
-		current, err := db.SiteListenerConfig.FindUnique(
+		current, err := storage.Optional(db.SiteListenerConfig.FindUnique(
 			c.Request().Context(),
 			query.SiteListenerConfig.SiteId.Equals(c.Param("site_id")),
-		)
+		))
 		if err != nil {
 			return err
+		}
+		if current == nil {
+			return echo.NewHTTPError(http.StatusNotFound, "site listener config not found")
 		}
 		before := types.NewSiteListener(current)
 
@@ -160,7 +167,7 @@ func updateListener(db *client.Client, publishService *publisher.Service) echo.H
 }
 
 func ensureSiteInCluster(c *echo.Context, db *client.Client) error {
-	site, err := db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(c.Param("site_id")))
+	site, err := storage.Optional(db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(c.Param("site_id"))))
 	if err != nil {
 		return err
 	}

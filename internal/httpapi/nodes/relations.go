@@ -3,6 +3,7 @@ package nodes
 import (
 	"context"
 
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -49,26 +50,26 @@ func loadNodeRelations(ctx context.Context, db *client.Client, node *model.Node,
 	node.RegionMemberships = nodeRegionMembershipPointers(regions)
 	node.SiteConfigVersions = nodeSiteConfigVersionPointers(versions)
 	if includeDetails {
-		cache, err := db.NodeCacheConfig.FindUnique(
+		cache, err := storage.Optional(db.NodeCacheConfig.FindUnique(
 			ctx,
 			query.NodeCacheConfig.NodeId.Equals(node.Id),
-		)
+		))
 		if err != nil {
 			return err
 		}
 		node.CacheConfig = cache
-		hardware, err := db.NodeHardwareProfile.FindUnique(
+		hardware, err := storage.Optional(db.NodeHardwareProfile.FindUnique(
 			ctx,
 			query.NodeHardwareProfile.NodeId.Equals(node.Id),
-		)
+		))
 		if err != nil {
 			return err
 		}
 		node.HardwareProfile = hardware
-		hostKey, err := db.NodeSSHHostKey.FindUnique(
+		hostKey, err := storage.Optional(db.NodeSSHHostKey.FindUnique(
 			ctx,
 			query.NodeSSHHostKey.NodeId.Equals(node.Id),
-		)
+		))
 		if err != nil {
 			return err
 		}

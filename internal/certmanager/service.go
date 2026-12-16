@@ -27,6 +27,7 @@ import (
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/outboundhttp"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -237,10 +238,10 @@ func (s *Service) enqueue(ctx context.Context, certificateID string, operation m
 		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "certificate-job:"+certificateID); err != nil {
 			return err
 		}
-		active, err := tx.CertificateJob.Query().Where(
+		active, err := storage.Optional(tx.CertificateJob.Query().Where(
 			query.CertificateJob.CertificateId.Equals(certificateID),
 			query.CertificateJob.Status.In(model.JobStatusPENDING, model.JobStatusRUNNING),
-		).OrderBy(query.CertificateJob.CreatedAt.Desc()).First(ctx)
+		).OrderBy(query.CertificateJob.CreatedAt.Desc()).First(ctx))
 		if err != nil {
 			return err
 		}
@@ -267,7 +268,7 @@ func (s *Service) EnqueueRevocation(ctx context.Context, certificateID string, r
 		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "certificate-job:"+certificateID); err != nil {
 			return err
 		}
-		certificate, err := tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID))
+		certificate, err := storage.Optional(tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
 		if err != nil {
 			return err
 		}
@@ -288,10 +289,10 @@ func (s *Service) EnqueueRevocation(ctx context.Context, certificateID string, r
 			// ACME revocation already landed but site cleanup did not; allow
 			// the idempotent re-entry below to finish removing the links.
 		}
-		active, err := tx.CertificateJob.Query().Where(
+		active, err := storage.Optional(tx.CertificateJob.Query().Where(
 			query.CertificateJob.CertificateId.Equals(certificateID),
 			query.CertificateJob.Status.In(model.JobStatusPENDING, model.JobStatusRUNNING),
-		).OrderBy(query.CertificateJob.CreatedAt.Desc()).First(ctx)
+		).OrderBy(query.CertificateJob.CreatedAt.Desc()).First(ctx))
 		if err != nil {
 			return err
 		}
@@ -319,7 +320,7 @@ func (s *Service) EnqueueRevocation(ctx context.Context, certificateID string, r
 }
 
 func (s *Service) Delete(ctx context.Context, certificateID string) error {
-	certificate, err := s.db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID))
+	certificate, err := storage.Optional(s.db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
 	if err != nil {
 		return err
 	}
@@ -329,10 +330,10 @@ func (s *Service) Delete(ctx context.Context, certificateID string) error {
 	if certificate.Source == model.CertificateSourceACME && certificate.CertPem != nil && certificate.RevokedAt == nil {
 		return ErrCertificateMustBeRevoked
 	}
-	active, err := s.db.CertificateJob.Query().Where(
+	active, err := storage.Optional(s.db.CertificateJob.Query().Where(
 		query.CertificateJob.CertificateId.Equals(certificateID),
 		query.CertificateJob.Status.In(model.JobStatusPENDING, model.JobStatusRUNNING),
-	).First(ctx)
+	).First(ctx))
 	if err != nil {
 		return err
 	}
@@ -372,10 +373,10 @@ func (s *Service) Delete(ctx context.Context, certificateID string) error {
 }
 
 func (s *Service) HTTPChallenge(ctx context.Context, token string) (string, bool, error) {
-	item, err := s.db.ACMEChallenge.Query().Where(
+	item, err := storage.Optional(s.db.ACMEChallenge.Query().Where(
 		query.ACMEChallenge.Token.Equals(token), query.ACMEChallenge.Type.Equals(model.ACMEChallengeTypeHTTP_01),
 		query.ACMEChallenge.Status.Equals(model.ACMEChallengeStatusPRESENTED), query.ACMEChallenge.ExpiresAt.Gt(time.Now().UTC()),
-	).First(ctx)
+	).First(ctx))
 	if err != nil || item == nil || item.KeyAuth == nil {
 		return "", false, err
 	}
@@ -384,7 +385,7 @@ func (s *Service) HTTPChallenge(ctx context.Context, token string) (string, bool
 
 func (s *Service) runOne(ctx context.Context) {
 	_, err := s.jobs.RunOne(ctx, jobqueue.Certificate, time.Hour, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		job, loadErr := s.db.CertificateJob.FindUnique(runCtx, query.CertificateJob.Id.Equals(lease.ID))
+		job, loadErr := storage.Optional(s.db.CertificateJob.FindUnique(runCtx, query.CertificateJob.Id.Equals(lease.ID)))
 		if loadErr != nil || job == nil {
 			if loadErr == nil {
 				loadErr = errors.New("certificate job not found")
@@ -410,7 +411,7 @@ func certificateRetryDelay(attempt int) time.Duration {
 }
 
 func (s *Service) execute(ctx context.Context, job *model.CertificateJob) error {
-	certificate, err := s.db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(job.CertificateId))
+	certificate, err := storage.Optional(s.db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(job.CertificateId)))
 	if err != nil || certificate == nil {
 		if err == nil {
 			err = errors.New("certificate not found")
@@ -656,7 +657,7 @@ func (s *Service) waitPublishJobs(ctx context.Context, ids []string, timeout tim
 	}
 	for len(remaining) > 0 {
 		for id := range remaining {
-			job, err := s.db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(id))
+			job, err := storage.Optional(s.db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(id)))
 			if err != nil {
 				return err
 			}
@@ -780,9 +781,9 @@ func (s *Service) obtainACME(ctx context.Context, certificate *model.Certificate
 }
 
 func (s *Service) loadOrCreateAccount(ctx context.Context, acmeClient *acme.Client, clusterID, directory, email string) (acme.Account, error) {
-	stored, err := s.db.ACMEAccount.Query().Where(
+	stored, err := storage.Optional(s.db.ACMEAccount.Query().Where(
 		query.ACMEAccount.ClusterId.Equals(clusterID), query.ACMEAccount.DirectoryUrl.Equals(directory), query.ACMEAccount.Email.Equals(email),
-	).First(ctx)
+	).First(ctx))
 	if err != nil {
 		return acme.Account{}, err
 	}

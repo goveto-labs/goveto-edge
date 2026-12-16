@@ -24,6 +24,7 @@ import (
 	"goveto-edge/internal/httpsecurity"
 	"goveto-edge/internal/password"
 	"goveto-edge/internal/settings"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -404,11 +405,11 @@ func resolveExternalUser(ctx context.Context, db *client.Client, config settings
 		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", "external-identity:"+identityLock); err != nil {
 			return err
 		}
-		identity, err := tx.ExternalIdentity.Query().Where(query.ExternalIdentity.AND(
+		identity, err := storage.Optional(tx.ExternalIdentity.Query().Where(query.ExternalIdentity.AND(
 			query.ExternalIdentity.ProviderId.Equals(config.ID),
 			query.ExternalIdentity.Issuer.Equals(issuer),
 			query.ExternalIdentity.Subject.Equals(claims.Subject),
-		)).First(ctx)
+		)).First(ctx))
 		if err != nil {
 			return err
 		}
@@ -424,7 +425,7 @@ func resolveExternalUser(ctx context.Context, db *client.Client, config settings
 			if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", "external-email:"+claims.Email); err != nil {
 				return err
 			}
-			emailUser, err = tx.User.FindUnique(ctx, query.User.Email.Equals(claims.Email))
+			emailUser, err = storage.Optional(tx.User.FindUnique(ctx, query.User.Email.Equals(claims.Email)))
 			if err != nil {
 				return err
 			}
@@ -439,7 +440,7 @@ func resolveExternalUser(ctx context.Context, db *client.Client, config settings
 
 		switch decision {
 		case externalIdentityUseExisting:
-			resolved, err = tx.User.FindUnique(ctx, query.User.Id.Equals(userID))
+			resolved, err = storage.Optional(tx.User.FindUnique(ctx, query.User.Id.Equals(userID)))
 			if err != nil {
 				return err
 			}
@@ -456,7 +457,7 @@ func resolveExternalUser(ctx context.Context, db *client.Client, config settings
 			}
 			return err
 		case externalIdentityBindUser:
-			resolved, err = tx.User.FindUnique(ctx, query.User.Id.Equals(userID))
+			resolved, err = storage.Optional(tx.User.FindUnique(ctx, query.User.Id.Equals(userID)))
 			if err != nil {
 				return err
 			}

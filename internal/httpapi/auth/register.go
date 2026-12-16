@@ -11,6 +11,7 @@ import (
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/password"
 	"goveto-edge/internal/settings"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -90,7 +91,7 @@ func register(db *client.Client, settingStore *settings.Store, cipher settings.S
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid captcha")
 		}
 
-		existing, err := db.User.FindUnique(ctx, query.User.Email.Equals(input.Email))
+		existing, err := storage.Optional(db.User.FindUnique(ctx, query.User.Email.Equals(input.Email)))
 		if err != nil {
 			return err
 		}

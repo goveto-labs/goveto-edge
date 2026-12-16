@@ -17,6 +17,7 @@ import (
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/notify"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -330,10 +331,10 @@ func ensureUniqueNotificationChannelName(ctx context.Context, db *client.Client,
 }
 
 func findNotificationChannel(ctx context.Context, db *client.Client, clusterID, channelID string) (*model.NotificationChannel, error) {
-	item, err := db.NotificationChannel.FindFirst(ctx,
+	item, err := storage.Optional(db.NotificationChannel.FindFirst(ctx,
 		query.NotificationChannel.ClusterId.Equals(clusterID),
 		query.NotificationChannel.Id.Equals(channelID),
-	)
+	))
 	if err != nil {
 		return nil, err
 	}

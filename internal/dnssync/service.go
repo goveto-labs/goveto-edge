@@ -17,6 +17,7 @@ import (
 	"goveto-edge/internal/dnsprovider"
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/node"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -30,10 +31,10 @@ var ErrDNSNotConfigured = errors.New("DNS provider is not configured")
 
 // EndpointConfig returns the cluster primary-hostname DNS provider configuration.
 func EndpointConfig(ctx context.Context, db *client.Client, clusterID string) (*model.DNSProviderConfig, error) {
-	return db.DNSProviderConfig.FindFirst(ctx,
+	return storage.Optional(db.DNSProviderConfig.FindFirst(ctx,
 		query.DNSProviderConfig.ClusterId.Equals(clusterID),
 		query.DNSProviderConfig.Kind.Equals(model.DNSProviderKindENDPOINT),
-	)
+	))
 }
 
 type Service struct {
@@ -343,7 +344,7 @@ func (s *Service) EnqueueNodeIPIfChanged(
 	ctx context.Context,
 	clusterID string,
 ) (*model.DNSSyncJob, error) {
-	cluster, err := s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+	cluster, err := storage.Optional(s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 	if err != nil {
 		return nil, err
 	}
@@ -583,7 +584,7 @@ func (s *Service) enqueuePeriodic(ctx context.Context) {
 
 func (s *Service) runOne(ctx context.Context) {
 	_, err := s.jobs.RunOne(ctx, jobqueue.DNS, 0, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		job, loadErr := s.db.DNSSyncJob.FindUnique(runCtx, query.DNSSyncJob.Id.Equals(lease.ID))
+		job, loadErr := storage.Optional(s.db.DNSSyncJob.FindUnique(runCtx, query.DNSSyncJob.Id.Equals(lease.ID)))
 		if loadErr != nil || job == nil {
 			if loadErr == nil {
 				loadErr = errors.New("DNS sync job not found")
@@ -905,10 +906,10 @@ func (s *Service) nodeCandidate(ctx context.Context, currentNode model.Node, sup
 		if len(links) > 0 {
 			lines = nil
 			for _, link := range links {
-				line, err := s.db.DNSLine.FindUnique(
+				line, err := storage.Optional(s.db.DNSLine.FindUnique(
 					ctx,
 					query.DNSLine.Id.Equals(link.DnsLineId),
-				)
+				))
 				if err != nil {
 					return NodeCandidate{}, err
 				}
@@ -956,10 +957,10 @@ func (s *Service) dnsEligibleNodes(ctx context.Context, clusterID string, now ti
 			continue
 		}
 		if currentNode.Status == model.NodeStatusOFFLINE {
-			credential, err := s.db.NodeCredential.FindUnique(
+			credential, err := storage.Optional(s.db.NodeCredential.FindUnique(
 				ctx,
 				query.NodeCredential.NodeId.Equals(currentNode.Id),
-			)
+			))
 			if err != nil {
 				return nil, err
 			}
@@ -1045,7 +1046,7 @@ func nodeRecordKey(record dnsprovider.Record) string {
 // whether removal pacing deferred any node, in which case the caller must
 // schedule a follow-up pass to finish draining.
 func (s *Service) reconcile(ctx context.Context, clusterID string) (bool, error) {
-	cluster, err := s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+	cluster, err := storage.Optional(s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 	if err != nil {
 		return false, err
 	}

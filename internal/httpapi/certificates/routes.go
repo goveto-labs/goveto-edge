@@ -16,6 +16,7 @@ import (
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -424,7 +425,7 @@ func operationAllowed(source model.CertificateSource, operation model.Certificat
 }
 
 func ownedCertificate(c *echo.Context, db *client.Client) (*model.Certificate, error) {
-	item, err := db.Certificate.FindUnique(c.Request().Context(), query.Certificate.Id.Equals(c.Param("certificate_id")))
+	item, err := storage.Optional(db.Certificate.FindUnique(c.Request().Context(), query.Certificate.Id.Equals(c.Param("certificate_id"))))
 	if err != nil {
 		return nil, err
 	}

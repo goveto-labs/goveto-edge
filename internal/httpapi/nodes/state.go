@@ -12,6 +12,7 @@ import (
 	"goveto-edge/internal/dnssync"
 	"goveto-edge/internal/edgecontrol"
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -71,7 +72,7 @@ func updateDNSLines(db *client.Client, dnsService *dnssync.Service) echo.Handler
 				return echo.NewHTTPError(http.StatusBadRequest, "duplicate DNS line")
 			}
 			seen[lineID] = struct{}{}
-			line, findErr := db.DNSLine.FindUnique(ctx, query.DNSLine.Id.Equals(lineID))
+			line, findErr := storage.Optional(db.DNSLine.FindUnique(ctx, query.DNSLine.Id.Equals(lineID)))
 			if findErr != nil {
 				return findErr
 			}
@@ -285,7 +286,7 @@ func revokeNodeCredential(db *client.Client, gateway *edgecontrol.Gateway, dnsSe
 }
 
 func nodeInCluster(ctx context.Context, db *client.Client, clusterID, nodeID string) (*model.Node, error) {
-	node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID))
+	node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID)))
 	if err != nil {
 		return nil, err
 	}

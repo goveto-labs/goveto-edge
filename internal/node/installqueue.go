@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 
 	"goveto-edge/internal/jobqueue"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -39,11 +40,11 @@ func (q *InstallQueue) Enqueue(ctx context.Context, nodeID string) error {
 		if _, lockErr := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "install:"+nodeID); lockErr != nil {
 			return lockErr
 		}
-		active, queryErr := tx.InstallJob.Query().Where(
+		active, queryErr := storage.Optional(tx.InstallJob.Query().Where(
 			query.InstallJob.NodeId.Equals(nodeID),
 			query.InstallJob.Status.In(model.JobStatusPENDING, model.JobStatusRUNNING),
 			query.InstallJob.CancelRequestedAt.IsNull(),
-		).First(ctx)
+		).First(ctx))
 		if queryErr != nil {
 			return queryErr
 		}

@@ -18,6 +18,7 @@ import (
 	"goveto-edge/internal/logpush"
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -521,10 +522,10 @@ func ensureUniqueLogpushDestinationName(ctx context.Context, db *client.Client, 
 }
 
 func findLogpushDestination(ctx context.Context, db *client.Client, clusterID, destinationID string) (*model.LogpushDestination, error) {
-	item, err := db.LogpushDestination.FindFirst(ctx,
+	item, err := storage.Optional(db.LogpushDestination.FindFirst(ctx,
 		query.LogpushDestination.ClusterId.Equals(clusterID),
 		query.LogpushDestination.Id.Equals(destinationID),
-	)
+	))
 	if err != nil {
 		return nil, err
 	}

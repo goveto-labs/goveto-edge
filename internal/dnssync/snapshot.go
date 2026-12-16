@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 
 	"goveto-edge/internal/dnsprovider"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -196,7 +197,7 @@ func (s *Service) RollbackAvailable(ctx context.Context, clusterID string) (bool
 // undoing the most recent published DNS change. The restored state is appended
 // as a new snapshot so repeated rollbacks walk further back through history.
 func (s *Service) rollback(ctx context.Context, clusterID string) error {
-	cluster, err := s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID))
+	cluster, err := storage.Optional(s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 	if err != nil {
 		return err
 	}

@@ -11,6 +11,7 @@ import (
 	"goveto-edge/internal/edgecontrol"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/jobqueue"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -51,7 +52,7 @@ func (s *Service) EnqueueIdempotent(ctx context.Context, siteID string, purgeTyp
 			if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "purge:"+idempotencyKey); err != nil {
 				return err
 			}
-			existing, err := tx.PurgeJob.Query().Where(query.PurgeJob.IdempotencyKey.Equals(&idempotencyKey)).First(ctx)
+			existing, err := storage.Optional(tx.PurgeJob.Query().Where(query.PurgeJob.IdempotencyKey.Equals(&idempotencyKey)).First(ctx))
 			if err != nil {
 				return err
 			}
@@ -102,7 +103,7 @@ func (s *Service) Run(ctx context.Context) {
 
 func (s *Service) runOne(ctx context.Context) {
 	_, err := s.jobs.RunOne(ctx, jobqueue.Purge, 10*time.Minute, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		job, loadErr := s.db.PurgeJob.FindUnique(runCtx, query.PurgeJob.Id.Equals(lease.ID))
+		job, loadErr := storage.Optional(s.db.PurgeJob.FindUnique(runCtx, query.PurgeJob.Id.Equals(lease.ID)))
 		if loadErr != nil || job == nil {
 			if loadErr == nil {
 				loadErr = errors.New("purge job not found")
@@ -125,7 +126,7 @@ type Result struct {
 }
 
 func (s *Service) execute(ctx context.Context, job *model.PurgeJob) jobqueue.Outcome {
-	site, err := s.db.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId))
+	site, err := storage.Optional(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId)))
 	if err != nil {
 		return jobqueue.Outcome{Err: err, Retryable: true}
 	}
@@ -193,7 +194,7 @@ func (s *Service) targets(ctx context.Context, clusterID string) ([]target, erro
 			continue
 		}
 
-		credential, err := s.db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(n.Id))
+		credential, err := storage.Optional(s.db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(n.Id)))
 		if err != nil {
 			return nil, err
 		}

@@ -21,6 +21,7 @@ import (
 	"goveto-edge/internal/password"
 	"goveto-edge/internal/rbac"
 	"goveto-edge/internal/settings"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -299,7 +300,7 @@ func verifyCurrentPassword(c *echo.Context, db *client.Client, value string) (*m
 }
 
 func currentUser(c *echo.Context, db *client.Client) (*model.User, error) {
-	user, err := db.User.FindUnique(c.Request().Context(), query.User.Id.Equals(authn.CurrentUID(c)))
+	user, err := storage.Optional(db.User.FindUnique(c.Request().Context(), query.User.Id.Equals(authn.CurrentUID(c))))
 	if err != nil {
 		return nil, err
 	}

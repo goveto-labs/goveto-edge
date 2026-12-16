@@ -18,6 +18,7 @@ import (
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -399,10 +400,10 @@ func updateAlertRule(db *client.Client) echo.HandlerFunc {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
 		ctx := c.Request().Context()
-		rule, err := db.AlertRule.FindFirst(ctx,
+		rule, err := storage.Optional(db.AlertRule.FindFirst(ctx,
 			query.AlertRule.ClusterId.Equals(c.Param("cluster_id")),
 			query.AlertRule.Id.Equals(c.Param("rule_id")),
-		)
+		))
 		if err != nil {
 			return err
 		}
@@ -581,10 +582,10 @@ func alertOverview(db *client.Client) echo.HandlerFunc {
 }
 
 func findAlertInstance(ctx context.Context, db *client.Client, clusterID, alertID string) (*model.AlertInstance, error) {
-	instance, err := db.AlertInstance.FindFirst(ctx,
+	instance, err := storage.Optional(db.AlertInstance.FindFirst(ctx,
 		query.AlertInstance.ClusterId.Equals(clusterID),
 		query.AlertInstance.Id.Equals(alertID),
-	)
+	))
 	if err != nil {
 		return nil, err
 	}

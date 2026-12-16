@@ -20,6 +20,7 @@ import (
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/publisher"
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -195,8 +196,11 @@ func writeSSEBytes(response http.ResponseWriter, event string, data []byte) erro
 // @Tags publish
 func enqueue(db *client.Client, service *publisher.Service) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		site, err := db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(c.Param("site_id")))
-		if err != nil || site == nil || site.ClusterId != c.Param("cluster_id") {
+		site, err := storage.Optional(db.Site.FindUnique(c.Request().Context(), query.Site.Id.Equals(c.Param("site_id"))))
+		if err != nil {
+			return err
+		}
+		if site == nil || site.ClusterId != c.Param("cluster_id") {
 			return echo.NewHTTPError(http.StatusNotFound, "site not found")
 		}
 
@@ -227,7 +231,7 @@ func enqueue(db *client.Client, service *publisher.Service) echo.HandlerFunc {
 func getJob(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		ctx := c.Request().Context()
-		site, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(c.Param("site_id")))
+		site, err := storage.Optional(db.Site.FindUnique(ctx, query.Site.Id.Equals(c.Param("site_id"))))
 		if err != nil {
 			return err
 		}
@@ -235,7 +239,7 @@ func getJob(db *client.Client) echo.HandlerFunc {
 			return err
 		}
 
-		job, err := db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(c.Param("job_id")))
+		job, err := storage.Optional(db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(c.Param("job_id"))))
 		if err != nil {
 			return err
 		}
@@ -252,7 +256,7 @@ func getJob(db *client.Client) echo.HandlerFunc {
 func listJobs(db *client.Client) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		ctx := c.Request().Context()
-		site, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(c.Param("site_id")))
+		site, err := storage.Optional(db.Site.FindUnique(ctx, query.Site.Id.Equals(c.Param("site_id"))))
 		if err != nil {
 			return err
 		}

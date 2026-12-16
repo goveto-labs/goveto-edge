@@ -8,6 +8,7 @@ import (
 
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -43,9 +44,9 @@ func addMember(db *client.Client) echo.HandlerFunc {
 		var user *model.User
 		var err error
 		if input.UserID != "" {
-			user, err = db.User.FindUnique(c.Request().Context(), query.User.Id.Equals(input.UserID))
+			user, err = storage.Optional(db.User.FindUnique(c.Request().Context(), query.User.Id.Equals(input.UserID)))
 		} else {
-			user, err = db.User.FindUnique(c.Request().Context(), query.User.Email.Equals(input.Email))
+			user, err = storage.Optional(db.User.FindUnique(c.Request().Context(), query.User.Email.Equals(input.Email)))
 		}
 		if err != nil {
 			return err
@@ -58,7 +59,7 @@ func addMember(db *client.Client) echo.HandlerFunc {
 		}
 		input.UserID = user.Id
 		clusterID := c.Param("cluster_id")
-		cluster, err := db.Cluster.FindUnique(c.Request().Context(), query.Cluster.Id.Equals(clusterID))
+		cluster, err := storage.Optional(db.Cluster.FindUnique(c.Request().Context(), query.Cluster.Id.Equals(clusterID)))
 		if err != nil {
 			return err
 		}

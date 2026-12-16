@@ -38,7 +38,7 @@ func (s *Service) execute(ctx context.Context, job *model.PublishJob) (outcome j
 		// A compensation may have moved a queued job to a later version.
 		// Reload deliberately goes through s.db (another pool connection), not
 		// the lock client: this read must not be tied to the lock transaction.
-		current, err := s.db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(job.Id))
+		current, err := optionalRow(s.db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(job.Id)))
 		if err != nil {
 			return err
 		}
@@ -71,7 +71,7 @@ func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, re
 		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", job.SiteId); err != nil {
 			return err
 		}
-		latest, err := tx.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(job.SiteId)).OrderBy(query.ConfigVersion.Version.Desc()).First(ctx)
+		latest, err := optionalRow(tx.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(job.SiteId)).OrderBy(query.ConfigVersion.Version.Desc()).First(ctx))
 		if err != nil {
 			return err
 		}
@@ -99,7 +99,7 @@ func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, re
 			return err
 		}
 		for index, pending := range queued {
-			old, err := tx.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(job.SiteId), query.ConfigVersion.Version.Equals(pending.Version)).First(ctx)
+			old, err := optionalRow(tx.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(job.SiteId), query.ConfigVersion.Version.Equals(pending.Version)).First(ctx))
 			if err != nil {
 				return err
 			}

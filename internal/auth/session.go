@@ -18,6 +18,7 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"goveto-edge/internal/rbac"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -303,7 +304,7 @@ func (s *SessionStore) validate(ctx context.Context, uid, token string) (bool, s
 	if s.db == nil {
 		return true, "", nil
 	}
-	session, err := s.db.UserSession.FindUnique(ctx, query.UserSession.TokenHash.Equals(tokenHash(token)))
+	session, err := storage.Optional(s.db.UserSession.FindUnique(ctx, query.UserSession.TokenHash.Equals(tokenHash(token))))
 	if err != nil {
 		return false, "", err
 	}
@@ -322,7 +323,7 @@ func (s *SessionStore) validate(ctx context.Context, uid, token string) (bool, s
 // deleted. It is intentionally evaluated on every authenticated request.
 func (s *SessionStore) RequireActiveUser(db *client.Client) echo.MiddlewareFunc {
 	return s.requireActiveUser(func(ctx context.Context, uid string) (*model.User, error) {
-		return db.User.FindUnique(ctx, query.User.Id.Equals(uid))
+		return storage.Optional(db.User.FindUnique(ctx, query.User.Id.Equals(uid)))
 	})
 }
 

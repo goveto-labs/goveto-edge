@@ -11,6 +11,7 @@ import (
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/dnssync"
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -38,7 +39,7 @@ func addAddress(db *client.Client, dnsService *dnssync.Service) echo.HandlerFunc
 		input.Address = parsed.String()
 
 		ctx := c.Request().Context()
-		node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id")))
+		node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(c.Param("node_id"))))
 		if err != nil {
 			return err
 		}
@@ -91,7 +92,7 @@ func updateAddress(db *client.Client, dnsService *dnssync.Service) echo.HandlerF
 		if err != nil {
 			return err
 		}
-		current, err := db.NodeAddress.FindUnique(ctx, query.NodeAddress.Id.Equals(c.Param("address_id")))
+		current, err := storage.Optional(db.NodeAddress.FindUnique(ctx, query.NodeAddress.Id.Equals(c.Param("address_id"))))
 		if err != nil {
 			return err
 		}
@@ -160,7 +161,7 @@ func deleteAddress(db *client.Client, dnsService *dnssync.Service) echo.HandlerF
 }
 
 func findAddressNode(ctx context.Context, db *client.Client, clusterID, nodeID string) (*model.Node, error) {
-	node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID))
+	node, err := storage.Optional(db.Node.FindUnique(ctx, query.Node.Id.Equals(nodeID)))
 	if err != nil {
 		return nil, err
 	}

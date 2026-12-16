@@ -18,6 +18,7 @@ import (
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/httpsecurity"
 	"goveto-edge/internal/password"
+	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
@@ -94,7 +95,7 @@ func issuePasswordReset(db *client.Client) echo.HandlerFunc {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
 		email := strings.ToLower(strings.TrimSpace(input.Email))
-		user, err := db.User.FindUnique(c.Request().Context(), query.User.Email.Equals(email))
+		user, err := storage.Optional(db.User.FindUnique(c.Request().Context(), query.User.Email.Equals(email)))
 		if err != nil {
 			return err
 		}
