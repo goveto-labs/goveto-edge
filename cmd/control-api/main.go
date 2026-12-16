@@ -270,33 +270,8 @@ func main() {
 		},
 	})
 	var consumeAgentLogs edgecontrol.LogConsumer = analyticsIngest.Consume
-	onNodeStatusChange := func(callbackCtx context.Context, clusterID string) {
-		callbackCtx = context.WithoutCancel(callbackCtx)
-		go func() {
-			if _, enqueueErr := dnsService.EnqueueNodeIPIfChanged(callbackCtx, clusterID); enqueueErr != nil {
-				slog.Warn("reconcile node DNS after status change", "cluster_id", clusterID, "error", enqueueErr)
-			}
-			go func() {
-				timer := time.NewTimer(dnssync.NodeDNSOfflineGracePeriod)
-				defer timer.Stop()
-				select {
-				case <-ctx.Done():
-					return
-				case <-timer.C:
-				}
-				recheckCtx, cancelRecheck := context.WithTimeout(ctx, 30*time.Second)
-				defer cancelRecheck()
-				if _, recheckErr := dnsService.EnqueueNodeIPIfChanged(recheckCtx, clusterID); recheckErr != nil {
-					slog.Warn("reconcile node DNS after offline grace period", "cluster_id", clusterID, "error", recheckErr)
-				}
-			}()
-			if publishService != nil {
-				if err := publishService.EnqueueCluster(callbackCtx, clusterID); err != nil {
-					slog.Warn("republish cluster sites after node status change", "cluster_id", clusterID, "error", err)
-				}
-			}
-		}()
-	}
+	changes := &nodeChanges{pending: make(map[string]nodeChange)}
+	onNodeStatusChange := changes.notify
 	gateway := edgecontrol.NewGateway(
 		db,
 		orm,
@@ -306,6 +281,18 @@ func main() {
 	)
 	gateway.ConfigureConfigSealer(configseal.New(configSecretCipher))
 	publishService = publisher.NewWithCiphers(orm, certificateCipher, credentialCipher, configSecretCipher, gateway)
+	for range 4 {
+		go changes.run(ctx, func(ctx context.Context, id string, publish bool) {
+			if _, err := dnsService.EnqueueNodeIPIfChanged(ctx, id); err != nil {
+				slog.Warn("reconcile node DNS", "cluster_id", id, "error", err)
+			}
+			if publish {
+				if err := publishService.EnqueueCluster(ctx, id); err != nil {
+					slog.Warn("republish cluster sites after node status change", "cluster_id", id, "error", err)
+				}
+			}
+		})
+	}
 	gateway.ConfigureGeoIP(cfg.GeoIPDatabasePath, cfg.GeoIPDatabasePollInterval, func(callbackCtx context.Context) error {
 		if publishService != nil {
 			return publishService.EnqueueAll(context.WithoutCancel(callbackCtx))

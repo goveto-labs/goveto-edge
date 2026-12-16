@@ -3,9 +3,12 @@ package alerting
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
+	"time"
 
+	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 )
 
@@ -158,5 +161,21 @@ func TestValidateRuleTimers(t *testing.T) {
 		if (err == nil) != test.valid {
 			t.Errorf("ValidateRuleTimers(%d, %d) error = %v, valid=%t", test.forSeconds, test.cooldownSeconds, err, test.valid)
 		}
+	}
+}
+
+func TestRuleEvaluationDeadline(t *testing.T) {
+	sentinel := errors.New("stop after deadline check")
+	spec := &RuleSpec{Evaluate: func(ctx context.Context, _ *client.Client, _ string, _ Params, _ AnalyticsQuerier) ([]Observation, error) {
+		deadline, ok := ctx.Deadline()
+		if !ok || time.Until(deadline) > 5*time.Second {
+			t.Fatal("missing evaluation deadline")
+		}
+		return nil, sentinel
+	}}
+	e := New(nil, nil, nil, 0)
+	err := e.evaluateRule(t.Context(), nil, &model.AlertRule{CooldownSeconds: 1800}, spec, nil, nil, false)
+	if !errors.Is(err, sentinel) {
+		t.Fatal(err)
 	}
 }

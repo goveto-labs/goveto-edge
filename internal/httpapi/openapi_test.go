@@ -19,7 +19,7 @@ import (
 	"goveto-edge/internal/httpapi/adminsettings"
 	analyticsapi "goveto-edge/internal/httpapi/analytics"
 	apikeysapi "goveto-edge/internal/httpapi/apikeys"
-	"goveto-edge/internal/httpapi/audit"
+	auditapi "goveto-edge/internal/httpapi/audit"
 	authapi "goveto-edge/internal/httpapi/auth"
 	"goveto-edge/internal/httpapi/certificates"
 	"goveto-edge/internal/httpapi/clusters"
@@ -181,6 +181,7 @@ func TestOpenAPIDocumentsAPIKeyAuthenticationOnSupportedRoutes(t *testing.T) {
 	assertSchemes("/api/v1/clusters/{cluster_id}/sites", "get",
 		"cookie_goveto_session", "bearer_api_key", "x_api_key")
 	assertSchemes("/api/v1/auth/me", "get", "cookie_goveto_session")
+	assertSchemes("/metrics", "get", "metrics_bearer")
 	if operation := spec.Paths["/api/v1/auth/me"]["get"]; len(operation.Security) != 1 {
 		t.Errorf("user-only /auth/me advertises non-session credentials: %#v", operation.Security)
 	}

@@ -1,10 +1,12 @@
 package sites
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -12,6 +14,7 @@ import (
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/storage/gen/model"
+	"goveto-edge/internal/testutil"
 )
 
 func TestSiteClusterGuardReturnsNotFound(t *testing.T) {
@@ -32,7 +35,7 @@ func TestPrepareCloneBundleDropsDomainBoundTLS(t *testing.T) {
 		Name: "source", Domains: []string{"source.example.com"}, CertificateIDs: []string{"certificate-id"},
 		Listener: edgeprotocol.ListenerConfig{
 			RedirectHTTPToHTTPS: true, HTTPSEnabled: true, HTTP2Enabled: true, HTTP3Enabled: true,
-			HSTSEnabled: true, OCSPStaplingEnabled: true,
+			HSTSEnabled: true, HSTSPreload: true, HSTSIncludeSubdomains: true, HSTSMaxAge: 31536000, OCSPStaplingEnabled: true,
 		},
 	}
 	clone := prepareCloneBundle(bundle, cloneRequest{Name: " copied ", Domains: []string{"copy.example.com"}})
@@ -42,7 +45,7 @@ func TestPrepareCloneBundleDropsDomainBoundTLS(t *testing.T) {
 	if !clone.Listener.HTTPEnabled || clone.Listener.HTTPPort != 80 {
 		t.Fatalf("clone did not retain a reachable HTTP listener: %#v", clone.Listener)
 	}
-	if clone.Listener.RedirectHTTPToHTTPS || clone.Listener.HTTPSEnabled || clone.Listener.HTTP2Enabled || clone.Listener.HTTP3Enabled || clone.Listener.HSTSEnabled || clone.Listener.OCSPStaplingEnabled {
+	if clone.Listener.RedirectHTTPToHTTPS || clone.Listener.HTTPSEnabled || clone.Listener.HTTP2Enabled || clone.Listener.HTTP3Enabled || clone.Listener.HSTSEnabled || clone.Listener.HSTSPreload || clone.Listener.OCSPStaplingEnabled {
 		t.Fatalf("clone retained TLS settings without a matching certificate: %#v", clone.Listener)
 	}
 }
@@ -181,6 +184,45 @@ func TestNormalizeOriginAddressPolicy(t *testing.T) {
 	for _, host := range []string{"10.0.0.1", "fc00::1", "192.168.3.2:8080", "8.8.8.8", "[2606:4700:4700::1111]:443", "origin.example.com:8443"} {
 		if _, err := normalizeOrigin(model.OriginProtocolHTTPS, host); err != nil {
 			t.Errorf("%s: %v", host, err)
+		}
+	}
+}
+
+func TestTemplateInputConfigDoesNotPersistOriginKey(t *testing.T) {
+	db := testutil.Database(t)
+	id := testutil.Cluster(t, db)
+	bundle := validManagementBundle()
+	bundle.OriginPolicy.Transport.TLSClientPrivateKeyPEM = "private-test-key"
+	bundle.OriginPolicy.Transport.TLSClientCertificatePEM = "test-certificate"
+	data, err := json.Marshal(templateInput{Name: "test", Config: &bundle})
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(data))
+	req.Header.Set("Content-Type", "application/json")
+	c := echo.New().NewContext(req, httptest.NewRecorder())
+	c.SetPathValues(echo.PathValues{{Name: "cluster_id", Value: id}})
+	if err := createTemplate(db, nil)(c); err != nil {
+		t.Fatal(err)
+	}
+	row, err := db.SiteTemplate.Query().First(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(row.ConfigJson, []byte("private-test-key")) || bytes.Contains(row.ConfigJson, []byte("test-certificate")) {
+		t.Fatal("stored origin credentials")
+	}
+}
+
+func TestImportListenerValidation(t *testing.T) {
+	for _, l := range []edgeprotocol.ListenerConfig{
+		{HTTPEnabled: true, HTTPPort: 443, HTTPSEnabled: true, HTTPSPort: 443},
+		{TLSMinVersion: "TLS1_0"}, {HTTPPort: -1}, {HSTSPreload: true}, {HTTP3Enabled: true},
+	} {
+		bundle := validManagementBundle()
+		bundle.Listener = l
+		if _, err := createSiteBundle(t.Context(), nil, nil, "cluster", "owner", bundle); err == nil || !strings.Contains(err.Error(), "listener") {
+			t.Fatalf("listener %+v: %v", l, err)
 		}
 	}
 }

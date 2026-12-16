@@ -537,6 +537,9 @@ func (m *Manager) Cancel(ctx context.Context, kind Kind, id string) error {
 }
 
 func (m *Manager) Replay(ctx context.Context, kind Kind, id string) error {
+	if kind == Certificate {
+		return ErrNotReplayable
+	} // Requires certificate lifecycle checks.
 	table, err := tableFor(kind)
 	if err != nil {
 		return err

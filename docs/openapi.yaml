@@ -1817,7 +1817,7 @@ paths:
         get:
             operationId: listAvailable
             summary: List clusters
-            description: List clusters the current user can access and the selected cluster id. API key principals only see the cluster their key is bound to.
+            description: List clusters the current user can access and the selected cluster id. API keys require cluster.read and only see their bound cluster.
             tags:
                 - clusters
             security:
@@ -2760,6 +2760,7 @@ paths:
         get:
             operationId: nodeLogs
             summary: Node logs
+            description: Returns up to 500 records from the last seven days.
             tags:
                 - clusters-analytics
             security:
@@ -3036,6 +3037,7 @@ paths:
         get:
             operationId: siteLogs
             summary: Site logs
+            description: Searches the last seven days. Pages range from 1 to 1000 with up to 100 entries per page.
             tags:
                 - clusters-analytics
             security:
@@ -3102,7 +3104,7 @@ paths:
         get:
             operationId: summary
             summary: Analytics summary
-            description: Aggregate request/traffic summary for a time range (from/to).
+            description: Aggregate request and traffic data for a time range of up to 31 days.
             tags:
                 - analytics
             security:
@@ -3167,7 +3169,7 @@ paths:
         get:
             operationId: top
             summary: Top URLs or IPs
-            description: Top ranked URLs or client IPs for a time range.
+            description: Top ranked URLs or client IPs for a time range of up to 31 days.
             tags:
                 - analytics
             security:
@@ -3239,7 +3241,7 @@ paths:
         get:
             operationId: get_api_v1_clusters_cluster_id_analytics_top_urls
             summary: Top URLs or IPs
-            description: Top ranked URLs or client IPs for a time range.
+            description: Top ranked URLs or client IPs for a time range of up to 31 days.
             tags:
                 - analytics
             security:
@@ -13052,7 +13054,10 @@ paths:
     /metrics:
         get:
             operationId: get_metrics
-            summary: get /metrics
+            summary: Scrape Prometheus metrics
+            description: Requires METRICS_ENABLED and a dedicated METRICS_TOKEN.
+            security:
+                - metrics_bearer: []
             tags:
                 - metrics
             x-middlewares:
@@ -13066,9 +13071,13 @@ paths:
                 "200":
                     description: OK
                     content:
-                        application/json:
+                        text/plain:
                             schema:
-                                type: object
+                                type: string
+                "401":
+                    description: Missing or invalid metrics token
+                "503":
+                    description: Metrics token is not configured
 components:
     schemas:
         IdentityVerification:
@@ -18329,6 +18338,10 @@ components:
         wafdsl_token:
             type: object
     securitySchemes:
+        metrics_bearer:
+            type: http
+            scheme: bearer
+            description: Dedicated Prometheus scrape token.
         bearer_api_key:
             type: http
             scheme: bearer

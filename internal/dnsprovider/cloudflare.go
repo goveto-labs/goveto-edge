@@ -213,7 +213,13 @@ func (c *cloudflare) find(ctx context.Context, record Record) (string, error) {
 			return "", err
 		}
 		for _, item := range response.Result {
-			if CanonicalValue(record.Type, item.Content) == wantedValue {
+			content := item.Content
+			if record.Type == model.DNSRecordTypeTXT {
+				if unquoted, err := strconv.Unquote(content); err == nil {
+					content = unquoted
+				}
+			}
+			if CanonicalValue(record.Type, content) == wantedValue {
 				return item.ID, nil
 			}
 		}

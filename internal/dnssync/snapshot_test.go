@@ -3,7 +3,11 @@ package dnssync
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
+
+	"goveto-edge/internal/dnsprovider"
+	"goveto-edge/internal/testutil"
 )
 
 func TestSameSnapshotRecordsIgnoresJSONBFormattingAndRecordOrder(t *testing.T) {
@@ -59,5 +63,32 @@ func TestNormalizeSnapshotRecordsIsDeterministic(t *testing.T) {
 func TestSameSnapshotRecordsRejectsInvalidJSON(t *testing.T) {
 	if equal, err := sameSnapshotRecords(json.RawMessage(`{"not":"an array"}`), nil); err == nil || equal {
 		t.Fatalf("sameSnapshotRecords() = (%v, %v), want false and decode error", equal, err)
+	}
+}
+
+func TestRollbackConsumesSnapshots(t *testing.T) {
+	db := testutil.Database(t)
+	id := testutil.Cluster(t, db)
+	s := New(db, nil)
+	ctx := t.Context()
+	desired := func(value string) []desiredRecord {
+		return []desiredRecord{{Record: dnsprovider.Record{Hostname: "example.test", Type: "A", Value: value, TTL: 60}}}
+	}
+	for _, ip := range []string{"192.0.2.1", "192.0.2.2", "192.0.2.3"} {
+		if err := s.writeSnapshot(ctx, id, desired(ip)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, want := range []string{"192.0.2.2", "192.0.2.1"} {
+		rows, err := s.latestSnapshots(ctx, id, 2)
+		if err != nil || len(rows) != 2 || !strings.Contains(string(rows[1].RecordsJson), want) {
+			t.Fatalf("want %s, got %v %v", want, rows, err)
+		}
+		if err = s.commitRollback(ctx, id, rows, desired(want)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if available, err := s.RollbackAvailable(ctx, id); err != nil || available {
+		t.Fatalf("available=%v err=%v", available, err)
 	}
 }

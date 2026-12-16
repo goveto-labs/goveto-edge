@@ -317,6 +317,7 @@ var dimensions = map[string]string{
 }
 
 func (s *Store) Ranking(ctx context.Context, cluster, site, nodeID, period, dimension, sortBy string, limit int) ([]DistributionItem, error) {
+	limit = min(max(limit, 1), 500)
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	if dimension == "domain" {

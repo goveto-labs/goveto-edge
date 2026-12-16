@@ -302,3 +302,22 @@ func sha256Sum(value string) []byte {
 	sum := sha256.Sum256([]byte(value))
 	return sum[:]
 }
+
+func TestMixedSnapshotSealsEverySecret(t *testing.T) {
+	s := New(testCipher(t))
+	c := secretBearingConfig()
+	if err := s.SealSiteConfigSecrets(c.SiteID, c.Version, &c); err != nil {
+		t.Fatal(err)
+	}
+	c.OriginPolicy.Transport.TLSClientPrivateKeyPEM = "clear"
+	if s.Sealed(&c) {
+		t.Fatal("mixed snapshot marked sealed")
+	}
+	changed, err := s.RewrapSiteConfigSecrets(c.SiteID, c.Version, &c)
+	if err != nil || !changed || !s.Sealed(&c) {
+		t.Fatalf("rewrap=%v err=%v", changed, err)
+	}
+	if _, err = s.RewrapSiteConfigSecrets("other", c.Version, &c); err == nil {
+		t.Fatal("accepted envelope from another site")
+	}
+}

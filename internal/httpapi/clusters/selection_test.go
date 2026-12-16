@@ -12,6 +12,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"goveto-edge/internal/auth"
+	"goveto-edge/internal/rbac"
 	"goveto-edge/internal/storage/gen/client"
 )
 
@@ -27,6 +28,7 @@ func apiKeyContext(method, target, body string) (*echo.Context, *httptest.Respon
 func TestListAvailableForAPIKeyUsesOnlyBoundCluster(t *testing.T) {
 	createdAt := time.Date(2026, time.August, 15, 12, 0, 0, 0, time.UTC)
 	ctx, recorder := apiKeyContext(http.MethodGet, "/api/v1/clusters", "")
+	auth.CurrentAPIKey(ctx).Permissions = []rbac.Permission{rbac.PermissionClusterRead}
 	handler := listAvailableWithAPIKeyChoices(nil, nil,
 		func(_ context.Context, db *client.Client, principal *auth.APIKeyPrincipal) ([]clusterChoice, error) {
 			if db != nil || principal.ClusterID != "cluster-1" {
@@ -51,6 +53,7 @@ func TestListAvailableForAPIKeyUsesOnlyBoundCluster(t *testing.T) {
 
 func TestListAvailableForAPIKeyClearsDeletedClusterSelection(t *testing.T) {
 	ctx, recorder := apiKeyContext(http.MethodGet, "/api/v1/clusters", "")
+	auth.CurrentAPIKey(ctx).Permissions = []rbac.Permission{rbac.PermissionClusterRead}
 	handler := listAvailableWithAPIKeyChoices(nil, nil,
 		func(context.Context, *client.Client, *auth.APIKeyPrincipal) ([]clusterChoice, error) {
 			return []clusterChoice{}, nil
@@ -88,5 +91,12 @@ func TestAPIKeyCannotCreateOrSelectCluster(t *testing.T) {
 				t.Fatalf("error=%v, want 403", err)
 			}
 		})
+	}
+}
+
+func TestListAvailableRequiresClusterRead(t *testing.T) {
+	ctx, _ := apiKeyContext(http.MethodGet, "/api/v1/clusters", "")
+	if err, ok := listAvailableWithAPIKeyChoices(nil, nil, nil)(ctx).(*echo.HTTPError); !ok || err.Code != http.StatusForbidden {
+		t.Fatalf("expected forbidden, got %v", err)
 	}
 }

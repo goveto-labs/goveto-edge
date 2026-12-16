@@ -7,6 +7,7 @@ import (
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 
@@ -247,6 +248,9 @@ func updateSecurityPolicy(settingStore *settings.Store) echo.HandlerFunc {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
 		if err := settingStore.SetRequireTOTP(c.Request().Context(), input.RequireTOTP); err != nil {
+			if errors.Is(err, settings.ErrTOTPWithAutoCreation) {
+				return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+			}
 			return err
 		}
 		return types.JSON(c, http.StatusOK, input)

@@ -37,6 +37,17 @@ func (s *challengeSolver) Present(ctx context.Context, challenge acme.Challenge)
 			return err
 		}
 		record := dnsprovider.Record{Hostname: strings.TrimSuffix(challenge.DNS01TXTRecordName(), "."), Type: model.DNSRecordTypeTXT, Value: challenge.DNS01KeyAuthorization(), Line: "default", TTL: 60}
+		// Persist the provider and exact TXT value before any remote side effect.
+		item, err := s.service.db.ACMEChallenge.Create().Set(
+			query.ACMEChallenge.CertificateId.Set(s.certificate.Id), query.ACMEChallenge.ClusterId.Set(s.certificate.ClusterId),
+			query.ACMEChallenge.Type.Set(model.ACMEChallengeTypeDNS_01), query.ACMEChallenge.Status.Set(model.ACMEChallengeStatusPENDING),
+			query.ACMEChallenge.Domain.Set(domain), query.ACMEChallenge.Token.Set(challenge.Token),
+			query.ACMEChallenge.DnsName.Set(record.Hostname), query.ACMEChallenge.DnsValue.Set(record.Value),
+			query.ACMEChallenge.ProviderRef.Set("config:"+config.Id), query.ACMEChallenge.ExpiresAt.Set(expiresAt),
+		).Do(ctx)
+		if err != nil {
+			return err
+		}
 		id, err := provider.Upsert(ctx, record)
 		if err != nil {
 			return fmt.Errorf("present DNS-01 challenge for zone %s: %w", config.Zone, err)
@@ -44,16 +55,11 @@ func (s *challengeSolver) Present(ctx context.Context, challenge acme.Challenge)
 		record.ID = id
 		state.DNSRecord = &record
 		state.DNSProvider = provider
-		_, err = s.service.db.ACMEChallenge.Create().Set(
-			query.ACMEChallenge.CertificateId.Set(s.certificate.Id), query.ACMEChallenge.ClusterId.Set(s.certificate.ClusterId),
-			query.ACMEChallenge.Type.Set(model.ACMEChallengeTypeDNS_01), query.ACMEChallenge.Status.Set(model.ACMEChallengeStatusPRESENTED),
-			query.ACMEChallenge.Domain.Set(domain), query.ACMEChallenge.Token.Set(challenge.Token),
-			query.ACMEChallenge.DnsName.Set(record.Hostname), query.ACMEChallenge.DnsValue.Set(record.Value),
-			query.ACMEChallenge.ProviderRef.Set(id), query.ACMEChallenge.ExpiresAt.Set(expiresAt),
-		).Do(ctx)
+		_, err = s.service.db.ACMEChallenge.Update().Where(query.ACMEChallenge.Id.Equals(item.Id)).Set(query.ACMEChallenge.Status.Set(model.ACMEChallengeStatusPRESENTED)).Do(ctx)
 		if err != nil {
-			_ = provider.Delete(ctx, record)
-			return err
+			cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+			defer cancel()
+			return errors.Join(err, provider.Delete(cleanup, record))
 		}
 	} else if challenge.Type == acme.ChallengeTypeHTTP01 {
 		item, err := s.service.db.ACMEChallenge.Create().Set(
@@ -67,8 +73,7 @@ func (s *challengeSolver) Present(ctx context.Context, challenge acme.Challenge)
 		}
 		state.PublishJobs, err = s.publishHTTPChallenge(ctx, item)
 		if err != nil {
-			_, _ = s.service.db.ACMEChallenge.Delete().Where(query.ACMEChallenge.Id.Equals(item.Id)).DoMany(ctx)
-			return err
+			return errors.Join(err, s.CleanUp(ctx, challenge))
 		}
 	} else {
 		return fmt.Errorf("unsupported ACME challenge %q", challenge.Type)
@@ -109,21 +114,10 @@ func (s *challengeSolver) Wait(ctx context.Context, challenge acme.Challenge) er
 }
 
 func (s *challengeSolver) CleanUp(ctx context.Context, challenge acme.Challenge) error {
-	cleanupCtx := ctx
-	if cleanupCtx.Err() != nil {
-		var cancel context.CancelFunc
-		cleanupCtx, cancel = context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
-		defer cancel()
-	}
+	cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+	defer cancel()
 	value, _ := s.service.httpState.LoadAndDelete(challenge.Token)
-	if challenge.Type == acme.ChallengeTypeDNS01 && value != nil {
-		state := value.(challengeState)
-		if state.DNSRecord != nil && state.DNSProvider != nil {
-			if err := state.DNSProvider.Delete(cleanupCtx, *state.DNSRecord); err != nil {
-				return err
-			}
-		}
-	}
+	state, _ := value.(challengeState)
 	items, err := s.service.db.ACMEChallenge.Query().Where(
 		query.ACMEChallenge.CertificateId.Equals(s.certificate.Id), query.ACMEChallenge.Token.Equals(challenge.Token),
 	).Do(cleanupCtx)
@@ -132,6 +126,12 @@ func (s *challengeSolver) CleanUp(ctx context.Context, challenge acme.Challenge)
 	}
 	var cleanupErrors []error
 	for _, item := range items {
+		if item.Type == model.ACMEChallengeTypeDNS_01 {
+			if err := s.service.deleteChallengeTXT(cleanupCtx, &item, state); err != nil {
+				cleanupErrors = append(cleanupErrors, err)
+				continue
+			}
+		}
 		if _, deleteErr := s.service.db.ACMEChallenge.Delete().Where(query.ACMEChallenge.Id.Equals(item.Id)).DoMany(cleanupCtx); deleteErr != nil {
 			cleanupErrors = append(cleanupErrors, deleteErr)
 			continue
@@ -167,4 +167,70 @@ func enqueueHTTPChallengeSites(ctx context.Context, publisher Publisher, domains
 		jobs = append(jobs, job.Id)
 	}
 	return jobs, nil
+}
+
+func (s *Service) deleteChallengeTXT(ctx context.Context, item *model.ACMEChallenge, state challengeState) error {
+	if state.DNSProvider != nil && state.DNSRecord != nil {
+		return state.DNSProvider.Delete(ctx, *state.DNSRecord)
+	}
+	if item.DnsName == nil || item.DnsValue == nil || *item.DnsValue == "" {
+		return errors.New("incomplete persisted DNS challenge")
+	}
+	var provider dnsprovider.Provider
+	var err error
+	if item.ProviderRef != nil && strings.HasPrefix(*item.ProviderRef, "config:") {
+		cfg, loadErr := s.db.DNSProviderConfig.FindFirst(ctx, query.DNSProviderConfig.Id.Equals(strings.TrimPrefix(*item.ProviderRef, "config:")), query.DNSProviderConfig.ClusterId.Equals(item.ClusterId))
+		if loadErr != nil {
+			return loadErr
+		}
+		provider, _, err = s.providerForConfig(cfg)
+	} else {
+		// Legacy rows stored a vendor record ID without the provider identity.
+		provider, _, err = s.dnsProviderForDomain(ctx, item.ClusterId, item.Domain)
+	}
+	if err != nil {
+		return err
+	}
+	// An empty ID makes both adapters look up the exact name, type and value.
+	return provider.Delete(ctx, dnsprovider.Record{Hostname: *item.DnsName, Type: model.DNSRecordTypeTXT, Value: *item.DnsValue, Line: "default"})
+}
+
+// Slow provider calls must not block certificate job processing.
+func (s *Service) runChallengeCleanup(ctx context.Context) {
+	ticker := time.NewTicker(5 * time.Minute)
+	defer ticker.Stop()
+	for {
+		s.cleanupExpiredChallenges(ctx, time.Now().UTC())
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}
+
+func (s *Service) cleanupExpiredChallenges(ctx context.Context, now time.Time) {
+	items, err := s.db.ACMEChallenge.Query().Where(query.ACMEChallenge.ExpiresAt.Lt(now)).Do(ctx)
+	if err != nil {
+		slog.Warn("load expired ACME challenges", "error", err)
+		return
+	}
+	for i := range items {
+		if ctx.Err() != nil {
+			return
+		}
+		item := &items[i]
+		var cleanupErr error
+		cleanup, cancel := context.WithTimeout(ctx, 30*time.Second)
+		if item.Type == model.ACMEChallengeTypeDNS_01 {
+			cleanupErr = s.deleteChallengeTXT(cleanup, item, challengeState{})
+		}
+		if cleanupErr == nil {
+			_, cleanupErr = s.db.ACMEChallenge.Delete().Where(query.ACMEChallenge.Id.Equals(item.Id)).DoMany(cleanup)
+		}
+		cancel()
+		if cleanupErr != nil {
+			slog.Warn("retry expired ACME challenge cleanup", "challenge_id", item.Id, "error", cleanupErr)
+		}
+	}
 }

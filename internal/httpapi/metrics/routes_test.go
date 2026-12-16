@@ -12,6 +12,7 @@ import (
 func TestMetricsEndpointExposesCoreFamilies(t *testing.T) {
 	e := echo.New()
 	e.Use(Middleware())
+	t.Setenv("METRICS_TOKEN", "test-scrape")
 	Register(e)
 	e.GET("/api/v1/ping", func(c *echo.Context) error { return c.String(http.StatusOK, "pong") })
 
@@ -23,6 +24,7 @@ func TestMetricsEndpointExposesCoreFamilies(t *testing.T) {
 	}
 
 	scrape := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	scrape.Header.Set("Authorization", "Bearer test-scrape")
 	scrapeResponse := httptest.NewRecorder()
 	e.ServeHTTP(scrapeResponse, scrape)
 	if scrapeResponse.Code != http.StatusOK {
@@ -49,6 +51,7 @@ func TestMetricsEndpointExposesCoreFamilies(t *testing.T) {
 func TestResponseStatusFromError(t *testing.T) {
 	e := echo.New()
 	e.Use(Middleware())
+	t.Setenv("METRICS_TOKEN", "test-scrape")
 	Register(e)
 	e.GET("/api/v1/fail", func(c *echo.Context) error {
 		return echo.NewHTTPError(http.StatusForbidden, "nope")
@@ -59,6 +62,7 @@ func TestResponseStatusFromError(t *testing.T) {
 	e.ServeHTTP(response, request)
 
 	scrape := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	scrape.Header.Set("Authorization", "Bearer test-scrape")
 	scrapeResponse := httptest.NewRecorder()
 	e.ServeHTTP(scrapeResponse, scrape)
 	if !strings.Contains(scrapeResponse.Body.String(), `code="403"`) {
@@ -79,6 +83,23 @@ func TestMetricMethodBoundsLabelCardinality(t *testing.T) {
 	for _, method := range []string{"", "CUSTOM", "ATTACK-123"} {
 		if got := metricMethod(method); got != "OTHER" {
 			t.Errorf("metricMethod(%q) = %q, want OTHER", method, got)
+		}
+	}
+}
+
+func TestMetricsRequiresToken(t *testing.T) {
+	for _, token := range []string{"", "test-scrape"} {
+		t.Setenv("METRICS_TOKEN", token)
+		e := echo.New()
+		Register(e)
+		for _, header := range []string{"", "Bearer wrong"} {
+			r := httptest.NewRequest(http.MethodGet, "/metrics", nil)
+			r.Header.Set("Authorization", header)
+			w := httptest.NewRecorder()
+			e.ServeHTTP(w, r)
+			if w.Code < 400 || strings.Contains(w.Body.String(), "goveto_control") {
+				t.Fatal("unprotected metrics")
+			}
 		}
 	}
 }

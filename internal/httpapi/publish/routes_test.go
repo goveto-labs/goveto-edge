@@ -1,9 +1,12 @@
 package publish
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/labstack/echo/v5"
@@ -48,5 +51,26 @@ func TestResourceGuardsReturnNotFound(t *testing.T) {
 	}
 	if err := requirePublishJobInSite(&model.PublishJob{SiteId: "site-1"}, "site-1"); err != nil {
 		t.Fatalf("matching publish job rejected: %v", err)
+	}
+}
+
+func TestSnapshotSharesConcurrentReads(t *testing.T) {
+	var s eventSnapshot
+	var calls atomic.Int32
+	var wg sync.WaitGroup
+	for range 30 {
+		wg.Go(func() {
+			_, err := s.read(t.Context(), func(ctx context.Context) (clusterPublishStatus, error) {
+				calls.Add(1)
+				return clusterPublishStatus{}, nil
+			})
+			if err != nil {
+				t.Error(err)
+			}
+		})
+	}
+	wg.Wait()
+	if calls.Load() != 1 {
+		t.Fatalf("queries: %d", calls.Load())
 	}
 }

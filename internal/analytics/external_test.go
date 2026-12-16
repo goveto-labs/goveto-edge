@@ -3,6 +3,7 @@ package analytics
 import (
 	"context"
 	"encoding/base64"
+	"math"
 	"net/netip"
 	"net/url"
 	"os"
@@ -112,7 +113,7 @@ func TestExternalLogServerIntegration(t *testing.T) {
 		t.Fatal("failed connection exposed credentials or disabled working server")
 	}
 	event := WebRequestLog{
-		EventTime: time.Now(), ClusterID: uuid.NewString(), NodeID: uuid.NewString(),
+		EventTime: time.Now().Add(-time.Minute), ClusterID: uuid.NewString(), NodeID: uuid.NewString(),
 		SiteID: uuid.NewString(), ClientIP: netip.MustParseAddr("192.0.2.1"), StatusCode: 200,
 	}
 	write := func(id uint64) {
@@ -134,6 +135,15 @@ func TestExternalLogServerIntegration(t *testing.T) {
 	}
 	original := NewStore(pool, 0)
 	write(1)
+	recent := event.EventTime
+	event.EventTime = recent.Add(-8 * 24 * time.Hour)
+	write(99)
+	event.EventTime = recent
+	page, err := s.SiteRequestLogs(ctx, event.ClusterID, event.SiteID, "", 1, 100)
+	check(err)
+	if page.Total != 1 || len(page.Items) != 1 {
+		t.Fatalf("outside-window logs returned: %d", page.Total)
+	}
 	verify(s, 1)
 	verify(original, 0)
 	peer := NewStore(pool, 0)
@@ -168,7 +178,28 @@ func TestExternalLogServerIntegration(t *testing.T) {
 	if status := replica.LogServerStatus(); status.DefaultRetentionDays != 2 || status.ExternalRetentionDays != 21 {
 		t.Fatalf("bad retention after rotation: %+v", status)
 	}
-	check(s.UpdateLogServer(ctx, cfg, cipher, "", nil))
+	// Keep a connection checked out while the old pool drains.
+	held, err := s.logDB().Acquire(ctx)
+	check(err)
+	defer held.Release()
+	updated := make(chan error, 1)
+	go func() { updated <- s.UpdateLogServer(ctx, cfg, cipher, "", nil) }()
+	deadline := time.Now().Add(3 * time.Second)
+	for s.external.active.Load() != nil && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	status := make(chan LogServerStatus, 1)
+	go func() { status <- s.LogServerStatus() }()
+	select {
+	case got := <-status:
+		if got.Active || got.Configured {
+			t.Fatalf("stale server during drain: %+v", got)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("status blocked on pool drain")
+	}
+	held.Release()
+	check(<-updated)
 	replica.external.refresh(ctx, cfg, current)
 	if replica.LogServerStatus().Configured {
 		t.Fatal("replica did not switch back")
@@ -204,5 +235,17 @@ func TestRawRetentionBounds(t *testing.T) {
 		if (validateRawRetention(days) == nil) != (days >= 1 && days <= 3650) {
 			t.Errorf("incorrect validation for %d", days)
 		}
+	}
+}
+
+func TestRawQueryBounds(t *testing.T) {
+	now := time.Now()
+	for _, from := range []time.Time{now, now.Add(time.Hour), now.Add(-MaxReportWindow - time.Second)} {
+		if ValidateReportPeriod(from, now) == nil {
+			t.Fatal("invalid report period accepted")
+		}
+	}
+	if _, err := NewStore(nil, time.Second).SiteRequestLogs(t.Context(), "", "", "", math.MaxInt, 100); err == nil {
+		t.Fatal("unbounded offset")
 	}
 }

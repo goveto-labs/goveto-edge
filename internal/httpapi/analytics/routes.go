@@ -234,7 +234,11 @@ func siteLogs(s *analytics.Store) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		siteID := strings.TrimSpace(c.QueryParam("site_id"))
 		page := 1
-		if value, err := strconv.Atoi(c.QueryParam("page")); err == nil && value > 0 {
+		if raw := c.QueryParam("page"); raw != "" {
+			value, err := strconv.Atoi(raw)
+			if err != nil || value < 1 || value > analytics.MaxLogPage {
+				return echo.NewHTTPError(http.StatusBadRequest, fmt.Sprintf("page must be between 1 and %d", analytics.MaxLogPage))
+			}
 			page = value
 		}
 		pageSize := 25
@@ -491,6 +495,9 @@ func period(c *echo.Context) (time.Time, time.Time, error) {
 		to, err = time.Parse(time.RFC3339, v)
 	}
 
+	if err == nil {
+		err = analytics.ValidateReportPeriod(from, to)
+	}
 	return from, to, err
 }
 

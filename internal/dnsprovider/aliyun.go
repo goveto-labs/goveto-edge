@@ -280,7 +280,7 @@ func (a *aliyun) find(ctx context.Context, rr string, record Record) (string, er
 			return "", err
 		}
 		for _, item := range response.DomainRecords.Record {
-			if strings.EqualFold(item.RR, rr) && CanonicalValue(record.Type, item.Value) == wantedValue &&
+			if item.Type == string(record.Type) && strings.EqualFold(item.RR, rr) && CanonicalValue(record.Type, item.Value) == wantedValue &&
 				a.lineCodeFor(ctx, item.Line) == normalizeLine(record.Line) {
 				return item.RecordID, nil
 			}

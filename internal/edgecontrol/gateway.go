@@ -548,10 +548,10 @@ func peerCertificate(ctx context.Context) (*x509.Certificate, error) {
 var errInvalidNodeCredential = errors.New("node certificate has been rotated or revoked")
 
 type credentialState struct {
-	Serial             *string    `db:"certificate_serial"`
-	PreviousSerial     *string    `db:"previous_certificate_serial"`
-	PreviousValidUntil *time.Time `db:"previous_certificate_valid_until"`
-	RevokedAt          *time.Time `db:"revoked_at"`
+	Serial         *string    `db:"certificate_serial"`
+	PreviousSerial *string    `db:"previous_certificate_serial"`
+	PreviousValid  bool       `db:"previous_valid"`
+	RevokedAt      *time.Time `db:"revoked_at"`
 }
 
 func (c credentialState) valid(serial string) bool {
@@ -560,13 +560,13 @@ func (c credentialState) valid(serial string) bool {
 	}
 	current := c.Serial != nil && *c.Serial == serial
 	previous := c.PreviousSerial != nil && *c.PreviousSerial == serial &&
-		c.PreviousValidUntil != nil && time.Now().Before(*c.PreviousValidUntil)
+		c.PreviousValid
 	return current || previous
 }
 
 func (g *Gateway) authorize(ctx context.Context, nodeID string, certificate *x509.Certificate) error {
 	rows, err := client.Raw[credentialState](ctx, g.db, `SELECT c.certificate_serial,
-		c.previous_certificate_serial, c.previous_certificate_valid_until, c.revoked_at
+		c.previous_certificate_serial, COALESCE(c.previous_certificate_valid_until > clock_timestamp(),false) AS previous_valid, c.revoked_at
 		FROM node_credentials c JOIN nodes n ON n.id = c.node_id
 		WHERE c.node_id = $1 AND n.status <> 'DISABLED'`, nodeID)
 	if err != nil || len(rows) != 1 {
@@ -622,7 +622,7 @@ func (g *Gateway) recordHeartbeat(
 	err := g.db.Tx(ctx, func(tx *client.Client) error {
 		// Recheck after acquiring the same row lock as revocation and reinstall.
 		credentials, err := client.Raw[credentialState](ctx, tx, `SELECT certificate_serial, previous_certificate_serial,
-			previous_certificate_valid_until, revoked_at FROM node_credentials WHERE node_id=$1 FOR UPDATE`, nodeID)
+			COALESCE(previous_certificate_valid_until > clock_timestamp(),false) AS previous_valid, revoked_at FROM node_credentials WHERE node_id=$1 FOR UPDATE`, nodeID)
 		if err != nil {
 			return err
 		}
@@ -881,11 +881,12 @@ func (g *Gateway) persistableApplySiteConfigPayload(kind string, encoded []byte)
 		}
 		return encoded, nil
 	}
-	if g.configSecrets.Sealed(&config) {
-		return encoded, nil
-	}
-	if err := g.configSecrets.SealSiteConfigSecrets(config.SiteID, config.Version, &config); err != nil {
+	changed, err := g.configSecrets.RewrapSiteConfigSecrets(config.SiteID, config.Version, &config)
+	if err != nil {
 		return nil, fmt.Errorf("seal apply-site-config payload: %w", err)
+	}
+	if !changed {
+		return encoded, nil
 	}
 	return json.Marshal(config)
 }

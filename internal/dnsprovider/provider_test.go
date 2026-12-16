@@ -173,7 +173,7 @@ func TestAliyunUpsertAdoptsDuplicateRecord(t *testing.T) {
 		case 2:
 			body = `{"Code":"DomainRecordDuplicate","Message":"The DNS record already exists."}`
 		case 3:
-			body = `{"TotalCount":1,"DomainRecords":{"Record":[{"RecordId":"record-existing","RR":"edge","Value":"2001:db8::1","Line":"default"}]}}`
+			body = `{"TotalCount":1,"DomainRecords":{"Record":[{"RecordId":"record-existing","RR":"edge","Type":"AAAA","Value":"2001:db8::1","Line":"default"}]}}`
 		case 4:
 			// Supported-lines lookup triggered lazily while comparing the
 			// recovered listing against the desired line.

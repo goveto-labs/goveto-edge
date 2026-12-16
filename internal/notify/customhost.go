@@ -255,6 +255,10 @@ func isGenericConfigKey(key string) bool {
 	}
 }
 
+func smtpSubject(title string) string {
+	return strings.NewReplacer("\r", " ", "\n", " ").Replace(title)
+}
+
 func deliverSMTP(ctx context.Context, serviceURL *url.URL, message, title string) error {
 	host := serviceURL.Hostname()
 	if host == "" {
@@ -324,6 +328,7 @@ func deliverSMTP(ctx context.Context, serviceURL *url.URL, message, title string
 		return err
 	}
 	writer := bufio.NewWriter(wc)
+	title = smtpSubject(title)
 	_, err = fmt.Fprintf(writer, "From: %s\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s\r\n", from, strings.Join(recipients, ", "), title, message)
 	if flushErr := writer.Flush(); err == nil {
 		err = flushErr

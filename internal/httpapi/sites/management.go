@@ -184,9 +184,6 @@ func createTemplate(db *client.Client, configSecrets *configseal.Sealer) echo.Ha
 				return echo.NewHTTPError(http.StatusNotFound, "site not found")
 			}
 			bundle, err = loadSiteBundle(c.Request().Context(), db, configSecrets, input.SiteID)
-			// Never persist origin mTLS credentials into a template; they could
-			// only ever be read back through the redacted template API anyway.
-			bundle = redactBundleOriginPolicy(bundle)
 		} else if input.Config != nil {
 			bundle = *input.Config
 		} else {
@@ -195,6 +192,7 @@ func createTemplate(db *client.Client, configSecrets *configseal.Sealer) echo.Ha
 		if err != nil {
 			return err
 		}
+		bundle = redactBundleOriginPolicy(bundle)
 		bundle.OriginPolicy, err = normalizeAndValidateOriginPolicy(bundle.OriginPolicy)
 		if err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
@@ -480,22 +478,12 @@ func createSiteBundle(ctx context.Context, db *client.Client, configSecrets *con
 			return createErr
 		}
 		listener := bundle.Listener
-		if listener.HTTPPort == 0 {
-			listener.HTTPEnabled, listener.HTTPPort = true, 80
-		}
-		if listener.HTTPSPort == 0 {
-			listener.HTTPSPort = 443
-		}
-		tlsVersion := model.TLSMinVersionTLS1_2
-		if listener.TLSMinVersion == "TLS1_3" {
-			tlsVersion = model.TLSMinVersionTLS1_3
-		}
 		if _, createErr := tx.SiteListenerConfig.Create().Set(
 			query.SiteListenerConfig.SiteId.Set(siteID), query.SiteListenerConfig.HttpEnabled.Set(listener.HTTPEnabled),
 			query.SiteListenerConfig.HttpPort.Set(listener.HTTPPort), query.SiteListenerConfig.RedirectHttpToHttps.Set(listener.RedirectHTTPToHTTPS),
 			query.SiteListenerConfig.HttpsEnabled.Set(listener.HTTPSEnabled), query.SiteListenerConfig.HttpsPort.Set(listener.HTTPSPort),
 			query.SiteListenerConfig.Http2Enabled.Set(listener.HTTP2Enabled), query.SiteListenerConfig.Http3Enabled.Set(listener.HTTP3Enabled),
-			query.SiteListenerConfig.TlsMinVersion.Set(tlsVersion), query.SiteListenerConfig.HstsEnabled.Set(listener.HSTSEnabled),
+			query.SiteListenerConfig.TlsMinVersion.Set(model.TLSMinVersion(listener.TLSMinVersion)), query.SiteListenerConfig.HstsEnabled.Set(listener.HSTSEnabled),
 			query.SiteListenerConfig.HstsMaxAge.Set(listener.HSTSMaxAge), query.SiteListenerConfig.HstsIncludeSubdomains.Set(listener.HSTSIncludeSubdomains),
 			query.SiteListenerConfig.HstsPreload.Set(listener.HSTSPreload), query.SiteListenerConfig.OcspStaplingEnabled.Set(listener.OCSPStaplingEnabled),
 		).Do(ctx); createErr != nil {
@@ -547,11 +535,35 @@ func prepareCloneBundle(bundle siteBundle, input cloneRequest) siteBundle {
 	bundle.Listener.HTTP2Enabled = false
 	bundle.Listener.HTTP3Enabled = false
 	bundle.Listener.HSTSEnabled = false
+	bundle.Listener.HSTSPreload = false
+	bundle.Listener.HSTSIncludeSubdomains = false
+	bundle.Listener.HSTSMaxAge = 0
 	bundle.Listener.OCSPStaplingEnabled = false
 	return bundle
 }
 
 func normalizeSiteBundlePolicies(bundle *siteBundle) error {
+	l := &bundle.Listener
+	if *l == (edgeprotocol.ListenerConfig{}) {
+		l.HTTPEnabled = true
+	}
+	if l.HTTPPort == 0 {
+		l.HTTPPort = 80
+	}
+	if l.HTTPSPort == 0 {
+		l.HTTPSPort = 443
+	}
+	if l.TLSMinVersion == "" {
+		l.TLSMinVersion = "TLS1_2"
+	}
+	if err := validateListener(&model.SiteListenerConfig{
+		HttpEnabled: l.HTTPEnabled, HttpPort: l.HTTPPort, HttpsEnabled: l.HTTPSEnabled, HttpsPort: l.HTTPSPort,
+		RedirectHttpToHttps: l.RedirectHTTPToHTTPS, Http2Enabled: l.HTTP2Enabled, Http3Enabled: l.HTTP3Enabled,
+		TlsMinVersion: model.TLSMinVersion(l.TLSMinVersion), HstsEnabled: l.HSTSEnabled, HstsMaxAge: l.HSTSMaxAge,
+		HstsIncludeSubdomains: l.HSTSIncludeSubdomains, HstsPreload: l.HSTSPreload, OcspStaplingEnabled: l.OCSPStaplingEnabled,
+	}); err != nil {
+		return fmt.Errorf("listener: %w", err)
+	}
 	var err error
 	bundle.Cache, err = normalizeBundlePolicy("cache", bundle.Cache, deliverypolicy.CachePolicy{}, (*deliverypolicy.CachePolicy).NormalizeAndValidate)
 	if err != nil {

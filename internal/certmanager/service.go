@@ -97,6 +97,7 @@ type Service struct {
 	jobs           *jobqueue.Manager
 	outboundPolicy *outboundhttp.Policy
 	acmeHTTPClient *http.Client
+	dnsHTTPClient  *http.Client
 	httpState      sync.Map
 }
 
@@ -194,6 +195,7 @@ func (s *Service) RewrapSecrets(ctx context.Context) error {
 
 func (s *Service) Run(ctx context.Context) {
 	go s.reconcileTerminalJobs(ctx)
+	go s.runChallengeCleanup(ctx)
 	jobTicker := time.NewTicker(2 * time.Second)
 	lifecycleTicker := time.NewTicker(time.Hour)
 	defer jobTicker.Stop()
@@ -227,6 +229,70 @@ func (s *Service) reconcileTerminalJobs(ctx context.Context) {
 	}
 }
 
+func revocationStarted(c *model.Certificate) bool {
+	return c.RevokedAt != nil || c.Status == model.CertificateStatusREVOKED || c.Status == model.CertificateStatusREVOKING || c.Status == model.CertificateStatusREVOCATION_FAILED
+}
+
+// ReplayJob resets the original job only while holding the same lock as
+// enqueue and revocation. A later lifecycle operation supersedes older jobs.
+func ReplayJob(ctx context.Context, db *client.Client, id string) error {
+	return db.Tx(ctx, func(tx *client.Client) error {
+		job, err := storage.Optional(tx.CertificateJob.FindUnique(ctx, query.CertificateJob.Id.Equals(id)))
+		if err != nil {
+			return err
+		}
+		if job == nil {
+			return jobqueue.ErrNotReplayable
+		}
+		if _, err = tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "certificate-job:"+job.CertificateId); err != nil {
+			return err
+		}
+		cert, err := storage.Optional(tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(job.CertificateId)))
+		if err != nil {
+			return err
+		}
+		if cert == nil {
+			return jobqueue.ErrNotReplayable
+		}
+		if job.Operation == model.CertificateOperationREVOKE {
+			if cert.Source != model.CertificateSourceACME || cert.CertPem == nil {
+				return jobqueue.ErrNotReplayable
+			}
+			if cert.RevokedAt != nil || cert.Status == model.CertificateStatusREVOKED {
+				linked, err := tx.SiteCertificate.Query().Where(query.SiteCertificate.CertificateId.Equals(cert.Id)).Count(ctx)
+				if err != nil {
+					return err
+				}
+				if linked == 0 {
+					return jobqueue.ErrNotReplayable
+				}
+			}
+		} else if revocationStarted(cert) {
+			return jobqueue.ErrNotReplayable
+		}
+		affected, err := tx.RawExec(ctx, `UPDATE certificate_jobs j SET status='PENDING',attempts=0,
+            next_attempt_at=NOW(), lease_owner=NULL, lease_until=NULL, heartbeat_at=NULL,
+            cancel_requested_at=NULL, timeout_at=NULL, result_json=NULL, compensation_json=NULL,
+            error=NULL, updated_at=NOW()
+            WHERE j.id=$1 AND j.status IN ('FAILED','DEAD_LETTER','CANCELLED')
+            AND NOT EXISTS (
+                SELECT 1 FROM certificate_jobs other
+                WHERE other.certificate_id=j.certificate_id AND other.id<>j.id
+                AND (other.status IN ('PENDING','RUNNING') OR other.created_at>=j.created_at)
+            )`, id)
+		if err != nil {
+			return err
+		}
+		if affected != 1 {
+			return jobqueue.ErrNotReplayable
+		}
+		if job.Operation == model.CertificateOperationREVOKE {
+			_, err = tx.Certificate.Update().Where(query.Certificate.Id.Equals(cert.Id)).Set(query.Certificate.Status.Set(model.CertificateStatusREVOKING), query.Certificate.LastRevocationError.SetNull()).Do(ctx)
+		}
+		return err
+	})
+}
+
 func (s *Service) Enqueue(ctx context.Context, certificateID string, operation model.CertificateOperation) (*model.CertificateJob, error) {
 	job, _, err := s.enqueue(ctx, certificateID, operation)
 	return job, err
@@ -238,6 +304,19 @@ func (s *Service) enqueue(ctx context.Context, certificateID string, operation m
 	err := s.db.Tx(ctx, func(tx *client.Client) error {
 		if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "certificate-job:"+certificateID); err != nil {
 			return err
+		}
+		cert, err := storage.Optional(tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
+		if err != nil {
+			return err
+		}
+		if cert == nil {
+			return ErrCertificateNotFound
+		}
+		if revocationStarted(cert) {
+			return ErrCertificateAlreadyRevoked
+		}
+		if operation == model.CertificateOperationREVOKE {
+			return ErrCertificateNotRevocable
 		}
 		active, err := storage.Optional(tx.CertificateJob.Query().Where(
 			query.CertificateJob.CertificateId.Equals(certificateID),
@@ -341,6 +420,13 @@ func (s *Service) Delete(ctx context.Context, certificateID string) error {
 	if active != nil {
 		return errors.New("certificate has an active lifecycle job")
 	}
+	pending, err := s.db.ACMEChallenge.Query().Where(query.ACMEChallenge.CertificateId.Equals(certificateID), query.ACMEChallenge.Type.Equals(model.ACMEChallengeTypeDNS_01)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if pending > 0 {
+		return errors.New("certificate has pending DNS challenge cleanup")
+	}
 	links, err := s.db.SiteCertificate.Query().Where(query.SiteCertificate.CertificateId.Equals(certificateID)).Do(ctx)
 	if err != nil {
 		return err
@@ -419,11 +505,17 @@ func (s *Service) execute(ctx context.Context, job *model.CertificateJob) error 
 		}
 		return err
 	}
-	if job.Operation == model.CertificateOperationREPUBLISH {
-		return s.publishCertificate(ctx, certificate)
-	}
 	if job.Operation == model.CertificateOperationREVOKE {
 		return s.revokeCertificate(ctx, certificate)
+	}
+	if revocationStarted(certificate) {
+		return ErrCertificateAlreadyRevoked
+	}
+	// Retrying an issuance that already saved material needs only deployment.
+	issued := certificate.LastIssuedAt != nil && !certificate.LastIssuedAt.Before(job.CreatedAt)
+	deploying := certificate.Status == model.CertificateStatusDEPLOYMENT_FAILED || certificate.Status == model.CertificateStatusDEPLOYING
+	if job.Operation == model.CertificateOperationREPUBLISH || (issued && deploying && certificate.CertPem != nil) {
+		return s.publishCertificate(ctx, certificate)
 	}
 	if certificate.Source != model.CertificateSourceACME {
 		return errors.New("only ACME certificates can be issued or renewed")
@@ -570,6 +662,13 @@ func (s *Service) StoreManual(ctx context.Context, certificate *model.Certificat
 }
 
 func (s *Service) validateAttachedDomains(ctx context.Context, certificateID string, certificateDomains []string) error {
+	pending, err := s.db.ACMEChallenge.Query().Where(query.ACMEChallenge.CertificateId.Equals(certificateID), query.ACMEChallenge.Type.Equals(model.ACMEChallengeTypeDNS_01)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if pending > 0 {
+		return errors.New("certificate has pending DNS challenge cleanup")
+	}
 	links, err := s.db.SiteCertificate.Query().Where(query.SiteCertificate.CertificateId.Equals(certificateID)).Do(ctx)
 	if err != nil {
 		return err
@@ -689,17 +788,24 @@ func (s *Service) reconcileLifecycle(ctx context.Context) {
 	now := time.Now().UTC()
 	for index := range items {
 		certificate := &items[index]
-		if certificate.RevokedAt != nil || certificate.Status == model.CertificateStatusREVOKED || certificate.Status == model.CertificateStatusREVOKING || certificate.Status == model.CertificateStatusREVOCATION_FAILED {
+		if revocationStarted(certificate) {
 			continue
 		}
 		status := statusAt(certificate.ExpiresAt, certificate.RenewBeforeDays, now)
 		if certificate.Status != model.CertificateStatusRENEWAL_FAILED && certificate.Status != model.CertificateStatusDEPLOYMENT_FAILED && certificate.Status != model.CertificateStatusPENDING && certificate.Status != model.CertificateStatusDEPLOYING && certificate.Status != status {
-			_, _ = s.db.Certificate.Update().Where(query.Certificate.Id.Equals(certificate.Id)).Set(query.Certificate.Status.Set(status)).Do(ctx)
+			_, _ = s.db.Certificate.Update().Where(query.Certificate.Id.Equals(certificate.Id), query.Certificate.Status.Equals(certificate.Status)).Set(query.Certificate.Status.Set(status)).Do(ctx)
 			if status == model.CertificateStatusEXPIRING || status == model.CertificateStatusEXPIRED {
 				slog.Warn("certificate expiry alert", "certificate_id", certificate.Id, "cluster_id", certificate.ClusterId, "status", status, "expires_at", certificate.ExpiresAt)
 			}
 		}
-		if certificate.Source == model.CertificateSourceACME && certificate.AutoRenew && certificate.ExpiresAt != nil && !now.Before(certificate.ExpiresAt.AddDate(0, 0, -certificate.RenewBeforeDays)) {
+		renewDue := certificate.Source == model.CertificateSourceACME && certificate.AutoRenew && certificate.ExpiresAt != nil && !now.Before(certificate.ExpiresAt.AddDate(0, 0, -certificate.RenewBeforeDays))
+		if !renewDue && certificate.Status == model.CertificateStatusDEPLOYMENT_FAILED && certificate.CertPem != nil && (certificate.ExpiresAt == nil || now.Before(*certificate.ExpiresAt)) {
+			if _, _, err := s.enqueue(ctx, certificate.Id, model.CertificateOperationREPUBLISH); err != nil && !errors.Is(err, ErrCertificateLifecycleBusy) {
+				slog.Warn("retry certificate deployment", "certificate_id", certificate.Id, "error", err)
+			}
+			continue
+		}
+		if renewDue {
 			job, created, enqueueErr := s.enqueue(ctx, certificate.Id, model.CertificateOperationRENEW)
 			if created || enqueueErr != nil {
 				audit.RecordSystem(
@@ -709,7 +815,6 @@ func (s *Service) reconcileLifecycle(ctx context.Context) {
 			}
 		}
 	}
-	_, _ = s.db.ACMEChallenge.Delete().Where(query.ACMEChallenge.ExpiresAt.Lt(now)).DoMany(ctx)
 }
 
 func statusAt(expiresAt *time.Time, renewBeforeDays int, now time.Time) model.CertificateStatus {
@@ -844,6 +949,10 @@ func (s *Service) dnsProviderForDomain(ctx context.Context, clusterID, domain st
 	if err != nil {
 		return nil, nil, err
 	}
+	return s.providerForConfig(config)
+}
+
+func (s *Service) providerForConfig(config *model.DNSProviderConfig) (dnsprovider.Provider, *model.DNSProviderConfig, error) {
 	plain, err := s.cipher.Decrypt(config.CredentialsEncrypted)
 	if err != nil {
 		return nil, nil, fmt.Errorf("decrypt DNS provider credentials: %w", err)
@@ -852,7 +961,7 @@ func (s *Service) dnsProviderForDomain(ctx context.Context, clusterID, domain st
 	if config.ZoneId != nil {
 		zoneID = *config.ZoneId
 	}
-	provider, err := dnsprovider.New(config.Provider, config.Zone, zoneID, []byte(plain), nil)
+	provider, err := dnsprovider.New(config.Provider, config.Zone, zoneID, []byte(plain), s.dnsHTTPClient)
 	if err != nil {
 		return nil, nil, err
 	}

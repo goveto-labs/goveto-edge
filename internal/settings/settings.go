@@ -283,6 +283,9 @@ func PrepareAdminSettingsUpdate(
 		return nil, err
 	}
 
+	if input.RequireTOTP && allowsAutoCreation(input.AuthProviders) {
+		return nil, ErrTOTPWithAutoCreation
+	}
 	providers, err := prepareAuthProviders(input.AuthProviders, currentProviders, cipher)
 	if err != nil {
 		return nil, err
@@ -353,8 +356,34 @@ func (s *Store) RequireTOTP(ctx context.Context) (bool, error) {
 	return found && required, err
 }
 
+var ErrTOTPWithAutoCreation = errors.New("mandatory TOTP is incompatible with automatic SSO user creation")
+
+func allowsAutoCreation(providers []AuthProviderConfig) bool {
+	for _, provider := range providers {
+		if provider.AutoCreateUsers {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Store) SetRequireTOTP(ctx context.Context, required bool) error {
-	return s.Set(ctx, RequireTOTPKey, required, "Require active users to enroll time-based one-time passwords")
+	return s.db.Tx(ctx, func(tx *client.Client) error {
+		store := New(tx, audit.New(tx))
+		// Admin updates also write this row before saving providers. The upsert
+		// serializes both paths until validation and commit.
+		if err := store.Set(ctx, RequireTOTPKey, required, "Require active users to enroll time-based one-time passwords"); err != nil || !required {
+			return err
+		}
+		var providers []AuthProviderConfig
+		if _, err := store.Get(ctx, AuthProvidersKey, &providers); err != nil {
+			return err
+		}
+		if allowsAutoCreation(providers) {
+			return ErrTOTPWithAutoCreation
+		}
+		return nil
+	})
 }
 
 func (s *Store) LocalLoginEnabled(ctx context.Context) (bool, error) {

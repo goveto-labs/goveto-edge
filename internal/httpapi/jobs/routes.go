@@ -15,6 +15,7 @@ import (
 
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/auth"
+	"goveto-edge/internal/certmanager"
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/jobqueue"
@@ -211,6 +212,8 @@ func mutate(db *client.Client, publishService *publisher.Service, cancel bool) e
 					mode = "current"
 				}
 			}
+		} else if kind == jobqueue.Certificate {
+			err = certmanager.ReplayJob(c.Request().Context(), db, responseID)
 		} else if kind == jobqueue.AgentUpgrade {
 			return echo.NewHTTPError(http.StatusConflict, "retry agent upgrades from the node detail endpoint")
 		} else {

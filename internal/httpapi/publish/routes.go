@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/labstack/echo/v5"
@@ -115,11 +116,56 @@ func classifyClusterState(active, hasFailed bool) string {
 	}
 }
 
+// Streams for a cluster share one short-lived snapshot, including errors.
+type eventSnapshot struct {
+	mu          sync.Mutex
+	subscribers int
+	expires     time.Time
+	data        []byte
+	err         error
+}
+
+func (s *eventSnapshot) read(ctx context.Context, load func(context.Context) (clusterPublishStatus, error)) ([]byte, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if time.Now().Before(s.expires) {
+		return s.data, s.err
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	status, err := load(ctx)
+	s.data, s.err = nil, err
+	if err == nil {
+		s.data, s.err = json.Marshal(status)
+	}
+	s.expires = time.Now().Add(time.Second)
+	return s.data, s.err
+}
+
 // @summary Cluster publish events
 // @description SSE stream of cluster publish sync status snapshots.
 // @Tags publish
 func clusterEvents(db *client.Client) echo.HandlerFunc {
+	var mu sync.Mutex
+	snapshots := make(map[string]*eventSnapshot)
 	return func(c *echo.Context) error {
+		id := c.Param("cluster_id")
+		mu.Lock()
+		shared := snapshots[id]
+		if shared == nil {
+			shared = &eventSnapshot{}
+			snapshots[id] = shared
+		}
+		shared.subscribers++
+		mu.Unlock()
+		defer func() {
+			mu.Lock()
+			shared.subscribers--
+			if shared.subscribers == 0 {
+				delete(snapshots, id)
+			}
+			mu.Unlock()
+		}()
 		ctx := c.Request().Context()
 		response := c.Response()
 		response.Header().Set("Content-Type", "text/event-stream")
@@ -137,20 +183,15 @@ func clusterEvents(db *client.Client) echo.HandlerFunc {
 
 		var previous []byte
 		sendSnapshot := func() error {
-			snapshot, err := loadClusterStatus(ctx, db, c.Param("cluster_id"))
+			encoded, err := shared.read(ctx, func(ctx context.Context) (clusterPublishStatus, error) { return loadClusterStatus(ctx, db, id) })
 			if err != nil {
 				return writeSSE(response, "error", map[string]string{"error": err.Error()})
-			}
-
-			encoded, err := json.Marshal(snapshot)
-			if err != nil {
-				return err
 			}
 			if bytes.Equal(previous, encoded) {
 				return nil
 			}
 
-			previous = append(previous[:0], encoded...)
+			previous = encoded
 			return writeSSEBytes(response, "sync_status", encoded)
 		}
 

@@ -232,3 +232,9 @@ func TestBoundedSendTimeout(t *testing.T) {
 		})
 	}
 }
+
+func TestSMTPSubjectIsSingleLine(t *testing.T) {
+	if got := smtpSubject("alert\r\nnext\nline\r"); strings.ContainsAny(got, "\r\n") {
+		t.Fatalf("multiline subject %q", got)
+	}
+}

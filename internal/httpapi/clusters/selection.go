@@ -69,6 +69,13 @@ func listAvailableWithAPIKeyChoices(db *client.Client, sessions *auth.SessionSto
 	return func(c *echo.Context) error {
 		ctx := c.Request().Context()
 		if principal := auth.CurrentAPIKey(c); principal != nil {
+			allowed, _, err := clusteraccess.AuthorizeAPIKey(principal, principal.ClusterID, rbac.PermissionClusterRead)
+			if err != nil {
+				return err
+			}
+			if !allowed {
+				return echo.NewHTTPError(http.StatusForbidden, "cluster.read permission required")
+			}
 			items, err := loadAPIKeyChoices(ctx, db, principal)
 			if err != nil {
 				return err

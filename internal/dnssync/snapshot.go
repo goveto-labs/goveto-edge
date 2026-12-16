@@ -12,6 +12,7 @@ import (
 
 	"goveto-edge/internal/dnsprovider"
 	"goveto-edge/internal/storage"
+	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
 )
@@ -194,8 +195,7 @@ func (s *Service) RollbackAvailable(ctx context.Context, clusterID string) (bool
 }
 
 // rollback restores the record set from the snapshot before the latest one,
-// undoing the most recent published DNS change. The restored state is appended
-// as a new snapshot so repeated rollbacks walk further back through history.
+// consuming the latest entry only after the remote change succeeds.
 func (s *Service) rollback(ctx context.Context, clusterID string) error {
 	cluster, err := storage.Optional(s.db.Cluster.FindUnique(ctx, query.Cluster.Id.Equals(clusterID)))
 	if err != nil {
@@ -269,5 +269,27 @@ func (s *Service) rollback(ctx context.Context, clusterID string) error {
 	if err = syncRemoteNodeRecords(ctx, provider, *cluster.PrimaryHostname, nodeRecords, remainingRemote(remote, deletedKeys)); err != nil {
 		return err
 	}
-	return s.writeSnapshot(ctx, clusterID, desired)
+	return s.commitRollback(ctx, clusterID, snapshots, desired)
+}
+
+func (s *Service) commitRollback(ctx context.Context, clusterID string, snapshots []model.DNSSyncSnapshot, desired []desiredRecord) error {
+	return s.db.Tx(ctx, func(tx *client.Client) error {
+		history := &Service{db: tx}
+		current, err := history.latestSnapshots(ctx, clusterID, 2)
+		if err != nil {
+			return err
+		}
+		if len(current) != 2 || current[0].Id != snapshots[0].Id || current[1].Id != snapshots[1].Id {
+			return errors.New("DNS history changed during rollback")
+		}
+		// Replace both entries with the restored state including fresh vendor IDs.
+		removed, err := tx.DNSSyncSnapshot.Delete().Where(query.DNSSyncSnapshot.Id.In(snapshots[0].Id, snapshots[1].Id)).DoMany(ctx)
+		if err != nil {
+			return err
+		}
+		if removed != 2 {
+			return errors.New("DNS rollback history changed")
+		}
+		return history.writeSnapshot(ctx, clusterID, desired)
+	})
 }

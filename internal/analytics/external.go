@@ -45,6 +45,9 @@ type logServerSetting struct {
 }
 
 type logServer struct {
+	// Only writers contend on this gate. Status and test requests use mu,
+	// which protects the short in-memory updates only.
+	writer       sync.Mutex
 	mu           sync.Mutex
 	active       atomic.Pointer[pgxpool.Pool]
 	secret, host string
@@ -116,10 +119,13 @@ func (l *logServer) open(ctx context.Context, u *url.URL, days int) (*pgxpool.Po
 	return pool, nil
 }
 
-// replace runs under mu. Pool.Close drains connections already in use.
+// replace runs under writer. Drain the retired pool outside the status lock.
 func (l *logServer) replace(secret, host string, pool *pgxpool.Pool) {
+	l.mu.Lock()
 	l.secret, l.host = secret, host
-	if previous := l.active.Swap(pool); previous != nil {
+	previous := l.active.Swap(pool)
+	l.mu.Unlock()
+	if previous != nil {
 		previous.Close()
 	}
 }
@@ -220,8 +226,10 @@ func (saved logServerSetting) save(ctx context.Context, store *settings.Store) e
 
 func (s *Store) UpdateLogServer(ctx context.Context, store *settings.Store, cipher settings.SecretCipher, raw string, days *int) error {
 	l := &s.external
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	if !l.writer.TryLock() {
+		return errors.New("log server update in progress, retry later")
+	}
+	defer l.writer.Unlock()
 	saved, err := readLogServerSettings(ctx, store)
 	if err != nil {
 		return err
@@ -258,7 +266,9 @@ func (s *Store) UpdateLogServer(ctx context.Context, store *settings.Store, ciph
 		}
 		return err
 	}
+	l.mu.Lock()
 	l.externalDays = saved.ExternalDays
+	l.mu.Unlock()
 	l.replace(saved.Secret, host, pool)
 	return nil
 }
@@ -270,8 +280,10 @@ func (s *Store) UpdateRawRetention(ctx context.Context, store *settings.Store, e
 		return err
 	}
 	l := &s.external
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	if !l.writer.TryLock() {
+		return errors.New("log server update in progress, retry later")
+	}
+	defer l.writer.Unlock()
 	saved, err := readLogServerSettings(ctx, store)
 	if err != nil {
 		return err
@@ -301,6 +313,8 @@ func (s *Store) UpdateRawRetention(ctx context.Context, store *settings.Store, e
 		}
 		return err
 	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	if external {
 		l.externalDays = days
 	} else {
@@ -340,8 +354,10 @@ func (s *Store) StartLogServer(ctx context.Context, store *settings.Store, ciphe
 }
 
 func (l *logServer) refresh(ctx context.Context, store *settings.Store, cipher settings.SecretCipher) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	if !l.writer.TryLock() {
+		return
+	}
+	defer l.writer.Unlock()
 	saved, err := readLogServerSettings(ctx, store)
 	if err != nil {
 		slog.Warn("cannot read external log server settings")
@@ -349,9 +365,11 @@ func (l *logServer) refresh(ctx context.Context, store *settings.Store, cipher s
 	}
 	// A peer applies the policy before publishing a change. The default
 	// database is shared, so polling only needs to update the displayed value.
+	l.mu.Lock()
 	l.defaultDays = saved.DefaultDays
 	previousDays := l.externalDays
 	l.externalDays = saved.ExternalDays
+	l.mu.Unlock()
 	if saved.Secret == "" {
 		l.replace("", "", nil)
 		return
@@ -363,7 +381,9 @@ func (l *logServer) refresh(ctx context.Context, store *settings.Store, cipher s
 			// The replica accepting a change may have been offline from this database.
 			if previousDays != saved.ExternalDays {
 				if err := configureRawRetention(ctx, pool, saved.ExternalDays); err != nil {
+					l.mu.Lock()
 					l.externalDays = previousDays
+					l.mu.Unlock()
 					slog.Warn("cannot apply external log retention, will retry")
 				}
 			}
@@ -398,8 +418,8 @@ func (l *logServer) close() {
 	}
 	l.cancel()
 	<-l.done
-	l.mu.Lock()
-	defer l.mu.Unlock()
+	l.writer.Lock()
+	defer l.writer.Unlock()
 	l.replace("", "", nil)
 }
 

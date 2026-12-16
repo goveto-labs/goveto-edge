@@ -134,6 +134,8 @@ func (e *Engine) SeedDefaultRules(ctx context.Context) error {
 }
 
 func (e *Engine) evaluate(ctx context.Context) error {
+	ctx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	defer cancel()
 	conn, err := e.db.DB().Conn(ctx)
 	if err != nil {
 		return err
@@ -142,6 +144,7 @@ func (e *Engine) evaluate(ctx context.Context) error {
 	if err = conn.QueryRowContext(ctx,
 		`SELECT pg_try_advisory_lock(hashtextextended($1, 0))`, "alerting:evaluate",
 	).Scan(&locked); err != nil {
+		_ = conn.Raw(func(any) error { return driver.ErrBadConn })
 		_ = conn.Close()
 		return err
 	}
@@ -277,7 +280,9 @@ func (e *Engine) evaluateRule(
 		}
 		return nil
 	}
-	observations, err := spec.Evaluate(ctx, tx, rule.ClusterId, params, analytics)
+	queryCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	observations, err := spec.Evaluate(queryCtx, tx, rule.ClusterId, params, analytics)
+	cancel()
 	if err != nil {
 		return err
 	}

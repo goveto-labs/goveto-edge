@@ -116,31 +116,30 @@ func (s *Sealer) UnsealSiteConfigSecrets(siteID string, version uint64, config *
 	return nil
 }
 
-// Sealed reports whether any sensitive field already carries an envelope.
-// Callers use it to detect rows that still need the sealing migration.
+// Sealed reports whether every nonempty secret has an envelope.
+// Authentication still requires rewrapping or unsealing with the correct scope.
 func (s *Sealer) Sealed(config *edgeprotocol.SiteConfig) bool {
-	if s == nil || s.cipher == nil {
+	if s == nil || s.cipher == nil || !s.HasSecrets(config) {
 		return false
 	}
-	for index := range config.Certificates {
-		if s.cipher.IsEnvelope(config.Certificates[index].PrivateKeyPEM) {
-			return true
+	sealed := func(value string) bool { return value == "" || s.cipher.IsEnvelope(value) }
+	for _, cert := range config.Certificates {
+		if !sealed(cert.PrivateKeyPEM) {
+			return false
 		}
 	}
-	if s.cipher.IsEnvelope(config.OriginPolicy.Transport.TLSClientPrivateKeyPEM) {
-		return true
+	for _, challenge := range config.ACMEChallenges {
+		if !sealed(challenge.KeyAuth) {
+			return false
+		}
 	}
 	if value, ok := config.WAF["challenge_secret"]; ok {
-		if secret, ok := value.(string); ok && s.cipher.IsEnvelope(secret) {
-			return true
+		secret, valid := value.(string)
+		if !valid || !sealed(secret) {
+			return false
 		}
 	}
-	for index := range config.ACMEChallenges {
-		if s.cipher.IsEnvelope(config.ACMEChallenges[index].KeyAuth) {
-			return true
-		}
-	}
-	return false
+	return sealed(config.OriginPolicy.Transport.TLSClientPrivateKeyPEM)
 }
 
 // HasSecrets reports whether any sensitive field is set. Combined with
@@ -295,6 +294,10 @@ func (s *Sealer) rewrap(scoped string, value *string) (bool, error) {
 		return false, nil
 	}
 	if s.cipher.IsEnvelope(*value) {
+		if s.cipher.IsCurrent(*value) {
+			_, err := s.cipher.DecryptScoped(scoped, *value)
+			return false, err
+		}
 		wrapped, changed, err := s.cipher.RewrapScoped(scoped, *value)
 		if err != nil {
 			return false, err

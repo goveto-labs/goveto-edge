@@ -143,12 +143,23 @@ func scanRequestLog(row rowScanner, item *NodeRequestLog) error {
 	)
 }
 
+const MaxLogPage = 1000
+const MaxReportWindow = 31 * 24 * time.Hour
+
+func ValidateReportPeriod(from, to time.Time) error {
+	if !from.Before(to) || to.Sub(from) > MaxReportWindow {
+		return fmt.Errorf("time range must be positive and at most 31 days")
+	}
+	return nil
+}
+
 func (s *Store) NodeRequestLogs(ctx context.Context, clusterID, nodeID string, limit int) ([]NodeRequestLog, error) {
+	limit = min(max(limit, 1), 500)
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	rows, err := s.logDB().Query(ctx, `SELECT `+requestLogColumns+`
 	FROM analytics.web_request_logs
-	WHERE cluster_id = $1 AND node_id = $2
+	WHERE cluster_id = $1 AND node_id = $2 AND event_time BETWEEN now()-interval '7 days' AND now()
 	ORDER BY event_time DESC, source_log_id DESC
 	LIMIT $3`, clusterID, nodeID, limit)
 	if err != nil {
@@ -170,6 +181,9 @@ func (s *Store) SiteRequestLogs(ctx context.Context, clusterID, siteID, search s
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	db := s.logDB()
+	if page > MaxLogPage {
+		return RequestLogPage{}, fmt.Errorf("page exceeds %d", MaxLogPage)
+	}
 	if page < 1 {
 		page = 1
 	}
@@ -178,7 +192,7 @@ func (s *Store) SiteRequestLogs(ctx context.Context, clusterID, siteID, search s
 	}
 	siteID = strings.TrimSpace(siteID)
 	search = strings.TrimSpace(search)
-	filter := `cluster_id = $1 AND ($2 = '' OR site_id::text = $2) AND ($3 = '' OR concat_ws(' ',
+	filter := `cluster_id = $1 AND event_time BETWEEN now()-interval '7 days' AND now() AND ($2 = '' OR site_id::text = $2) AND ($3 = '' OR concat_ws(' ',
 		request_id, hostname, method, path, query_string, status_code::text, host(client_ip),
 		cache_status, upstream_address, referer, user_agent, waf_action, waf_rule_id, waf_source, site_id::text
 	) ILIKE '%' || $3 || '%')`
@@ -217,6 +231,10 @@ type WAFRuleStat struct {
 }
 
 func (s *Store) WAFRuleStats(ctx context.Context, clusterID, siteID string, from, to time.Time, limit int) ([]WAFRuleStat, error) {
+	if err := ValidateReportPeriod(from, to); err != nil {
+		return nil, err
+	}
+	limit = min(max(limit, 1), 500)
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	rows, err := s.logDB().Query(ctx, `SELECT waf_rule_id, waf_action, waf_source, waf_match,
@@ -328,6 +346,9 @@ func usageTotal(
 }
 
 func (s *Store) Summary(ctx context.Context, cluster, site string, from, to time.Time) (Summary, error) {
+	if err := ValidateReportPeriod(from, to); err != nil {
+		return Summary{}, err
+	}
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	fullStart, fullEnd := completeHourRange(from, to)
@@ -403,6 +424,10 @@ func (s *Store) Top(
 	from, to time.Time,
 	limit int,
 ) ([]TopItem, error) {
+	if err := ValidateReportPeriod(from, to); err != nil {
+		return nil, err
+	}
+	limit = min(max(limit, 1), 100)
 	ctx, cancel := s.queryContext(ctx)
 	defer cancel()
 	column := "path"
