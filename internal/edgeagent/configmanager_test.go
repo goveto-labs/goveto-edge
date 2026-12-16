@@ -1,11 +1,16 @@
 package edgeagent
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
 	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/json"
 	"encoding/pem"
 	"errors"
 	"io"
+	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -291,6 +296,58 @@ func TestRenderCaddyConfigAddsChallengeOnlyHTTPListenerForHTTPSOnlySite(t *testi
 	}
 	if err = caddy.Validate(caddyConfig); err != nil {
 		t.Fatalf("Caddy rejected HTTPS-only challenge config: %v", err)
+	}
+}
+
+func TestRenderCaddyConfigAcceptsExpiredCertificateWithACMEChallenge(t *testing.T) {
+	ensureAgentLogSink(t)
+	config := validHTTPSConfig(t)
+	ca, caKey, _ := createTestCertificateAuthority(t)
+	publicKey, privateKey, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(42),
+		Subject:      pkix.Name{CommonName: config.Domains[0]},
+		DNSNames:     []string{config.Domains[0]},
+		NotBefore:    time.Now().UTC().Add(-48 * time.Hour),
+		NotAfter:     time.Now().UTC().Add(-time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, ca, publicKey, caKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	privateKeyDER, err := x509.MarshalPKCS8PrivateKey(privateKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config.Certificates = []CertificateConfig{{
+		CertificatePEM: string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})),
+		PrivateKeyPEM:  string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: privateKeyDER})),
+	}}
+	config.Listener.HTTPEnabled = true
+	config.Listener.HTTPPort = 80
+	config.Listener.RedirectHTTPToHTTPS = true
+	config.ACMEChallenges = []ACMEChallengeConfig{{Domain: config.Domains[0], Token: "expired-tok", KeyAuth: "expired-tok.key"}}
+
+	encoded, err := renderCaddyConfig(map[string]SiteConfig{config.SiteID: config}, "127.0.0.1:80", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	servers := parsedCaddyServers(t, encoded)
+	httpServer := requireCaddyServer(t, servers, listenerServerKey{port: 80})
+	assertServerContainsRoute(t, httpServer, "site_"+config.SiteID+"_acme_expired-tok", true)
+	assertServerContainsRoute(t, httpServer, "site_"+config.SiteID+"_redirect", true)
+
+	var caddyConfig *caddy.Config
+	if err = json.Unmarshal(caddy.RemoveMetaFields(encoded), &caddyConfig); err != nil {
+		t.Fatal(err)
+	}
+	if err = caddy.Validate(caddyConfig); err != nil {
+		t.Fatalf("Caddy rejected ACME challenge config retaining expired certificate: %v", err)
 	}
 }
 

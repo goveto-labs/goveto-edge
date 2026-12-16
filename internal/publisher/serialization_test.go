@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"goveto-edge/internal/certmanager"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/node"
@@ -209,5 +210,159 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 		if versions[target.NodeID] != 4 {
 			t.Fatalf("node version=%d", versions[target.NodeID])
 		}
+	}
+}
+
+func TestEnqueueACMEChallengeAllowsExpiredCertificatePresentAndCleanupIntegration(t *testing.T) {
+	db := testutil.Database(t)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+
+	user, err := db.User.Create().Set(query.User.Email.Set("acme-pub@example.test"), query.User.Name.Set("ACME"), query.User.PasswordHash.Set("x")).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cluster, err := db.Cluster.Create().Set(query.Cluster.CreatorId.Set(user.Id), query.Cluster.Name.Set("acme-test")).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool, err := db.OriginPool.Create().Set(query.OriginPool.ClusterId.Set(cluster.Id), query.OriginPool.Name.Set("origin")).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.OriginBackend.Create().Set(
+		query.OriginBackend.OriginPoolId.Set(pool.Id),
+		query.OriginBackend.Protocol.Set(model.OriginProtocolHTTP),
+		query.OriginBackend.Address.Set("origin.example.test:80"),
+	).Do(ctx); err != nil {
+		t.Fatal(err)
+	}
+	site, err := db.Site.Create().Set(
+		query.Site.ClusterId.Set(cluster.Id),
+		query.Site.CreatorId.Set(user.Id),
+		query.Site.OriginPoolId.Set(pool.Id),
+		query.Site.Name.Set("acme-site"),
+		query.Site.Version.Set(1),
+	).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.SiteDomain.Create().Set(query.SiteDomain.SiteId.Set(site.Id), query.SiteDomain.Hostname.Set("renew.example.test")).Do(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.SiteListenerConfig.Create().Set(
+		query.SiteListenerConfig.SiteId.Set(site.Id),
+		query.SiteListenerConfig.HttpEnabled.Set(true),
+		query.SiteListenerConfig.HttpPort.Set(80),
+		query.SiteListenerConfig.RedirectHttpToHttps.Set(true),
+		query.SiteListenerConfig.HttpsEnabled.Set(true),
+		query.SiteListenerConfig.HttpsPort.Set(443),
+	).Do(ctx); err != nil {
+		t.Fatal(err)
+	}
+	n, err := db.Node.Create().Set(query.Node.ClusterId.Set(cluster.Id), query.Node.Name.Set("edge-1"), query.Node.Status.Set(model.NodeStatusONLINE)).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.NodeCredential.Create().Set(
+		query.NodeCredential.NodeId.Set(n.Id),
+		query.NodeCredential.CertificateSerial.Set("serial-1"),
+		query.NodeCredential.CertificateNotAfter.Set(time.Now().UTC().Add(24*time.Hour)),
+	).Do(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	cipher, err := node.NewCredentialCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Now().UTC()
+	expiredNotBefore := now.Add(-48 * time.Hour)
+	expiredAt := now.Add(-time.Hour)
+	certPEM, keyPEM := testSelfSignedCertPEM(t, []string{"renew.example.test"}, expiredNotBefore, expiredAt)
+	encryptedKey, err := certmanager.EncryptPrivateKey(cipher, cluster.Id, "cert-expired-1", keyPEM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, err := db.Certificate.Create().Set(
+		query.Certificate.Id.Set("cert-expired-1"),
+		query.Certificate.ClusterId.Set(cluster.Id),
+		query.Certificate.Name.Set("renew-cert"),
+		query.Certificate.Source.Set(model.CertificateSourceACME),
+		query.Certificate.Status.Set(model.CertificateStatusEXPIRED),
+		query.Certificate.CertPem.Set(certPEM),
+		query.Certificate.PrivateKeyEncrypted.Set(encryptedKey),
+		query.Certificate.DomainsJson.Set(certmanager.EncodeDomains([]string{"renew.example.test"})),
+		query.Certificate.NotBefore.Set(expiredNotBefore),
+		query.Certificate.ExpiresAt.Set(expiredAt),
+	).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.SiteCertificate.Create().Set(query.SiteCertificate.SiteId.Set(site.Id), query.SiteCertificate.CertificateId.Set(cert.Id)).Do(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	s := New(db, cipher, nil)
+	if _, err = s.Enqueue(ctx, site.Id); err == nil {
+		t.Fatal("normal Enqueue should still reject expired bound certificate")
+	}
+
+	challenge, err := db.ACMEChallenge.Create().Set(
+		query.ACMEChallenge.CertificateId.Set(cert.Id),
+		query.ACMEChallenge.ClusterId.Set(cluster.Id),
+		query.ACMEChallenge.Type.Set(model.ACMEChallengeTypeHTTP_01),
+		query.ACMEChallenge.Status.Set(model.ACMEChallengeStatusPRESENTED),
+		query.ACMEChallenge.Domain.Set("renew.example.test"),
+		query.ACMEChallenge.Token.Set("tok-renew"),
+		query.ACMEChallenge.KeyAuth.Set("tok-renew.key"),
+		query.ACMEChallenge.ExpiresAt.Set(now.Add(30*time.Minute)),
+	).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	presentJob, err := s.EnqueueACMEChallenge(ctx, site.Id)
+	if err != nil {
+		t.Fatalf("EnqueueACMEChallenge during Present failed: %v", err)
+	}
+	presentVersion, err := db.ConfigVersion.Query().Where(
+		query.ConfigVersion.SiteId.Equals(site.Id),
+		query.ConfigVersion.Version.Equals(presentJob.Version),
+	).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	presentConfig, err := s.decodeStoredConfig(presentVersion.ConfigJson)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(presentConfig.ACMEChallenges) != 1 || presentConfig.ACMEChallenges[0].Token != "tok-renew" {
+		t.Fatalf("ACME challenge missing from published config: %+v", presentConfig.ACMEChallenges)
+	}
+	if !presentConfig.Listener.HTTPSEnabled || !presentConfig.Listener.RedirectHTTPToHTTPS || len(presentConfig.Certificates) != 1 {
+		t.Fatalf("HTTPS listener policy was not preserved: listener=%+v certs=%d", presentConfig.Listener, len(presentConfig.Certificates))
+	}
+
+	if _, err = db.ACMEChallenge.Delete().Where(query.ACMEChallenge.Id.Equals(challenge.Id)).DoMany(ctx); err != nil {
+		t.Fatal(err)
+	}
+	cleanupJob, err := s.EnqueueACMEChallenge(ctx, site.Id)
+	if err != nil {
+		t.Fatalf("EnqueueACMEChallenge during CleanUp with expired cert failed: %v", err)
+	}
+	cleanupVersion, err := db.ConfigVersion.Query().Where(
+		query.ConfigVersion.SiteId.Equals(site.Id),
+		query.ConfigVersion.Version.Equals(cleanupJob.Version),
+	).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cleanupConfig, err := s.decodeStoredConfig(cleanupVersion.ConfigJson)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cleanupConfig.ACMEChallenges) != 0 {
+		t.Fatalf("stale ACME challenges remained after cleanup: %+v", cleanupConfig.ACMEChallenges)
 	}
 }

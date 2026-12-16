@@ -87,6 +87,7 @@ func ParseRevocationReason(value string) (int, error) {
 
 type Publisher interface {
 	Enqueue(context.Context, string) (*model.PublishJob, error)
+	EnqueueACMEChallenge(context.Context, string) (*model.PublishJob, error)
 }
 
 type Service struct {
