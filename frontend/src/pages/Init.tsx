@@ -249,10 +249,7 @@ export default function Init() {
                             }}
                         >
                             {copiedCommand ? (
-                                <Check
-                                    aria-hidden='true'
-                                    className='h-3.5 w-3.5 text-success'
-                                />
+                                <Check aria-hidden='true' className='h-3.5 w-3.5 text-success' />
                             ) : (
                                 <Copy aria-hidden='true' className='h-3.5 w-3.5' />
                             )}

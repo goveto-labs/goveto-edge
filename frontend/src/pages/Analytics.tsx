@@ -474,9 +474,7 @@ export default function Analytics() {
             </PageHeader>
 
             {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>
-                    {error}
-                </div>
+                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
             )}
 
             <ContentCard title='Monitoring filters'>

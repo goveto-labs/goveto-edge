@@ -262,11 +262,7 @@ export interface PlatformUserList {
 }
 
 export type ApiKeyPermission =
-    | 'cluster.read'
-    | 'site.write'
-    | 'site.delete'
-    | 'site.publish'
-    | 'cache.operate';
+    'cluster.read' | 'site.write' | 'site.delete' | 'site.publish' | 'cache.operate';
 
 export type ApiKeyStatus = 'ACTIVE' | 'DISABLED';
 
@@ -1065,12 +1061,7 @@ export interface PublishJob {
 }
 
 export type ManagedJobKind =
-    | 'PUBLISH'
-    | 'PURGE'
-    | 'INSTALL'
-    | 'AGENT_UPGRADE'
-    | 'DNS'
-    | 'CERTIFICATE';
+    'PUBLISH' | 'PURGE' | 'INSTALL' | 'AGENT_UPGRADE' | 'DNS' | 'CERTIFICATE';
 
 export interface ManagedJob {
     id: string;
