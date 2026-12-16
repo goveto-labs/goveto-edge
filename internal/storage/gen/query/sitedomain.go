@@ -143,20 +143,14 @@ func (SiteDomainQuery) Cursor(field string, value any) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type siteDomainIdField struct{}
 
-// Equals creates an equality condition.
 func (siteDomainIdField) Equals(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteDomainIdField) Not(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteDomainIdField) In(vals ...string) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -164,8 +158,6 @@ func (siteDomainIdField) In(vals ...string) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteDomainIdField) NotIn(vals ...string) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -173,51 +165,33 @@ func (siteDomainIdField) NotIn(vals ...string) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteDomainIdField) Contains(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteDomainIdField) StartsWith(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteDomainIdField) EndsWith(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteDomainIdField) Set(v string) SiteDomainSetClause {
 	return SiteDomainSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteDomainIdField) Asc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteDomainIdField) Desc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// SiteIdField provides query operations for the siteId field.
 type siteDomainSiteIdField struct{}
 
-// Equals creates an equality condition.
 func (siteDomainSiteIdField) Equals(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "site_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteDomainSiteIdField) Not(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "site_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteDomainSiteIdField) In(vals ...string) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -225,8 +199,6 @@ func (siteDomainSiteIdField) In(vals ...string) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "site_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteDomainSiteIdField) NotIn(vals ...string) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -234,51 +206,33 @@ func (siteDomainSiteIdField) NotIn(vals ...string) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "site_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteDomainSiteIdField) Contains(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "site_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteDomainSiteIdField) StartsWith(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "site_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteDomainSiteIdField) EndsWith(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "site_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteDomainSiteIdField) Set(v string) SiteDomainSetClause {
 	return SiteDomainSetClause{Field: "site_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteDomainSiteIdField) Asc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "site_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteDomainSiteIdField) Desc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "site_id", Direction: "DESC"}
 }
 
-// HostnameField provides query operations for the hostname field.
 type siteDomainHostnameField struct{}
 
-// Equals creates an equality condition.
 func (siteDomainHostnameField) Equals(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "hostname", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteDomainHostnameField) Not(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "hostname", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteDomainHostnameField) In(vals ...string) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -286,8 +240,6 @@ func (siteDomainHostnameField) In(vals ...string) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "hostname", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteDomainHostnameField) NotIn(vals ...string) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -295,51 +247,33 @@ func (siteDomainHostnameField) NotIn(vals ...string) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "hostname", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteDomainHostnameField) Contains(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "hostname", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteDomainHostnameField) StartsWith(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "hostname", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteDomainHostnameField) EndsWith(v string) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "hostname", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteDomainHostnameField) Set(v string) SiteDomainSetClause {
 	return SiteDomainSetClause{Field: "hostname", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteDomainHostnameField) Asc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "hostname", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteDomainHostnameField) Desc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "hostname", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type siteDomainCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (siteDomainCreatedAtField) Equals(v time.Time) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteDomainCreatedAtField) Not(v time.Time) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteDomainCreatedAtField) In(vals ...time.Time) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -347,8 +281,6 @@ func (siteDomainCreatedAtField) In(vals ...time.Time) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteDomainCreatedAtField) NotIn(vals ...time.Time) SiteDomainWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -356,54 +288,36 @@ func (siteDomainCreatedAtField) NotIn(vals ...time.Time) SiteDomainWhereClause {
 	}
 	return SiteDomainWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (siteDomainCreatedAtField) Lt(v time.Time) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (siteDomainCreatedAtField) Lte(v time.Time) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (siteDomainCreatedAtField) Gt(v time.Time) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (siteDomainCreatedAtField) Gte(v time.Time) SiteDomainWhereClause {
 	return SiteDomainWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteDomainCreatedAtField) Set(v time.Time) SiteDomainSetClause {
 	return SiteDomainSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteDomainCreatedAtField) Asc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteDomainCreatedAtField) Desc() SiteDomainOrderByClause {
 	return SiteDomainOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// SiteRelation provides relation query helpers for site.
 type siteDomainSiteRelation struct{}
 
-// Fetch creates an include clause to fetch related site.
 func (siteDomainSiteRelation) Fetch() SiteDomainIncludeClause {
 	return SiteDomainIncludeClause{Relation: "site"}
 }
 
-// DnsRecordsRelation provides relation query helpers for dnsRecords.
 type siteDomainDnsRecordsRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsRecords.
 func (siteDomainDnsRecordsRelation) Fetch() SiteDomainIncludeClause {
 	return SiteDomainIncludeClause{Relation: "dnsRecords"}
 }
@@ -440,16 +354,20 @@ type SiteDomainGroupByResult struct {
 }
 
 // SiteDomainCreateInput holds data for creating a SiteDomain record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type SiteDomainCreateInput struct {
-	Id         string
+	Id         *string
 	SiteId     string
 	Hostname   string
-	CreatedAt  time.Time
+	CreatedAt  *time.Time
 	Site       *SiteCreateNestedInput
 	DnsRecords *DNSManagedRecordCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d SiteDomainCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.SiteId, d.Hostname, d.CreatedAt}
 }

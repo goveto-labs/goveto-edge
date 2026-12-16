@@ -153,20 +153,14 @@ func (ExternalIdentityQuery) Cursor(field string, value any) ExternalIdentityWhe
 	return ExternalIdentityWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type externalIdentityIdField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityIdField) Equals(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityIdField) Not(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityIdField) In(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -174,8 +168,6 @@ func (externalIdentityIdField) In(vals ...string) ExternalIdentityWhereClause {
 	}
 	return ExternalIdentityWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityIdField) NotIn(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -183,51 +175,33 @@ func (externalIdentityIdField) NotIn(vals ...string) ExternalIdentityWhereClause
 	}
 	return ExternalIdentityWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (externalIdentityIdField) Contains(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (externalIdentityIdField) StartsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (externalIdentityIdField) EndsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityIdField) Set(v string) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityIdField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityIdField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// UserIdField provides query operations for the userId field.
 type externalIdentityUserIdField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityUserIdField) Equals(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityUserIdField) Not(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityUserIdField) In(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -235,8 +209,6 @@ func (externalIdentityUserIdField) In(vals ...string) ExternalIdentityWhereClaus
 	}
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityUserIdField) NotIn(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -244,51 +216,33 @@ func (externalIdentityUserIdField) NotIn(vals ...string) ExternalIdentityWhereCl
 	}
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (externalIdentityUserIdField) Contains(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (externalIdentityUserIdField) StartsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (externalIdentityUserIdField) EndsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "user_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityUserIdField) Set(v string) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "user_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityUserIdField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "user_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityUserIdField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "user_id", Direction: "DESC"}
 }
 
-// ProviderIdField provides query operations for the providerId field.
 type externalIdentityProviderIdField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityProviderIdField) Equals(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityProviderIdField) Not(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityProviderIdField) In(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -296,8 +250,6 @@ func (externalIdentityProviderIdField) In(vals ...string) ExternalIdentityWhereC
 	}
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityProviderIdField) NotIn(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -305,51 +257,33 @@ func (externalIdentityProviderIdField) NotIn(vals ...string) ExternalIdentityWhe
 	}
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (externalIdentityProviderIdField) Contains(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (externalIdentityProviderIdField) StartsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (externalIdentityProviderIdField) EndsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "provider_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityProviderIdField) Set(v string) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "provider_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityProviderIdField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "provider_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityProviderIdField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "provider_id", Direction: "DESC"}
 }
 
-// IssuerField provides query operations for the issuer field.
 type externalIdentityIssuerField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityIssuerField) Equals(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityIssuerField) Not(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityIssuerField) In(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -357,8 +291,6 @@ func (externalIdentityIssuerField) In(vals ...string) ExternalIdentityWhereClaus
 	}
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityIssuerField) NotIn(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -366,51 +298,33 @@ func (externalIdentityIssuerField) NotIn(vals ...string) ExternalIdentityWhereCl
 	}
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (externalIdentityIssuerField) Contains(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (externalIdentityIssuerField) StartsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (externalIdentityIssuerField) EndsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "issuer", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityIssuerField) Set(v string) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "issuer", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityIssuerField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "issuer", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityIssuerField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "issuer", Direction: "DESC"}
 }
 
-// SubjectField provides query operations for the subject field.
 type externalIdentitySubjectField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentitySubjectField) Equals(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentitySubjectField) Not(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentitySubjectField) In(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -418,8 +332,6 @@ func (externalIdentitySubjectField) In(vals ...string) ExternalIdentityWhereClau
 	}
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentitySubjectField) NotIn(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -427,51 +339,33 @@ func (externalIdentitySubjectField) NotIn(vals ...string) ExternalIdentityWhereC
 	}
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (externalIdentitySubjectField) Contains(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (externalIdentitySubjectField) StartsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (externalIdentitySubjectField) EndsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "subject", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentitySubjectField) Set(v string) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "subject", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentitySubjectField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "subject", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentitySubjectField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "subject", Direction: "DESC"}
 }
 
-// EmailField provides query operations for the email field.
 type externalIdentityEmailField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityEmailField) Equals(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "email", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityEmailField) Not(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "email", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityEmailField) In(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -479,8 +373,6 @@ func (externalIdentityEmailField) In(vals ...string) ExternalIdentityWhereClause
 	}
 	return ExternalIdentityWhereClause{Field: "email", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityEmailField) NotIn(vals ...string) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -488,51 +380,33 @@ func (externalIdentityEmailField) NotIn(vals ...string) ExternalIdentityWhereCla
 	}
 	return ExternalIdentityWhereClause{Field: "email", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (externalIdentityEmailField) Contains(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "email", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (externalIdentityEmailField) StartsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "email", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (externalIdentityEmailField) EndsWith(v string) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "email", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityEmailField) Set(v string) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "email", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityEmailField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "email", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityEmailField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "email", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type externalIdentityCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityCreatedAtField) Equals(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityCreatedAtField) Not(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityCreatedAtField) In(vals ...time.Time) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -540,8 +414,6 @@ func (externalIdentityCreatedAtField) In(vals ...time.Time) ExternalIdentityWher
 	}
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityCreatedAtField) NotIn(vals ...time.Time) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -549,56 +421,36 @@ func (externalIdentityCreatedAtField) NotIn(vals ...time.Time) ExternalIdentityW
 	}
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (externalIdentityCreatedAtField) Lt(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (externalIdentityCreatedAtField) Lte(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (externalIdentityCreatedAtField) Gt(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (externalIdentityCreatedAtField) Gte(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityCreatedAtField) Set(v time.Time) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityCreatedAtField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityCreatedAtField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type externalIdentityUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (externalIdentityUpdatedAtField) Equals(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (externalIdentityUpdatedAtField) Not(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (externalIdentityUpdatedAtField) In(vals ...time.Time) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -606,8 +458,6 @@ func (externalIdentityUpdatedAtField) In(vals ...time.Time) ExternalIdentityWher
 	}
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (externalIdentityUpdatedAtField) NotIn(vals ...time.Time) ExternalIdentityWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -615,46 +465,30 @@ func (externalIdentityUpdatedAtField) NotIn(vals ...time.Time) ExternalIdentityW
 	}
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (externalIdentityUpdatedAtField) Lt(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (externalIdentityUpdatedAtField) Lte(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (externalIdentityUpdatedAtField) Gt(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (externalIdentityUpdatedAtField) Gte(v time.Time) ExternalIdentityWhereClause {
 	return ExternalIdentityWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (externalIdentityUpdatedAtField) Set(v time.Time) ExternalIdentitySetClause {
 	return ExternalIdentitySetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (externalIdentityUpdatedAtField) Asc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (externalIdentityUpdatedAtField) Desc() ExternalIdentityOrderByClause {
 	return ExternalIdentityOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// UserRelation provides relation query helpers for user.
 type externalIdentityUserRelation struct{}
 
-// Fetch creates an include clause to fetch related user.
 func (externalIdentityUserRelation) Fetch() ExternalIdentityIncludeClause {
 	return ExternalIdentityIncludeClause{Relation: "user"}
 }
@@ -691,19 +525,23 @@ type ExternalIdentityGroupByResult struct {
 }
 
 // ExternalIdentityCreateInput holds data for creating a ExternalIdentity record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ExternalIdentityCreateInput struct {
-	Id         string
+	Id         *string
 	UserId     string
 	ProviderId string
 	Issuer     string
 	Subject    string
 	Email      string
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	CreatedAt  *time.Time
+	UpdatedAt  *time.Time
 	User       *UserCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ExternalIdentityCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.UserId, d.ProviderId, d.Issuer, d.Subject, d.Email, d.CreatedAt, d.UpdatedAt}
 }

@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // AlertDeliveryQueryOption configures a AlertDelivery query.
@@ -168,20 +169,14 @@ func (AlertDeliveryQuery) Cursor(field string, value any) AlertDeliveryWhereClau
 	return AlertDeliveryWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type alertDeliveryIdField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryIdField) Equals(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryIdField) Not(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryIdField) In(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -189,8 +184,6 @@ func (alertDeliveryIdField) In(vals ...string) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryIdField) NotIn(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -198,36 +191,24 @@ func (alertDeliveryIdField) NotIn(vals ...string) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryIdField) Set(v string) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryIdField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryIdField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// InstanceIdField provides query operations for the instanceId field.
 type alertDeliveryInstanceIdField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryInstanceIdField) Equals(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "instance_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryInstanceIdField) Not(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "instance_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryInstanceIdField) In(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -235,8 +216,6 @@ func (alertDeliveryInstanceIdField) In(vals ...string) AlertDeliveryWhereClause 
 	}
 	return AlertDeliveryWhereClause{Field: "instance_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryInstanceIdField) NotIn(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -244,36 +223,24 @@ func (alertDeliveryInstanceIdField) NotIn(vals ...string) AlertDeliveryWhereClau
 	}
 	return AlertDeliveryWhereClause{Field: "instance_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryInstanceIdField) Set(v string) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "instance_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryInstanceIdField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "instance_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryInstanceIdField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "instance_id", Direction: "DESC"}
 }
 
-// EventIdField provides query operations for the eventId field.
 type alertDeliveryEventIdField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryEventIdField) Equals(v *string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "event_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryEventIdField) Not(v *string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "event_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryEventIdField) In(vals ...*string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -281,8 +248,6 @@ func (alertDeliveryEventIdField) In(vals ...*string) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "event_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryEventIdField) NotIn(vals ...*string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -290,46 +255,30 @@ func (alertDeliveryEventIdField) NotIn(vals ...*string) AlertDeliveryWhereClause
 	}
 	return AlertDeliveryWhereClause{Field: "event_id", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (alertDeliveryEventIdField) IsNull() AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "event_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryEventIdField) Set(v string) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "event_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (alertDeliveryEventIdField) SetNull() AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "event_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryEventIdField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "event_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryEventIdField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "event_id", Direction: "DESC"}
 }
 
-// ChannelIdField provides query operations for the channelId field.
 type alertDeliveryChannelIdField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryChannelIdField) Equals(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "channel_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryChannelIdField) Not(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "channel_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryChannelIdField) In(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -337,8 +286,6 @@ func (alertDeliveryChannelIdField) In(vals ...string) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "channel_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryChannelIdField) NotIn(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -346,36 +293,24 @@ func (alertDeliveryChannelIdField) NotIn(vals ...string) AlertDeliveryWhereClaus
 	}
 	return AlertDeliveryWhereClause{Field: "channel_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryChannelIdField) Set(v string) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "channel_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryChannelIdField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "channel_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryChannelIdField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "channel_id", Direction: "DESC"}
 }
 
-// KindField provides query operations for the kind field.
 type alertDeliveryKindField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryKindField) Equals(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryKindField) Not(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryKindField) In(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -383,8 +318,6 @@ func (alertDeliveryKindField) In(vals ...string) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryKindField) NotIn(vals ...string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -392,51 +325,33 @@ func (alertDeliveryKindField) NotIn(vals ...string) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (alertDeliveryKindField) Contains(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (alertDeliveryKindField) StartsWith(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (alertDeliveryKindField) EndsWith(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "kind", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryKindField) Set(v string) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "kind", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryKindField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "kind", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryKindField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "kind", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type alertDeliveryStatusField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryStatusField) Equals(v model.AlertDeliveryStatus) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryStatusField) Not(v model.AlertDeliveryStatus) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryStatusField) In(vals ...model.AlertDeliveryStatus) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -444,8 +359,6 @@ func (alertDeliveryStatusField) In(vals ...model.AlertDeliveryStatus) AlertDeliv
 	}
 	return AlertDeliveryWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryStatusField) NotIn(vals ...model.AlertDeliveryStatus) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -453,36 +366,24 @@ func (alertDeliveryStatusField) NotIn(vals ...model.AlertDeliveryStatus) AlertDe
 	}
 	return AlertDeliveryWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryStatusField) Set(v model.AlertDeliveryStatus) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryStatusField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryStatusField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type alertDeliveryAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryAttemptsField) Equals(v int) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryAttemptsField) Not(v int) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryAttemptsField) In(vals ...int) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -490,8 +391,6 @@ func (alertDeliveryAttemptsField) In(vals ...int) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryAttemptsField) NotIn(vals ...int) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -499,56 +398,36 @@ func (alertDeliveryAttemptsField) NotIn(vals ...int) AlertDeliveryWhereClause {
 	}
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (alertDeliveryAttemptsField) Lt(v int) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (alertDeliveryAttemptsField) Lte(v int) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (alertDeliveryAttemptsField) Gt(v int) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (alertDeliveryAttemptsField) Gte(v int) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryAttemptsField) Set(v int) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryAttemptsField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryAttemptsField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// LastErrorField provides query operations for the lastError field.
 type alertDeliveryLastErrorField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryLastErrorField) Equals(v *string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryLastErrorField) Not(v *string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryLastErrorField) In(vals ...*string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -556,8 +435,6 @@ func (alertDeliveryLastErrorField) In(vals ...*string) AlertDeliveryWhereClause 
 	}
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryLastErrorField) NotIn(vals ...*string) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -565,61 +442,39 @@ func (alertDeliveryLastErrorField) NotIn(vals ...*string) AlertDeliveryWhereClau
 	}
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (alertDeliveryLastErrorField) Contains(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (alertDeliveryLastErrorField) StartsWith(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (alertDeliveryLastErrorField) EndsWith(v string) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (alertDeliveryLastErrorField) IsNull() AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "last_error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryLastErrorField) Set(v string) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "last_error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (alertDeliveryLastErrorField) SetNull() AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "last_error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryLastErrorField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "last_error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryLastErrorField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "last_error", Direction: "DESC"}
 }
 
-// NextRetryAtField provides query operations for the nextRetryAt field.
 type alertDeliveryNextRetryAtField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryNextRetryAtField) Equals(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryNextRetryAtField) Not(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryNextRetryAtField) In(vals ...*time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -627,8 +482,6 @@ func (alertDeliveryNextRetryAtField) In(vals ...*time.Time) AlertDeliveryWhereCl
 	}
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryNextRetryAtField) NotIn(vals ...*time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -636,66 +489,42 @@ func (alertDeliveryNextRetryAtField) NotIn(vals ...*time.Time) AlertDeliveryWher
 	}
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (alertDeliveryNextRetryAtField) Lt(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (alertDeliveryNextRetryAtField) Lte(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (alertDeliveryNextRetryAtField) Gt(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (alertDeliveryNextRetryAtField) Gte(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (alertDeliveryNextRetryAtField) IsNull() AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "next_retry_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryNextRetryAtField) Set(v time.Time) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "next_retry_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (alertDeliveryNextRetryAtField) SetNull() AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "next_retry_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryNextRetryAtField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "next_retry_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryNextRetryAtField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "next_retry_at", Direction: "DESC"}
 }
 
-// SentAtField provides query operations for the sentAt field.
 type alertDeliverySentAtField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliverySentAtField) Equals(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliverySentAtField) Not(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliverySentAtField) In(vals ...*time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -703,8 +532,6 @@ func (alertDeliverySentAtField) In(vals ...*time.Time) AlertDeliveryWhereClause 
 	}
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliverySentAtField) NotIn(vals ...*time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -712,66 +539,42 @@ func (alertDeliverySentAtField) NotIn(vals ...*time.Time) AlertDeliveryWhereClau
 	}
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (alertDeliverySentAtField) Lt(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (alertDeliverySentAtField) Lte(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (alertDeliverySentAtField) Gt(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (alertDeliverySentAtField) Gte(v *time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (alertDeliverySentAtField) IsNull() AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "sent_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliverySentAtField) Set(v time.Time) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "sent_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (alertDeliverySentAtField) SetNull() AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "sent_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliverySentAtField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "sent_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliverySentAtField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "sent_at", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type alertDeliveryCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryCreatedAtField) Equals(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryCreatedAtField) Not(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryCreatedAtField) In(vals ...time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -779,8 +582,6 @@ func (alertDeliveryCreatedAtField) In(vals ...time.Time) AlertDeliveryWhereClaus
 	}
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryCreatedAtField) NotIn(vals ...time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -788,56 +589,36 @@ func (alertDeliveryCreatedAtField) NotIn(vals ...time.Time) AlertDeliveryWhereCl
 	}
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (alertDeliveryCreatedAtField) Lt(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (alertDeliveryCreatedAtField) Lte(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (alertDeliveryCreatedAtField) Gt(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (alertDeliveryCreatedAtField) Gte(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryCreatedAtField) Set(v time.Time) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryCreatedAtField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryCreatedAtField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type alertDeliveryUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (alertDeliveryUpdatedAtField) Equals(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertDeliveryUpdatedAtField) Not(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertDeliveryUpdatedAtField) In(vals ...time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -845,8 +626,6 @@ func (alertDeliveryUpdatedAtField) In(vals ...time.Time) AlertDeliveryWhereClaus
 	}
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertDeliveryUpdatedAtField) NotIn(vals ...time.Time) AlertDeliveryWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -854,54 +633,36 @@ func (alertDeliveryUpdatedAtField) NotIn(vals ...time.Time) AlertDeliveryWhereCl
 	}
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (alertDeliveryUpdatedAtField) Lt(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (alertDeliveryUpdatedAtField) Lte(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (alertDeliveryUpdatedAtField) Gt(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (alertDeliveryUpdatedAtField) Gte(v time.Time) AlertDeliveryWhereClause {
 	return AlertDeliveryWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (alertDeliveryUpdatedAtField) Set(v time.Time) AlertDeliverySetClause {
 	return AlertDeliverySetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertDeliveryUpdatedAtField) Asc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertDeliveryUpdatedAtField) Desc() AlertDeliveryOrderByClause {
 	return AlertDeliveryOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// InstanceRelation provides relation query helpers for instance.
 type alertDeliveryInstanceRelation struct{}
 
-// Fetch creates an include clause to fetch related instance.
 func (alertDeliveryInstanceRelation) Fetch() AlertDeliveryIncludeClause {
 	return AlertDeliveryIncludeClause{Relation: "instance"}
 }
 
-// EventRelation provides relation query helpers for event.
 type alertDeliveryEventRelation struct{}
 
-// Fetch creates an include clause to fetch related event.
 func (alertDeliveryEventRelation) Fetch() AlertDeliveryIncludeClause {
 	return AlertDeliveryIncludeClause{Relation: "event"}
 }
@@ -938,24 +699,28 @@ type AlertDeliveryGroupByResult struct {
 }
 
 // AlertDeliveryCreateInput holds data for creating a AlertDelivery record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type AlertDeliveryCreateInput struct {
-	Id          string
+	Id          *string
 	InstanceId  string
 	EventId     *string
 	ChannelId   string
 	Kind        string
-	Status      model.AlertDeliveryStatus
-	Attempts    int
+	Status      *model.AlertDeliveryStatus
+	Attempts    *int
 	LastError   *string
 	NextRetryAt *time.Time
 	SentAt      *time.Time
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	CreatedAt   *time.Time
+	UpdatedAt   *time.Time
 	Instance    *AlertInstanceCreateNestedInput
 	Event       *AlertEventCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d AlertDeliveryCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.InstanceId, d.EventId, d.ChannelId, d.Kind, d.Status, d.Attempts, d.LastError, d.NextRetryAt, d.SentAt, d.CreatedAt, d.UpdatedAt}
 }

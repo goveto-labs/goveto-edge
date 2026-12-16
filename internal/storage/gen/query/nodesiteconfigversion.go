@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // NodeSiteConfigVersionQueryOption configures a NodeSiteConfigVersion query.
@@ -147,20 +148,14 @@ func (NodeSiteConfigVersionQuery) Cursor(field string, value any) NodeSiteConfig
 	return NodeSiteConfigVersionWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeSiteConfigVersionNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeSiteConfigVersionNodeIdField) Equals(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSiteConfigVersionNodeIdField) Not(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSiteConfigVersionNodeIdField) In(vals ...string) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -168,8 +163,6 @@ func (nodeSiteConfigVersionNodeIdField) In(vals ...string) NodeSiteConfigVersion
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSiteConfigVersionNodeIdField) NotIn(vals ...string) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,36 +170,24 @@ func (nodeSiteConfigVersionNodeIdField) NotIn(vals ...string) NodeSiteConfigVers
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSiteConfigVersionNodeIdField) Set(v string) NodeSiteConfigVersionSetClause {
 	return NodeSiteConfigVersionSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSiteConfigVersionNodeIdField) Asc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSiteConfigVersionNodeIdField) Desc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// SiteIdField provides query operations for the siteId field.
 type nodeSiteConfigVersionSiteIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeSiteConfigVersionSiteIdField) Equals(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSiteConfigVersionSiteIdField) Not(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSiteConfigVersionSiteIdField) In(vals ...string) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -214,8 +195,6 @@ func (nodeSiteConfigVersionSiteIdField) In(vals ...string) NodeSiteConfigVersion
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSiteConfigVersionSiteIdField) NotIn(vals ...string) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -223,51 +202,33 @@ func (nodeSiteConfigVersionSiteIdField) NotIn(vals ...string) NodeSiteConfigVers
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeSiteConfigVersionSiteIdField) Contains(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeSiteConfigVersionSiteIdField) StartsWith(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeSiteConfigVersionSiteIdField) EndsWith(v string) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "site_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSiteConfigVersionSiteIdField) Set(v string) NodeSiteConfigVersionSetClause {
 	return NodeSiteConfigVersionSetClause{Field: "site_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSiteConfigVersionSiteIdField) Asc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "site_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSiteConfigVersionSiteIdField) Desc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "site_id", Direction: "DESC"}
 }
 
-// VersionField provides query operations for the version field.
 type nodeSiteConfigVersionVersionField struct{}
 
-// Equals creates an equality condition.
 func (nodeSiteConfigVersionVersionField) Equals(v int64) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSiteConfigVersionVersionField) Not(v int64) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSiteConfigVersionVersionField) In(vals ...int64) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -275,8 +236,6 @@ func (nodeSiteConfigVersionVersionField) In(vals ...int64) NodeSiteConfigVersion
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSiteConfigVersionVersionField) NotIn(vals ...int64) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -284,56 +243,36 @@ func (nodeSiteConfigVersionVersionField) NotIn(vals ...int64) NodeSiteConfigVers
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeSiteConfigVersionVersionField) Lt(v int64) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeSiteConfigVersionVersionField) Lte(v int64) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeSiteConfigVersionVersionField) Gt(v int64) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeSiteConfigVersionVersionField) Gte(v int64) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "version", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSiteConfigVersionVersionField) Set(v int64) NodeSiteConfigVersionSetClause {
 	return NodeSiteConfigVersionSetClause{Field: "version", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSiteConfigVersionVersionField) Asc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "version", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSiteConfigVersionVersionField) Desc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "version", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type nodeSiteConfigVersionStatusField struct{}
 
-// Equals creates an equality condition.
 func (nodeSiteConfigVersionStatusField) Equals(v model.ConfigStatus) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSiteConfigVersionStatusField) Not(v model.ConfigStatus) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSiteConfigVersionStatusField) In(vals ...model.ConfigStatus) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -341,8 +280,6 @@ func (nodeSiteConfigVersionStatusField) In(vals ...model.ConfigStatus) NodeSiteC
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSiteConfigVersionStatusField) NotIn(vals ...model.ConfigStatus) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -350,36 +287,24 @@ func (nodeSiteConfigVersionStatusField) NotIn(vals ...model.ConfigStatus) NodeSi
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSiteConfigVersionStatusField) Set(v model.ConfigStatus) NodeSiteConfigVersionSetClause {
 	return NodeSiteConfigVersionSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSiteConfigVersionStatusField) Asc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSiteConfigVersionStatusField) Desc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type nodeSiteConfigVersionUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeSiteConfigVersionUpdatedAtField) Equals(v time.Time) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSiteConfigVersionUpdatedAtField) Not(v time.Time) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSiteConfigVersionUpdatedAtField) In(vals ...time.Time) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -387,8 +312,6 @@ func (nodeSiteConfigVersionUpdatedAtField) In(vals ...time.Time) NodeSiteConfigV
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSiteConfigVersionUpdatedAtField) NotIn(vals ...time.Time) NodeSiteConfigVersionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -396,54 +319,36 @@ func (nodeSiteConfigVersionUpdatedAtField) NotIn(vals ...time.Time) NodeSiteConf
 	}
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeSiteConfigVersionUpdatedAtField) Lt(v time.Time) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeSiteConfigVersionUpdatedAtField) Lte(v time.Time) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeSiteConfigVersionUpdatedAtField) Gt(v time.Time) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeSiteConfigVersionUpdatedAtField) Gte(v time.Time) NodeSiteConfigVersionWhereClause {
 	return NodeSiteConfigVersionWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSiteConfigVersionUpdatedAtField) Set(v time.Time) NodeSiteConfigVersionSetClause {
 	return NodeSiteConfigVersionSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSiteConfigVersionUpdatedAtField) Asc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSiteConfigVersionUpdatedAtField) Desc() NodeSiteConfigVersionOrderByClause {
 	return NodeSiteConfigVersionOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeSiteConfigVersionNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeSiteConfigVersionNodeRelation) Fetch() NodeSiteConfigVersionIncludeClause {
 	return NodeSiteConfigVersionIncludeClause{Relation: "node"}
 }
 
-// SiteRelation provides relation query helpers for site.
 type nodeSiteConfigVersionSiteRelation struct{}
 
-// Fetch creates an include clause to fetch related site.
 func (nodeSiteConfigVersionSiteRelation) Fetch() NodeSiteConfigVersionIncludeClause {
 	return NodeSiteConfigVersionIncludeClause{Relation: "site"}
 }
@@ -480,17 +385,21 @@ type NodeSiteConfigVersionGroupByResult struct {
 }
 
 // NodeSiteConfigVersionCreateInput holds data for creating a NodeSiteConfigVersion record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeSiteConfigVersionCreateInput struct {
 	NodeId    string
 	SiteId    string
 	Version   int64
-	Status    model.ConfigStatus
-	UpdatedAt time.Time
+	Status    *model.ConfigStatus
+	UpdatedAt *time.Time
 	Node      *NodeCreateNestedInput
 	Site      *SiteCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeSiteConfigVersionCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.SiteId, d.Version, d.Status, d.UpdatedAt}
 }
@@ -503,4 +412,6 @@ type NodeSiteConfigVersionCreateNestedInput struct {
 
 // NodeSiteConfigVersionWhereUniqueInput identifies a unique NodeSiteConfigVersion record.
 type NodeSiteConfigVersionWhereUniqueInput struct {
+	NodeId *string
+	SiteId *string
 }

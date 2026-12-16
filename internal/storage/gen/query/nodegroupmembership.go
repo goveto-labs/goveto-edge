@@ -133,20 +133,14 @@ func (NodeGroupMembershipQuery) Cursor(field string, value any) NodeGroupMembers
 	return NodeGroupMembershipWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeGroupMembershipNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeGroupMembershipNodeIdField) Equals(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeGroupMembershipNodeIdField) Not(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeGroupMembershipNodeIdField) In(vals ...string) NodeGroupMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -154,8 +148,6 @@ func (nodeGroupMembershipNodeIdField) In(vals ...string) NodeGroupMembershipWher
 	}
 	return NodeGroupMembershipWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeGroupMembershipNodeIdField) NotIn(vals ...string) NodeGroupMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -163,36 +155,24 @@ func (nodeGroupMembershipNodeIdField) NotIn(vals ...string) NodeGroupMembershipW
 	}
 	return NodeGroupMembershipWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeGroupMembershipNodeIdField) Set(v string) NodeGroupMembershipSetClause {
 	return NodeGroupMembershipSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeGroupMembershipNodeIdField) Asc() NodeGroupMembershipOrderByClause {
 	return NodeGroupMembershipOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeGroupMembershipNodeIdField) Desc() NodeGroupMembershipOrderByClause {
 	return NodeGroupMembershipOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// GroupIdField provides query operations for the groupId field.
 type nodeGroupMembershipGroupIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeGroupMembershipGroupIdField) Equals(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeGroupMembershipGroupIdField) Not(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeGroupMembershipGroupIdField) In(vals ...string) NodeGroupMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -200,8 +180,6 @@ func (nodeGroupMembershipGroupIdField) In(vals ...string) NodeGroupMembershipWhe
 	}
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeGroupMembershipGroupIdField) NotIn(vals ...string) NodeGroupMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -209,49 +187,33 @@ func (nodeGroupMembershipGroupIdField) NotIn(vals ...string) NodeGroupMembership
 	}
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeGroupMembershipGroupIdField) Contains(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeGroupMembershipGroupIdField) StartsWith(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeGroupMembershipGroupIdField) EndsWith(v string) NodeGroupMembershipWhereClause {
 	return NodeGroupMembershipWhereClause{Field: "group_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeGroupMembershipGroupIdField) Set(v string) NodeGroupMembershipSetClause {
 	return NodeGroupMembershipSetClause{Field: "group_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeGroupMembershipGroupIdField) Asc() NodeGroupMembershipOrderByClause {
 	return NodeGroupMembershipOrderByClause{Field: "group_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeGroupMembershipGroupIdField) Desc() NodeGroupMembershipOrderByClause {
 	return NodeGroupMembershipOrderByClause{Field: "group_id", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeGroupMembershipNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeGroupMembershipNodeRelation) Fetch() NodeGroupMembershipIncludeClause {
 	return NodeGroupMembershipIncludeClause{Relation: "node"}
 }
 
-// GroupRelation provides relation query helpers for group.
 type nodeGroupMembershipGroupRelation struct{}
 
-// Fetch creates an include clause to fetch related group.
 func (nodeGroupMembershipGroupRelation) Fetch() NodeGroupMembershipIncludeClause {
 	return NodeGroupMembershipIncludeClause{Relation: "group"}
 }
@@ -288,6 +250,9 @@ type NodeGroupMembershipGroupByResult struct {
 }
 
 // NodeGroupMembershipCreateInput holds data for creating a NodeGroupMembership record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeGroupMembershipCreateInput struct {
 	NodeId  string
 	GroupId string
@@ -295,7 +260,8 @@ type NodeGroupMembershipCreateInput struct {
 	Group   *ClusterGroupCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeGroupMembershipCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.GroupId}
 }
@@ -308,4 +274,6 @@ type NodeGroupMembershipCreateNestedInput struct {
 
 // NodeGroupMembershipWhereUniqueInput identifies a unique NodeGroupMembership record.
 type NodeGroupMembershipWhereUniqueInput struct {
+	NodeId  *string
+	GroupId *string
 }

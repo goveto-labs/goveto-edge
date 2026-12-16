@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // CertificateJobQueryOption configures a CertificateJob query.
@@ -185,20 +186,14 @@ func (CertificateJobQuery) Cursor(field string, value any) CertificateJobWhereCl
 	return CertificateJobWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type certificateJobIdField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobIdField) Equals(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobIdField) Not(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobIdField) In(vals ...string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -206,8 +201,6 @@ func (certificateJobIdField) In(vals ...string) CertificateJobWhereClause {
 	}
 	return CertificateJobWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobIdField) NotIn(vals ...string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -215,51 +208,33 @@ func (certificateJobIdField) NotIn(vals ...string) CertificateJobWhereClause {
 	}
 	return CertificateJobWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (certificateJobIdField) Contains(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (certificateJobIdField) StartsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (certificateJobIdField) EndsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobIdField) Set(v string) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobIdField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobIdField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// CertificateIdField provides query operations for the certificateId field.
 type certificateJobCertificateIdField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobCertificateIdField) Equals(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobCertificateIdField) Not(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobCertificateIdField) In(vals ...string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -267,8 +242,6 @@ func (certificateJobCertificateIdField) In(vals ...string) CertificateJobWhereCl
 	}
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobCertificateIdField) NotIn(vals ...string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -276,51 +249,33 @@ func (certificateJobCertificateIdField) NotIn(vals ...string) CertificateJobWher
 	}
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (certificateJobCertificateIdField) Contains(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (certificateJobCertificateIdField) StartsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (certificateJobCertificateIdField) EndsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "certificate_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobCertificateIdField) Set(v string) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "certificate_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobCertificateIdField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "certificate_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobCertificateIdField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "certificate_id", Direction: "DESC"}
 }
 
-// OperationField provides query operations for the operation field.
 type certificateJobOperationField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobOperationField) Equals(v model.CertificateOperation) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "operation", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobOperationField) Not(v model.CertificateOperation) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "operation", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobOperationField) In(vals ...model.CertificateOperation) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -328,8 +283,6 @@ func (certificateJobOperationField) In(vals ...model.CertificateOperation) Certi
 	}
 	return CertificateJobWhereClause{Field: "operation", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobOperationField) NotIn(vals ...model.CertificateOperation) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -337,36 +290,24 @@ func (certificateJobOperationField) NotIn(vals ...model.CertificateOperation) Ce
 	}
 	return CertificateJobWhereClause{Field: "operation", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobOperationField) Set(v model.CertificateOperation) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "operation", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobOperationField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "operation", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobOperationField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "operation", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type certificateJobStatusField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobStatusField) Equals(v model.JobStatus) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobStatusField) Not(v model.JobStatus) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobStatusField) In(vals ...model.JobStatus) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -374,8 +315,6 @@ func (certificateJobStatusField) In(vals ...model.JobStatus) CertificateJobWhere
 	}
 	return CertificateJobWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobStatusField) NotIn(vals ...model.JobStatus) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -383,36 +322,24 @@ func (certificateJobStatusField) NotIn(vals ...model.JobStatus) CertificateJobWh
 	}
 	return CertificateJobWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobStatusField) Set(v model.JobStatus) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobStatusField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobStatusField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type certificateJobAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobAttemptsField) Equals(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobAttemptsField) Not(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobAttemptsField) In(vals ...int) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -420,8 +347,6 @@ func (certificateJobAttemptsField) In(vals ...int) CertificateJobWhereClause {
 	}
 	return CertificateJobWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobAttemptsField) NotIn(vals ...int) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -429,56 +354,36 @@ func (certificateJobAttemptsField) NotIn(vals ...int) CertificateJobWhereClause 
 	}
 	return CertificateJobWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobAttemptsField) Lt(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobAttemptsField) Lte(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobAttemptsField) Gt(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobAttemptsField) Gte(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobAttemptsField) Set(v int) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobAttemptsField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobAttemptsField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// MaxAttemptsField provides query operations for the maxAttempts field.
 type certificateJobMaxAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobMaxAttemptsField) Equals(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobMaxAttemptsField) Not(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobMaxAttemptsField) In(vals ...int) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -486,8 +391,6 @@ func (certificateJobMaxAttemptsField) In(vals ...int) CertificateJobWhereClause 
 	}
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobMaxAttemptsField) NotIn(vals ...int) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -495,56 +398,36 @@ func (certificateJobMaxAttemptsField) NotIn(vals ...int) CertificateJobWhereClau
 	}
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobMaxAttemptsField) Lt(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobMaxAttemptsField) Lte(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobMaxAttemptsField) Gt(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobMaxAttemptsField) Gte(v int) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "max_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobMaxAttemptsField) Set(v int) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "max_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobMaxAttemptsField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "max_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobMaxAttemptsField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "max_attempts", Direction: "DESC"}
 }
 
-// NextAttemptAtField provides query operations for the nextAttemptAt field.
 type certificateJobNextAttemptAtField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobNextAttemptAtField) Equals(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobNextAttemptAtField) Not(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobNextAttemptAtField) In(vals ...time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -552,8 +435,6 @@ func (certificateJobNextAttemptAtField) In(vals ...time.Time) CertificateJobWher
 	}
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobNextAttemptAtField) NotIn(vals ...time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -561,56 +442,36 @@ func (certificateJobNextAttemptAtField) NotIn(vals ...time.Time) CertificateJobW
 	}
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobNextAttemptAtField) Lt(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobNextAttemptAtField) Lte(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobNextAttemptAtField) Gt(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobNextAttemptAtField) Gte(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "next_attempt_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobNextAttemptAtField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "next_attempt_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobNextAttemptAtField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "next_attempt_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobNextAttemptAtField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "next_attempt_at", Direction: "DESC"}
 }
 
-// LeaseOwnerField provides query operations for the leaseOwner field.
 type certificateJobLeaseOwnerField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobLeaseOwnerField) Equals(v *string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobLeaseOwnerField) Not(v *string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobLeaseOwnerField) In(vals ...*string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -618,8 +479,6 @@ func (certificateJobLeaseOwnerField) In(vals ...*string) CertificateJobWhereClau
 	}
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobLeaseOwnerField) NotIn(vals ...*string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -627,61 +486,39 @@ func (certificateJobLeaseOwnerField) NotIn(vals ...*string) CertificateJobWhereC
 	}
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (certificateJobLeaseOwnerField) Contains(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (certificateJobLeaseOwnerField) StartsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (certificateJobLeaseOwnerField) EndsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobLeaseOwnerField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_owner", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobLeaseOwnerField) Set(v string) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "lease_owner", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobLeaseOwnerField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "lease_owner", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobLeaseOwnerField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "lease_owner", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobLeaseOwnerField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "lease_owner", Direction: "DESC"}
 }
 
-// LeaseUntilField provides query operations for the leaseUntil field.
 type certificateJobLeaseUntilField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobLeaseUntilField) Equals(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobLeaseUntilField) Not(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobLeaseUntilField) In(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -689,8 +526,6 @@ func (certificateJobLeaseUntilField) In(vals ...*time.Time) CertificateJobWhereC
 	}
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobLeaseUntilField) NotIn(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -698,66 +533,42 @@ func (certificateJobLeaseUntilField) NotIn(vals ...*time.Time) CertificateJobWhe
 	}
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobLeaseUntilField) Lt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobLeaseUntilField) Lte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobLeaseUntilField) Gt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobLeaseUntilField) Gte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobLeaseUntilField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "lease_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobLeaseUntilField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "lease_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobLeaseUntilField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "lease_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobLeaseUntilField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "lease_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobLeaseUntilField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "lease_until", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type certificateJobHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobHeartbeatAtField) Equals(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobHeartbeatAtField) Not(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobHeartbeatAtField) In(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -765,8 +576,6 @@ func (certificateJobHeartbeatAtField) In(vals ...*time.Time) CertificateJobWhere
 	}
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobHeartbeatAtField) NotIn(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -774,66 +583,42 @@ func (certificateJobHeartbeatAtField) NotIn(vals ...*time.Time) CertificateJobWh
 	}
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobHeartbeatAtField) Lt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobHeartbeatAtField) Lte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobHeartbeatAtField) Gt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobHeartbeatAtField) Gte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobHeartbeatAtField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobHeartbeatAtField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobHeartbeatAtField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobHeartbeatAtField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobHeartbeatAtField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// IdempotencyKeyField provides query operations for the idempotencyKey field.
 type certificateJobIdempotencyKeyField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobIdempotencyKeyField) Equals(v *string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobIdempotencyKeyField) Not(v *string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobIdempotencyKeyField) In(vals ...*string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -841,8 +626,6 @@ func (certificateJobIdempotencyKeyField) In(vals ...*string) CertificateJobWhere
 	}
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobIdempotencyKeyField) NotIn(vals ...*string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -850,61 +633,39 @@ func (certificateJobIdempotencyKeyField) NotIn(vals ...*string) CertificateJobWh
 	}
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (certificateJobIdempotencyKeyField) Contains(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (certificateJobIdempotencyKeyField) StartsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (certificateJobIdempotencyKeyField) EndsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobIdempotencyKeyField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "idempotency_key", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobIdempotencyKeyField) Set(v string) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "idempotency_key", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobIdempotencyKeyField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "idempotency_key", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobIdempotencyKeyField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "idempotency_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobIdempotencyKeyField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "idempotency_key", Direction: "DESC"}
 }
 
-// CancelRequestedAtField provides query operations for the cancelRequestedAt field.
 type certificateJobCancelRequestedAtField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobCancelRequestedAtField) Equals(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobCancelRequestedAtField) Not(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobCancelRequestedAtField) In(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -912,8 +673,6 @@ func (certificateJobCancelRequestedAtField) In(vals ...*time.Time) CertificateJo
 	}
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobCancelRequestedAtField) NotIn(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -921,66 +680,42 @@ func (certificateJobCancelRequestedAtField) NotIn(vals ...*time.Time) Certificat
 	}
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobCancelRequestedAtField) Lt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobCancelRequestedAtField) Lte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobCancelRequestedAtField) Gt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobCancelRequestedAtField) Gte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobCancelRequestedAtField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "cancel_requested_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobCancelRequestedAtField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "cancel_requested_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobCancelRequestedAtField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "cancel_requested_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobCancelRequestedAtField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "cancel_requested_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobCancelRequestedAtField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "cancel_requested_at", Direction: "DESC"}
 }
 
-// TimeoutAtField provides query operations for the timeoutAt field.
 type certificateJobTimeoutAtField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobTimeoutAtField) Equals(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobTimeoutAtField) Not(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobTimeoutAtField) In(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -988,8 +723,6 @@ func (certificateJobTimeoutAtField) In(vals ...*time.Time) CertificateJobWhereCl
 	}
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobTimeoutAtField) NotIn(vals ...*time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -997,66 +730,42 @@ func (certificateJobTimeoutAtField) NotIn(vals ...*time.Time) CertificateJobWher
 	}
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobTimeoutAtField) Lt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobTimeoutAtField) Lte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobTimeoutAtField) Gt(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobTimeoutAtField) Gte(v *time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobTimeoutAtField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "timeout_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobTimeoutAtField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "timeout_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobTimeoutAtField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "timeout_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobTimeoutAtField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "timeout_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobTimeoutAtField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "timeout_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type certificateJobResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobResultJsonField) Equals(v *json.RawMessage) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobResultJsonField) Not(v *json.RawMessage) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobResultJsonField) In(vals ...*json.RawMessage) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1064,8 +773,6 @@ func (certificateJobResultJsonField) In(vals ...*json.RawMessage) CertificateJob
 	}
 	return CertificateJobWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobResultJsonField) NotIn(vals ...*json.RawMessage) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1073,46 +780,30 @@ func (certificateJobResultJsonField) NotIn(vals ...*json.RawMessage) Certificate
 	}
 	return CertificateJobWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobResultJsonField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobResultJsonField) Set(v json.RawMessage) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobResultJsonField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobResultJsonField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobResultJsonField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// CompensationJsonField provides query operations for the compensationJson field.
 type certificateJobCompensationJsonField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobCompensationJsonField) Equals(v *json.RawMessage) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "compensation_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobCompensationJsonField) Not(v *json.RawMessage) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "compensation_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobCompensationJsonField) In(vals ...*json.RawMessage) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1120,8 +811,6 @@ func (certificateJobCompensationJsonField) In(vals ...*json.RawMessage) Certific
 	}
 	return CertificateJobWhereClause{Field: "compensation_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobCompensationJsonField) NotIn(vals ...*json.RawMessage) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1129,46 +818,30 @@ func (certificateJobCompensationJsonField) NotIn(vals ...*json.RawMessage) Certi
 	}
 	return CertificateJobWhereClause{Field: "compensation_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobCompensationJsonField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "compensation_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobCompensationJsonField) Set(v json.RawMessage) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "compensation_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobCompensationJsonField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "compensation_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobCompensationJsonField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "compensation_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobCompensationJsonField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "compensation_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type certificateJobErrorField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobErrorField) Equals(v *string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobErrorField) Not(v *string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobErrorField) In(vals ...*string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1176,8 +849,6 @@ func (certificateJobErrorField) In(vals ...*string) CertificateJobWhereClause {
 	}
 	return CertificateJobWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobErrorField) NotIn(vals ...*string) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1185,61 +856,39 @@ func (certificateJobErrorField) NotIn(vals ...*string) CertificateJobWhereClause
 	}
 	return CertificateJobWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (certificateJobErrorField) Contains(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (certificateJobErrorField) StartsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (certificateJobErrorField) EndsWith(v string) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (certificateJobErrorField) IsNull() CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobErrorField) Set(v string) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (certificateJobErrorField) SetNull() CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobErrorField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobErrorField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "error", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type certificateJobCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobCreatedAtField) Equals(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobCreatedAtField) Not(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobCreatedAtField) In(vals ...time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1247,8 +896,6 @@ func (certificateJobCreatedAtField) In(vals ...time.Time) CertificateJobWhereCla
 	}
 	return CertificateJobWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobCreatedAtField) NotIn(vals ...time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1256,56 +903,36 @@ func (certificateJobCreatedAtField) NotIn(vals ...time.Time) CertificateJobWhere
 	}
 	return CertificateJobWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobCreatedAtField) Lt(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobCreatedAtField) Lte(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobCreatedAtField) Gt(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobCreatedAtField) Gte(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobCreatedAtField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobCreatedAtField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobCreatedAtField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type certificateJobUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (certificateJobUpdatedAtField) Equals(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (certificateJobUpdatedAtField) Not(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (certificateJobUpdatedAtField) In(vals ...time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1313,8 +940,6 @@ func (certificateJobUpdatedAtField) In(vals ...time.Time) CertificateJobWhereCla
 	}
 	return CertificateJobWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (certificateJobUpdatedAtField) NotIn(vals ...time.Time) CertificateJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1322,46 +947,30 @@ func (certificateJobUpdatedAtField) NotIn(vals ...time.Time) CertificateJobWhere
 	}
 	return CertificateJobWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (certificateJobUpdatedAtField) Lt(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (certificateJobUpdatedAtField) Lte(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (certificateJobUpdatedAtField) Gt(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (certificateJobUpdatedAtField) Gte(v time.Time) CertificateJobWhereClause {
 	return CertificateJobWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (certificateJobUpdatedAtField) Set(v time.Time) CertificateJobSetClause {
 	return CertificateJobSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (certificateJobUpdatedAtField) Asc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (certificateJobUpdatedAtField) Desc() CertificateJobOrderByClause {
 	return CertificateJobOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// CertificateRelation provides relation query helpers for certificate.
 type certificateJobCertificateRelation struct{}
 
-// Fetch creates an include clause to fetch related certificate.
 func (certificateJobCertificateRelation) Fetch() CertificateJobIncludeClause {
 	return CertificateJobIncludeClause{Relation: "certificate"}
 }
@@ -1398,14 +1007,17 @@ type CertificateJobGroupByResult struct {
 }
 
 // CertificateJobCreateInput holds data for creating a CertificateJob record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type CertificateJobCreateInput struct {
-	Id                string
+	Id                *string
 	CertificateId     string
 	Operation         model.CertificateOperation
-	Status            model.JobStatus
-	Attempts          int
-	MaxAttempts       int
-	NextAttemptAt     time.Time
+	Status            *model.JobStatus
+	Attempts          *int
+	MaxAttempts       *int
+	NextAttemptAt     *time.Time
 	LeaseOwner        *string
 	LeaseUntil        *time.Time
 	HeartbeatAt       *time.Time
@@ -1415,12 +1027,13 @@ type CertificateJobCreateInput struct {
 	ResultJson        *json.RawMessage
 	CompensationJson  *json.RawMessage
 	Error             *string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	Certificate       *CertificateCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d CertificateJobCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.CertificateId, d.Operation, d.Status, d.Attempts, d.MaxAttempts, d.NextAttemptAt, d.LeaseOwner, d.LeaseUntil, d.HeartbeatAt, d.IdempotencyKey, d.CancelRequestedAt, d.TimeoutAt, d.ResultJson, d.CompensationJson, d.Error, d.CreatedAt, d.UpdatedAt}
 }

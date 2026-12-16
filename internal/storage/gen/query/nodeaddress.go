@@ -141,20 +141,14 @@ func (NodeAddressQuery) Cursor(field string, value any) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type nodeAddressIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeAddressIdField) Equals(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeAddressIdField) Not(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeAddressIdField) In(vals ...string) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -162,8 +156,6 @@ func (nodeAddressIdField) In(vals ...string) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeAddressIdField) NotIn(vals ...string) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -171,51 +163,33 @@ func (nodeAddressIdField) NotIn(vals ...string) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeAddressIdField) Contains(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeAddressIdField) StartsWith(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeAddressIdField) EndsWith(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeAddressIdField) Set(v string) NodeAddressSetClause {
 	return NodeAddressSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeAddressIdField) Asc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeAddressIdField) Desc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeAddressNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeAddressNodeIdField) Equals(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeAddressNodeIdField) Not(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeAddressNodeIdField) In(vals ...string) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -223,8 +197,6 @@ func (nodeAddressNodeIdField) In(vals ...string) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeAddressNodeIdField) NotIn(vals ...string) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -232,36 +204,24 @@ func (nodeAddressNodeIdField) NotIn(vals ...string) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeAddressNodeIdField) Set(v string) NodeAddressSetClause {
 	return NodeAddressSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeAddressNodeIdField) Asc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeAddressNodeIdField) Desc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// AddressField provides query operations for the address field.
 type nodeAddressAddressField struct{}
 
-// Equals creates an equality condition.
 func (nodeAddressAddressField) Equals(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "address", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeAddressAddressField) Not(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "address", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeAddressAddressField) In(vals ...string) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -269,8 +229,6 @@ func (nodeAddressAddressField) In(vals ...string) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "address", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeAddressAddressField) NotIn(vals ...string) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -278,51 +236,33 @@ func (nodeAddressAddressField) NotIn(vals ...string) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "address", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeAddressAddressField) Contains(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "address", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeAddressAddressField) StartsWith(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "address", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeAddressAddressField) EndsWith(v string) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "address", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeAddressAddressField) Set(v string) NodeAddressSetClause {
 	return NodeAddressSetClause{Field: "address", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeAddressAddressField) Asc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "address", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeAddressAddressField) Desc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "address", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type nodeAddressCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeAddressCreatedAtField) Equals(v time.Time) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeAddressCreatedAtField) Not(v time.Time) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeAddressCreatedAtField) In(vals ...time.Time) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -330,8 +270,6 @@ func (nodeAddressCreatedAtField) In(vals ...time.Time) NodeAddressWhereClause {
 	}
 	return NodeAddressWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeAddressCreatedAtField) NotIn(vals ...time.Time) NodeAddressWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -339,46 +277,30 @@ func (nodeAddressCreatedAtField) NotIn(vals ...time.Time) NodeAddressWhereClause
 	}
 	return NodeAddressWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeAddressCreatedAtField) Lt(v time.Time) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeAddressCreatedAtField) Lte(v time.Time) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeAddressCreatedAtField) Gt(v time.Time) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeAddressCreatedAtField) Gte(v time.Time) NodeAddressWhereClause {
 	return NodeAddressWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeAddressCreatedAtField) Set(v time.Time) NodeAddressSetClause {
 	return NodeAddressSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeAddressCreatedAtField) Asc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeAddressCreatedAtField) Desc() NodeAddressOrderByClause {
 	return NodeAddressOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeAddressNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeAddressNodeRelation) Fetch() NodeAddressIncludeClause {
 	return NodeAddressIncludeClause{Relation: "node"}
 }
@@ -415,15 +337,19 @@ type NodeAddressGroupByResult struct {
 }
 
 // NodeAddressCreateInput holds data for creating a NodeAddress record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeAddressCreateInput struct {
-	Id        string
+	Id        *string
 	NodeId    string
 	Address   string
-	CreatedAt time.Time
+	CreatedAt *time.Time
 	Node      *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeAddressCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.NodeId, d.Address, d.CreatedAt}
 }

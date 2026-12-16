@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // SiteListenerConfigQueryOption configures a SiteListenerConfig query.
@@ -181,20 +182,14 @@ func (SiteListenerConfigQuery) Cursor(field string, value any) SiteListenerConfi
 	return SiteListenerConfigWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type siteListenerConfigIdField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigIdField) Equals(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigIdField) Not(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigIdField) In(vals ...string) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -202,8 +197,6 @@ func (siteListenerConfigIdField) In(vals ...string) SiteListenerConfigWhereClaus
 	}
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigIdField) NotIn(vals ...string) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -211,51 +204,33 @@ func (siteListenerConfigIdField) NotIn(vals ...string) SiteListenerConfigWhereCl
 	}
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteListenerConfigIdField) Contains(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteListenerConfigIdField) StartsWith(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteListenerConfigIdField) EndsWith(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigIdField) Set(v string) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigIdField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigIdField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// SiteIdField provides query operations for the siteId field.
 type siteListenerConfigSiteIdField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigSiteIdField) Equals(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigSiteIdField) Not(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigSiteIdField) In(vals ...string) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -263,8 +238,6 @@ func (siteListenerConfigSiteIdField) In(vals ...string) SiteListenerConfigWhereC
 	}
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigSiteIdField) NotIn(vals ...string) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -272,51 +245,33 @@ func (siteListenerConfigSiteIdField) NotIn(vals ...string) SiteListenerConfigWhe
 	}
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteListenerConfigSiteIdField) Contains(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteListenerConfigSiteIdField) StartsWith(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteListenerConfigSiteIdField) EndsWith(v string) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "site_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigSiteIdField) Set(v string) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "site_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigSiteIdField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "site_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigSiteIdField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "site_id", Direction: "DESC"}
 }
 
-// HttpEnabledField provides query operations for the httpEnabled field.
 type siteListenerConfigHttpEnabledField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHttpEnabledField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHttpEnabledField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHttpEnabledField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -324,8 +279,6 @@ func (siteListenerConfigHttpEnabledField) In(vals ...bool) SiteListenerConfigWhe
 	}
 	return SiteListenerConfigWhereClause{Field: "http_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHttpEnabledField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -333,36 +286,24 @@ func (siteListenerConfigHttpEnabledField) NotIn(vals ...bool) SiteListenerConfig
 	}
 	return SiteListenerConfigWhereClause{Field: "http_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHttpEnabledField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "http_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHttpEnabledField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHttpEnabledField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http_enabled", Direction: "DESC"}
 }
 
-// HttpPortField provides query operations for the httpPort field.
 type siteListenerConfigHttpPortField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHttpPortField) Equals(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHttpPortField) Not(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHttpPortField) In(vals ...int) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -370,8 +311,6 @@ func (siteListenerConfigHttpPortField) In(vals ...int) SiteListenerConfigWhereCl
 	}
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHttpPortField) NotIn(vals ...int) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -379,56 +318,36 @@ func (siteListenerConfigHttpPortField) NotIn(vals ...int) SiteListenerConfigWher
 	}
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (siteListenerConfigHttpPortField) Lt(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (siteListenerConfigHttpPortField) Lte(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (siteListenerConfigHttpPortField) Gt(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (siteListenerConfigHttpPortField) Gte(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http_port", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHttpPortField) Set(v int) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "http_port", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHttpPortField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http_port", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHttpPortField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http_port", Direction: "DESC"}
 }
 
-// RedirectHttpToHttpsField provides query operations for the redirectHttpToHttps field.
 type siteListenerConfigRedirectHttpToHttpsField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigRedirectHttpToHttpsField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "redirect_http_to_https", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigRedirectHttpToHttpsField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "redirect_http_to_https", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigRedirectHttpToHttpsField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -436,8 +355,6 @@ func (siteListenerConfigRedirectHttpToHttpsField) In(vals ...bool) SiteListenerC
 	}
 	return SiteListenerConfigWhereClause{Field: "redirect_http_to_https", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigRedirectHttpToHttpsField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -445,36 +362,24 @@ func (siteListenerConfigRedirectHttpToHttpsField) NotIn(vals ...bool) SiteListen
 	}
 	return SiteListenerConfigWhereClause{Field: "redirect_http_to_https", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigRedirectHttpToHttpsField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "redirect_http_to_https", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigRedirectHttpToHttpsField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "redirect_http_to_https", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigRedirectHttpToHttpsField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "redirect_http_to_https", Direction: "DESC"}
 }
 
-// HttpsEnabledField provides query operations for the httpsEnabled field.
 type siteListenerConfigHttpsEnabledField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHttpsEnabledField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHttpsEnabledField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHttpsEnabledField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -482,8 +387,6 @@ func (siteListenerConfigHttpsEnabledField) In(vals ...bool) SiteListenerConfigWh
 	}
 	return SiteListenerConfigWhereClause{Field: "https_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHttpsEnabledField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -491,36 +394,24 @@ func (siteListenerConfigHttpsEnabledField) NotIn(vals ...bool) SiteListenerConfi
 	}
 	return SiteListenerConfigWhereClause{Field: "https_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHttpsEnabledField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "https_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHttpsEnabledField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "https_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHttpsEnabledField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "https_enabled", Direction: "DESC"}
 }
 
-// HttpsPortField provides query operations for the httpsPort field.
 type siteListenerConfigHttpsPortField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHttpsPortField) Equals(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHttpsPortField) Not(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHttpsPortField) In(vals ...int) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -528,8 +419,6 @@ func (siteListenerConfigHttpsPortField) In(vals ...int) SiteListenerConfigWhereC
 	}
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHttpsPortField) NotIn(vals ...int) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -537,56 +426,36 @@ func (siteListenerConfigHttpsPortField) NotIn(vals ...int) SiteListenerConfigWhe
 	}
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (siteListenerConfigHttpsPortField) Lt(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (siteListenerConfigHttpsPortField) Lte(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (siteListenerConfigHttpsPortField) Gt(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (siteListenerConfigHttpsPortField) Gte(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "https_port", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHttpsPortField) Set(v int) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "https_port", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHttpsPortField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "https_port", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHttpsPortField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "https_port", Direction: "DESC"}
 }
 
-// Http2EnabledField provides query operations for the http2Enabled field.
 type siteListenerConfigHttp2EnabledField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHttp2EnabledField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http2_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHttp2EnabledField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http2_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHttp2EnabledField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -594,8 +463,6 @@ func (siteListenerConfigHttp2EnabledField) In(vals ...bool) SiteListenerConfigWh
 	}
 	return SiteListenerConfigWhereClause{Field: "http2_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHttp2EnabledField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -603,36 +470,24 @@ func (siteListenerConfigHttp2EnabledField) NotIn(vals ...bool) SiteListenerConfi
 	}
 	return SiteListenerConfigWhereClause{Field: "http2_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHttp2EnabledField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "http2_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHttp2EnabledField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http2_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHttp2EnabledField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http2_enabled", Direction: "DESC"}
 }
 
-// Http3EnabledField provides query operations for the http3Enabled field.
 type siteListenerConfigHttp3EnabledField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHttp3EnabledField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http3_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHttp3EnabledField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "http3_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHttp3EnabledField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -640,8 +495,6 @@ func (siteListenerConfigHttp3EnabledField) In(vals ...bool) SiteListenerConfigWh
 	}
 	return SiteListenerConfigWhereClause{Field: "http3_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHttp3EnabledField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -649,36 +502,24 @@ func (siteListenerConfigHttp3EnabledField) NotIn(vals ...bool) SiteListenerConfi
 	}
 	return SiteListenerConfigWhereClause{Field: "http3_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHttp3EnabledField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "http3_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHttp3EnabledField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http3_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHttp3EnabledField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "http3_enabled", Direction: "DESC"}
 }
 
-// TlsMinVersionField provides query operations for the tlsMinVersion field.
 type siteListenerConfigTlsMinVersionField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigTlsMinVersionField) Equals(v model.TLSMinVersion) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "tls_min_version", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigTlsMinVersionField) Not(v model.TLSMinVersion) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "tls_min_version", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigTlsMinVersionField) In(vals ...model.TLSMinVersion) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -686,8 +527,6 @@ func (siteListenerConfigTlsMinVersionField) In(vals ...model.TLSMinVersion) Site
 	}
 	return SiteListenerConfigWhereClause{Field: "tls_min_version", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigTlsMinVersionField) NotIn(vals ...model.TLSMinVersion) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -695,36 +534,24 @@ func (siteListenerConfigTlsMinVersionField) NotIn(vals ...model.TLSMinVersion) S
 	}
 	return SiteListenerConfigWhereClause{Field: "tls_min_version", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigTlsMinVersionField) Set(v model.TLSMinVersion) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "tls_min_version", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigTlsMinVersionField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "tls_min_version", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigTlsMinVersionField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "tls_min_version", Direction: "DESC"}
 }
 
-// HstsEnabledField provides query operations for the hstsEnabled field.
 type siteListenerConfigHstsEnabledField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHstsEnabledField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHstsEnabledField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHstsEnabledField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -732,8 +559,6 @@ func (siteListenerConfigHstsEnabledField) In(vals ...bool) SiteListenerConfigWhe
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHstsEnabledField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -741,36 +566,24 @@ func (siteListenerConfigHstsEnabledField) NotIn(vals ...bool) SiteListenerConfig
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHstsEnabledField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "hsts_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHstsEnabledField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHstsEnabledField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_enabled", Direction: "DESC"}
 }
 
-// HstsMaxAgeField provides query operations for the hstsMaxAge field.
 type siteListenerConfigHstsMaxAgeField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHstsMaxAgeField) Equals(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHstsMaxAgeField) Not(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHstsMaxAgeField) In(vals ...int) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -778,8 +591,6 @@ func (siteListenerConfigHstsMaxAgeField) In(vals ...int) SiteListenerConfigWhere
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHstsMaxAgeField) NotIn(vals ...int) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -787,56 +598,36 @@ func (siteListenerConfigHstsMaxAgeField) NotIn(vals ...int) SiteListenerConfigWh
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (siteListenerConfigHstsMaxAgeField) Lt(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (siteListenerConfigHstsMaxAgeField) Lte(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (siteListenerConfigHstsMaxAgeField) Gt(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (siteListenerConfigHstsMaxAgeField) Gte(v int) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_max_age", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHstsMaxAgeField) Set(v int) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "hsts_max_age", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHstsMaxAgeField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_max_age", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHstsMaxAgeField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_max_age", Direction: "DESC"}
 }
 
-// HstsIncludeSubdomainsField provides query operations for the hstsIncludeSubdomains field.
 type siteListenerConfigHstsIncludeSubdomainsField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHstsIncludeSubdomainsField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_include_subdomains", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHstsIncludeSubdomainsField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_include_subdomains", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHstsIncludeSubdomainsField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -844,8 +635,6 @@ func (siteListenerConfigHstsIncludeSubdomainsField) In(vals ...bool) SiteListene
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_include_subdomains", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHstsIncludeSubdomainsField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -853,36 +642,24 @@ func (siteListenerConfigHstsIncludeSubdomainsField) NotIn(vals ...bool) SiteList
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_include_subdomains", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHstsIncludeSubdomainsField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "hsts_include_subdomains", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHstsIncludeSubdomainsField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_include_subdomains", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHstsIncludeSubdomainsField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_include_subdomains", Direction: "DESC"}
 }
 
-// HstsPreloadField provides query operations for the hstsPreload field.
 type siteListenerConfigHstsPreloadField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigHstsPreloadField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_preload", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigHstsPreloadField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "hsts_preload", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigHstsPreloadField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -890,8 +667,6 @@ func (siteListenerConfigHstsPreloadField) In(vals ...bool) SiteListenerConfigWhe
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_preload", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigHstsPreloadField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -899,36 +674,24 @@ func (siteListenerConfigHstsPreloadField) NotIn(vals ...bool) SiteListenerConfig
 	}
 	return SiteListenerConfigWhereClause{Field: "hsts_preload", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigHstsPreloadField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "hsts_preload", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigHstsPreloadField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_preload", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigHstsPreloadField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "hsts_preload", Direction: "DESC"}
 }
 
-// OcspStaplingEnabledField provides query operations for the ocspStaplingEnabled field.
 type siteListenerConfigOcspStaplingEnabledField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigOcspStaplingEnabledField) Equals(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "ocsp_stapling_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigOcspStaplingEnabledField) Not(v bool) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "ocsp_stapling_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigOcspStaplingEnabledField) In(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -936,8 +699,6 @@ func (siteListenerConfigOcspStaplingEnabledField) In(vals ...bool) SiteListenerC
 	}
 	return SiteListenerConfigWhereClause{Field: "ocsp_stapling_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigOcspStaplingEnabledField) NotIn(vals ...bool) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -945,36 +706,24 @@ func (siteListenerConfigOcspStaplingEnabledField) NotIn(vals ...bool) SiteListen
 	}
 	return SiteListenerConfigWhereClause{Field: "ocsp_stapling_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigOcspStaplingEnabledField) Set(v bool) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "ocsp_stapling_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigOcspStaplingEnabledField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "ocsp_stapling_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigOcspStaplingEnabledField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "ocsp_stapling_enabled", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type siteListenerConfigCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigCreatedAtField) Equals(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigCreatedAtField) Not(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigCreatedAtField) In(vals ...time.Time) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -982,8 +731,6 @@ func (siteListenerConfigCreatedAtField) In(vals ...time.Time) SiteListenerConfig
 	}
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigCreatedAtField) NotIn(vals ...time.Time) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -991,56 +738,36 @@ func (siteListenerConfigCreatedAtField) NotIn(vals ...time.Time) SiteListenerCon
 	}
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (siteListenerConfigCreatedAtField) Lt(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (siteListenerConfigCreatedAtField) Lte(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (siteListenerConfigCreatedAtField) Gt(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (siteListenerConfigCreatedAtField) Gte(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigCreatedAtField) Set(v time.Time) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigCreatedAtField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigCreatedAtField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type siteListenerConfigUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (siteListenerConfigUpdatedAtField) Equals(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteListenerConfigUpdatedAtField) Not(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteListenerConfigUpdatedAtField) In(vals ...time.Time) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1048,8 +775,6 @@ func (siteListenerConfigUpdatedAtField) In(vals ...time.Time) SiteListenerConfig
 	}
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteListenerConfigUpdatedAtField) NotIn(vals ...time.Time) SiteListenerConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1057,46 +782,30 @@ func (siteListenerConfigUpdatedAtField) NotIn(vals ...time.Time) SiteListenerCon
 	}
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (siteListenerConfigUpdatedAtField) Lt(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (siteListenerConfigUpdatedAtField) Lte(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (siteListenerConfigUpdatedAtField) Gt(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (siteListenerConfigUpdatedAtField) Gte(v time.Time) SiteListenerConfigWhereClause {
 	return SiteListenerConfigWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteListenerConfigUpdatedAtField) Set(v time.Time) SiteListenerConfigSetClause {
 	return SiteListenerConfigSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteListenerConfigUpdatedAtField) Asc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteListenerConfigUpdatedAtField) Desc() SiteListenerConfigOrderByClause {
 	return SiteListenerConfigOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// SiteRelation provides relation query helpers for site.
 type siteListenerConfigSiteRelation struct{}
 
-// Fetch creates an include clause to fetch related site.
 func (siteListenerConfigSiteRelation) Fetch() SiteListenerConfigIncludeClause {
 	return SiteListenerConfigIncludeClause{Relation: "site"}
 }
@@ -1133,28 +842,32 @@ type SiteListenerConfigGroupByResult struct {
 }
 
 // SiteListenerConfigCreateInput holds data for creating a SiteListenerConfig record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type SiteListenerConfigCreateInput struct {
-	Id                    string
+	Id                    *string
 	SiteId                string
-	HttpEnabled           bool
-	HttpPort              int
-	RedirectHttpToHttps   bool
-	HttpsEnabled          bool
-	HttpsPort             int
-	Http2Enabled          bool
-	Http3Enabled          bool
-	TlsMinVersion         model.TLSMinVersion
-	HstsEnabled           bool
-	HstsMaxAge            int
-	HstsIncludeSubdomains bool
-	HstsPreload           bool
-	OcspStaplingEnabled   bool
-	CreatedAt             time.Time
-	UpdatedAt             time.Time
+	HttpEnabled           *bool
+	HttpPort              *int
+	RedirectHttpToHttps   *bool
+	HttpsEnabled          *bool
+	HttpsPort             *int
+	Http2Enabled          *bool
+	Http3Enabled          *bool
+	TlsMinVersion         *model.TLSMinVersion
+	HstsEnabled           *bool
+	HstsMaxAge            *int
+	HstsIncludeSubdomains *bool
+	HstsPreload           *bool
+	OcspStaplingEnabled   *bool
+	CreatedAt             *time.Time
+	UpdatedAt             *time.Time
 	Site                  *SiteCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d SiteListenerConfigCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.SiteId, d.HttpEnabled, d.HttpPort, d.RedirectHttpToHttps, d.HttpsEnabled, d.HttpsPort, d.Http2Enabled, d.Http3Enabled, d.TlsMinVersion, d.HstsEnabled, d.HstsMaxAge, d.HstsIncludeSubdomains, d.HstsPreload, d.OcspStaplingEnabled, d.CreatedAt, d.UpdatedAt}
 }

@@ -147,20 +147,14 @@ func (PasswordResetTokenQuery) Cursor(field string, value any) PasswordResetToke
 	return PasswordResetTokenWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type passwordResetTokenIdField struct{}
 
-// Equals creates an equality condition.
 func (passwordResetTokenIdField) Equals(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (passwordResetTokenIdField) Not(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (passwordResetTokenIdField) In(vals ...string) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -168,8 +162,6 @@ func (passwordResetTokenIdField) In(vals ...string) PasswordResetTokenWhereClaus
 	}
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (passwordResetTokenIdField) NotIn(vals ...string) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,51 +169,33 @@ func (passwordResetTokenIdField) NotIn(vals ...string) PasswordResetTokenWhereCl
 	}
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (passwordResetTokenIdField) Contains(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (passwordResetTokenIdField) StartsWith(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (passwordResetTokenIdField) EndsWith(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (passwordResetTokenIdField) Set(v string) PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (passwordResetTokenIdField) Asc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (passwordResetTokenIdField) Desc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// UserIdField provides query operations for the userId field.
 type passwordResetTokenUserIdField struct{}
 
-// Equals creates an equality condition.
 func (passwordResetTokenUserIdField) Equals(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (passwordResetTokenUserIdField) Not(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (passwordResetTokenUserIdField) In(vals ...string) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -229,8 +203,6 @@ func (passwordResetTokenUserIdField) In(vals ...string) PasswordResetTokenWhereC
 	}
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (passwordResetTokenUserIdField) NotIn(vals ...string) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -238,51 +210,33 @@ func (passwordResetTokenUserIdField) NotIn(vals ...string) PasswordResetTokenWhe
 	}
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (passwordResetTokenUserIdField) Contains(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (passwordResetTokenUserIdField) StartsWith(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (passwordResetTokenUserIdField) EndsWith(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "user_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (passwordResetTokenUserIdField) Set(v string) PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "user_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (passwordResetTokenUserIdField) Asc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "user_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (passwordResetTokenUserIdField) Desc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "user_id", Direction: "DESC"}
 }
 
-// TokenHashField provides query operations for the tokenHash field.
 type passwordResetTokenTokenHashField struct{}
 
-// Equals creates an equality condition.
 func (passwordResetTokenTokenHashField) Equals(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (passwordResetTokenTokenHashField) Not(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (passwordResetTokenTokenHashField) In(vals ...string) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -290,8 +244,6 @@ func (passwordResetTokenTokenHashField) In(vals ...string) PasswordResetTokenWhe
 	}
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (passwordResetTokenTokenHashField) NotIn(vals ...string) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -299,51 +251,33 @@ func (passwordResetTokenTokenHashField) NotIn(vals ...string) PasswordResetToken
 	}
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (passwordResetTokenTokenHashField) Contains(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (passwordResetTokenTokenHashField) StartsWith(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (passwordResetTokenTokenHashField) EndsWith(v string) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "token_hash", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (passwordResetTokenTokenHashField) Set(v string) PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "token_hash", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (passwordResetTokenTokenHashField) Asc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "token_hash", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (passwordResetTokenTokenHashField) Desc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "token_hash", Direction: "DESC"}
 }
 
-// ExpiresAtField provides query operations for the expiresAt field.
 type passwordResetTokenExpiresAtField struct{}
 
-// Equals creates an equality condition.
 func (passwordResetTokenExpiresAtField) Equals(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (passwordResetTokenExpiresAtField) Not(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (passwordResetTokenExpiresAtField) In(vals ...time.Time) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -351,8 +285,6 @@ func (passwordResetTokenExpiresAtField) In(vals ...time.Time) PasswordResetToken
 	}
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (passwordResetTokenExpiresAtField) NotIn(vals ...time.Time) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -360,56 +292,36 @@ func (passwordResetTokenExpiresAtField) NotIn(vals ...time.Time) PasswordResetTo
 	}
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (passwordResetTokenExpiresAtField) Lt(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (passwordResetTokenExpiresAtField) Lte(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (passwordResetTokenExpiresAtField) Gt(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (passwordResetTokenExpiresAtField) Gte(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "expires_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (passwordResetTokenExpiresAtField) Set(v time.Time) PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "expires_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (passwordResetTokenExpiresAtField) Asc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "expires_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (passwordResetTokenExpiresAtField) Desc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "expires_at", Direction: "DESC"}
 }
 
-// UsedAtField provides query operations for the usedAt field.
 type passwordResetTokenUsedAtField struct{}
 
-// Equals creates an equality condition.
 func (passwordResetTokenUsedAtField) Equals(v *time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (passwordResetTokenUsedAtField) Not(v *time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (passwordResetTokenUsedAtField) In(vals ...*time.Time) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -417,8 +329,6 @@ func (passwordResetTokenUsedAtField) In(vals ...*time.Time) PasswordResetTokenWh
 	}
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (passwordResetTokenUsedAtField) NotIn(vals ...*time.Time) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -426,66 +336,42 @@ func (passwordResetTokenUsedAtField) NotIn(vals ...*time.Time) PasswordResetToke
 	}
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (passwordResetTokenUsedAtField) Lt(v *time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (passwordResetTokenUsedAtField) Lte(v *time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (passwordResetTokenUsedAtField) Gt(v *time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (passwordResetTokenUsedAtField) Gte(v *time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (passwordResetTokenUsedAtField) IsNull() PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "used_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (passwordResetTokenUsedAtField) Set(v time.Time) PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "used_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (passwordResetTokenUsedAtField) SetNull() PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "used_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (passwordResetTokenUsedAtField) Asc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "used_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (passwordResetTokenUsedAtField) Desc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "used_at", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type passwordResetTokenCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (passwordResetTokenCreatedAtField) Equals(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (passwordResetTokenCreatedAtField) Not(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (passwordResetTokenCreatedAtField) In(vals ...time.Time) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -493,8 +379,6 @@ func (passwordResetTokenCreatedAtField) In(vals ...time.Time) PasswordResetToken
 	}
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (passwordResetTokenCreatedAtField) NotIn(vals ...time.Time) PasswordResetTokenWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -502,46 +386,30 @@ func (passwordResetTokenCreatedAtField) NotIn(vals ...time.Time) PasswordResetTo
 	}
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (passwordResetTokenCreatedAtField) Lt(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (passwordResetTokenCreatedAtField) Lte(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (passwordResetTokenCreatedAtField) Gt(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (passwordResetTokenCreatedAtField) Gte(v time.Time) PasswordResetTokenWhereClause {
 	return PasswordResetTokenWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (passwordResetTokenCreatedAtField) Set(v time.Time) PasswordResetTokenSetClause {
 	return PasswordResetTokenSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (passwordResetTokenCreatedAtField) Asc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (passwordResetTokenCreatedAtField) Desc() PasswordResetTokenOrderByClause {
 	return PasswordResetTokenOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UserRelation provides relation query helpers for user.
 type passwordResetTokenUserRelation struct{}
 
-// Fetch creates an include clause to fetch related user.
 func (passwordResetTokenUserRelation) Fetch() PasswordResetTokenIncludeClause {
 	return PasswordResetTokenIncludeClause{Relation: "user"}
 }
@@ -578,17 +446,21 @@ type PasswordResetTokenGroupByResult struct {
 }
 
 // PasswordResetTokenCreateInput holds data for creating a PasswordResetToken record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type PasswordResetTokenCreateInput struct {
-	Id        string
+	Id        *string
 	UserId    string
 	TokenHash string
 	ExpiresAt time.Time
 	UsedAt    *time.Time
-	CreatedAt time.Time
+	CreatedAt *time.Time
 	User      *UserCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d PasswordResetTokenCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.UserId, d.TokenHash, d.ExpiresAt, d.UsedAt, d.CreatedAt}
 }

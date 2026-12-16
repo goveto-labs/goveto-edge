@@ -185,20 +185,14 @@ func (ClusterQuery) Cursor(field string, value any) ClusterWhereClause {
 	return ClusterWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type clusterIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterIdField) Equals(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterIdField) Not(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterIdField) In(vals ...string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -206,8 +200,6 @@ func (clusterIdField) In(vals ...string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterIdField) NotIn(vals ...string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -215,51 +207,33 @@ func (clusterIdField) NotIn(vals ...string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterIdField) Contains(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterIdField) StartsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterIdField) EndsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterIdField) Set(v string) ClusterSetClause {
 	return ClusterSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterIdField) Asc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterIdField) Desc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// CreatorIdField provides query operations for the creatorId field.
 type clusterCreatorIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterCreatorIdField) Equals(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "creator_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterCreatorIdField) Not(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "creator_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterCreatorIdField) In(vals ...string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -267,8 +241,6 @@ func (clusterCreatorIdField) In(vals ...string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "creator_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterCreatorIdField) NotIn(vals ...string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -276,51 +248,33 @@ func (clusterCreatorIdField) NotIn(vals ...string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "creator_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterCreatorIdField) Contains(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "creator_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterCreatorIdField) StartsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "creator_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterCreatorIdField) EndsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "creator_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterCreatorIdField) Set(v string) ClusterSetClause {
 	return ClusterSetClause{Field: "creator_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterCreatorIdField) Asc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "creator_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterCreatorIdField) Desc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "creator_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type clusterNameField struct{}
 
-// Equals creates an equality condition.
 func (clusterNameField) Equals(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterNameField) Not(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterNameField) In(vals ...string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -328,8 +282,6 @@ func (clusterNameField) In(vals ...string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterNameField) NotIn(vals ...string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -337,51 +289,33 @@ func (clusterNameField) NotIn(vals ...string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterNameField) Contains(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterNameField) StartsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterNameField) EndsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterNameField) Set(v string) ClusterSetClause {
 	return ClusterSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterNameField) Asc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterNameField) Desc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// PrimaryHostnameField provides query operations for the primaryHostname field.
 type clusterPrimaryHostnameField struct{}
 
-// Equals creates an equality condition.
 func (clusterPrimaryHostnameField) Equals(v *string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterPrimaryHostnameField) Not(v *string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterPrimaryHostnameField) In(vals ...*string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -389,8 +323,6 @@ func (clusterPrimaryHostnameField) In(vals ...*string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterPrimaryHostnameField) NotIn(vals ...*string) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -398,61 +330,39 @@ func (clusterPrimaryHostnameField) NotIn(vals ...*string) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterPrimaryHostnameField) Contains(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterPrimaryHostnameField) StartsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterPrimaryHostnameField) EndsWith(v string) ClusterWhereClause {
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (clusterPrimaryHostnameField) IsNull() ClusterWhereClause {
 	return ClusterWhereClause{Field: "primary_hostname", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (clusterPrimaryHostnameField) Set(v string) ClusterSetClause {
 	return ClusterSetClause{Field: "primary_hostname", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (clusterPrimaryHostnameField) SetNull() ClusterSetClause {
 	return ClusterSetClause{Field: "primary_hostname", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterPrimaryHostnameField) Asc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "primary_hostname", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterPrimaryHostnameField) Desc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "primary_hostname", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type clusterCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterCreatedAtField) Equals(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterCreatedAtField) Not(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterCreatedAtField) In(vals ...time.Time) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -460,8 +370,6 @@ func (clusterCreatedAtField) In(vals ...time.Time) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterCreatedAtField) NotIn(vals ...time.Time) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -469,56 +377,36 @@ func (clusterCreatedAtField) NotIn(vals ...time.Time) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterCreatedAtField) Lt(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterCreatedAtField) Lte(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterCreatedAtField) Gt(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterCreatedAtField) Gte(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterCreatedAtField) Set(v time.Time) ClusterSetClause {
 	return ClusterSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterCreatedAtField) Asc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterCreatedAtField) Desc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type clusterUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterUpdatedAtField) Equals(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterUpdatedAtField) Not(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterUpdatedAtField) In(vals ...time.Time) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -526,8 +414,6 @@ func (clusterUpdatedAtField) In(vals ...time.Time) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterUpdatedAtField) NotIn(vals ...time.Time) ClusterWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -535,198 +421,144 @@ func (clusterUpdatedAtField) NotIn(vals ...time.Time) ClusterWhereClause {
 	}
 	return ClusterWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterUpdatedAtField) Lt(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterUpdatedAtField) Lte(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterUpdatedAtField) Gt(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterUpdatedAtField) Gte(v time.Time) ClusterWhereClause {
 	return ClusterWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterUpdatedAtField) Set(v time.Time) ClusterSetClause {
 	return ClusterSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterUpdatedAtField) Asc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterUpdatedAtField) Desc() ClusterOrderByClause {
 	return ClusterOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// CreatorRelation provides relation query helpers for creator.
 type clusterCreatorRelation struct{}
 
-// Fetch creates an include clause to fetch related creator.
 func (clusterCreatorRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "creator"}
 }
 
-// MembersRelation provides relation query helpers for members.
 type clusterMembersRelation struct{}
 
-// Fetch creates an include clause to fetch related members.
 func (clusterMembersRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "members"}
 }
 
-// NodesRelation provides relation query helpers for nodes.
 type clusterNodesRelation struct{}
 
-// Fetch creates an include clause to fetch related nodes.
 func (clusterNodesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "nodes"}
 }
 
-// GroupsRelation provides relation query helpers for groups.
 type clusterGroupsRelation struct{}
 
-// Fetch creates an include clause to fetch related groups.
 func (clusterGroupsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "groups"}
 }
 
-// RegionsRelation provides relation query helpers for regions.
 type clusterRegionsRelation struct{}
 
-// Fetch creates an include clause to fetch related regions.
 func (clusterRegionsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "regions"}
 }
 
-// DnsLinesRelation provides relation query helpers for dnsLines.
 type clusterDnsLinesRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsLines.
 func (clusterDnsLinesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "dnsLines"}
 }
 
-// DnsProvidersRelation provides relation query helpers for dnsProviders.
 type clusterDnsProvidersRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsProviders.
 func (clusterDnsProvidersRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "dnsProviders"}
 }
 
-// DnsRecordsRelation provides relation query helpers for dnsRecords.
 type clusterDnsRecordsRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsRecords.
 func (clusterDnsRecordsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "dnsRecords"}
 }
 
-// DnsSyncJobsRelation provides relation query helpers for dnsSyncJobs.
 type clusterDnsSyncJobsRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsSyncJobs.
 func (clusterDnsSyncJobsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "dnsSyncJobs"}
 }
 
-// DnsSyncSnapshotsRelation provides relation query helpers for dnsSyncSnapshots.
 type clusterDnsSyncSnapshotsRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsSyncSnapshots.
 func (clusterDnsSyncSnapshotsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "dnsSyncSnapshots"}
 }
 
-// CertificatesRelation provides relation query helpers for certificates.
 type clusterCertificatesRelation struct{}
 
-// Fetch creates an include clause to fetch related certificates.
 func (clusterCertificatesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "certificates"}
 }
 
-// AcmeAccountsRelation provides relation query helpers for acmeAccounts.
 type clusterAcmeAccountsRelation struct{}
 
-// Fetch creates an include clause to fetch related acmeAccounts.
 func (clusterAcmeAccountsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "acmeAccounts"}
 }
 
-// OriginPoolsRelation provides relation query helpers for originPools.
 type clusterOriginPoolsRelation struct{}
 
-// Fetch creates an include clause to fetch related originPools.
 func (clusterOriginPoolsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "originPools"}
 }
 
-// SitesRelation provides relation query helpers for sites.
 type clusterSitesRelation struct{}
 
-// Fetch creates an include clause to fetch related sites.
 func (clusterSitesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "sites"}
 }
 
-// SiteTemplatesRelation provides relation query helpers for siteTemplates.
 type clusterSiteTemplatesRelation struct{}
 
-// Fetch creates an include clause to fetch related siteTemplates.
 func (clusterSiteTemplatesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "siteTemplates"}
 }
 
-// SshCredentialsRelation provides relation query helpers for sshCredentials.
 type clusterSshCredentialsRelation struct{}
 
-// Fetch creates an include clause to fetch related sshCredentials.
 func (clusterSshCredentialsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "sshCredentials"}
 }
 
-// NotificationChannelsRelation provides relation query helpers for notificationChannels.
 type clusterNotificationChannelsRelation struct{}
 
-// Fetch creates an include clause to fetch related notificationChannels.
 func (clusterNotificationChannelsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "notificationChannels"}
 }
 
-// LogpushDestinationsRelation provides relation query helpers for logpushDestinations.
 type clusterLogpushDestinationsRelation struct{}
 
-// Fetch creates an include clause to fetch related logpushDestinations.
 func (clusterLogpushDestinationsRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "logpushDestinations"}
 }
 
-// ApiKeysRelation provides relation query helpers for apiKeys.
 type clusterApiKeysRelation struct{}
 
-// Fetch creates an include clause to fetch related apiKeys.
 func (clusterApiKeysRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "apiKeys"}
 }
 
-// AlertRulesRelation provides relation query helpers for alertRules.
 type clusterAlertRulesRelation struct{}
 
-// Fetch creates an include clause to fetch related alertRules.
 func (clusterAlertRulesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "alertRules"}
 }
@@ -763,13 +595,16 @@ type ClusterGroupByResult struct {
 }
 
 // ClusterCreateInput holds data for creating a Cluster record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ClusterCreateInput struct {
-	Id                   string
+	Id                   *string
 	CreatorId            string
 	Name                 string
 	PrimaryHostname      *string
-	CreatedAt            time.Time
-	UpdatedAt            time.Time
+	CreatedAt            *time.Time
+	UpdatedAt            *time.Time
 	Creator              *UserCreateNestedInput
 	Members              *ClusterMemberCreateNestedInput
 	Nodes                *NodeCreateNestedInput
@@ -792,7 +627,8 @@ type ClusterCreateInput struct {
 	AlertRules           *AlertRuleCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ClusterCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.CreatorId, d.Name, d.PrimaryHostname, d.CreatedAt, d.UpdatedAt}
 }

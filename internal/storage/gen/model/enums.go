@@ -4,6 +4,7 @@ package model
 // ACMEChallengeStatus represents the ACMEChallengeStatus enum type.
 type ACMEChallengeStatus string
 
+// ACMEChallengeStatus constants hold the database value (@map name when present).
 const (
 	ACMEChallengeStatusPENDING   ACMEChallengeStatus = "PENDING"
 	ACMEChallengeStatusPRESENTED ACMEChallengeStatus = "PRESENTED"
@@ -26,6 +27,7 @@ func ValidACMEChallengeStatusValues() []ACMEChallengeStatus {
 // ACMEChallengeType represents the ACMEChallengeType enum type.
 type ACMEChallengeType string
 
+// ACMEChallengeType constants hold the database value (@map name when present).
 const (
 	ACMEChallengeTypeHTTP_01 ACMEChallengeType = "HTTP_01"
 	ACMEChallengeTypeDNS_01  ACMEChallengeType = "DNS_01"
@@ -42,6 +44,7 @@ func ValidACMEChallengeTypeValues() []ACMEChallengeType {
 // AlertDeliveryStatus represents the AlertDeliveryStatus enum type.
 type AlertDeliveryStatus string
 
+// AlertDeliveryStatus constants hold the database value (@map name when present).
 const (
 	AlertDeliveryStatusPENDING AlertDeliveryStatus = "PENDING"
 	AlertDeliveryStatusSENT    AlertDeliveryStatus = "SENT"
@@ -60,6 +63,7 @@ func ValidAlertDeliveryStatusValues() []AlertDeliveryStatus {
 // AlertEventType represents the AlertEventType enum type.
 type AlertEventType string
 
+// AlertEventType constants hold the database value (@map name when present).
 const (
 	AlertEventTypeSTATE_CHANGE AlertEventType = "STATE_CHANGE"
 	AlertEventTypeNOTIFY       AlertEventType = "NOTIFY"
@@ -82,6 +86,7 @@ func ValidAlertEventTypeValues() []AlertEventType {
 // AlertSeverity represents the AlertSeverity enum type.
 type AlertSeverity string
 
+// AlertSeverity constants hold the database value (@map name when present).
 const (
 	AlertSeverityINFO     AlertSeverity = "INFO"
 	AlertSeverityWARNING  AlertSeverity = "WARNING"
@@ -100,6 +105,7 @@ func ValidAlertSeverityValues() []AlertSeverity {
 // AlertStatus represents the AlertStatus enum type.
 type AlertStatus string
 
+// AlertStatus constants hold the database value (@map name when present).
 const (
 	AlertStatusPENDING      AlertStatus = "PENDING"
 	AlertStatusFIRING       AlertStatus = "FIRING"
@@ -120,6 +126,7 @@ func ValidAlertStatusValues() []AlertStatus {
 // ApiKeyStatus represents the ApiKeyStatus enum type.
 type ApiKeyStatus string
 
+// ApiKeyStatus constants hold the database value (@map name when present).
 const (
 	ApiKeyStatusACTIVE   ApiKeyStatus = "ACTIVE"
 	ApiKeyStatusDISABLED ApiKeyStatus = "DISABLED"
@@ -136,6 +143,7 @@ func ValidApiKeyStatusValues() []ApiKeyStatus {
 // CertificateOperation represents the CertificateOperation enum type.
 type CertificateOperation string
 
+// CertificateOperation constants hold the database value (@map name when present).
 const (
 	CertificateOperationISSUE     CertificateOperation = "ISSUE"
 	CertificateOperationRENEW     CertificateOperation = "RENEW"
@@ -158,6 +166,7 @@ func ValidCertificateOperationValues() []CertificateOperation {
 // CertificateSource represents the CertificateSource enum type.
 type CertificateSource string
 
+// CertificateSource constants hold the database value (@map name when present).
 const (
 	CertificateSourceMANUAL CertificateSource = "MANUAL"
 	CertificateSourceACME   CertificateSource = "ACME"
@@ -174,6 +183,7 @@ func ValidCertificateSourceValues() []CertificateSource {
 // CertificateStatus represents the CertificateStatus enum type.
 type CertificateStatus string
 
+// CertificateStatus constants hold the database value (@map name when present).
 const (
 	CertificateStatusPENDING           CertificateStatus = "PENDING"
 	CertificateStatusACTIVE            CertificateStatus = "ACTIVE"
@@ -206,6 +216,7 @@ func ValidCertificateStatusValues() []CertificateStatus {
 // ClusterPermission represents the ClusterPermission enum type.
 type ClusterPermission string
 
+// ClusterPermission constants hold the database value (@map name when present).
 const (
 	ClusterPermissionOWNER    ClusterPermission = "OWNER"
 	ClusterPermissionOPERATOR ClusterPermission = "OPERATOR"
@@ -224,6 +235,7 @@ func ValidClusterPermissionValues() []ClusterPermission {
 // ConfigStatus represents the ConfigStatus enum type.
 type ConfigStatus string
 
+// ConfigStatus constants hold the database value (@map name when present).
 const (
 	ConfigStatusDRAFT       ConfigStatus = "DRAFT"
 	ConfigStatusPUBLISHED   ConfigStatus = "PUBLISHED"
@@ -244,6 +256,7 @@ func ValidConfigStatusValues() []ConfigStatus {
 // DNSPlacement represents the DNSPlacement enum type.
 type DNSPlacement string
 
+// DNSPlacement constants hold the database value (@map name when present).
 const (
 	DNSPlacementALL            DNSPlacement = "ALL"
 	DNSPlacementPRIMARY_BACKUP DNSPlacement = "PRIMARY_BACKUP"
@@ -260,6 +273,7 @@ func ValidDNSPlacementValues() []DNSPlacement {
 // DNSProviderKind represents the DNSProviderKind enum type.
 type DNSProviderKind string
 
+// DNSProviderKind constants hold the database value (@map name when present).
 const (
 	DNSProviderKindENDPOINT DNSProviderKind = "ENDPOINT"
 	DNSProviderKindACME     DNSProviderKind = "ACME"
@@ -276,6 +290,7 @@ func ValidDNSProviderKindValues() []DNSProviderKind {
 // DNSProviderType represents the DNSProviderType enum type.
 type DNSProviderType string
 
+// DNSProviderType constants hold the database value (@map name when present).
 const (
 	DNSProviderTypeALIYUN     DNSProviderType = "ALIYUN"
 	DNSProviderTypeCLOUDFLARE DNSProviderType = "CLOUDFLARE"
@@ -292,6 +307,7 @@ func ValidDNSProviderTypeValues() []DNSProviderType {
 // DNSRecordStatus represents the DNSRecordStatus enum type.
 type DNSRecordStatus string
 
+// DNSRecordStatus constants hold the database value (@map name when present).
 const (
 	DNSRecordStatusPENDING  DNSRecordStatus = "PENDING"
 	DNSRecordStatusSYNCED   DNSRecordStatus = "SYNCED"
@@ -312,6 +328,7 @@ func ValidDNSRecordStatusValues() []DNSRecordStatus {
 // DNSRecordType represents the DNSRecordType enum type.
 type DNSRecordType string
 
+// DNSRecordType constants hold the database value (@map name when present).
 const (
 	DNSRecordTypeA     DNSRecordType = "A"
 	DNSRecordTypeAAAA  DNSRecordType = "AAAA"
@@ -332,6 +349,7 @@ func ValidDNSRecordTypeValues() []DNSRecordType {
 // DNSSyncAction represents the DNSSyncAction enum type.
 type DNSSyncAction string
 
+// DNSSyncAction constants hold the database value (@map name when present).
 const (
 	DNSSyncActionRECONCILE        DNSSyncAction = "RECONCILE"
 	DNSSyncActionUPSERT_CLUSTER   DNSSyncAction = "UPSERT_CLUSTER"
@@ -356,6 +374,7 @@ func ValidDNSSyncActionValues() []DNSSyncAction {
 // JobStatus represents the JobStatus enum type.
 type JobStatus string
 
+// JobStatus constants hold the database value (@map name when present).
 const (
 	JobStatusPENDING     JobStatus = "PENDING"
 	JobStatusRUNNING     JobStatus = "RUNNING"
@@ -380,6 +399,7 @@ func ValidJobStatusValues() []JobStatus {
 // LogpushType represents the LogpushType enum type.
 type LogpushType string
 
+// LogpushType constants hold the database value (@map name when present).
 const (
 	LogpushTypeKAFKA LogpushType = "KAFKA"
 )
@@ -394,6 +414,7 @@ func ValidLogpushTypeValues() []LogpushType {
 // NodeStatus represents the NodeStatus enum type.
 type NodeStatus string
 
+// NodeStatus constants hold the database value (@map name when present).
 const (
 	NodeStatusPENDING        NodeStatus = "PENDING"
 	NodeStatusINSTALLING     NodeStatus = "INSTALLING"
@@ -418,6 +439,7 @@ func ValidNodeStatusValues() []NodeStatus {
 // OriginProtocol represents the OriginProtocol enum type.
 type OriginProtocol string
 
+// OriginProtocol constants hold the database value (@map name when present).
 const (
 	OriginProtocolHTTP  OriginProtocol = "HTTP"
 	OriginProtocolHTTPS OriginProtocol = "HTTPS"
@@ -434,6 +456,7 @@ func ValidOriginProtocolValues() []OriginProtocol {
 // PurgeType represents the PurgeType enum type.
 type PurgeType string
 
+// PurgeType constants hold the database value (@map name when present).
 const (
 	PurgeTypeURL    PurgeType = "URL"
 	PurgeTypePREFIX PurgeType = "PREFIX"
@@ -454,6 +477,7 @@ func ValidPurgeTypeValues() []PurgeType {
 // SSHAuthType represents the SSHAuthType enum type.
 type SSHAuthType string
 
+// SSHAuthType constants hold the database value (@map name when present).
 const (
 	SSHAuthTypePASSWORD    SSHAuthType = "PASSWORD"
 	SSHAuthTypePRIVATE_KEY SSHAuthType = "PRIVATE_KEY"
@@ -470,6 +494,7 @@ func ValidSSHAuthTypeValues() []SSHAuthType {
 // SiteStatus represents the SiteStatus enum type.
 type SiteStatus string
 
+// SiteStatus constants hold the database value (@map name when present).
 const (
 	SiteStatusACTIVE   SiteStatus = "ACTIVE"
 	SiteStatusDISABLED SiteStatus = "DISABLED"
@@ -486,6 +511,7 @@ func ValidSiteStatusValues() []SiteStatus {
 // TLSMinVersion represents the TLSMinVersion enum type.
 type TLSMinVersion string
 
+// TLSMinVersion constants hold the database value (@map name when present).
 const (
 	TLSMinVersionTLS1_2 TLSMinVersion = "TLS1_2"
 	TLSMinVersionTLS1_3 TLSMinVersion = "TLS1_3"
@@ -502,6 +528,7 @@ func ValidTLSMinVersionValues() []TLSMinVersion {
 // UserRole represents the UserRole enum type.
 type UserRole string
 
+// UserRole constants hold the database value (@map name when present).
 const (
 	UserRoleADMIN    UserRole = "ADMIN"
 	UserRoleOPERATOR UserRole = "OPERATOR"
@@ -520,6 +547,7 @@ func ValidUserRoleValues() []UserRole {
 // UserStatus represents the UserStatus enum type.
 type UserStatus string
 
+// UserStatus constants hold the database value (@map name when present).
 const (
 	UserStatusACTIVE   UserStatus = "ACTIVE"
 	UserStatusDISABLED UserStatus = "DISABLED"

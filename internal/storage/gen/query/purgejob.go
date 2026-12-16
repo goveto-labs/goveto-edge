@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // PurgeJobQueryOption configures a PurgeJob query.
@@ -188,20 +189,14 @@ func (PurgeJobQuery) Cursor(field string, value any) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type purgeJobIdField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobIdField) Equals(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobIdField) Not(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobIdField) In(vals ...string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -209,8 +204,6 @@ func (purgeJobIdField) In(vals ...string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobIdField) NotIn(vals ...string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -218,51 +211,33 @@ func (purgeJobIdField) NotIn(vals ...string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (purgeJobIdField) Contains(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (purgeJobIdField) StartsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (purgeJobIdField) EndsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobIdField) Set(v string) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobIdField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobIdField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// SiteIdField provides query operations for the siteId field.
 type purgeJobSiteIdField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobSiteIdField) Equals(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "site_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobSiteIdField) Not(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "site_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobSiteIdField) In(vals ...string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -270,8 +245,6 @@ func (purgeJobSiteIdField) In(vals ...string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "site_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobSiteIdField) NotIn(vals ...string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -279,51 +252,33 @@ func (purgeJobSiteIdField) NotIn(vals ...string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "site_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (purgeJobSiteIdField) Contains(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "site_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (purgeJobSiteIdField) StartsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "site_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (purgeJobSiteIdField) EndsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "site_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobSiteIdField) Set(v string) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "site_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobSiteIdField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "site_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobSiteIdField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "site_id", Direction: "DESC"}
 }
 
-// TypeField provides query operations for the type field.
 type purgeJobTypeField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobTypeField) Equals(v model.PurgeType) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobTypeField) Not(v model.PurgeType) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobTypeField) In(vals ...model.PurgeType) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -331,8 +286,6 @@ func (purgeJobTypeField) In(vals ...model.PurgeType) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobTypeField) NotIn(vals ...model.PurgeType) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -340,36 +293,24 @@ func (purgeJobTypeField) NotIn(vals ...model.PurgeType) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "type", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobTypeField) Set(v model.PurgeType) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobTypeField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobTypeField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "type", Direction: "DESC"}
 }
 
-// ValueField provides query operations for the value field.
 type purgeJobValueField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobValueField) Equals(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "value", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobValueField) Not(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "value", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobValueField) In(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -377,8 +318,6 @@ func (purgeJobValueField) In(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "value", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobValueField) NotIn(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -386,61 +325,39 @@ func (purgeJobValueField) NotIn(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "value", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (purgeJobValueField) Contains(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "value", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (purgeJobValueField) StartsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "value", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (purgeJobValueField) EndsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "value", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobValueField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "value", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobValueField) Set(v string) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "value", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobValueField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "value", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobValueField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "value", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobValueField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "value", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type purgeJobStatusField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobStatusField) Equals(v model.JobStatus) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobStatusField) Not(v model.JobStatus) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobStatusField) In(vals ...model.JobStatus) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -448,8 +365,6 @@ func (purgeJobStatusField) In(vals ...model.JobStatus) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobStatusField) NotIn(vals ...model.JobStatus) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -457,36 +372,24 @@ func (purgeJobStatusField) NotIn(vals ...model.JobStatus) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobStatusField) Set(v model.JobStatus) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobStatusField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobStatusField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type purgeJobAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobAttemptsField) Equals(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobAttemptsField) Not(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobAttemptsField) In(vals ...int) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -494,8 +397,6 @@ func (purgeJobAttemptsField) In(vals ...int) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobAttemptsField) NotIn(vals ...int) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -503,56 +404,36 @@ func (purgeJobAttemptsField) NotIn(vals ...int) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobAttemptsField) Lt(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobAttemptsField) Lte(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobAttemptsField) Gt(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobAttemptsField) Gte(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobAttemptsField) Set(v int) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobAttemptsField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobAttemptsField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// MaxAttemptsField provides query operations for the maxAttempts field.
 type purgeJobMaxAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobMaxAttemptsField) Equals(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobMaxAttemptsField) Not(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobMaxAttemptsField) In(vals ...int) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -560,8 +441,6 @@ func (purgeJobMaxAttemptsField) In(vals ...int) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobMaxAttemptsField) NotIn(vals ...int) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -569,56 +448,36 @@ func (purgeJobMaxAttemptsField) NotIn(vals ...int) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobMaxAttemptsField) Lt(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobMaxAttemptsField) Lte(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobMaxAttemptsField) Gt(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobMaxAttemptsField) Gte(v int) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "max_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobMaxAttemptsField) Set(v int) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "max_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobMaxAttemptsField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "max_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobMaxAttemptsField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "max_attempts", Direction: "DESC"}
 }
 
-// NextAttemptAtField provides query operations for the nextAttemptAt field.
 type purgeJobNextAttemptAtField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobNextAttemptAtField) Equals(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobNextAttemptAtField) Not(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobNextAttemptAtField) In(vals ...time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -626,8 +485,6 @@ func (purgeJobNextAttemptAtField) In(vals ...time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobNextAttemptAtField) NotIn(vals ...time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -635,56 +492,36 @@ func (purgeJobNextAttemptAtField) NotIn(vals ...time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobNextAttemptAtField) Lt(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobNextAttemptAtField) Lte(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobNextAttemptAtField) Gt(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobNextAttemptAtField) Gte(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "next_attempt_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobNextAttemptAtField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "next_attempt_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobNextAttemptAtField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "next_attempt_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobNextAttemptAtField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "next_attempt_at", Direction: "DESC"}
 }
 
-// LeaseOwnerField provides query operations for the leaseOwner field.
 type purgeJobLeaseOwnerField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobLeaseOwnerField) Equals(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobLeaseOwnerField) Not(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobLeaseOwnerField) In(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -692,8 +529,6 @@ func (purgeJobLeaseOwnerField) In(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobLeaseOwnerField) NotIn(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -701,61 +536,39 @@ func (purgeJobLeaseOwnerField) NotIn(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (purgeJobLeaseOwnerField) Contains(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (purgeJobLeaseOwnerField) StartsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (purgeJobLeaseOwnerField) EndsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobLeaseOwnerField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_owner", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobLeaseOwnerField) Set(v string) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "lease_owner", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobLeaseOwnerField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "lease_owner", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobLeaseOwnerField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "lease_owner", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobLeaseOwnerField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "lease_owner", Direction: "DESC"}
 }
 
-// LeaseUntilField provides query operations for the leaseUntil field.
 type purgeJobLeaseUntilField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobLeaseUntilField) Equals(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobLeaseUntilField) Not(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobLeaseUntilField) In(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -763,8 +576,6 @@ func (purgeJobLeaseUntilField) In(vals ...*time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobLeaseUntilField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -772,66 +583,42 @@ func (purgeJobLeaseUntilField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobLeaseUntilField) Lt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobLeaseUntilField) Lte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobLeaseUntilField) Gt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobLeaseUntilField) Gte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobLeaseUntilField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "lease_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobLeaseUntilField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "lease_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobLeaseUntilField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "lease_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobLeaseUntilField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "lease_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobLeaseUntilField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "lease_until", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type purgeJobHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobHeartbeatAtField) Equals(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobHeartbeatAtField) Not(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobHeartbeatAtField) In(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -839,8 +626,6 @@ func (purgeJobHeartbeatAtField) In(vals ...*time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobHeartbeatAtField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -848,66 +633,42 @@ func (purgeJobHeartbeatAtField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobHeartbeatAtField) Lt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobHeartbeatAtField) Lte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobHeartbeatAtField) Gt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobHeartbeatAtField) Gte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobHeartbeatAtField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobHeartbeatAtField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobHeartbeatAtField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobHeartbeatAtField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobHeartbeatAtField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// IdempotencyKeyField provides query operations for the idempotencyKey field.
 type purgeJobIdempotencyKeyField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobIdempotencyKeyField) Equals(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobIdempotencyKeyField) Not(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobIdempotencyKeyField) In(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -915,8 +676,6 @@ func (purgeJobIdempotencyKeyField) In(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobIdempotencyKeyField) NotIn(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -924,61 +683,39 @@ func (purgeJobIdempotencyKeyField) NotIn(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (purgeJobIdempotencyKeyField) Contains(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (purgeJobIdempotencyKeyField) StartsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (purgeJobIdempotencyKeyField) EndsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobIdempotencyKeyField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "idempotency_key", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobIdempotencyKeyField) Set(v string) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "idempotency_key", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobIdempotencyKeyField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "idempotency_key", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobIdempotencyKeyField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "idempotency_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobIdempotencyKeyField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "idempotency_key", Direction: "DESC"}
 }
 
-// CancelRequestedAtField provides query operations for the cancelRequestedAt field.
 type purgeJobCancelRequestedAtField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobCancelRequestedAtField) Equals(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobCancelRequestedAtField) Not(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobCancelRequestedAtField) In(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -986,8 +723,6 @@ func (purgeJobCancelRequestedAtField) In(vals ...*time.Time) PurgeJobWhereClause
 	}
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobCancelRequestedAtField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -995,66 +730,42 @@ func (purgeJobCancelRequestedAtField) NotIn(vals ...*time.Time) PurgeJobWhereCla
 	}
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobCancelRequestedAtField) Lt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobCancelRequestedAtField) Lte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobCancelRequestedAtField) Gt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobCancelRequestedAtField) Gte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobCancelRequestedAtField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "cancel_requested_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobCancelRequestedAtField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "cancel_requested_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobCancelRequestedAtField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "cancel_requested_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobCancelRequestedAtField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "cancel_requested_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobCancelRequestedAtField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "cancel_requested_at", Direction: "DESC"}
 }
 
-// TimeoutAtField provides query operations for the timeoutAt field.
 type purgeJobTimeoutAtField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobTimeoutAtField) Equals(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobTimeoutAtField) Not(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobTimeoutAtField) In(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1062,8 +773,6 @@ func (purgeJobTimeoutAtField) In(vals ...*time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobTimeoutAtField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1071,66 +780,42 @@ func (purgeJobTimeoutAtField) NotIn(vals ...*time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobTimeoutAtField) Lt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobTimeoutAtField) Lte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobTimeoutAtField) Gt(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobTimeoutAtField) Gte(v *time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobTimeoutAtField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "timeout_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobTimeoutAtField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "timeout_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobTimeoutAtField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "timeout_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobTimeoutAtField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "timeout_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobTimeoutAtField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "timeout_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type purgeJobResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobResultJsonField) Equals(v *json.RawMessage) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobResultJsonField) Not(v *json.RawMessage) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobResultJsonField) In(vals ...*json.RawMessage) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1138,8 +823,6 @@ func (purgeJobResultJsonField) In(vals ...*json.RawMessage) PurgeJobWhereClause 
 	}
 	return PurgeJobWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobResultJsonField) NotIn(vals ...*json.RawMessage) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1147,46 +830,30 @@ func (purgeJobResultJsonField) NotIn(vals ...*json.RawMessage) PurgeJobWhereClau
 	}
 	return PurgeJobWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobResultJsonField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobResultJsonField) Set(v json.RawMessage) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobResultJsonField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobResultJsonField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobResultJsonField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// CompensationJsonField provides query operations for the compensationJson field.
 type purgeJobCompensationJsonField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobCompensationJsonField) Equals(v *json.RawMessage) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "compensation_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobCompensationJsonField) Not(v *json.RawMessage) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "compensation_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobCompensationJsonField) In(vals ...*json.RawMessage) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1194,8 +861,6 @@ func (purgeJobCompensationJsonField) In(vals ...*json.RawMessage) PurgeJobWhereC
 	}
 	return PurgeJobWhereClause{Field: "compensation_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobCompensationJsonField) NotIn(vals ...*json.RawMessage) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1203,46 +868,30 @@ func (purgeJobCompensationJsonField) NotIn(vals ...*json.RawMessage) PurgeJobWhe
 	}
 	return PurgeJobWhereClause{Field: "compensation_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobCompensationJsonField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "compensation_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobCompensationJsonField) Set(v json.RawMessage) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "compensation_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobCompensationJsonField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "compensation_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobCompensationJsonField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "compensation_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobCompensationJsonField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "compensation_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type purgeJobErrorField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobErrorField) Equals(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobErrorField) Not(v *string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobErrorField) In(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1250,8 +899,6 @@ func (purgeJobErrorField) In(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobErrorField) NotIn(vals ...*string) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1259,61 +906,39 @@ func (purgeJobErrorField) NotIn(vals ...*string) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (purgeJobErrorField) Contains(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (purgeJobErrorField) StartsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (purgeJobErrorField) EndsWith(v string) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (purgeJobErrorField) IsNull() PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobErrorField) Set(v string) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (purgeJobErrorField) SetNull() PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobErrorField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobErrorField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "error", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type purgeJobCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobCreatedAtField) Equals(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobCreatedAtField) Not(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobCreatedAtField) In(vals ...time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1321,8 +946,6 @@ func (purgeJobCreatedAtField) In(vals ...time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobCreatedAtField) NotIn(vals ...time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1330,56 +953,36 @@ func (purgeJobCreatedAtField) NotIn(vals ...time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobCreatedAtField) Lt(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobCreatedAtField) Lte(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobCreatedAtField) Gt(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobCreatedAtField) Gte(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobCreatedAtField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobCreatedAtField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobCreatedAtField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type purgeJobUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (purgeJobUpdatedAtField) Equals(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (purgeJobUpdatedAtField) Not(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (purgeJobUpdatedAtField) In(vals ...time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1387,8 +990,6 @@ func (purgeJobUpdatedAtField) In(vals ...time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (purgeJobUpdatedAtField) NotIn(vals ...time.Time) PurgeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1396,46 +997,30 @@ func (purgeJobUpdatedAtField) NotIn(vals ...time.Time) PurgeJobWhereClause {
 	}
 	return PurgeJobWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (purgeJobUpdatedAtField) Lt(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (purgeJobUpdatedAtField) Lte(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (purgeJobUpdatedAtField) Gt(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (purgeJobUpdatedAtField) Gte(v time.Time) PurgeJobWhereClause {
 	return PurgeJobWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (purgeJobUpdatedAtField) Set(v time.Time) PurgeJobSetClause {
 	return PurgeJobSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (purgeJobUpdatedAtField) Asc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (purgeJobUpdatedAtField) Desc() PurgeJobOrderByClause {
 	return PurgeJobOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// SiteRelation provides relation query helpers for site.
 type purgeJobSiteRelation struct{}
 
-// Fetch creates an include clause to fetch related site.
 func (purgeJobSiteRelation) Fetch() PurgeJobIncludeClause {
 	return PurgeJobIncludeClause{Relation: "site"}
 }
@@ -1472,15 +1057,18 @@ type PurgeJobGroupByResult struct {
 }
 
 // PurgeJobCreateInput holds data for creating a PurgeJob record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type PurgeJobCreateInput struct {
-	Id                string
+	Id                *string
 	SiteId            string
 	Type              model.PurgeType
 	Value             *string
-	Status            model.JobStatus
-	Attempts          int
-	MaxAttempts       int
-	NextAttemptAt     time.Time
+	Status            *model.JobStatus
+	Attempts          *int
+	MaxAttempts       *int
+	NextAttemptAt     *time.Time
 	LeaseOwner        *string
 	LeaseUntil        *time.Time
 	HeartbeatAt       *time.Time
@@ -1490,12 +1078,13 @@ type PurgeJobCreateInput struct {
 	ResultJson        *json.RawMessage
 	CompensationJson  *json.RawMessage
 	Error             *string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	Site              *SiteCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d PurgeJobCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.SiteId, d.Type, d.Value, d.Status, d.Attempts, d.MaxAttempts, d.NextAttemptAt, d.LeaseOwner, d.LeaseUntil, d.HeartbeatAt, d.IdempotencyKey, d.CancelRequestedAt, d.TimeoutAt, d.ResultJson, d.CompensationJson, d.Error, d.CreatedAt, d.UpdatedAt}
 }

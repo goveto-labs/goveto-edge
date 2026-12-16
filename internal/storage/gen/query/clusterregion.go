@@ -146,20 +146,14 @@ func (ClusterRegionQuery) Cursor(field string, value any) ClusterRegionWhereClau
 	return ClusterRegionWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type clusterRegionIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterRegionIdField) Equals(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterRegionIdField) Not(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterRegionIdField) In(vals ...string) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -167,8 +161,6 @@ func (clusterRegionIdField) In(vals ...string) ClusterRegionWhereClause {
 	}
 	return ClusterRegionWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterRegionIdField) NotIn(vals ...string) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -176,51 +168,33 @@ func (clusterRegionIdField) NotIn(vals ...string) ClusterRegionWhereClause {
 	}
 	return ClusterRegionWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterRegionIdField) Contains(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterRegionIdField) StartsWith(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterRegionIdField) EndsWith(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterRegionIdField) Set(v string) ClusterRegionSetClause {
 	return ClusterRegionSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterRegionIdField) Asc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterRegionIdField) Desc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type clusterRegionClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterRegionClusterIdField) Equals(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterRegionClusterIdField) Not(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterRegionClusterIdField) In(vals ...string) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -228,8 +202,6 @@ func (clusterRegionClusterIdField) In(vals ...string) ClusterRegionWhereClause {
 	}
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterRegionClusterIdField) NotIn(vals ...string) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -237,51 +209,33 @@ func (clusterRegionClusterIdField) NotIn(vals ...string) ClusterRegionWhereClaus
 	}
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterRegionClusterIdField) Contains(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterRegionClusterIdField) StartsWith(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterRegionClusterIdField) EndsWith(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterRegionClusterIdField) Set(v string) ClusterRegionSetClause {
 	return ClusterRegionSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterRegionClusterIdField) Asc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterRegionClusterIdField) Desc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type clusterRegionNameField struct{}
 
-// Equals creates an equality condition.
 func (clusterRegionNameField) Equals(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterRegionNameField) Not(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterRegionNameField) In(vals ...string) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -289,8 +243,6 @@ func (clusterRegionNameField) In(vals ...string) ClusterRegionWhereClause {
 	}
 	return ClusterRegionWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterRegionNameField) NotIn(vals ...string) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -298,51 +250,33 @@ func (clusterRegionNameField) NotIn(vals ...string) ClusterRegionWhereClause {
 	}
 	return ClusterRegionWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterRegionNameField) Contains(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterRegionNameField) StartsWith(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterRegionNameField) EndsWith(v string) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterRegionNameField) Set(v string) ClusterRegionSetClause {
 	return ClusterRegionSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterRegionNameField) Asc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterRegionNameField) Desc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type clusterRegionCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterRegionCreatedAtField) Equals(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterRegionCreatedAtField) Not(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterRegionCreatedAtField) In(vals ...time.Time) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -350,8 +284,6 @@ func (clusterRegionCreatedAtField) In(vals ...time.Time) ClusterRegionWhereClaus
 	}
 	return ClusterRegionWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterRegionCreatedAtField) NotIn(vals ...time.Time) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -359,56 +291,36 @@ func (clusterRegionCreatedAtField) NotIn(vals ...time.Time) ClusterRegionWhereCl
 	}
 	return ClusterRegionWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterRegionCreatedAtField) Lt(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterRegionCreatedAtField) Lte(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterRegionCreatedAtField) Gt(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterRegionCreatedAtField) Gte(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterRegionCreatedAtField) Set(v time.Time) ClusterRegionSetClause {
 	return ClusterRegionSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterRegionCreatedAtField) Asc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterRegionCreatedAtField) Desc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type clusterRegionUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterRegionUpdatedAtField) Equals(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterRegionUpdatedAtField) Not(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterRegionUpdatedAtField) In(vals ...time.Time) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -416,8 +328,6 @@ func (clusterRegionUpdatedAtField) In(vals ...time.Time) ClusterRegionWhereClaus
 	}
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterRegionUpdatedAtField) NotIn(vals ...time.Time) ClusterRegionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -425,54 +335,36 @@ func (clusterRegionUpdatedAtField) NotIn(vals ...time.Time) ClusterRegionWhereCl
 	}
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterRegionUpdatedAtField) Lt(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterRegionUpdatedAtField) Lte(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterRegionUpdatedAtField) Gt(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterRegionUpdatedAtField) Gte(v time.Time) ClusterRegionWhereClause {
 	return ClusterRegionWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterRegionUpdatedAtField) Set(v time.Time) ClusterRegionSetClause {
 	return ClusterRegionSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterRegionUpdatedAtField) Asc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterRegionUpdatedAtField) Desc() ClusterRegionOrderByClause {
 	return ClusterRegionOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type clusterRegionClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (clusterRegionClusterRelation) Fetch() ClusterRegionIncludeClause {
 	return ClusterRegionIncludeClause{Relation: "cluster"}
 }
 
-// NodeMembershipsRelation provides relation query helpers for nodeMemberships.
 type clusterRegionNodeMembershipsRelation struct{}
 
-// Fetch creates an include clause to fetch related nodeMemberships.
 func (clusterRegionNodeMembershipsRelation) Fetch() ClusterRegionIncludeClause {
 	return ClusterRegionIncludeClause{Relation: "nodeMemberships"}
 }
@@ -509,17 +401,21 @@ type ClusterRegionGroupByResult struct {
 }
 
 // ClusterRegionCreateInput holds data for creating a ClusterRegion record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ClusterRegionCreateInput struct {
-	Id              string
+	Id              *string
 	ClusterId       string
 	Name            string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	CreatedAt       *time.Time
+	UpdatedAt       *time.Time
 	Cluster         *ClusterCreateNestedInput
 	NodeMemberships *NodeRegionMembershipCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ClusterRegionCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.CreatedAt, d.UpdatedAt}
 }

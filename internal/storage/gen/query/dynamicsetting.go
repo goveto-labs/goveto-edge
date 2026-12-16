@@ -140,20 +140,14 @@ func (DynamicSettingQuery) Cursor(field string, value any) DynamicSettingWhereCl
 	return DynamicSettingWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// KeyField provides query operations for the key field.
 type dynamicSettingKeyField struct{}
 
-// Equals creates an equality condition.
 func (dynamicSettingKeyField) Equals(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dynamicSettingKeyField) Not(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dynamicSettingKeyField) In(vals ...string) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -161,8 +155,6 @@ func (dynamicSettingKeyField) In(vals ...string) DynamicSettingWhereClause {
 	}
 	return DynamicSettingWhereClause{Field: "key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dynamicSettingKeyField) NotIn(vals ...string) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -170,51 +162,33 @@ func (dynamicSettingKeyField) NotIn(vals ...string) DynamicSettingWhereClause {
 	}
 	return DynamicSettingWhereClause{Field: "key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dynamicSettingKeyField) Contains(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dynamicSettingKeyField) StartsWith(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dynamicSettingKeyField) EndsWith(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "key", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dynamicSettingKeyField) Set(v string) DynamicSettingSetClause {
 	return DynamicSettingSetClause{Field: "key", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dynamicSettingKeyField) Asc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dynamicSettingKeyField) Desc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "key", Direction: "DESC"}
 }
 
-// ValueJsonField provides query operations for the valueJson field.
 type dynamicSettingValueJsonField struct{}
 
-// Equals creates an equality condition.
 func (dynamicSettingValueJsonField) Equals(v json.RawMessage) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "value_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dynamicSettingValueJsonField) Not(v json.RawMessage) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "value_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dynamicSettingValueJsonField) In(vals ...json.RawMessage) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -222,8 +196,6 @@ func (dynamicSettingValueJsonField) In(vals ...json.RawMessage) DynamicSettingWh
 	}
 	return DynamicSettingWhereClause{Field: "value_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dynamicSettingValueJsonField) NotIn(vals ...json.RawMessage) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -231,36 +203,24 @@ func (dynamicSettingValueJsonField) NotIn(vals ...json.RawMessage) DynamicSettin
 	}
 	return DynamicSettingWhereClause{Field: "value_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dynamicSettingValueJsonField) Set(v json.RawMessage) DynamicSettingSetClause {
 	return DynamicSettingSetClause{Field: "value_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dynamicSettingValueJsonField) Asc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "value_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dynamicSettingValueJsonField) Desc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "value_json", Direction: "DESC"}
 }
 
-// DescriptionField provides query operations for the description field.
 type dynamicSettingDescriptionField struct{}
 
-// Equals creates an equality condition.
 func (dynamicSettingDescriptionField) Equals(v *string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "description", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dynamicSettingDescriptionField) Not(v *string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "description", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dynamicSettingDescriptionField) In(vals ...*string) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -268,8 +228,6 @@ func (dynamicSettingDescriptionField) In(vals ...*string) DynamicSettingWhereCla
 	}
 	return DynamicSettingWhereClause{Field: "description", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dynamicSettingDescriptionField) NotIn(vals ...*string) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -277,61 +235,39 @@ func (dynamicSettingDescriptionField) NotIn(vals ...*string) DynamicSettingWhere
 	}
 	return DynamicSettingWhereClause{Field: "description", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dynamicSettingDescriptionField) Contains(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "description", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dynamicSettingDescriptionField) StartsWith(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "description", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dynamicSettingDescriptionField) EndsWith(v string) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "description", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dynamicSettingDescriptionField) IsNull() DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "description", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dynamicSettingDescriptionField) Set(v string) DynamicSettingSetClause {
 	return DynamicSettingSetClause{Field: "description", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dynamicSettingDescriptionField) SetNull() DynamicSettingSetClause {
 	return DynamicSettingSetClause{Field: "description", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dynamicSettingDescriptionField) Asc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "description", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dynamicSettingDescriptionField) Desc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "description", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type dynamicSettingUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dynamicSettingUpdatedAtField) Equals(v time.Time) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dynamicSettingUpdatedAtField) Not(v time.Time) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dynamicSettingUpdatedAtField) In(vals ...time.Time) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -339,8 +275,6 @@ func (dynamicSettingUpdatedAtField) In(vals ...time.Time) DynamicSettingWhereCla
 	}
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dynamicSettingUpdatedAtField) NotIn(vals ...time.Time) DynamicSettingWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -348,38 +282,24 @@ func (dynamicSettingUpdatedAtField) NotIn(vals ...time.Time) DynamicSettingWhere
 	}
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dynamicSettingUpdatedAtField) Lt(v time.Time) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dynamicSettingUpdatedAtField) Lte(v time.Time) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dynamicSettingUpdatedAtField) Gt(v time.Time) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dynamicSettingUpdatedAtField) Gte(v time.Time) DynamicSettingWhereClause {
 	return DynamicSettingWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dynamicSettingUpdatedAtField) Set(v time.Time) DynamicSettingSetClause {
 	return DynamicSettingSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dynamicSettingUpdatedAtField) Asc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dynamicSettingUpdatedAtField) Desc() DynamicSettingOrderByClause {
 	return DynamicSettingOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
@@ -416,14 +336,18 @@ type DynamicSettingGroupByResult struct {
 }
 
 // DynamicSettingCreateInput holds data for creating a DynamicSetting record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type DynamicSettingCreateInput struct {
 	Key         string
 	ValueJson   json.RawMessage
 	Description *string
-	UpdatedAt   time.Time
+	UpdatedAt   *time.Time
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d DynamicSettingCreateInput) ScalarValues() []any {
 	return []any{d.Key, d.ValueJson, d.Description, d.UpdatedAt}
 }

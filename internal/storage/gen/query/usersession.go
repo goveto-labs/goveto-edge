@@ -156,20 +156,14 @@ func (UserSessionQuery) Cursor(field string, value any) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type userSessionIdField struct{}
 
-// Equals creates an equality condition.
 func (userSessionIdField) Equals(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionIdField) Not(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionIdField) In(vals ...string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,8 +171,6 @@ func (userSessionIdField) In(vals ...string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionIdField) NotIn(vals ...string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -186,51 +178,33 @@ func (userSessionIdField) NotIn(vals ...string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userSessionIdField) Contains(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userSessionIdField) StartsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userSessionIdField) EndsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionIdField) Set(v string) UserSessionSetClause {
 	return UserSessionSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionIdField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionIdField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// UserIdField provides query operations for the userId field.
 type userSessionUserIdField struct{}
 
-// Equals creates an equality condition.
 func (userSessionUserIdField) Equals(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionUserIdField) Not(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionUserIdField) In(vals ...string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -238,8 +212,6 @@ func (userSessionUserIdField) In(vals ...string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "user_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionUserIdField) NotIn(vals ...string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -247,51 +219,33 @@ func (userSessionUserIdField) NotIn(vals ...string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "user_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userSessionUserIdField) Contains(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userSessionUserIdField) StartsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userSessionUserIdField) EndsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionUserIdField) Set(v string) UserSessionSetClause {
 	return UserSessionSetClause{Field: "user_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionUserIdField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "user_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionUserIdField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "user_id", Direction: "DESC"}
 }
 
-// TokenHashField provides query operations for the tokenHash field.
 type userSessionTokenHashField struct{}
 
-// Equals creates an equality condition.
 func (userSessionTokenHashField) Equals(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "token_hash", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionTokenHashField) Not(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "token_hash", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionTokenHashField) In(vals ...string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -299,8 +253,6 @@ func (userSessionTokenHashField) In(vals ...string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "token_hash", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionTokenHashField) NotIn(vals ...string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -308,51 +260,33 @@ func (userSessionTokenHashField) NotIn(vals ...string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "token_hash", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userSessionTokenHashField) Contains(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "token_hash", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userSessionTokenHashField) StartsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "token_hash", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userSessionTokenHashField) EndsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "token_hash", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionTokenHashField) Set(v string) UserSessionSetClause {
 	return UserSessionSetClause{Field: "token_hash", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionTokenHashField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "token_hash", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionTokenHashField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "token_hash", Direction: "DESC"}
 }
 
-// IpAddressField provides query operations for the ipAddress field.
 type userSessionIpAddressField struct{}
 
-// Equals creates an equality condition.
 func (userSessionIpAddressField) Equals(v *string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "ip_address", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionIpAddressField) Not(v *string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "ip_address", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionIpAddressField) In(vals ...*string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -360,8 +294,6 @@ func (userSessionIpAddressField) In(vals ...*string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "ip_address", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionIpAddressField) NotIn(vals ...*string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -369,61 +301,39 @@ func (userSessionIpAddressField) NotIn(vals ...*string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "ip_address", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userSessionIpAddressField) Contains(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "ip_address", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userSessionIpAddressField) StartsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "ip_address", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userSessionIpAddressField) EndsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "ip_address", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userSessionIpAddressField) IsNull() UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "ip_address", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionIpAddressField) Set(v string) UserSessionSetClause {
 	return UserSessionSetClause{Field: "ip_address", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userSessionIpAddressField) SetNull() UserSessionSetClause {
 	return UserSessionSetClause{Field: "ip_address", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionIpAddressField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "ip_address", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionIpAddressField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "ip_address", Direction: "DESC"}
 }
 
-// UserAgentField provides query operations for the userAgent field.
 type userSessionUserAgentField struct{}
 
-// Equals creates an equality condition.
 func (userSessionUserAgentField) Equals(v *string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_agent", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionUserAgentField) Not(v *string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_agent", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionUserAgentField) In(vals ...*string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -431,8 +341,6 @@ func (userSessionUserAgentField) In(vals ...*string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "user_agent", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionUserAgentField) NotIn(vals ...*string) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -440,61 +348,39 @@ func (userSessionUserAgentField) NotIn(vals ...*string) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "user_agent", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userSessionUserAgentField) Contains(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_agent", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userSessionUserAgentField) StartsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_agent", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userSessionUserAgentField) EndsWith(v string) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_agent", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userSessionUserAgentField) IsNull() UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "user_agent", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionUserAgentField) Set(v string) UserSessionSetClause {
 	return UserSessionSetClause{Field: "user_agent", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userSessionUserAgentField) SetNull() UserSessionSetClause {
 	return UserSessionSetClause{Field: "user_agent", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionUserAgentField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "user_agent", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionUserAgentField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "user_agent", Direction: "DESC"}
 }
 
-// ExpiresAtField provides query operations for the expiresAt field.
 type userSessionExpiresAtField struct{}
 
-// Equals creates an equality condition.
 func (userSessionExpiresAtField) Equals(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "expires_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionExpiresAtField) Not(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "expires_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionExpiresAtField) In(vals ...time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -502,8 +388,6 @@ func (userSessionExpiresAtField) In(vals ...time.Time) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "expires_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionExpiresAtField) NotIn(vals ...time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -511,56 +395,36 @@ func (userSessionExpiresAtField) NotIn(vals ...time.Time) UserSessionWhereClause
 	}
 	return UserSessionWhereClause{Field: "expires_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userSessionExpiresAtField) Lt(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "expires_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userSessionExpiresAtField) Lte(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "expires_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userSessionExpiresAtField) Gt(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "expires_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userSessionExpiresAtField) Gte(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "expires_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionExpiresAtField) Set(v time.Time) UserSessionSetClause {
 	return UserSessionSetClause{Field: "expires_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionExpiresAtField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "expires_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionExpiresAtField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "expires_at", Direction: "DESC"}
 }
 
-// LastSeenAtField provides query operations for the lastSeenAt field.
 type userSessionLastSeenAtField struct{}
 
-// Equals creates an equality condition.
 func (userSessionLastSeenAtField) Equals(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionLastSeenAtField) Not(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionLastSeenAtField) In(vals ...time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -568,8 +432,6 @@ func (userSessionLastSeenAtField) In(vals ...time.Time) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionLastSeenAtField) NotIn(vals ...time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -577,56 +439,36 @@ func (userSessionLastSeenAtField) NotIn(vals ...time.Time) UserSessionWhereClaus
 	}
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userSessionLastSeenAtField) Lt(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userSessionLastSeenAtField) Lte(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userSessionLastSeenAtField) Gt(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userSessionLastSeenAtField) Gte(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "last_seen_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionLastSeenAtField) Set(v time.Time) UserSessionSetClause {
 	return UserSessionSetClause{Field: "last_seen_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionLastSeenAtField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "last_seen_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionLastSeenAtField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "last_seen_at", Direction: "DESC"}
 }
 
-// RevokedAtField provides query operations for the revokedAt field.
 type userSessionRevokedAtField struct{}
 
-// Equals creates an equality condition.
 func (userSessionRevokedAtField) Equals(v *time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionRevokedAtField) Not(v *time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionRevokedAtField) In(vals ...*time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -634,8 +476,6 @@ func (userSessionRevokedAtField) In(vals ...*time.Time) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionRevokedAtField) NotIn(vals ...*time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -643,66 +483,42 @@ func (userSessionRevokedAtField) NotIn(vals ...*time.Time) UserSessionWhereClaus
 	}
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userSessionRevokedAtField) Lt(v *time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userSessionRevokedAtField) Lte(v *time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userSessionRevokedAtField) Gt(v *time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userSessionRevokedAtField) Gte(v *time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userSessionRevokedAtField) IsNull() UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "revoked_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionRevokedAtField) Set(v time.Time) UserSessionSetClause {
 	return UserSessionSetClause{Field: "revoked_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userSessionRevokedAtField) SetNull() UserSessionSetClause {
 	return UserSessionSetClause{Field: "revoked_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionRevokedAtField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "revoked_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionRevokedAtField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "revoked_at", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type userSessionCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (userSessionCreatedAtField) Equals(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userSessionCreatedAtField) Not(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userSessionCreatedAtField) In(vals ...time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -710,8 +526,6 @@ func (userSessionCreatedAtField) In(vals ...time.Time) UserSessionWhereClause {
 	}
 	return UserSessionWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userSessionCreatedAtField) NotIn(vals ...time.Time) UserSessionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -719,46 +533,30 @@ func (userSessionCreatedAtField) NotIn(vals ...time.Time) UserSessionWhereClause
 	}
 	return UserSessionWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userSessionCreatedAtField) Lt(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userSessionCreatedAtField) Lte(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userSessionCreatedAtField) Gt(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userSessionCreatedAtField) Gte(v time.Time) UserSessionWhereClause {
 	return UserSessionWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userSessionCreatedAtField) Set(v time.Time) UserSessionSetClause {
 	return UserSessionSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userSessionCreatedAtField) Asc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userSessionCreatedAtField) Desc() UserSessionOrderByClause {
 	return UserSessionOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UserRelation provides relation query helpers for user.
 type userSessionUserRelation struct{}
 
-// Fetch creates an include clause to fetch related user.
 func (userSessionUserRelation) Fetch() UserSessionIncludeClause {
 	return UserSessionIncludeClause{Relation: "user"}
 }
@@ -795,20 +593,24 @@ type UserSessionGroupByResult struct {
 }
 
 // UserSessionCreateInput holds data for creating a UserSession record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type UserSessionCreateInput struct {
-	Id         string
+	Id         *string
 	UserId     string
 	TokenHash  string
 	IpAddress  *string
 	UserAgent  *string
 	ExpiresAt  time.Time
-	LastSeenAt time.Time
+	LastSeenAt *time.Time
 	RevokedAt  *time.Time
-	CreatedAt  time.Time
+	CreatedAt  *time.Time
 	User       *UserCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d UserSessionCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.UserId, d.TokenHash, d.IpAddress, d.UserAgent, d.ExpiresAt, d.LastSeenAt, d.RevokedAt, d.CreatedAt}
 }

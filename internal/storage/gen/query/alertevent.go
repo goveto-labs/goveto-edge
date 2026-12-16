@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // AlertEventQueryOption configures a AlertEvent query.
@@ -154,20 +155,14 @@ func (AlertEventQuery) Cursor(field string, value any) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type alertEventIdField struct{}
 
-// Equals creates an equality condition.
 func (alertEventIdField) Equals(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventIdField) Not(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventIdField) In(vals ...string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -175,8 +170,6 @@ func (alertEventIdField) In(vals ...string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventIdField) NotIn(vals ...string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -184,36 +177,24 @@ func (alertEventIdField) NotIn(vals ...string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventIdField) Set(v string) AlertEventSetClause {
 	return AlertEventSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventIdField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventIdField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// InstanceIdField provides query operations for the instanceId field.
 type alertEventInstanceIdField struct{}
 
-// Equals creates an equality condition.
 func (alertEventInstanceIdField) Equals(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "instance_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventInstanceIdField) Not(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "instance_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventInstanceIdField) In(vals ...string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -221,8 +202,6 @@ func (alertEventInstanceIdField) In(vals ...string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "instance_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventInstanceIdField) NotIn(vals ...string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -230,36 +209,24 @@ func (alertEventInstanceIdField) NotIn(vals ...string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "instance_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventInstanceIdField) Set(v string) AlertEventSetClause {
 	return AlertEventSetClause{Field: "instance_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventInstanceIdField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "instance_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventInstanceIdField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "instance_id", Direction: "DESC"}
 }
 
-// TypeField provides query operations for the type field.
 type alertEventTypeField struct{}
 
-// Equals creates an equality condition.
 func (alertEventTypeField) Equals(v model.AlertEventType) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventTypeField) Not(v model.AlertEventType) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventTypeField) In(vals ...model.AlertEventType) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -267,8 +234,6 @@ func (alertEventTypeField) In(vals ...model.AlertEventType) AlertEventWhereClaus
 	}
 	return AlertEventWhereClause{Field: "type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventTypeField) NotIn(vals ...model.AlertEventType) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -276,36 +241,24 @@ func (alertEventTypeField) NotIn(vals ...model.AlertEventType) AlertEventWhereCl
 	}
 	return AlertEventWhereClause{Field: "type", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventTypeField) Set(v model.AlertEventType) AlertEventSetClause {
 	return AlertEventSetClause{Field: "type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventTypeField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventTypeField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "type", Direction: "DESC"}
 }
 
-// FromStatusField provides query operations for the fromStatus field.
 type alertEventFromStatusField struct{}
 
-// Equals creates an equality condition.
 func (alertEventFromStatusField) Equals(v *string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "from_status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventFromStatusField) Not(v *string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "from_status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventFromStatusField) In(vals ...*string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -313,8 +266,6 @@ func (alertEventFromStatusField) In(vals ...*string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "from_status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventFromStatusField) NotIn(vals ...*string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -322,61 +273,39 @@ func (alertEventFromStatusField) NotIn(vals ...*string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "from_status", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (alertEventFromStatusField) Contains(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "from_status", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (alertEventFromStatusField) StartsWith(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "from_status", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (alertEventFromStatusField) EndsWith(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "from_status", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (alertEventFromStatusField) IsNull() AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "from_status", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventFromStatusField) Set(v string) AlertEventSetClause {
 	return AlertEventSetClause{Field: "from_status", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (alertEventFromStatusField) SetNull() AlertEventSetClause {
 	return AlertEventSetClause{Field: "from_status", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventFromStatusField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "from_status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventFromStatusField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "from_status", Direction: "DESC"}
 }
 
-// ToStatusField provides query operations for the toStatus field.
 type alertEventToStatusField struct{}
 
-// Equals creates an equality condition.
 func (alertEventToStatusField) Equals(v *string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "to_status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventToStatusField) Not(v *string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "to_status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventToStatusField) In(vals ...*string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -384,8 +313,6 @@ func (alertEventToStatusField) In(vals ...*string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "to_status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventToStatusField) NotIn(vals ...*string) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -393,61 +320,39 @@ func (alertEventToStatusField) NotIn(vals ...*string) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "to_status", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (alertEventToStatusField) Contains(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "to_status", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (alertEventToStatusField) StartsWith(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "to_status", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (alertEventToStatusField) EndsWith(v string) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "to_status", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (alertEventToStatusField) IsNull() AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "to_status", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventToStatusField) Set(v string) AlertEventSetClause {
 	return AlertEventSetClause{Field: "to_status", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (alertEventToStatusField) SetNull() AlertEventSetClause {
 	return AlertEventSetClause{Field: "to_status", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventToStatusField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "to_status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventToStatusField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "to_status", Direction: "DESC"}
 }
 
-// PayloadJsonField provides query operations for the payloadJson field.
 type alertEventPayloadJsonField struct{}
 
-// Equals creates an equality condition.
 func (alertEventPayloadJsonField) Equals(v json.RawMessage) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "payload_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventPayloadJsonField) Not(v json.RawMessage) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "payload_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventPayloadJsonField) In(vals ...json.RawMessage) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -455,8 +360,6 @@ func (alertEventPayloadJsonField) In(vals ...json.RawMessage) AlertEventWhereCla
 	}
 	return AlertEventWhereClause{Field: "payload_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventPayloadJsonField) NotIn(vals ...json.RawMessage) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -464,36 +367,24 @@ func (alertEventPayloadJsonField) NotIn(vals ...json.RawMessage) AlertEventWhere
 	}
 	return AlertEventWhereClause{Field: "payload_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventPayloadJsonField) Set(v json.RawMessage) AlertEventSetClause {
 	return AlertEventSetClause{Field: "payload_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventPayloadJsonField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "payload_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventPayloadJsonField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "payload_json", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type alertEventCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (alertEventCreatedAtField) Equals(v time.Time) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (alertEventCreatedAtField) Not(v time.Time) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (alertEventCreatedAtField) In(vals ...time.Time) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -501,8 +392,6 @@ func (alertEventCreatedAtField) In(vals ...time.Time) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (alertEventCreatedAtField) NotIn(vals ...time.Time) AlertEventWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -510,54 +399,36 @@ func (alertEventCreatedAtField) NotIn(vals ...time.Time) AlertEventWhereClause {
 	}
 	return AlertEventWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (alertEventCreatedAtField) Lt(v time.Time) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (alertEventCreatedAtField) Lte(v time.Time) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (alertEventCreatedAtField) Gt(v time.Time) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (alertEventCreatedAtField) Gte(v time.Time) AlertEventWhereClause {
 	return AlertEventWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (alertEventCreatedAtField) Set(v time.Time) AlertEventSetClause {
 	return AlertEventSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (alertEventCreatedAtField) Asc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (alertEventCreatedAtField) Desc() AlertEventOrderByClause {
 	return AlertEventOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// InstanceRelation provides relation query helpers for instance.
 type alertEventInstanceRelation struct{}
 
-// Fetch creates an include clause to fetch related instance.
 func (alertEventInstanceRelation) Fetch() AlertEventIncludeClause {
 	return AlertEventIncludeClause{Relation: "instance"}
 }
 
-// DeliveriesRelation provides relation query helpers for deliveries.
 type alertEventDeliveriesRelation struct{}
 
-// Fetch creates an include clause to fetch related deliveries.
 func (alertEventDeliveriesRelation) Fetch() AlertEventIncludeClause {
 	return AlertEventIncludeClause{Relation: "deliveries"}
 }
@@ -594,19 +465,23 @@ type AlertEventGroupByResult struct {
 }
 
 // AlertEventCreateInput holds data for creating a AlertEvent record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type AlertEventCreateInput struct {
-	Id          string
+	Id          *string
 	InstanceId  string
 	Type        model.AlertEventType
 	FromStatus  *string
 	ToStatus    *string
-	PayloadJson json.RawMessage
-	CreatedAt   time.Time
+	PayloadJson *json.RawMessage
+	CreatedAt   *time.Time
 	Instance    *AlertInstanceCreateNestedInput
 	Deliveries  *AlertDeliveryCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d AlertEventCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.InstanceId, d.Type, d.FromStatus, d.ToStatus, d.PayloadJson, d.CreatedAt}
 }

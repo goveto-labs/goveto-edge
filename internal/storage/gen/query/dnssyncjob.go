@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // DNSSyncJobQueryOption configures a DNSSyncJob query.
@@ -190,20 +191,14 @@ func (DNSSyncJobQuery) Cursor(field string, value any) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type dNSSyncJobIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobIdField) Equals(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobIdField) Not(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobIdField) In(vals ...string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -211,8 +206,6 @@ func (dNSSyncJobIdField) In(vals ...string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobIdField) NotIn(vals ...string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -220,51 +213,33 @@ func (dNSSyncJobIdField) NotIn(vals ...string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncJobIdField) Contains(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncJobIdField) StartsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncJobIdField) EndsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobIdField) Set(v string) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobIdField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobIdField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type dNSSyncJobClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobClusterIdField) Equals(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobClusterIdField) Not(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobClusterIdField) In(vals ...string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -272,8 +247,6 @@ func (dNSSyncJobClusterIdField) In(vals ...string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobClusterIdField) NotIn(vals ...string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -281,51 +254,33 @@ func (dNSSyncJobClusterIdField) NotIn(vals ...string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncJobClusterIdField) Contains(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncJobClusterIdField) StartsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncJobClusterIdField) EndsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobClusterIdField) Set(v string) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobClusterIdField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobClusterIdField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// SiteIdField provides query operations for the siteId field.
 type dNSSyncJobSiteIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobSiteIdField) Equals(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobSiteIdField) Not(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobSiteIdField) In(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -333,8 +288,6 @@ func (dNSSyncJobSiteIdField) In(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobSiteIdField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -342,61 +295,39 @@ func (dNSSyncJobSiteIdField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncJobSiteIdField) Contains(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncJobSiteIdField) StartsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncJobSiteIdField) EndsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobSiteIdField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "site_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobSiteIdField) Set(v string) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "site_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobSiteIdField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "site_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobSiteIdField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "site_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobSiteIdField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "site_id", Direction: "DESC"}
 }
 
-// ActionField provides query operations for the action field.
 type dNSSyncJobActionField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobActionField) Equals(v model.DNSSyncAction) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "action", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobActionField) Not(v model.DNSSyncAction) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "action", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobActionField) In(vals ...model.DNSSyncAction) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -404,8 +335,6 @@ func (dNSSyncJobActionField) In(vals ...model.DNSSyncAction) DNSSyncJobWhereClau
 	}
 	return DNSSyncJobWhereClause{Field: "action", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobActionField) NotIn(vals ...model.DNSSyncAction) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -413,36 +342,24 @@ func (dNSSyncJobActionField) NotIn(vals ...model.DNSSyncAction) DNSSyncJobWhereC
 	}
 	return DNSSyncJobWhereClause{Field: "action", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobActionField) Set(v model.DNSSyncAction) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "action", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobActionField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "action", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobActionField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "action", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type dNSSyncJobStatusField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobStatusField) Equals(v model.JobStatus) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobStatusField) Not(v model.JobStatus) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobStatusField) In(vals ...model.JobStatus) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -450,8 +367,6 @@ func (dNSSyncJobStatusField) In(vals ...model.JobStatus) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobStatusField) NotIn(vals ...model.JobStatus) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -459,36 +374,24 @@ func (dNSSyncJobStatusField) NotIn(vals ...model.JobStatus) DNSSyncJobWhereClaus
 	}
 	return DNSSyncJobWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobStatusField) Set(v model.JobStatus) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobStatusField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobStatusField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type dNSSyncJobAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobAttemptsField) Equals(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobAttemptsField) Not(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobAttemptsField) In(vals ...int) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -496,8 +399,6 @@ func (dNSSyncJobAttemptsField) In(vals ...int) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobAttemptsField) NotIn(vals ...int) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -505,56 +406,36 @@ func (dNSSyncJobAttemptsField) NotIn(vals ...int) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobAttemptsField) Lt(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobAttemptsField) Lte(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobAttemptsField) Gt(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobAttemptsField) Gte(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobAttemptsField) Set(v int) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobAttemptsField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobAttemptsField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// MaxAttemptsField provides query operations for the maxAttempts field.
 type dNSSyncJobMaxAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobMaxAttemptsField) Equals(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobMaxAttemptsField) Not(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobMaxAttemptsField) In(vals ...int) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -562,8 +443,6 @@ func (dNSSyncJobMaxAttemptsField) In(vals ...int) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobMaxAttemptsField) NotIn(vals ...int) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -571,56 +450,36 @@ func (dNSSyncJobMaxAttemptsField) NotIn(vals ...int) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobMaxAttemptsField) Lt(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobMaxAttemptsField) Lte(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobMaxAttemptsField) Gt(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobMaxAttemptsField) Gte(v int) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "max_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobMaxAttemptsField) Set(v int) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "max_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobMaxAttemptsField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "max_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobMaxAttemptsField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "max_attempts", Direction: "DESC"}
 }
 
-// NextAttemptAtField provides query operations for the nextAttemptAt field.
 type dNSSyncJobNextAttemptAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobNextAttemptAtField) Equals(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobNextAttemptAtField) Not(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobNextAttemptAtField) In(vals ...time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -628,8 +487,6 @@ func (dNSSyncJobNextAttemptAtField) In(vals ...time.Time) DNSSyncJobWhereClause 
 	}
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobNextAttemptAtField) NotIn(vals ...time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -637,56 +494,36 @@ func (dNSSyncJobNextAttemptAtField) NotIn(vals ...time.Time) DNSSyncJobWhereClau
 	}
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobNextAttemptAtField) Lt(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobNextAttemptAtField) Lte(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobNextAttemptAtField) Gt(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobNextAttemptAtField) Gte(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "next_attempt_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobNextAttemptAtField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "next_attempt_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobNextAttemptAtField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "next_attempt_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobNextAttemptAtField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "next_attempt_at", Direction: "DESC"}
 }
 
-// LeaseOwnerField provides query operations for the leaseOwner field.
 type dNSSyncJobLeaseOwnerField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobLeaseOwnerField) Equals(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobLeaseOwnerField) Not(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobLeaseOwnerField) In(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -694,8 +531,6 @@ func (dNSSyncJobLeaseOwnerField) In(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobLeaseOwnerField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -703,61 +538,39 @@ func (dNSSyncJobLeaseOwnerField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncJobLeaseOwnerField) Contains(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncJobLeaseOwnerField) StartsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncJobLeaseOwnerField) EndsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobLeaseOwnerField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_owner", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobLeaseOwnerField) Set(v string) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "lease_owner", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobLeaseOwnerField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "lease_owner", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobLeaseOwnerField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "lease_owner", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobLeaseOwnerField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "lease_owner", Direction: "DESC"}
 }
 
-// LeaseUntilField provides query operations for the leaseUntil field.
 type dNSSyncJobLeaseUntilField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobLeaseUntilField) Equals(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobLeaseUntilField) Not(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobLeaseUntilField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -765,8 +578,6 @@ func (dNSSyncJobLeaseUntilField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobLeaseUntilField) NotIn(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -774,66 +585,42 @@ func (dNSSyncJobLeaseUntilField) NotIn(vals ...*time.Time) DNSSyncJobWhereClause
 	}
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobLeaseUntilField) Lt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobLeaseUntilField) Lte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobLeaseUntilField) Gt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobLeaseUntilField) Gte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobLeaseUntilField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "lease_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobLeaseUntilField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "lease_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobLeaseUntilField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "lease_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobLeaseUntilField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "lease_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobLeaseUntilField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "lease_until", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type dNSSyncJobHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobHeartbeatAtField) Equals(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobHeartbeatAtField) Not(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobHeartbeatAtField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -841,8 +628,6 @@ func (dNSSyncJobHeartbeatAtField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobHeartbeatAtField) NotIn(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -850,66 +635,42 @@ func (dNSSyncJobHeartbeatAtField) NotIn(vals ...*time.Time) DNSSyncJobWhereClaus
 	}
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobHeartbeatAtField) Lt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobHeartbeatAtField) Lte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobHeartbeatAtField) Gt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobHeartbeatAtField) Gte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobHeartbeatAtField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobHeartbeatAtField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobHeartbeatAtField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobHeartbeatAtField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobHeartbeatAtField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// IdempotencyKeyField provides query operations for the idempotencyKey field.
 type dNSSyncJobIdempotencyKeyField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobIdempotencyKeyField) Equals(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobIdempotencyKeyField) Not(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobIdempotencyKeyField) In(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -917,8 +678,6 @@ func (dNSSyncJobIdempotencyKeyField) In(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobIdempotencyKeyField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -926,61 +685,39 @@ func (dNSSyncJobIdempotencyKeyField) NotIn(vals ...*string) DNSSyncJobWhereClaus
 	}
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncJobIdempotencyKeyField) Contains(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncJobIdempotencyKeyField) StartsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncJobIdempotencyKeyField) EndsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobIdempotencyKeyField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "idempotency_key", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobIdempotencyKeyField) Set(v string) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "idempotency_key", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobIdempotencyKeyField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "idempotency_key", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobIdempotencyKeyField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "idempotency_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobIdempotencyKeyField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "idempotency_key", Direction: "DESC"}
 }
 
-// CancelRequestedAtField provides query operations for the cancelRequestedAt field.
 type dNSSyncJobCancelRequestedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobCancelRequestedAtField) Equals(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobCancelRequestedAtField) Not(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobCancelRequestedAtField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -988,8 +725,6 @@ func (dNSSyncJobCancelRequestedAtField) In(vals ...*time.Time) DNSSyncJobWhereCl
 	}
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobCancelRequestedAtField) NotIn(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -997,66 +732,42 @@ func (dNSSyncJobCancelRequestedAtField) NotIn(vals ...*time.Time) DNSSyncJobWher
 	}
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobCancelRequestedAtField) Lt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobCancelRequestedAtField) Lte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobCancelRequestedAtField) Gt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobCancelRequestedAtField) Gte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobCancelRequestedAtField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "cancel_requested_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobCancelRequestedAtField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "cancel_requested_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobCancelRequestedAtField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "cancel_requested_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobCancelRequestedAtField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "cancel_requested_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobCancelRequestedAtField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "cancel_requested_at", Direction: "DESC"}
 }
 
-// TimeoutAtField provides query operations for the timeoutAt field.
 type dNSSyncJobTimeoutAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobTimeoutAtField) Equals(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobTimeoutAtField) Not(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobTimeoutAtField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1064,8 +775,6 @@ func (dNSSyncJobTimeoutAtField) In(vals ...*time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobTimeoutAtField) NotIn(vals ...*time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1073,66 +782,42 @@ func (dNSSyncJobTimeoutAtField) NotIn(vals ...*time.Time) DNSSyncJobWhereClause 
 	}
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobTimeoutAtField) Lt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobTimeoutAtField) Lte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobTimeoutAtField) Gt(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobTimeoutAtField) Gte(v *time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobTimeoutAtField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "timeout_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobTimeoutAtField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "timeout_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobTimeoutAtField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "timeout_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobTimeoutAtField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "timeout_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobTimeoutAtField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "timeout_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type dNSSyncJobResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobResultJsonField) Equals(v *json.RawMessage) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobResultJsonField) Not(v *json.RawMessage) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobResultJsonField) In(vals ...*json.RawMessage) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1140,8 +825,6 @@ func (dNSSyncJobResultJsonField) In(vals ...*json.RawMessage) DNSSyncJobWhereCla
 	}
 	return DNSSyncJobWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobResultJsonField) NotIn(vals ...*json.RawMessage) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1149,46 +832,30 @@ func (dNSSyncJobResultJsonField) NotIn(vals ...*json.RawMessage) DNSSyncJobWhere
 	}
 	return DNSSyncJobWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobResultJsonField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobResultJsonField) Set(v json.RawMessage) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobResultJsonField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobResultJsonField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobResultJsonField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// CompensationJsonField provides query operations for the compensationJson field.
 type dNSSyncJobCompensationJsonField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobCompensationJsonField) Equals(v *json.RawMessage) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "compensation_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobCompensationJsonField) Not(v *json.RawMessage) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "compensation_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobCompensationJsonField) In(vals ...*json.RawMessage) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1196,8 +863,6 @@ func (dNSSyncJobCompensationJsonField) In(vals ...*json.RawMessage) DNSSyncJobWh
 	}
 	return DNSSyncJobWhereClause{Field: "compensation_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobCompensationJsonField) NotIn(vals ...*json.RawMessage) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1205,46 +870,30 @@ func (dNSSyncJobCompensationJsonField) NotIn(vals ...*json.RawMessage) DNSSyncJo
 	}
 	return DNSSyncJobWhereClause{Field: "compensation_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobCompensationJsonField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "compensation_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobCompensationJsonField) Set(v json.RawMessage) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "compensation_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobCompensationJsonField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "compensation_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobCompensationJsonField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "compensation_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobCompensationJsonField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "compensation_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type dNSSyncJobErrorField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobErrorField) Equals(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobErrorField) Not(v *string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobErrorField) In(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1252,8 +901,6 @@ func (dNSSyncJobErrorField) In(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobErrorField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1261,61 +908,39 @@ func (dNSSyncJobErrorField) NotIn(vals ...*string) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncJobErrorField) Contains(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncJobErrorField) StartsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncJobErrorField) EndsWith(v string) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSSyncJobErrorField) IsNull() DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobErrorField) Set(v string) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSSyncJobErrorField) SetNull() DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobErrorField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobErrorField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "error", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type dNSSyncJobCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobCreatedAtField) Equals(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobCreatedAtField) Not(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobCreatedAtField) In(vals ...time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1323,8 +948,6 @@ func (dNSSyncJobCreatedAtField) In(vals ...time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobCreatedAtField) NotIn(vals ...time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1332,56 +955,36 @@ func (dNSSyncJobCreatedAtField) NotIn(vals ...time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobCreatedAtField) Lt(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobCreatedAtField) Lte(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobCreatedAtField) Gt(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobCreatedAtField) Gte(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobCreatedAtField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobCreatedAtField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobCreatedAtField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type dNSSyncJobUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncJobUpdatedAtField) Equals(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncJobUpdatedAtField) Not(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncJobUpdatedAtField) In(vals ...time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1389,8 +992,6 @@ func (dNSSyncJobUpdatedAtField) In(vals ...time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncJobUpdatedAtField) NotIn(vals ...time.Time) DNSSyncJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1398,54 +999,36 @@ func (dNSSyncJobUpdatedAtField) NotIn(vals ...time.Time) DNSSyncJobWhereClause {
 	}
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncJobUpdatedAtField) Lt(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncJobUpdatedAtField) Lte(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncJobUpdatedAtField) Gt(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncJobUpdatedAtField) Gte(v time.Time) DNSSyncJobWhereClause {
 	return DNSSyncJobWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncJobUpdatedAtField) Set(v time.Time) DNSSyncJobSetClause {
 	return DNSSyncJobSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncJobUpdatedAtField) Asc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncJobUpdatedAtField) Desc() DNSSyncJobOrderByClause {
 	return DNSSyncJobOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type dNSSyncJobClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (dNSSyncJobClusterRelation) Fetch() DNSSyncJobIncludeClause {
 	return DNSSyncJobIncludeClause{Relation: "cluster"}
 }
 
-// SiteRelation provides relation query helpers for site.
 type dNSSyncJobSiteRelation struct{}
 
-// Fetch creates an include clause to fetch related site.
 func (dNSSyncJobSiteRelation) Fetch() DNSSyncJobIncludeClause {
 	return DNSSyncJobIncludeClause{Relation: "site"}
 }
@@ -1482,15 +1065,18 @@ type DNSSyncJobGroupByResult struct {
 }
 
 // DNSSyncJobCreateInput holds data for creating a DNSSyncJob record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type DNSSyncJobCreateInput struct {
-	Id                string
+	Id                *string
 	ClusterId         string
 	SiteId            *string
 	Action            model.DNSSyncAction
-	Status            model.JobStatus
-	Attempts          int
-	MaxAttempts       int
-	NextAttemptAt     time.Time
+	Status            *model.JobStatus
+	Attempts          *int
+	MaxAttempts       *int
+	NextAttemptAt     *time.Time
 	LeaseOwner        *string
 	LeaseUntil        *time.Time
 	HeartbeatAt       *time.Time
@@ -1500,13 +1086,14 @@ type DNSSyncJobCreateInput struct {
 	ResultJson        *json.RawMessage
 	CompensationJson  *json.RawMessage
 	Error             *string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	Cluster           *ClusterCreateNestedInput
 	Site              *SiteCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d DNSSyncJobCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.SiteId, d.Action, d.Status, d.Attempts, d.MaxAttempts, d.NextAttemptAt, d.LeaseOwner, d.LeaseUntil, d.HeartbeatAt, d.IdempotencyKey, d.CancelRequestedAt, d.TimeoutAt, d.ResultJson, d.CompensationJson, d.Error, d.CreatedAt, d.UpdatedAt}
 }

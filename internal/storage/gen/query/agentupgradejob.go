@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // AgentUpgradeJobQueryOption configures a AgentUpgradeJob query.
@@ -188,20 +189,14 @@ func (AgentUpgradeJobQuery) Cursor(field string, value any) AgentUpgradeJobWhere
 	return AgentUpgradeJobWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type agentUpgradeJobIdField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobIdField) Equals(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobIdField) Not(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobIdField) In(vals ...string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -209,8 +204,6 @@ func (agentUpgradeJobIdField) In(vals ...string) AgentUpgradeJobWhereClause {
 	}
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobIdField) NotIn(vals ...string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -218,51 +211,33 @@ func (agentUpgradeJobIdField) NotIn(vals ...string) AgentUpgradeJobWhereClause {
 	}
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentUpgradeJobIdField) Contains(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentUpgradeJobIdField) StartsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentUpgradeJobIdField) EndsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobIdField) Set(v string) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobIdField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobIdField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type agentUpgradeJobNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobNodeIdField) Equals(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobNodeIdField) Not(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobNodeIdField) In(vals ...string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -270,8 +245,6 @@ func (agentUpgradeJobNodeIdField) In(vals ...string) AgentUpgradeJobWhereClause 
 	}
 	return AgentUpgradeJobWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobNodeIdField) NotIn(vals ...string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -279,36 +252,24 @@ func (agentUpgradeJobNodeIdField) NotIn(vals ...string) AgentUpgradeJobWhereClau
 	}
 	return AgentUpgradeJobWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobNodeIdField) Set(v string) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobNodeIdField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobNodeIdField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// TargetVersionField provides query operations for the targetVersion field.
 type agentUpgradeJobTargetVersionField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobTargetVersionField) Equals(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobTargetVersionField) Not(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobTargetVersionField) In(vals ...string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -316,8 +277,6 @@ func (agentUpgradeJobTargetVersionField) In(vals ...string) AgentUpgradeJobWhere
 	}
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobTargetVersionField) NotIn(vals ...string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -325,51 +284,33 @@ func (agentUpgradeJobTargetVersionField) NotIn(vals ...string) AgentUpgradeJobWh
 	}
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentUpgradeJobTargetVersionField) Contains(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentUpgradeJobTargetVersionField) StartsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentUpgradeJobTargetVersionField) EndsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "target_version", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobTargetVersionField) Set(v string) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "target_version", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobTargetVersionField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "target_version", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobTargetVersionField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "target_version", Direction: "DESC"}
 }
 
-// PayloadField provides query operations for the payload field.
 type agentUpgradeJobPayloadField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobPayloadField) Equals(v json.RawMessage) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "payload", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobPayloadField) Not(v json.RawMessage) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "payload", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobPayloadField) In(vals ...json.RawMessage) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -377,8 +318,6 @@ func (agentUpgradeJobPayloadField) In(vals ...json.RawMessage) AgentUpgradeJobWh
 	}
 	return AgentUpgradeJobWhereClause{Field: "payload", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobPayloadField) NotIn(vals ...json.RawMessage) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -386,36 +325,24 @@ func (agentUpgradeJobPayloadField) NotIn(vals ...json.RawMessage) AgentUpgradeJo
 	}
 	return AgentUpgradeJobWhereClause{Field: "payload", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobPayloadField) Set(v json.RawMessage) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "payload", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobPayloadField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "payload", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobPayloadField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "payload", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type agentUpgradeJobStatusField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobStatusField) Equals(v model.JobStatus) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobStatusField) Not(v model.JobStatus) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobStatusField) In(vals ...model.JobStatus) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -423,8 +350,6 @@ func (agentUpgradeJobStatusField) In(vals ...model.JobStatus) AgentUpgradeJobWhe
 	}
 	return AgentUpgradeJobWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobStatusField) NotIn(vals ...model.JobStatus) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -432,36 +357,24 @@ func (agentUpgradeJobStatusField) NotIn(vals ...model.JobStatus) AgentUpgradeJob
 	}
 	return AgentUpgradeJobWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobStatusField) Set(v model.JobStatus) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobStatusField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobStatusField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type agentUpgradeJobAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobAttemptsField) Equals(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobAttemptsField) Not(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobAttemptsField) In(vals ...int) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -469,8 +382,6 @@ func (agentUpgradeJobAttemptsField) In(vals ...int) AgentUpgradeJobWhereClause {
 	}
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobAttemptsField) NotIn(vals ...int) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -478,56 +389,36 @@ func (agentUpgradeJobAttemptsField) NotIn(vals ...int) AgentUpgradeJobWhereClaus
 	}
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobAttemptsField) Lt(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobAttemptsField) Lte(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobAttemptsField) Gt(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobAttemptsField) Gte(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobAttemptsField) Set(v int) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobAttemptsField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobAttemptsField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// MaxAttemptsField provides query operations for the maxAttempts field.
 type agentUpgradeJobMaxAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobMaxAttemptsField) Equals(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobMaxAttemptsField) Not(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobMaxAttemptsField) In(vals ...int) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -535,8 +426,6 @@ func (agentUpgradeJobMaxAttemptsField) In(vals ...int) AgentUpgradeJobWhereClaus
 	}
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobMaxAttemptsField) NotIn(vals ...int) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -544,56 +433,36 @@ func (agentUpgradeJobMaxAttemptsField) NotIn(vals ...int) AgentUpgradeJobWhereCl
 	}
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobMaxAttemptsField) Lt(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobMaxAttemptsField) Lte(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobMaxAttemptsField) Gt(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobMaxAttemptsField) Gte(v int) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "max_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobMaxAttemptsField) Set(v int) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "max_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobMaxAttemptsField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "max_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobMaxAttemptsField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "max_attempts", Direction: "DESC"}
 }
 
-// NextAttemptAtField provides query operations for the nextAttemptAt field.
 type agentUpgradeJobNextAttemptAtField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobNextAttemptAtField) Equals(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobNextAttemptAtField) Not(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobNextAttemptAtField) In(vals ...time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -601,8 +470,6 @@ func (agentUpgradeJobNextAttemptAtField) In(vals ...time.Time) AgentUpgradeJobWh
 	}
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobNextAttemptAtField) NotIn(vals ...time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -610,56 +477,36 @@ func (agentUpgradeJobNextAttemptAtField) NotIn(vals ...time.Time) AgentUpgradeJo
 	}
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobNextAttemptAtField) Lt(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobNextAttemptAtField) Lte(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobNextAttemptAtField) Gt(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobNextAttemptAtField) Gte(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "next_attempt_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobNextAttemptAtField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "next_attempt_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobNextAttemptAtField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "next_attempt_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobNextAttemptAtField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "next_attempt_at", Direction: "DESC"}
 }
 
-// LeaseOwnerField provides query operations for the leaseOwner field.
 type agentUpgradeJobLeaseOwnerField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobLeaseOwnerField) Equals(v *string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobLeaseOwnerField) Not(v *string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobLeaseOwnerField) In(vals ...*string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -667,8 +514,6 @@ func (agentUpgradeJobLeaseOwnerField) In(vals ...*string) AgentUpgradeJobWhereCl
 	}
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobLeaseOwnerField) NotIn(vals ...*string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -676,61 +521,39 @@ func (agentUpgradeJobLeaseOwnerField) NotIn(vals ...*string) AgentUpgradeJobWher
 	}
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentUpgradeJobLeaseOwnerField) Contains(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentUpgradeJobLeaseOwnerField) StartsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentUpgradeJobLeaseOwnerField) EndsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobLeaseOwnerField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_owner", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobLeaseOwnerField) Set(v string) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "lease_owner", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobLeaseOwnerField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "lease_owner", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobLeaseOwnerField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "lease_owner", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobLeaseOwnerField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "lease_owner", Direction: "DESC"}
 }
 
-// LeaseUntilField provides query operations for the leaseUntil field.
 type agentUpgradeJobLeaseUntilField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobLeaseUntilField) Equals(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobLeaseUntilField) Not(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobLeaseUntilField) In(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -738,8 +561,6 @@ func (agentUpgradeJobLeaseUntilField) In(vals ...*time.Time) AgentUpgradeJobWher
 	}
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobLeaseUntilField) NotIn(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -747,66 +568,42 @@ func (agentUpgradeJobLeaseUntilField) NotIn(vals ...*time.Time) AgentUpgradeJobW
 	}
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobLeaseUntilField) Lt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobLeaseUntilField) Lte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobLeaseUntilField) Gt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobLeaseUntilField) Gte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobLeaseUntilField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "lease_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobLeaseUntilField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "lease_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobLeaseUntilField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "lease_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobLeaseUntilField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "lease_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobLeaseUntilField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "lease_until", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type agentUpgradeJobHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobHeartbeatAtField) Equals(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobHeartbeatAtField) Not(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobHeartbeatAtField) In(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -814,8 +611,6 @@ func (agentUpgradeJobHeartbeatAtField) In(vals ...*time.Time) AgentUpgradeJobWhe
 	}
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobHeartbeatAtField) NotIn(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -823,66 +618,42 @@ func (agentUpgradeJobHeartbeatAtField) NotIn(vals ...*time.Time) AgentUpgradeJob
 	}
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobHeartbeatAtField) Lt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobHeartbeatAtField) Lte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobHeartbeatAtField) Gt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobHeartbeatAtField) Gte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobHeartbeatAtField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobHeartbeatAtField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobHeartbeatAtField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobHeartbeatAtField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobHeartbeatAtField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// IdempotencyKeyField provides query operations for the idempotencyKey field.
 type agentUpgradeJobIdempotencyKeyField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobIdempotencyKeyField) Equals(v *string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobIdempotencyKeyField) Not(v *string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobIdempotencyKeyField) In(vals ...*string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -890,8 +661,6 @@ func (agentUpgradeJobIdempotencyKeyField) In(vals ...*string) AgentUpgradeJobWhe
 	}
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobIdempotencyKeyField) NotIn(vals ...*string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -899,61 +668,39 @@ func (agentUpgradeJobIdempotencyKeyField) NotIn(vals ...*string) AgentUpgradeJob
 	}
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentUpgradeJobIdempotencyKeyField) Contains(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentUpgradeJobIdempotencyKeyField) StartsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentUpgradeJobIdempotencyKeyField) EndsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobIdempotencyKeyField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "idempotency_key", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobIdempotencyKeyField) Set(v string) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "idempotency_key", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobIdempotencyKeyField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "idempotency_key", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobIdempotencyKeyField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "idempotency_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobIdempotencyKeyField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "idempotency_key", Direction: "DESC"}
 }
 
-// CancelRequestedAtField provides query operations for the cancelRequestedAt field.
 type agentUpgradeJobCancelRequestedAtField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobCancelRequestedAtField) Equals(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobCancelRequestedAtField) Not(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobCancelRequestedAtField) In(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -961,8 +708,6 @@ func (agentUpgradeJobCancelRequestedAtField) In(vals ...*time.Time) AgentUpgrade
 	}
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobCancelRequestedAtField) NotIn(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -970,66 +715,42 @@ func (agentUpgradeJobCancelRequestedAtField) NotIn(vals ...*time.Time) AgentUpgr
 	}
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobCancelRequestedAtField) Lt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobCancelRequestedAtField) Lte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobCancelRequestedAtField) Gt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobCancelRequestedAtField) Gte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobCancelRequestedAtField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "cancel_requested_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobCancelRequestedAtField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "cancel_requested_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobCancelRequestedAtField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "cancel_requested_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobCancelRequestedAtField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "cancel_requested_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobCancelRequestedAtField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "cancel_requested_at", Direction: "DESC"}
 }
 
-// TimeoutAtField provides query operations for the timeoutAt field.
 type agentUpgradeJobTimeoutAtField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobTimeoutAtField) Equals(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobTimeoutAtField) Not(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobTimeoutAtField) In(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1037,8 +758,6 @@ func (agentUpgradeJobTimeoutAtField) In(vals ...*time.Time) AgentUpgradeJobWhere
 	}
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobTimeoutAtField) NotIn(vals ...*time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1046,66 +765,42 @@ func (agentUpgradeJobTimeoutAtField) NotIn(vals ...*time.Time) AgentUpgradeJobWh
 	}
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobTimeoutAtField) Lt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobTimeoutAtField) Lte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobTimeoutAtField) Gt(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobTimeoutAtField) Gte(v *time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobTimeoutAtField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "timeout_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobTimeoutAtField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "timeout_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobTimeoutAtField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "timeout_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobTimeoutAtField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "timeout_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobTimeoutAtField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "timeout_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type agentUpgradeJobResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobResultJsonField) Equals(v *json.RawMessage) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobResultJsonField) Not(v *json.RawMessage) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobResultJsonField) In(vals ...*json.RawMessage) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1113,8 +808,6 @@ func (agentUpgradeJobResultJsonField) In(vals ...*json.RawMessage) AgentUpgradeJ
 	}
 	return AgentUpgradeJobWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobResultJsonField) NotIn(vals ...*json.RawMessage) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1122,46 +815,30 @@ func (agentUpgradeJobResultJsonField) NotIn(vals ...*json.RawMessage) AgentUpgra
 	}
 	return AgentUpgradeJobWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobResultJsonField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobResultJsonField) Set(v json.RawMessage) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobResultJsonField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobResultJsonField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobResultJsonField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// CompensationJsonField provides query operations for the compensationJson field.
 type agentUpgradeJobCompensationJsonField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobCompensationJsonField) Equals(v *json.RawMessage) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "compensation_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobCompensationJsonField) Not(v *json.RawMessage) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "compensation_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobCompensationJsonField) In(vals ...*json.RawMessage) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1169,8 +846,6 @@ func (agentUpgradeJobCompensationJsonField) In(vals ...*json.RawMessage) AgentUp
 	}
 	return AgentUpgradeJobWhereClause{Field: "compensation_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobCompensationJsonField) NotIn(vals ...*json.RawMessage) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1178,46 +853,30 @@ func (agentUpgradeJobCompensationJsonField) NotIn(vals ...*json.RawMessage) Agen
 	}
 	return AgentUpgradeJobWhereClause{Field: "compensation_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobCompensationJsonField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "compensation_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobCompensationJsonField) Set(v json.RawMessage) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "compensation_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobCompensationJsonField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "compensation_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobCompensationJsonField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "compensation_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobCompensationJsonField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "compensation_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type agentUpgradeJobErrorField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobErrorField) Equals(v *string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobErrorField) Not(v *string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobErrorField) In(vals ...*string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1225,8 +884,6 @@ func (agentUpgradeJobErrorField) In(vals ...*string) AgentUpgradeJobWhereClause 
 	}
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobErrorField) NotIn(vals ...*string) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1234,61 +891,39 @@ func (agentUpgradeJobErrorField) NotIn(vals ...*string) AgentUpgradeJobWhereClau
 	}
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentUpgradeJobErrorField) Contains(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentUpgradeJobErrorField) StartsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentUpgradeJobErrorField) EndsWith(v string) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentUpgradeJobErrorField) IsNull() AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobErrorField) Set(v string) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentUpgradeJobErrorField) SetNull() AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobErrorField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobErrorField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "error", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type agentUpgradeJobCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobCreatedAtField) Equals(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobCreatedAtField) Not(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobCreatedAtField) In(vals ...time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1296,8 +931,6 @@ func (agentUpgradeJobCreatedAtField) In(vals ...time.Time) AgentUpgradeJobWhereC
 	}
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobCreatedAtField) NotIn(vals ...time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1305,56 +938,36 @@ func (agentUpgradeJobCreatedAtField) NotIn(vals ...time.Time) AgentUpgradeJobWhe
 	}
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobCreatedAtField) Lt(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobCreatedAtField) Lte(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobCreatedAtField) Gt(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobCreatedAtField) Gte(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobCreatedAtField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobCreatedAtField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobCreatedAtField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type agentUpgradeJobUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (agentUpgradeJobUpdatedAtField) Equals(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentUpgradeJobUpdatedAtField) Not(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentUpgradeJobUpdatedAtField) In(vals ...time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1362,8 +975,6 @@ func (agentUpgradeJobUpdatedAtField) In(vals ...time.Time) AgentUpgradeJobWhereC
 	}
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentUpgradeJobUpdatedAtField) NotIn(vals ...time.Time) AgentUpgradeJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1371,46 +982,30 @@ func (agentUpgradeJobUpdatedAtField) NotIn(vals ...time.Time) AgentUpgradeJobWhe
 	}
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentUpgradeJobUpdatedAtField) Lt(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentUpgradeJobUpdatedAtField) Lte(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentUpgradeJobUpdatedAtField) Gt(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentUpgradeJobUpdatedAtField) Gte(v time.Time) AgentUpgradeJobWhereClause {
 	return AgentUpgradeJobWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentUpgradeJobUpdatedAtField) Set(v time.Time) AgentUpgradeJobSetClause {
 	return AgentUpgradeJobSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentUpgradeJobUpdatedAtField) Asc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentUpgradeJobUpdatedAtField) Desc() AgentUpgradeJobOrderByClause {
 	return AgentUpgradeJobOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type agentUpgradeJobNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (agentUpgradeJobNodeRelation) Fetch() AgentUpgradeJobIncludeClause {
 	return AgentUpgradeJobIncludeClause{Relation: "node"}
 }
@@ -1447,15 +1042,18 @@ type AgentUpgradeJobGroupByResult struct {
 }
 
 // AgentUpgradeJobCreateInput holds data for creating a AgentUpgradeJob record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type AgentUpgradeJobCreateInput struct {
-	Id                string
+	Id                *string
 	NodeId            string
 	TargetVersion     string
 	Payload           json.RawMessage
-	Status            model.JobStatus
-	Attempts          int
-	MaxAttempts       int
-	NextAttemptAt     time.Time
+	Status            *model.JobStatus
+	Attempts          *int
+	MaxAttempts       *int
+	NextAttemptAt     *time.Time
 	LeaseOwner        *string
 	LeaseUntil        *time.Time
 	HeartbeatAt       *time.Time
@@ -1465,12 +1063,13 @@ type AgentUpgradeJobCreateInput struct {
 	ResultJson        *json.RawMessage
 	CompensationJson  *json.RawMessage
 	Error             *string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	Node              *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d AgentUpgradeJobCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.NodeId, d.TargetVersion, d.Payload, d.Status, d.Attempts, d.MaxAttempts, d.NextAttemptAt, d.LeaseOwner, d.LeaseUntil, d.HeartbeatAt, d.IdempotencyKey, d.CancelRequestedAt, d.TimeoutAt, d.ResultJson, d.CompensationJson, d.Error, d.CreatedAt, d.UpdatedAt}
 }

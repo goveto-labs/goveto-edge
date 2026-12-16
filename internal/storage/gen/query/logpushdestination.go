@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // LogpushDestinationQueryOption configures a LogpushDestination query.
@@ -170,20 +171,14 @@ func (LogpushDestinationQuery) Cursor(field string, value any) LogpushDestinatio
 	return LogpushDestinationWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type logpushDestinationIdField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationIdField) Equals(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationIdField) Not(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationIdField) In(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -191,8 +186,6 @@ func (logpushDestinationIdField) In(vals ...string) LogpushDestinationWhereClaus
 	}
 	return LogpushDestinationWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationIdField) NotIn(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -200,36 +193,24 @@ func (logpushDestinationIdField) NotIn(vals ...string) LogpushDestinationWhereCl
 	}
 	return LogpushDestinationWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationIdField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationIdField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationIdField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type logpushDestinationClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationClusterIdField) Equals(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationClusterIdField) Not(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationClusterIdField) In(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -237,8 +218,6 @@ func (logpushDestinationClusterIdField) In(vals ...string) LogpushDestinationWhe
 	}
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationClusterIdField) NotIn(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -246,51 +225,33 @@ func (logpushDestinationClusterIdField) NotIn(vals ...string) LogpushDestination
 	}
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (logpushDestinationClusterIdField) Contains(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (logpushDestinationClusterIdField) StartsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (logpushDestinationClusterIdField) EndsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationClusterIdField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationClusterIdField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationClusterIdField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type logpushDestinationNameField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationNameField) Equals(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationNameField) Not(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationNameField) In(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -298,8 +259,6 @@ func (logpushDestinationNameField) In(vals ...string) LogpushDestinationWhereCla
 	}
 	return LogpushDestinationWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationNameField) NotIn(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -307,51 +266,33 @@ func (logpushDestinationNameField) NotIn(vals ...string) LogpushDestinationWhere
 	}
 	return LogpushDestinationWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (logpushDestinationNameField) Contains(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (logpushDestinationNameField) StartsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (logpushDestinationNameField) EndsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationNameField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationNameField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationNameField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// TypeField provides query operations for the type field.
 type logpushDestinationTypeField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationTypeField) Equals(v model.LogpushType) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationTypeField) Not(v model.LogpushType) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationTypeField) In(vals ...model.LogpushType) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -359,8 +300,6 @@ func (logpushDestinationTypeField) In(vals ...model.LogpushType) LogpushDestinat
 	}
 	return LogpushDestinationWhereClause{Field: "type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationTypeField) NotIn(vals ...model.LogpushType) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -368,36 +307,24 @@ func (logpushDestinationTypeField) NotIn(vals ...model.LogpushType) LogpushDesti
 	}
 	return LogpushDestinationWhereClause{Field: "type", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationTypeField) Set(v model.LogpushType) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationTypeField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationTypeField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "type", Direction: "DESC"}
 }
 
-// BrokersField provides query operations for the brokers field.
 type logpushDestinationBrokersField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationBrokersField) Equals(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationBrokersField) Not(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationBrokersField) In(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -405,8 +332,6 @@ func (logpushDestinationBrokersField) In(vals ...string) LogpushDestinationWhere
 	}
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationBrokersField) NotIn(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -414,51 +339,33 @@ func (logpushDestinationBrokersField) NotIn(vals ...string) LogpushDestinationWh
 	}
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (logpushDestinationBrokersField) Contains(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (logpushDestinationBrokersField) StartsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (logpushDestinationBrokersField) EndsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "brokers", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationBrokersField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "brokers", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationBrokersField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "brokers", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationBrokersField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "brokers", Direction: "DESC"}
 }
 
-// TopicField provides query operations for the topic field.
 type logpushDestinationTopicField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationTopicField) Equals(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationTopicField) Not(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationTopicField) In(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -466,8 +373,6 @@ func (logpushDestinationTopicField) In(vals ...string) LogpushDestinationWhereCl
 	}
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationTopicField) NotIn(vals ...string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -475,51 +380,33 @@ func (logpushDestinationTopicField) NotIn(vals ...string) LogpushDestinationWher
 	}
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (logpushDestinationTopicField) Contains(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (logpushDestinationTopicField) StartsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (logpushDestinationTopicField) EndsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "topic", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationTopicField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "topic", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationTopicField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "topic", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationTopicField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "topic", Direction: "DESC"}
 }
 
-// LogTypesField provides query operations for the logTypes field.
 type logpushDestinationLogTypesField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationLogTypesField) Equals(v json.RawMessage) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "log_types", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationLogTypesField) Not(v json.RawMessage) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "log_types", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationLogTypesField) In(vals ...json.RawMessage) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -527,8 +414,6 @@ func (logpushDestinationLogTypesField) In(vals ...json.RawMessage) LogpushDestin
 	}
 	return LogpushDestinationWhereClause{Field: "log_types", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationLogTypesField) NotIn(vals ...json.RawMessage) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -536,36 +421,24 @@ func (logpushDestinationLogTypesField) NotIn(vals ...json.RawMessage) LogpushDes
 	}
 	return LogpushDestinationWhereClause{Field: "log_types", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationLogTypesField) Set(v json.RawMessage) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "log_types", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationLogTypesField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "log_types", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationLogTypesField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "log_types", Direction: "DESC"}
 }
 
-// TlsEnabledField provides query operations for the tlsEnabled field.
 type logpushDestinationTlsEnabledField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationTlsEnabledField) Equals(v bool) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "tls_enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationTlsEnabledField) Not(v bool) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "tls_enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationTlsEnabledField) In(vals ...bool) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -573,8 +446,6 @@ func (logpushDestinationTlsEnabledField) In(vals ...bool) LogpushDestinationWher
 	}
 	return LogpushDestinationWhereClause{Field: "tls_enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationTlsEnabledField) NotIn(vals ...bool) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -582,36 +453,24 @@ func (logpushDestinationTlsEnabledField) NotIn(vals ...bool) LogpushDestinationW
 	}
 	return LogpushDestinationWhereClause{Field: "tls_enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationTlsEnabledField) Set(v bool) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "tls_enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationTlsEnabledField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "tls_enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationTlsEnabledField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "tls_enabled", Direction: "DESC"}
 }
 
-// SaslMechanismField provides query operations for the saslMechanism field.
 type logpushDestinationSaslMechanismField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationSaslMechanismField) Equals(v *string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationSaslMechanismField) Not(v *string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationSaslMechanismField) In(vals ...*string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -619,8 +478,6 @@ func (logpushDestinationSaslMechanismField) In(vals ...*string) LogpushDestinati
 	}
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationSaslMechanismField) NotIn(vals ...*string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -628,61 +485,39 @@ func (logpushDestinationSaslMechanismField) NotIn(vals ...*string) LogpushDestin
 	}
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (logpushDestinationSaslMechanismField) Contains(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (logpushDestinationSaslMechanismField) StartsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (logpushDestinationSaslMechanismField) EndsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (logpushDestinationSaslMechanismField) IsNull() LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "sasl_mechanism", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationSaslMechanismField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "sasl_mechanism", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (logpushDestinationSaslMechanismField) SetNull() LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "sasl_mechanism", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationSaslMechanismField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "sasl_mechanism", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationSaslMechanismField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "sasl_mechanism", Direction: "DESC"}
 }
 
-// CredentialsEncryptedField provides query operations for the credentialsEncrypted field.
 type logpushDestinationCredentialsEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationCredentialsEncryptedField) Equals(v *string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationCredentialsEncryptedField) Not(v *string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationCredentialsEncryptedField) In(vals ...*string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -690,8 +525,6 @@ func (logpushDestinationCredentialsEncryptedField) In(vals ...*string) LogpushDe
 	}
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationCredentialsEncryptedField) NotIn(vals ...*string) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -699,61 +532,39 @@ func (logpushDestinationCredentialsEncryptedField) NotIn(vals ...*string) Logpus
 	}
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (logpushDestinationCredentialsEncryptedField) Contains(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (logpushDestinationCredentialsEncryptedField) StartsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (logpushDestinationCredentialsEncryptedField) EndsWith(v string) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (logpushDestinationCredentialsEncryptedField) IsNull() LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "credentials_encrypted", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationCredentialsEncryptedField) Set(v string) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "credentials_encrypted", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (logpushDestinationCredentialsEncryptedField) SetNull() LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "credentials_encrypted", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationCredentialsEncryptedField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "credentials_encrypted", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationCredentialsEncryptedField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "credentials_encrypted", Direction: "DESC"}
 }
 
-// EnabledField provides query operations for the enabled field.
 type logpushDestinationEnabledField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationEnabledField) Equals(v bool) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationEnabledField) Not(v bool) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationEnabledField) In(vals ...bool) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -761,8 +572,6 @@ func (logpushDestinationEnabledField) In(vals ...bool) LogpushDestinationWhereCl
 	}
 	return LogpushDestinationWhereClause{Field: "enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationEnabledField) NotIn(vals ...bool) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -770,36 +579,24 @@ func (logpushDestinationEnabledField) NotIn(vals ...bool) LogpushDestinationWher
 	}
 	return LogpushDestinationWhereClause{Field: "enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationEnabledField) Set(v bool) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationEnabledField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationEnabledField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "enabled", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type logpushDestinationCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationCreatedAtField) Equals(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationCreatedAtField) Not(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationCreatedAtField) In(vals ...time.Time) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -807,8 +604,6 @@ func (logpushDestinationCreatedAtField) In(vals ...time.Time) LogpushDestination
 	}
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationCreatedAtField) NotIn(vals ...time.Time) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -816,56 +611,36 @@ func (logpushDestinationCreatedAtField) NotIn(vals ...time.Time) LogpushDestinat
 	}
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (logpushDestinationCreatedAtField) Lt(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (logpushDestinationCreatedAtField) Lte(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (logpushDestinationCreatedAtField) Gt(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (logpushDestinationCreatedAtField) Gte(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationCreatedAtField) Set(v time.Time) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationCreatedAtField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationCreatedAtField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type logpushDestinationUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (logpushDestinationUpdatedAtField) Equals(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (logpushDestinationUpdatedAtField) Not(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (logpushDestinationUpdatedAtField) In(vals ...time.Time) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -873,8 +648,6 @@ func (logpushDestinationUpdatedAtField) In(vals ...time.Time) LogpushDestination
 	}
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (logpushDestinationUpdatedAtField) NotIn(vals ...time.Time) LogpushDestinationWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -882,46 +655,30 @@ func (logpushDestinationUpdatedAtField) NotIn(vals ...time.Time) LogpushDestinat
 	}
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (logpushDestinationUpdatedAtField) Lt(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (logpushDestinationUpdatedAtField) Lte(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (logpushDestinationUpdatedAtField) Gt(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (logpushDestinationUpdatedAtField) Gte(v time.Time) LogpushDestinationWhereClause {
 	return LogpushDestinationWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (logpushDestinationUpdatedAtField) Set(v time.Time) LogpushDestinationSetClause {
 	return LogpushDestinationSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (logpushDestinationUpdatedAtField) Asc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (logpushDestinationUpdatedAtField) Desc() LogpushDestinationOrderByClause {
 	return LogpushDestinationOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type logpushDestinationClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (logpushDestinationClusterRelation) Fetch() LogpushDestinationIncludeClause {
 	return LogpushDestinationIncludeClause{Relation: "cluster"}
 }
@@ -958,24 +715,28 @@ type LogpushDestinationGroupByResult struct {
 }
 
 // LogpushDestinationCreateInput holds data for creating a LogpushDestination record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type LogpushDestinationCreateInput struct {
-	Id                   string
+	Id                   *string
 	ClusterId            string
 	Name                 string
-	Type                 model.LogpushType
+	Type                 *model.LogpushType
 	Brokers              string
 	Topic                string
-	LogTypes             json.RawMessage
-	TlsEnabled           bool
+	LogTypes             *json.RawMessage
+	TlsEnabled           *bool
 	SaslMechanism        *string
 	CredentialsEncrypted *string
-	Enabled              bool
-	CreatedAt            time.Time
-	UpdatedAt            time.Time
+	Enabled              *bool
+	CreatedAt            *time.Time
+	UpdatedAt            *time.Time
 	Cluster              *ClusterCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d LogpushDestinationCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.Type, d.Brokers, d.Topic, d.LogTypes, d.TlsEnabled, d.SaslMechanism, d.CredentialsEncrypted, d.Enabled, d.CreatedAt, d.UpdatedAt}
 }

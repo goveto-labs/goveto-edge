@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // UserQueryOption configures a User query.
@@ -192,20 +193,14 @@ func (UserQuery) Cursor(field string, value any) UserWhereClause {
 	return UserWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type userIdField struct{}
 
-// Equals creates an equality condition.
 func (userIdField) Equals(v string) UserWhereClause {
 	return UserWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userIdField) Not(v string) UserWhereClause {
 	return UserWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userIdField) In(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -213,8 +208,6 @@ func (userIdField) In(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userIdField) NotIn(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -222,51 +215,33 @@ func (userIdField) NotIn(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userIdField) Contains(v string) UserWhereClause {
 	return UserWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userIdField) StartsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userIdField) EndsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userIdField) Set(v string) UserSetClause {
 	return UserSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userIdField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userIdField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// EmailField provides query operations for the email field.
 type userEmailField struct{}
 
-// Equals creates an equality condition.
 func (userEmailField) Equals(v string) UserWhereClause {
 	return UserWhereClause{Field: "email", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userEmailField) Not(v string) UserWhereClause {
 	return UserWhereClause{Field: "email", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userEmailField) In(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -274,8 +249,6 @@ func (userEmailField) In(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "email", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userEmailField) NotIn(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -283,51 +256,33 @@ func (userEmailField) NotIn(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "email", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userEmailField) Contains(v string) UserWhereClause {
 	return UserWhereClause{Field: "email", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userEmailField) StartsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "email", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userEmailField) EndsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "email", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userEmailField) Set(v string) UserSetClause {
 	return UserSetClause{Field: "email", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userEmailField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "email", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userEmailField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "email", Direction: "DESC"}
 }
 
-// PasswordHashField provides query operations for the passwordHash field.
 type userPasswordHashField struct{}
 
-// Equals creates an equality condition.
 func (userPasswordHashField) Equals(v string) UserWhereClause {
 	return UserWhereClause{Field: "password_hash", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userPasswordHashField) Not(v string) UserWhereClause {
 	return UserWhereClause{Field: "password_hash", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userPasswordHashField) In(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -335,8 +290,6 @@ func (userPasswordHashField) In(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "password_hash", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userPasswordHashField) NotIn(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -344,51 +297,33 @@ func (userPasswordHashField) NotIn(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "password_hash", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userPasswordHashField) Contains(v string) UserWhereClause {
 	return UserWhereClause{Field: "password_hash", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userPasswordHashField) StartsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "password_hash", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userPasswordHashField) EndsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "password_hash", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userPasswordHashField) Set(v string) UserSetClause {
 	return UserSetClause{Field: "password_hash", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userPasswordHashField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "password_hash", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userPasswordHashField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "password_hash", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type userNameField struct{}
 
-// Equals creates an equality condition.
 func (userNameField) Equals(v string) UserWhereClause {
 	return UserWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userNameField) Not(v string) UserWhereClause {
 	return UserWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userNameField) In(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -396,8 +331,6 @@ func (userNameField) In(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userNameField) NotIn(vals ...string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -405,51 +338,33 @@ func (userNameField) NotIn(vals ...string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userNameField) Contains(v string) UserWhereClause {
 	return UserWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userNameField) StartsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userNameField) EndsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userNameField) Set(v string) UserSetClause {
 	return UserSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userNameField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userNameField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// RoleField provides query operations for the role field.
 type userRoleField struct{}
 
-// Equals creates an equality condition.
 func (userRoleField) Equals(v model.UserRole) UserWhereClause {
 	return UserWhereClause{Field: "role", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userRoleField) Not(v model.UserRole) UserWhereClause {
 	return UserWhereClause{Field: "role", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userRoleField) In(vals ...model.UserRole) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -457,8 +372,6 @@ func (userRoleField) In(vals ...model.UserRole) UserWhereClause {
 	}
 	return UserWhereClause{Field: "role", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userRoleField) NotIn(vals ...model.UserRole) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -466,36 +379,24 @@ func (userRoleField) NotIn(vals ...model.UserRole) UserWhereClause {
 	}
 	return UserWhereClause{Field: "role", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (userRoleField) Set(v model.UserRole) UserSetClause {
 	return UserSetClause{Field: "role", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userRoleField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "role", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userRoleField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "role", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type userStatusField struct{}
 
-// Equals creates an equality condition.
 func (userStatusField) Equals(v model.UserStatus) UserWhereClause {
 	return UserWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userStatusField) Not(v model.UserStatus) UserWhereClause {
 	return UserWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userStatusField) In(vals ...model.UserStatus) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -503,8 +404,6 @@ func (userStatusField) In(vals ...model.UserStatus) UserWhereClause {
 	}
 	return UserWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userStatusField) NotIn(vals ...model.UserStatus) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -512,36 +411,24 @@ func (userStatusField) NotIn(vals ...model.UserStatus) UserWhereClause {
 	}
 	return UserWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (userStatusField) Set(v model.UserStatus) UserSetClause {
 	return UserSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userStatusField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userStatusField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// TotpSecretEncryptedField provides query operations for the totpSecretEncrypted field.
 type userTotpSecretEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (userTotpSecretEncryptedField) Equals(v *string) UserWhereClause {
 	return UserWhereClause{Field: "totp_secret", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userTotpSecretEncryptedField) Not(v *string) UserWhereClause {
 	return UserWhereClause{Field: "totp_secret", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userTotpSecretEncryptedField) In(vals ...*string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -549,8 +436,6 @@ func (userTotpSecretEncryptedField) In(vals ...*string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "totp_secret", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userTotpSecretEncryptedField) NotIn(vals ...*string) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -558,61 +443,39 @@ func (userTotpSecretEncryptedField) NotIn(vals ...*string) UserWhereClause {
 	}
 	return UserWhereClause{Field: "totp_secret", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (userTotpSecretEncryptedField) Contains(v string) UserWhereClause {
 	return UserWhereClause{Field: "totp_secret", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (userTotpSecretEncryptedField) StartsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "totp_secret", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (userTotpSecretEncryptedField) EndsWith(v string) UserWhereClause {
 	return UserWhereClause{Field: "totp_secret", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userTotpSecretEncryptedField) IsNull() UserWhereClause {
 	return UserWhereClause{Field: "totp_secret", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userTotpSecretEncryptedField) Set(v string) UserSetClause {
 	return UserSetClause{Field: "totp_secret", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userTotpSecretEncryptedField) SetNull() UserSetClause {
 	return UserSetClause{Field: "totp_secret", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userTotpSecretEncryptedField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "totp_secret", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userTotpSecretEncryptedField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "totp_secret", Direction: "DESC"}
 }
 
-// TotpRecoveryCodesField provides query operations for the totpRecoveryCodes field.
 type userTotpRecoveryCodesField struct{}
 
-// Equals creates an equality condition.
 func (userTotpRecoveryCodesField) Equals(v *json.RawMessage) UserWhereClause {
 	return UserWhereClause{Field: "totp_recovery_codes", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userTotpRecoveryCodesField) Not(v *json.RawMessage) UserWhereClause {
 	return UserWhereClause{Field: "totp_recovery_codes", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userTotpRecoveryCodesField) In(vals ...*json.RawMessage) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -620,8 +483,6 @@ func (userTotpRecoveryCodesField) In(vals ...*json.RawMessage) UserWhereClause {
 	}
 	return UserWhereClause{Field: "totp_recovery_codes", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userTotpRecoveryCodesField) NotIn(vals ...*json.RawMessage) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -629,46 +490,30 @@ func (userTotpRecoveryCodesField) NotIn(vals ...*json.RawMessage) UserWhereClaus
 	}
 	return UserWhereClause{Field: "totp_recovery_codes", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (userTotpRecoveryCodesField) IsNull() UserWhereClause {
 	return UserWhereClause{Field: "totp_recovery_codes", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userTotpRecoveryCodesField) Set(v json.RawMessage) UserSetClause {
 	return UserSetClause{Field: "totp_recovery_codes", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userTotpRecoveryCodesField) SetNull() UserSetClause {
 	return UserSetClause{Field: "totp_recovery_codes", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userTotpRecoveryCodesField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "totp_recovery_codes", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userTotpRecoveryCodesField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "totp_recovery_codes", Direction: "DESC"}
 }
 
-// FailedLoginAttemptsField provides query operations for the failedLoginAttempts field.
 type userFailedLoginAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (userFailedLoginAttemptsField) Equals(v int) UserWhereClause {
 	return UserWhereClause{Field: "failed_login_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userFailedLoginAttemptsField) Not(v int) UserWhereClause {
 	return UserWhereClause{Field: "failed_login_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userFailedLoginAttemptsField) In(vals ...int) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -676,8 +521,6 @@ func (userFailedLoginAttemptsField) In(vals ...int) UserWhereClause {
 	}
 	return UserWhereClause{Field: "failed_login_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userFailedLoginAttemptsField) NotIn(vals ...int) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -685,56 +528,36 @@ func (userFailedLoginAttemptsField) NotIn(vals ...int) UserWhereClause {
 	}
 	return UserWhereClause{Field: "failed_login_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userFailedLoginAttemptsField) Lt(v int) UserWhereClause {
 	return UserWhereClause{Field: "failed_login_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userFailedLoginAttemptsField) Lte(v int) UserWhereClause {
 	return UserWhereClause{Field: "failed_login_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userFailedLoginAttemptsField) Gt(v int) UserWhereClause {
 	return UserWhereClause{Field: "failed_login_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userFailedLoginAttemptsField) Gte(v int) UserWhereClause {
 	return UserWhereClause{Field: "failed_login_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userFailedLoginAttemptsField) Set(v int) UserSetClause {
 	return UserSetClause{Field: "failed_login_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userFailedLoginAttemptsField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "failed_login_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userFailedLoginAttemptsField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "failed_login_attempts", Direction: "DESC"}
 }
 
-// LastFailedLoginAtField provides query operations for the lastFailedLoginAt field.
 type userLastFailedLoginAtField struct{}
 
-// Equals creates an equality condition.
 func (userLastFailedLoginAtField) Equals(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userLastFailedLoginAtField) Not(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userLastFailedLoginAtField) In(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -742,8 +565,6 @@ func (userLastFailedLoginAtField) In(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userLastFailedLoginAtField) NotIn(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -751,66 +572,42 @@ func (userLastFailedLoginAtField) NotIn(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userLastFailedLoginAtField) Lt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userLastFailedLoginAtField) Lte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userLastFailedLoginAtField) Gt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userLastFailedLoginAtField) Gte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userLastFailedLoginAtField) IsNull() UserWhereClause {
 	return UserWhereClause{Field: "last_failed_login_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userLastFailedLoginAtField) Set(v time.Time) UserSetClause {
 	return UserSetClause{Field: "last_failed_login_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userLastFailedLoginAtField) SetNull() UserSetClause {
 	return UserSetClause{Field: "last_failed_login_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userLastFailedLoginAtField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "last_failed_login_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userLastFailedLoginAtField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "last_failed_login_at", Direction: "DESC"}
 }
 
-// LockedUntilField provides query operations for the lockedUntil field.
 type userLockedUntilField struct{}
 
-// Equals creates an equality condition.
 func (userLockedUntilField) Equals(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userLockedUntilField) Not(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userLockedUntilField) In(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -818,8 +615,6 @@ func (userLockedUntilField) In(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "locked_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userLockedUntilField) NotIn(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -827,66 +622,42 @@ func (userLockedUntilField) NotIn(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "locked_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userLockedUntilField) Lt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userLockedUntilField) Lte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userLockedUntilField) Gt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userLockedUntilField) Gte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userLockedUntilField) IsNull() UserWhereClause {
 	return UserWhereClause{Field: "locked_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userLockedUntilField) Set(v time.Time) UserSetClause {
 	return UserSetClause{Field: "locked_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userLockedUntilField) SetNull() UserSetClause {
 	return UserSetClause{Field: "locked_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userLockedUntilField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "locked_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userLockedUntilField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "locked_until", Direction: "DESC"}
 }
 
-// LastLoginAtField provides query operations for the lastLoginAt field.
 type userLastLoginAtField struct{}
 
-// Equals creates an equality condition.
 func (userLastLoginAtField) Equals(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userLastLoginAtField) Not(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userLastLoginAtField) In(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -894,8 +665,6 @@ func (userLastLoginAtField) In(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "last_login_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userLastLoginAtField) NotIn(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -903,66 +672,42 @@ func (userLastLoginAtField) NotIn(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "last_login_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userLastLoginAtField) Lt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userLastLoginAtField) Lte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userLastLoginAtField) Gt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userLastLoginAtField) Gte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userLastLoginAtField) IsNull() UserWhereClause {
 	return UserWhereClause{Field: "last_login_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userLastLoginAtField) Set(v time.Time) UserSetClause {
 	return UserSetClause{Field: "last_login_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userLastLoginAtField) SetNull() UserSetClause {
 	return UserSetClause{Field: "last_login_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userLastLoginAtField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "last_login_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userLastLoginAtField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "last_login_at", Direction: "DESC"}
 }
 
-// PasswordChangedAtField provides query operations for the passwordChangedAt field.
 type userPasswordChangedAtField struct{}
 
-// Equals creates an equality condition.
 func (userPasswordChangedAtField) Equals(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userPasswordChangedAtField) Not(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userPasswordChangedAtField) In(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -970,8 +715,6 @@ func (userPasswordChangedAtField) In(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "password_changed_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userPasswordChangedAtField) NotIn(vals ...*time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -979,66 +722,42 @@ func (userPasswordChangedAtField) NotIn(vals ...*time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "password_changed_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userPasswordChangedAtField) Lt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userPasswordChangedAtField) Lte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userPasswordChangedAtField) Gt(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userPasswordChangedAtField) Gte(v *time.Time) UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (userPasswordChangedAtField) IsNull() UserWhereClause {
 	return UserWhereClause{Field: "password_changed_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (userPasswordChangedAtField) Set(v time.Time) UserSetClause {
 	return UserSetClause{Field: "password_changed_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (userPasswordChangedAtField) SetNull() UserSetClause {
 	return UserSetClause{Field: "password_changed_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userPasswordChangedAtField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "password_changed_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userPasswordChangedAtField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "password_changed_at", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type userCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (userCreatedAtField) Equals(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userCreatedAtField) Not(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userCreatedAtField) In(vals ...time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1046,8 +765,6 @@ func (userCreatedAtField) In(vals ...time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userCreatedAtField) NotIn(vals ...time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1055,56 +772,36 @@ func (userCreatedAtField) NotIn(vals ...time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userCreatedAtField) Lt(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userCreatedAtField) Lte(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userCreatedAtField) Gt(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userCreatedAtField) Gte(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userCreatedAtField) Set(v time.Time) UserSetClause {
 	return UserSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userCreatedAtField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userCreatedAtField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type userUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (userUpdatedAtField) Equals(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (userUpdatedAtField) Not(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (userUpdatedAtField) In(vals ...time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1112,8 +809,6 @@ func (userUpdatedAtField) In(vals ...time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (userUpdatedAtField) NotIn(vals ...time.Time) UserWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1121,110 +816,78 @@ func (userUpdatedAtField) NotIn(vals ...time.Time) UserWhereClause {
 	}
 	return UserWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (userUpdatedAtField) Lt(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (userUpdatedAtField) Lte(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (userUpdatedAtField) Gt(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (userUpdatedAtField) Gte(v time.Time) UserWhereClause {
 	return UserWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (userUpdatedAtField) Set(v time.Time) UserSetClause {
 	return UserSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (userUpdatedAtField) Asc() UserOrderByClause {
 	return UserOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (userUpdatedAtField) Desc() UserOrderByClause {
 	return UserOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// SessionsRelation provides relation query helpers for sessions.
 type userSessionsRelation struct{}
 
-// Fetch creates an include clause to fetch related sessions.
 func (userSessionsRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "sessions"}
 }
 
-// ExternalIdentitiesRelation provides relation query helpers for externalIdentities.
 type userExternalIdentitiesRelation struct{}
 
-// Fetch creates an include clause to fetch related externalIdentities.
 func (userExternalIdentitiesRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "externalIdentities"}
 }
 
-// PasswordResetTokensRelation provides relation query helpers for passwordResetTokens.
 type userPasswordResetTokensRelation struct{}
 
-// Fetch creates an include clause to fetch related passwordResetTokens.
 func (userPasswordResetTokensRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "passwordResetTokens"}
 }
 
-// AuditLogsRelation provides relation query helpers for auditLogs.
 type userAuditLogsRelation struct{}
 
-// Fetch creates an include clause to fetch related auditLogs.
 func (userAuditLogsRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "auditLogs"}
 }
 
-// CreatedClustersRelation provides relation query helpers for createdClusters.
 type userCreatedClustersRelation struct{}
 
-// Fetch creates an include clause to fetch related createdClusters.
 func (userCreatedClustersRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "createdClusters"}
 }
 
-// ClusterMembershipsRelation provides relation query helpers for clusterMemberships.
 type userClusterMembershipsRelation struct{}
 
-// Fetch creates an include clause to fetch related clusterMemberships.
 func (userClusterMembershipsRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "clusterMemberships"}
 }
 
-// CreatedSitesRelation provides relation query helpers for createdSites.
 type userCreatedSitesRelation struct{}
 
-// Fetch creates an include clause to fetch related createdSites.
 func (userCreatedSitesRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "createdSites"}
 }
 
-// CreatedApiKeysRelation provides relation query helpers for createdApiKeys.
 type userCreatedApiKeysRelation struct{}
 
-// Fetch creates an include clause to fetch related createdApiKeys.
 func (userCreatedApiKeysRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "createdApiKeys"}
 }
 
-// AckedAlertsRelation provides relation query helpers for ackedAlerts.
 type userAckedAlertsRelation struct{}
 
-// Fetch creates an include clause to fetch related ackedAlerts.
 func (userAckedAlertsRelation) Fetch() UserIncludeClause {
 	return UserIncludeClause{Relation: "ackedAlerts"}
 }
@@ -1261,22 +924,25 @@ type UserGroupByResult struct {
 }
 
 // UserCreateInput holds data for creating a User record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type UserCreateInput struct {
-	Id                  string
+	Id                  *string
 	Email               string
 	PasswordHash        string
 	Name                string
-	Role                model.UserRole
-	Status              model.UserStatus
+	Role                *model.UserRole
+	Status              *model.UserStatus
 	TotpSecretEncrypted *string
 	TotpRecoveryCodes   *json.RawMessage
-	FailedLoginAttempts int
+	FailedLoginAttempts *int
 	LastFailedLoginAt   *time.Time
 	LockedUntil         *time.Time
 	LastLoginAt         *time.Time
 	PasswordChangedAt   *time.Time
-	CreatedAt           time.Time
-	UpdatedAt           time.Time
+	CreatedAt           *time.Time
+	UpdatedAt           *time.Time
 	Sessions            *UserSessionCreateNestedInput
 	ExternalIdentities  *ExternalIdentityCreateNestedInput
 	PasswordResetTokens *PasswordResetTokenCreateNestedInput
@@ -1288,7 +954,8 @@ type UserCreateInput struct {
 	AckedAlerts         *AlertInstanceCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d UserCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.Email, d.PasswordHash, d.Name, d.Role, d.Status, d.TotpSecretEncrypted, d.TotpRecoveryCodes, d.FailedLoginAttempts, d.LastFailedLoginAt, d.LockedUntil, d.LastLoginAt, d.PasswordChangedAt, d.CreatedAt, d.UpdatedAt}
 }

@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // ClusterMemberQueryOption configures a ClusterMember query.
@@ -144,20 +145,14 @@ func (ClusterMemberQuery) Cursor(field string, value any) ClusterMemberWhereClau
 	return ClusterMemberWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type clusterMemberClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterMemberClusterIdField) Equals(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterMemberClusterIdField) Not(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterMemberClusterIdField) In(vals ...string) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -165,8 +160,6 @@ func (clusterMemberClusterIdField) In(vals ...string) ClusterMemberWhereClause {
 	}
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterMemberClusterIdField) NotIn(vals ...string) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -174,51 +167,33 @@ func (clusterMemberClusterIdField) NotIn(vals ...string) ClusterMemberWhereClaus
 	}
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterMemberClusterIdField) Contains(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterMemberClusterIdField) StartsWith(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterMemberClusterIdField) EndsWith(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterMemberClusterIdField) Set(v string) ClusterMemberSetClause {
 	return ClusterMemberSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterMemberClusterIdField) Asc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterMemberClusterIdField) Desc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// UserIdField provides query operations for the userId field.
 type clusterMemberUserIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterMemberUserIdField) Equals(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterMemberUserIdField) Not(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterMemberUserIdField) In(vals ...string) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -226,8 +201,6 @@ func (clusterMemberUserIdField) In(vals ...string) ClusterMemberWhereClause {
 	}
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterMemberUserIdField) NotIn(vals ...string) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -235,51 +208,33 @@ func (clusterMemberUserIdField) NotIn(vals ...string) ClusterMemberWhereClause {
 	}
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterMemberUserIdField) Contains(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterMemberUserIdField) StartsWith(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterMemberUserIdField) EndsWith(v string) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "user_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterMemberUserIdField) Set(v string) ClusterMemberSetClause {
 	return ClusterMemberSetClause{Field: "user_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterMemberUserIdField) Asc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "user_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterMemberUserIdField) Desc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "user_id", Direction: "DESC"}
 }
 
-// PermissionField provides query operations for the permission field.
 type clusterMemberPermissionField struct{}
 
-// Equals creates an equality condition.
 func (clusterMemberPermissionField) Equals(v model.ClusterPermission) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "permission", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterMemberPermissionField) Not(v model.ClusterPermission) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "permission", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterMemberPermissionField) In(vals ...model.ClusterPermission) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -287,8 +242,6 @@ func (clusterMemberPermissionField) In(vals ...model.ClusterPermission) ClusterM
 	}
 	return ClusterMemberWhereClause{Field: "permission", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterMemberPermissionField) NotIn(vals ...model.ClusterPermission) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -296,36 +249,24 @@ func (clusterMemberPermissionField) NotIn(vals ...model.ClusterPermission) Clust
 	}
 	return ClusterMemberWhereClause{Field: "permission", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (clusterMemberPermissionField) Set(v model.ClusterPermission) ClusterMemberSetClause {
 	return ClusterMemberSetClause{Field: "permission", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterMemberPermissionField) Asc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "permission", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterMemberPermissionField) Desc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "permission", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type clusterMemberCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterMemberCreatedAtField) Equals(v time.Time) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterMemberCreatedAtField) Not(v time.Time) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterMemberCreatedAtField) In(vals ...time.Time) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -333,8 +274,6 @@ func (clusterMemberCreatedAtField) In(vals ...time.Time) ClusterMemberWhereClaus
 	}
 	return ClusterMemberWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterMemberCreatedAtField) NotIn(vals ...time.Time) ClusterMemberWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -342,54 +281,36 @@ func (clusterMemberCreatedAtField) NotIn(vals ...time.Time) ClusterMemberWhereCl
 	}
 	return ClusterMemberWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterMemberCreatedAtField) Lt(v time.Time) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterMemberCreatedAtField) Lte(v time.Time) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterMemberCreatedAtField) Gt(v time.Time) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterMemberCreatedAtField) Gte(v time.Time) ClusterMemberWhereClause {
 	return ClusterMemberWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterMemberCreatedAtField) Set(v time.Time) ClusterMemberSetClause {
 	return ClusterMemberSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterMemberCreatedAtField) Asc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterMemberCreatedAtField) Desc() ClusterMemberOrderByClause {
 	return ClusterMemberOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type clusterMemberClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (clusterMemberClusterRelation) Fetch() ClusterMemberIncludeClause {
 	return ClusterMemberIncludeClause{Relation: "cluster"}
 }
 
-// UserRelation provides relation query helpers for user.
 type clusterMemberUserRelation struct{}
 
-// Fetch creates an include clause to fetch related user.
 func (clusterMemberUserRelation) Fetch() ClusterMemberIncludeClause {
 	return ClusterMemberIncludeClause{Relation: "user"}
 }
@@ -426,16 +347,20 @@ type ClusterMemberGroupByResult struct {
 }
 
 // ClusterMemberCreateInput holds data for creating a ClusterMember record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ClusterMemberCreateInput struct {
 	ClusterId  string
 	UserId     string
-	Permission model.ClusterPermission
-	CreatedAt  time.Time
+	Permission *model.ClusterPermission
+	CreatedAt  *time.Time
 	Cluster    *ClusterCreateNestedInput
 	User       *UserCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ClusterMemberCreateInput) ScalarValues() []any {
 	return []any{d.ClusterId, d.UserId, d.Permission, d.CreatedAt}
 }
@@ -448,4 +373,6 @@ type ClusterMemberCreateNestedInput struct {
 
 // ClusterMemberWhereUniqueInput identifies a unique ClusterMember record.
 type ClusterMemberWhereUniqueInput struct {
+	ClusterId *string
+	UserId    *string
 }

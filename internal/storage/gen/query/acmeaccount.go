@@ -154,20 +154,14 @@ func (ACMEAccountQuery) Cursor(field string, value any) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type aCMEAccountIdField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountIdField) Equals(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountIdField) Not(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountIdField) In(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -175,8 +169,6 @@ func (aCMEAccountIdField) In(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountIdField) NotIn(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -184,51 +176,33 @@ func (aCMEAccountIdField) NotIn(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEAccountIdField) Contains(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEAccountIdField) StartsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEAccountIdField) EndsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountIdField) Set(v string) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountIdField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountIdField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type aCMEAccountClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountClusterIdField) Equals(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountClusterIdField) Not(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountClusterIdField) In(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -236,8 +210,6 @@ func (aCMEAccountClusterIdField) In(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountClusterIdField) NotIn(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -245,51 +217,33 @@ func (aCMEAccountClusterIdField) NotIn(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEAccountClusterIdField) Contains(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEAccountClusterIdField) StartsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEAccountClusterIdField) EndsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountClusterIdField) Set(v string) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountClusterIdField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountClusterIdField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// DirectoryUrlField provides query operations for the directoryUrl field.
 type aCMEAccountDirectoryUrlField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountDirectoryUrlField) Equals(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountDirectoryUrlField) Not(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountDirectoryUrlField) In(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -297,8 +251,6 @@ func (aCMEAccountDirectoryUrlField) In(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountDirectoryUrlField) NotIn(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -306,51 +258,33 @@ func (aCMEAccountDirectoryUrlField) NotIn(vals ...string) ACMEAccountWhereClause
 	}
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEAccountDirectoryUrlField) Contains(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEAccountDirectoryUrlField) StartsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEAccountDirectoryUrlField) EndsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "directory_url", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountDirectoryUrlField) Set(v string) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "directory_url", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountDirectoryUrlField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "directory_url", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountDirectoryUrlField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "directory_url", Direction: "DESC"}
 }
 
-// EmailField provides query operations for the email field.
 type aCMEAccountEmailField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountEmailField) Equals(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "email", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountEmailField) Not(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "email", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountEmailField) In(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -358,8 +292,6 @@ func (aCMEAccountEmailField) In(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "email", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountEmailField) NotIn(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -367,51 +299,33 @@ func (aCMEAccountEmailField) NotIn(vals ...string) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "email", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEAccountEmailField) Contains(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "email", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEAccountEmailField) StartsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "email", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEAccountEmailField) EndsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "email", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountEmailField) Set(v string) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "email", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountEmailField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "email", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountEmailField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "email", Direction: "DESC"}
 }
 
-// PrivateKeyEncryptedField provides query operations for the privateKeyEncrypted field.
 type aCMEAccountPrivateKeyEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountPrivateKeyEncryptedField) Equals(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountPrivateKeyEncryptedField) Not(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountPrivateKeyEncryptedField) In(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -419,8 +333,6 @@ func (aCMEAccountPrivateKeyEncryptedField) In(vals ...string) ACMEAccountWhereCl
 	}
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountPrivateKeyEncryptedField) NotIn(vals ...string) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -428,51 +340,33 @@ func (aCMEAccountPrivateKeyEncryptedField) NotIn(vals ...string) ACMEAccountWher
 	}
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEAccountPrivateKeyEncryptedField) Contains(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEAccountPrivateKeyEncryptedField) StartsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEAccountPrivateKeyEncryptedField) EndsWith(v string) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "private_key_encrypted", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountPrivateKeyEncryptedField) Set(v string) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "private_key_encrypted", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountPrivateKeyEncryptedField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "private_key_encrypted", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountPrivateKeyEncryptedField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "private_key_encrypted", Direction: "DESC"}
 }
 
-// AccountJsonField provides query operations for the accountJson field.
 type aCMEAccountAccountJsonField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountAccountJsonField) Equals(v json.RawMessage) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "account_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountAccountJsonField) Not(v json.RawMessage) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "account_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountAccountJsonField) In(vals ...json.RawMessage) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -480,8 +374,6 @@ func (aCMEAccountAccountJsonField) In(vals ...json.RawMessage) ACMEAccountWhereC
 	}
 	return ACMEAccountWhereClause{Field: "account_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountAccountJsonField) NotIn(vals ...json.RawMessage) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -489,36 +381,24 @@ func (aCMEAccountAccountJsonField) NotIn(vals ...json.RawMessage) ACMEAccountWhe
 	}
 	return ACMEAccountWhereClause{Field: "account_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountAccountJsonField) Set(v json.RawMessage) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "account_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountAccountJsonField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "account_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountAccountJsonField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "account_json", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type aCMEAccountCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountCreatedAtField) Equals(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountCreatedAtField) Not(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountCreatedAtField) In(vals ...time.Time) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -526,8 +406,6 @@ func (aCMEAccountCreatedAtField) In(vals ...time.Time) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountCreatedAtField) NotIn(vals ...time.Time) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -535,56 +413,36 @@ func (aCMEAccountCreatedAtField) NotIn(vals ...time.Time) ACMEAccountWhereClause
 	}
 	return ACMEAccountWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (aCMEAccountCreatedAtField) Lt(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (aCMEAccountCreatedAtField) Lte(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (aCMEAccountCreatedAtField) Gt(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (aCMEAccountCreatedAtField) Gte(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountCreatedAtField) Set(v time.Time) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountCreatedAtField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountCreatedAtField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type aCMEAccountUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (aCMEAccountUpdatedAtField) Equals(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEAccountUpdatedAtField) Not(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEAccountUpdatedAtField) In(vals ...time.Time) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -592,8 +450,6 @@ func (aCMEAccountUpdatedAtField) In(vals ...time.Time) ACMEAccountWhereClause {
 	}
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEAccountUpdatedAtField) NotIn(vals ...time.Time) ACMEAccountWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -601,46 +457,30 @@ func (aCMEAccountUpdatedAtField) NotIn(vals ...time.Time) ACMEAccountWhereClause
 	}
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (aCMEAccountUpdatedAtField) Lt(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (aCMEAccountUpdatedAtField) Lte(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (aCMEAccountUpdatedAtField) Gt(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (aCMEAccountUpdatedAtField) Gte(v time.Time) ACMEAccountWhereClause {
 	return ACMEAccountWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEAccountUpdatedAtField) Set(v time.Time) ACMEAccountSetClause {
 	return ACMEAccountSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEAccountUpdatedAtField) Asc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEAccountUpdatedAtField) Desc() ACMEAccountOrderByClause {
 	return ACMEAccountOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type aCMEAccountClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (aCMEAccountClusterRelation) Fetch() ACMEAccountIncludeClause {
 	return ACMEAccountIncludeClause{Relation: "cluster"}
 }
@@ -677,19 +517,23 @@ type ACMEAccountGroupByResult struct {
 }
 
 // ACMEAccountCreateInput holds data for creating a ACMEAccount record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ACMEAccountCreateInput struct {
-	Id                  string
+	Id                  *string
 	ClusterId           string
 	DirectoryUrl        string
 	Email               string
 	PrivateKeyEncrypted string
 	AccountJson         json.RawMessage
-	CreatedAt           time.Time
-	UpdatedAt           time.Time
+	CreatedAt           *time.Time
+	UpdatedAt           *time.Time
 	Cluster             *ClusterCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ACMEAccountCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.DirectoryUrl, d.Email, d.PrivateKeyEncrypted, d.AccountJson, d.CreatedAt, d.UpdatedAt}
 }

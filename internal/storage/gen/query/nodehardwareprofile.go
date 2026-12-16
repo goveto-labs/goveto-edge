@@ -150,20 +150,14 @@ func (NodeHardwareProfileQuery) Cursor(field string, value any) NodeHardwareProf
 	return NodeHardwareProfileWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeHardwareProfileNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileNodeIdField) Equals(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileNodeIdField) Not(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileNodeIdField) In(vals ...string) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -171,8 +165,6 @@ func (nodeHardwareProfileNodeIdField) In(vals ...string) NodeHardwareProfileWher
 	}
 	return NodeHardwareProfileWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileNodeIdField) NotIn(vals ...string) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -180,36 +172,24 @@ func (nodeHardwareProfileNodeIdField) NotIn(vals ...string) NodeHardwareProfileW
 	}
 	return NodeHardwareProfileWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileNodeIdField) Set(v string) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileNodeIdField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileNodeIdField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// ArchitectureField provides query operations for the architecture field.
 type nodeHardwareProfileArchitectureField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileArchitectureField) Equals(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileArchitectureField) Not(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileArchitectureField) In(vals ...string) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -217,8 +197,6 @@ func (nodeHardwareProfileArchitectureField) In(vals ...string) NodeHardwareProfi
 	}
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileArchitectureField) NotIn(vals ...string) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -226,51 +204,33 @@ func (nodeHardwareProfileArchitectureField) NotIn(vals ...string) NodeHardwarePr
 	}
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeHardwareProfileArchitectureField) Contains(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeHardwareProfileArchitectureField) StartsWith(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeHardwareProfileArchitectureField) EndsWith(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "architecture", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileArchitectureField) Set(v string) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "architecture", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileArchitectureField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "architecture", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileArchitectureField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "architecture", Direction: "DESC"}
 }
 
-// CpuModelField provides query operations for the cpuModel field.
 type nodeHardwareProfileCpuModelField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileCpuModelField) Equals(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileCpuModelField) Not(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileCpuModelField) In(vals ...string) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -278,8 +238,6 @@ func (nodeHardwareProfileCpuModelField) In(vals ...string) NodeHardwareProfileWh
 	}
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileCpuModelField) NotIn(vals ...string) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -287,51 +245,33 @@ func (nodeHardwareProfileCpuModelField) NotIn(vals ...string) NodeHardwareProfil
 	}
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeHardwareProfileCpuModelField) Contains(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeHardwareProfileCpuModelField) StartsWith(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeHardwareProfileCpuModelField) EndsWith(v string) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cpu_model", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileCpuModelField) Set(v string) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "cpu_model", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileCpuModelField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "cpu_model", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileCpuModelField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "cpu_model", Direction: "DESC"}
 }
 
-// CacheDiskWriteBytesPerSecondField provides query operations for the cacheDiskWriteBytesPerSecond field.
 type nodeHardwareProfileCacheDiskWriteBytesPerSecondField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Equals(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Not(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) In(vals ...*int64) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -339,8 +279,6 @@ func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) In(vals ...*int64) N
 	}
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) NotIn(vals ...*int64) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -348,66 +286,42 @@ func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) NotIn(vals ...*int64
 	}
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Lt(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Lte(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Gt(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Gte(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) IsNull() NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "cache_disk_write_bytes_per_second", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Set(v int64) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "cache_disk_write_bytes_per_second", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) SetNull() NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "cache_disk_write_bytes_per_second", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "cache_disk_write_bytes_per_second", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileCacheDiskWriteBytesPerSecondField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "cache_disk_write_bytes_per_second", Direction: "DESC"}
 }
 
-// BenchmarkBytesField provides query operations for the benchmarkBytes field.
 type nodeHardwareProfileBenchmarkBytesField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileBenchmarkBytesField) Equals(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileBenchmarkBytesField) Not(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileBenchmarkBytesField) In(vals ...*int64) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -415,8 +329,6 @@ func (nodeHardwareProfileBenchmarkBytesField) In(vals ...*int64) NodeHardwarePro
 	}
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileBenchmarkBytesField) NotIn(vals ...*int64) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -424,66 +336,42 @@ func (nodeHardwareProfileBenchmarkBytesField) NotIn(vals ...*int64) NodeHardware
 	}
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeHardwareProfileBenchmarkBytesField) Lt(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeHardwareProfileBenchmarkBytesField) Lte(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeHardwareProfileBenchmarkBytesField) Gt(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeHardwareProfileBenchmarkBytesField) Gte(v *int64) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeHardwareProfileBenchmarkBytesField) IsNull() NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_bytes", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileBenchmarkBytesField) Set(v int64) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "benchmark_bytes", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeHardwareProfileBenchmarkBytesField) SetNull() NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "benchmark_bytes", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileBenchmarkBytesField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "benchmark_bytes", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileBenchmarkBytesField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "benchmark_bytes", Direction: "DESC"}
 }
 
-// BenchmarkDurationMsField provides query operations for the benchmarkDurationMs field.
 type nodeHardwareProfileBenchmarkDurationMsField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) Equals(v *int) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) Not(v *int) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) In(vals ...*int) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -491,8 +379,6 @@ func (nodeHardwareProfileBenchmarkDurationMsField) In(vals ...*int) NodeHardware
 	}
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) NotIn(vals ...*int) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -500,66 +386,42 @@ func (nodeHardwareProfileBenchmarkDurationMsField) NotIn(vals ...*int) NodeHardw
 	}
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) Lt(v *int) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) Lte(v *int) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) Gt(v *int) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) Gte(v *int) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeHardwareProfileBenchmarkDurationMsField) IsNull() NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "benchmark_duration_ms", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileBenchmarkDurationMsField) Set(v int) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "benchmark_duration_ms", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeHardwareProfileBenchmarkDurationMsField) SetNull() NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "benchmark_duration_ms", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileBenchmarkDurationMsField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "benchmark_duration_ms", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileBenchmarkDurationMsField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "benchmark_duration_ms", Direction: "DESC"}
 }
 
-// MeasuredAtField provides query operations for the measuredAt field.
 type nodeHardwareProfileMeasuredAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeHardwareProfileMeasuredAtField) Equals(v time.Time) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHardwareProfileMeasuredAtField) Not(v time.Time) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHardwareProfileMeasuredAtField) In(vals ...time.Time) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -567,8 +429,6 @@ func (nodeHardwareProfileMeasuredAtField) In(vals ...time.Time) NodeHardwareProf
 	}
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHardwareProfileMeasuredAtField) NotIn(vals ...time.Time) NodeHardwareProfileWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -576,46 +436,30 @@ func (nodeHardwareProfileMeasuredAtField) NotIn(vals ...time.Time) NodeHardwareP
 	}
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeHardwareProfileMeasuredAtField) Lt(v time.Time) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeHardwareProfileMeasuredAtField) Lte(v time.Time) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeHardwareProfileMeasuredAtField) Gt(v time.Time) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeHardwareProfileMeasuredAtField) Gte(v time.Time) NodeHardwareProfileWhereClause {
 	return NodeHardwareProfileWhereClause{Field: "measured_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHardwareProfileMeasuredAtField) Set(v time.Time) NodeHardwareProfileSetClause {
 	return NodeHardwareProfileSetClause{Field: "measured_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHardwareProfileMeasuredAtField) Asc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "measured_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHardwareProfileMeasuredAtField) Desc() NodeHardwareProfileOrderByClause {
 	return NodeHardwareProfileOrderByClause{Field: "measured_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeHardwareProfileNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeHardwareProfileNodeRelation) Fetch() NodeHardwareProfileIncludeClause {
 	return NodeHardwareProfileIncludeClause{Relation: "node"}
 }
@@ -652,6 +496,9 @@ type NodeHardwareProfileGroupByResult struct {
 }
 
 // NodeHardwareProfileCreateInput holds data for creating a NodeHardwareProfile record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeHardwareProfileCreateInput struct {
 	NodeId                       string
 	Architecture                 string
@@ -663,7 +510,8 @@ type NodeHardwareProfileCreateInput struct {
 	Node                         *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeHardwareProfileCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.Architecture, d.CpuModel, d.CacheDiskWriteBytesPerSecond, d.BenchmarkBytes, d.BenchmarkDurationMs, d.MeasuredAt}
 }

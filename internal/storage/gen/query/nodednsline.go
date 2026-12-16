@@ -133,20 +133,14 @@ func (NodeDNSLineQuery) Cursor(field string, value any) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeDNSLineNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeDNSLineNodeIdField) Equals(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeDNSLineNodeIdField) Not(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeDNSLineNodeIdField) In(vals ...string) NodeDNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -154,8 +148,6 @@ func (nodeDNSLineNodeIdField) In(vals ...string) NodeDNSLineWhereClause {
 	}
 	return NodeDNSLineWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeDNSLineNodeIdField) NotIn(vals ...string) NodeDNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -163,36 +155,24 @@ func (nodeDNSLineNodeIdField) NotIn(vals ...string) NodeDNSLineWhereClause {
 	}
 	return NodeDNSLineWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeDNSLineNodeIdField) Set(v string) NodeDNSLineSetClause {
 	return NodeDNSLineSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeDNSLineNodeIdField) Asc() NodeDNSLineOrderByClause {
 	return NodeDNSLineOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeDNSLineNodeIdField) Desc() NodeDNSLineOrderByClause {
 	return NodeDNSLineOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// DnsLineIdField provides query operations for the dnsLineId field.
 type nodeDNSLineDnsLineIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeDNSLineDnsLineIdField) Equals(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeDNSLineDnsLineIdField) Not(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeDNSLineDnsLineIdField) In(vals ...string) NodeDNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -200,8 +180,6 @@ func (nodeDNSLineDnsLineIdField) In(vals ...string) NodeDNSLineWhereClause {
 	}
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeDNSLineDnsLineIdField) NotIn(vals ...string) NodeDNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -209,49 +187,33 @@ func (nodeDNSLineDnsLineIdField) NotIn(vals ...string) NodeDNSLineWhereClause {
 	}
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeDNSLineDnsLineIdField) Contains(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeDNSLineDnsLineIdField) StartsWith(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeDNSLineDnsLineIdField) EndsWith(v string) NodeDNSLineWhereClause {
 	return NodeDNSLineWhereClause{Field: "dns_line_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeDNSLineDnsLineIdField) Set(v string) NodeDNSLineSetClause {
 	return NodeDNSLineSetClause{Field: "dns_line_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeDNSLineDnsLineIdField) Asc() NodeDNSLineOrderByClause {
 	return NodeDNSLineOrderByClause{Field: "dns_line_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeDNSLineDnsLineIdField) Desc() NodeDNSLineOrderByClause {
 	return NodeDNSLineOrderByClause{Field: "dns_line_id", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeDNSLineNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeDNSLineNodeRelation) Fetch() NodeDNSLineIncludeClause {
 	return NodeDNSLineIncludeClause{Relation: "node"}
 }
 
-// DnsLineRelation provides relation query helpers for dnsLine.
 type nodeDNSLineDnsLineRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsLine.
 func (nodeDNSLineDnsLineRelation) Fetch() NodeDNSLineIncludeClause {
 	return NodeDNSLineIncludeClause{Relation: "dnsLine"}
 }
@@ -288,6 +250,9 @@ type NodeDNSLineGroupByResult struct {
 }
 
 // NodeDNSLineCreateInput holds data for creating a NodeDNSLine record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeDNSLineCreateInput struct {
 	NodeId    string
 	DnsLineId string
@@ -295,7 +260,8 @@ type NodeDNSLineCreateInput struct {
 	DnsLine   *DNSLineCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeDNSLineCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.DnsLineId}
 }
@@ -308,4 +274,6 @@ type NodeDNSLineCreateNestedInput struct {
 
 // NodeDNSLineWhereUniqueInput identifies a unique NodeDNSLine record.
 type NodeDNSLineWhereUniqueInput struct {
+	NodeId    *string
+	DnsLineId *string
 }

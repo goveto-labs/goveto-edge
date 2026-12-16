@@ -154,20 +154,14 @@ func (PolicyQuery) Cursor(field string, value any) PolicyWhereClause {
 	return PolicyWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type policyIdField struct{}
 
-// Equals creates an equality condition.
 func (policyIdField) Equals(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyIdField) Not(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyIdField) In(vals ...string) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -175,8 +169,6 @@ func (policyIdField) In(vals ...string) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyIdField) NotIn(vals ...string) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -184,51 +176,33 @@ func (policyIdField) NotIn(vals ...string) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (policyIdField) Contains(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (policyIdField) StartsWith(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (policyIdField) EndsWith(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (policyIdField) Set(v string) PolicySetClause {
 	return PolicySetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyIdField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyIdField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type policyNameField struct{}
 
-// Equals creates an equality condition.
 func (policyNameField) Equals(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyNameField) Not(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyNameField) In(vals ...string) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -236,8 +210,6 @@ func (policyNameField) In(vals ...string) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyNameField) NotIn(vals ...string) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -245,51 +217,33 @@ func (policyNameField) NotIn(vals ...string) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (policyNameField) Contains(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (policyNameField) StartsWith(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (policyNameField) EndsWith(v string) PolicyWhereClause {
 	return PolicyWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (policyNameField) Set(v string) PolicySetClause {
 	return PolicySetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyNameField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyNameField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// CacheJsonField provides query operations for the cacheJson field.
 type policyCacheJsonField struct{}
 
-// Equals creates an equality condition.
 func (policyCacheJsonField) Equals(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "cache_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyCacheJsonField) Not(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "cache_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyCacheJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -297,8 +251,6 @@ func (policyCacheJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "cache_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyCacheJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -306,36 +258,24 @@ func (policyCacheJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "cache_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (policyCacheJsonField) Set(v json.RawMessage) PolicySetClause {
 	return PolicySetClause{Field: "cache_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyCacheJsonField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "cache_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyCacheJsonField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "cache_json", Direction: "DESC"}
 }
 
-// CompressionJsonField provides query operations for the compressionJson field.
 type policyCompressionJsonField struct{}
 
-// Equals creates an equality condition.
 func (policyCompressionJsonField) Equals(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "compression_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyCompressionJsonField) Not(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "compression_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyCompressionJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -343,8 +283,6 @@ func (policyCompressionJsonField) In(vals ...json.RawMessage) PolicyWhereClause 
 	}
 	return PolicyWhereClause{Field: "compression_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyCompressionJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -352,36 +290,24 @@ func (policyCompressionJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClau
 	}
 	return PolicyWhereClause{Field: "compression_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (policyCompressionJsonField) Set(v json.RawMessage) PolicySetClause {
 	return PolicySetClause{Field: "compression_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyCompressionJsonField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "compression_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyCompressionJsonField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "compression_json", Direction: "DESC"}
 }
 
-// DeliveryJsonField provides query operations for the deliveryJson field.
 type policyDeliveryJsonField struct{}
 
-// Equals creates an equality condition.
 func (policyDeliveryJsonField) Equals(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "delivery_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyDeliveryJsonField) Not(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "delivery_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyDeliveryJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -389,8 +315,6 @@ func (policyDeliveryJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "delivery_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyDeliveryJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -398,36 +322,24 @@ func (policyDeliveryJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause 
 	}
 	return PolicyWhereClause{Field: "delivery_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (policyDeliveryJsonField) Set(v json.RawMessage) PolicySetClause {
 	return PolicySetClause{Field: "delivery_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyDeliveryJsonField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "delivery_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyDeliveryJsonField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "delivery_json", Direction: "DESC"}
 }
 
-// WafJsonField provides query operations for the wafJson field.
 type policyWafJsonField struct{}
 
-// Equals creates an equality condition.
 func (policyWafJsonField) Equals(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "waf_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyWafJsonField) Not(v json.RawMessage) PolicyWhereClause {
 	return PolicyWhereClause{Field: "waf_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyWafJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -435,8 +347,6 @@ func (policyWafJsonField) In(vals ...json.RawMessage) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "waf_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyWafJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -444,36 +354,24 @@ func (policyWafJsonField) NotIn(vals ...json.RawMessage) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "waf_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (policyWafJsonField) Set(v json.RawMessage) PolicySetClause {
 	return PolicySetClause{Field: "waf_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyWafJsonField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "waf_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyWafJsonField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "waf_json", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type policyCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (policyCreatedAtField) Equals(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyCreatedAtField) Not(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyCreatedAtField) In(vals ...time.Time) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -481,8 +379,6 @@ func (policyCreatedAtField) In(vals ...time.Time) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyCreatedAtField) NotIn(vals ...time.Time) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -490,56 +386,36 @@ func (policyCreatedAtField) NotIn(vals ...time.Time) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (policyCreatedAtField) Lt(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (policyCreatedAtField) Lte(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (policyCreatedAtField) Gt(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (policyCreatedAtField) Gte(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (policyCreatedAtField) Set(v time.Time) PolicySetClause {
 	return PolicySetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyCreatedAtField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyCreatedAtField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type policyUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (policyUpdatedAtField) Equals(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (policyUpdatedAtField) Not(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (policyUpdatedAtField) In(vals ...time.Time) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -547,8 +423,6 @@ func (policyUpdatedAtField) In(vals ...time.Time) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (policyUpdatedAtField) NotIn(vals ...time.Time) PolicyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -556,46 +430,30 @@ func (policyUpdatedAtField) NotIn(vals ...time.Time) PolicyWhereClause {
 	}
 	return PolicyWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (policyUpdatedAtField) Lt(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (policyUpdatedAtField) Lte(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (policyUpdatedAtField) Gt(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (policyUpdatedAtField) Gte(v time.Time) PolicyWhereClause {
 	return PolicyWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (policyUpdatedAtField) Set(v time.Time) PolicySetClause {
 	return PolicySetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (policyUpdatedAtField) Asc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (policyUpdatedAtField) Desc() PolicyOrderByClause {
 	return PolicyOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// SitesRelation provides relation query helpers for sites.
 type policySitesRelation struct{}
 
-// Fetch creates an include clause to fetch related sites.
 func (policySitesRelation) Fetch() PolicyIncludeClause {
 	return PolicyIncludeClause{Relation: "sites"}
 }
@@ -632,19 +490,23 @@ type PolicyGroupByResult struct {
 }
 
 // PolicyCreateInput holds data for creating a Policy record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type PolicyCreateInput struct {
-	Id              string
+	Id              *string
 	Name            string
 	CacheJson       json.RawMessage
-	CompressionJson json.RawMessage
-	DeliveryJson    json.RawMessage
+	CompressionJson *json.RawMessage
+	DeliveryJson    *json.RawMessage
 	WafJson         json.RawMessage
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	CreatedAt       *time.Time
+	UpdatedAt       *time.Time
 	Sites           *SiteCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d PolicyCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.Name, d.CacheJson, d.CompressionJson, d.DeliveryJson, d.WafJson, d.CreatedAt, d.UpdatedAt}
 }

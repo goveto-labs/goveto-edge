@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // JobExecutionQueryOption configures a JobExecution query.
@@ -162,20 +163,14 @@ func (JobExecutionQuery) Cursor(field string, value any) JobExecutionWhereClause
 	return JobExecutionWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type jobExecutionIdField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionIdField) Equals(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionIdField) Not(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionIdField) In(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -183,8 +178,6 @@ func (jobExecutionIdField) In(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionIdField) NotIn(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -192,51 +185,33 @@ func (jobExecutionIdField) NotIn(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (jobExecutionIdField) Contains(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (jobExecutionIdField) StartsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (jobExecutionIdField) EndsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionIdField) Set(v string) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionIdField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionIdField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// JobTypeField provides query operations for the jobType field.
 type jobExecutionJobTypeField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionJobTypeField) Equals(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionJobTypeField) Not(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionJobTypeField) In(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -244,8 +219,6 @@ func (jobExecutionJobTypeField) In(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "job_type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionJobTypeField) NotIn(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -253,51 +226,33 @@ func (jobExecutionJobTypeField) NotIn(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "job_type", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (jobExecutionJobTypeField) Contains(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_type", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (jobExecutionJobTypeField) StartsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_type", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (jobExecutionJobTypeField) EndsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_type", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionJobTypeField) Set(v string) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "job_type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionJobTypeField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "job_type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionJobTypeField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "job_type", Direction: "DESC"}
 }
 
-// JobIdField provides query operations for the jobId field.
 type jobExecutionJobIdField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionJobIdField) Equals(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionJobIdField) Not(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionJobIdField) In(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -305,8 +260,6 @@ func (jobExecutionJobIdField) In(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "job_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionJobIdField) NotIn(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -314,51 +267,33 @@ func (jobExecutionJobIdField) NotIn(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "job_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (jobExecutionJobIdField) Contains(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (jobExecutionJobIdField) StartsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (jobExecutionJobIdField) EndsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "job_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionJobIdField) Set(v string) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "job_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionJobIdField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "job_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionJobIdField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "job_id", Direction: "DESC"}
 }
 
-// AttemptField provides query operations for the attempt field.
 type jobExecutionAttemptField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionAttemptField) Equals(v int) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "attempt", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionAttemptField) Not(v int) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "attempt", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionAttemptField) In(vals ...int) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -366,8 +301,6 @@ func (jobExecutionAttemptField) In(vals ...int) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "attempt", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionAttemptField) NotIn(vals ...int) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -375,56 +308,36 @@ func (jobExecutionAttemptField) NotIn(vals ...int) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "attempt", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (jobExecutionAttemptField) Lt(v int) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "attempt", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (jobExecutionAttemptField) Lte(v int) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "attempt", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (jobExecutionAttemptField) Gt(v int) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "attempt", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (jobExecutionAttemptField) Gte(v int) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "attempt", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionAttemptField) Set(v int) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "attempt", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionAttemptField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "attempt", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionAttemptField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "attempt", Direction: "DESC"}
 }
 
-// WorkerIdField provides query operations for the workerId field.
 type jobExecutionWorkerIdField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionWorkerIdField) Equals(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionWorkerIdField) Not(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionWorkerIdField) In(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -432,8 +345,6 @@ func (jobExecutionWorkerIdField) In(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionWorkerIdField) NotIn(vals ...string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -441,51 +352,33 @@ func (jobExecutionWorkerIdField) NotIn(vals ...string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (jobExecutionWorkerIdField) Contains(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (jobExecutionWorkerIdField) StartsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (jobExecutionWorkerIdField) EndsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "worker_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionWorkerIdField) Set(v string) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "worker_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionWorkerIdField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "worker_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionWorkerIdField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "worker_id", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type jobExecutionStatusField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionStatusField) Equals(v model.JobStatus) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionStatusField) Not(v model.JobStatus) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionStatusField) In(vals ...model.JobStatus) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -493,8 +386,6 @@ func (jobExecutionStatusField) In(vals ...model.JobStatus) JobExecutionWhereClau
 	}
 	return JobExecutionWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionStatusField) NotIn(vals ...model.JobStatus) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -502,36 +393,24 @@ func (jobExecutionStatusField) NotIn(vals ...model.JobStatus) JobExecutionWhereC
 	}
 	return JobExecutionWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionStatusField) Set(v model.JobStatus) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionStatusField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionStatusField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// StartedAtField provides query operations for the startedAt field.
 type jobExecutionStartedAtField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionStartedAtField) Equals(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "started_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionStartedAtField) Not(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "started_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionStartedAtField) In(vals ...time.Time) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -539,8 +418,6 @@ func (jobExecutionStartedAtField) In(vals ...time.Time) JobExecutionWhereClause 
 	}
 	return JobExecutionWhereClause{Field: "started_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionStartedAtField) NotIn(vals ...time.Time) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -548,56 +425,36 @@ func (jobExecutionStartedAtField) NotIn(vals ...time.Time) JobExecutionWhereClau
 	}
 	return JobExecutionWhereClause{Field: "started_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (jobExecutionStartedAtField) Lt(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "started_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (jobExecutionStartedAtField) Lte(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "started_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (jobExecutionStartedAtField) Gt(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "started_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (jobExecutionStartedAtField) Gte(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "started_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionStartedAtField) Set(v time.Time) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "started_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionStartedAtField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "started_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionStartedAtField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "started_at", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type jobExecutionHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionHeartbeatAtField) Equals(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionHeartbeatAtField) Not(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionHeartbeatAtField) In(vals ...time.Time) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -605,8 +462,6 @@ func (jobExecutionHeartbeatAtField) In(vals ...time.Time) JobExecutionWhereClaus
 	}
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionHeartbeatAtField) NotIn(vals ...time.Time) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -614,56 +469,36 @@ func (jobExecutionHeartbeatAtField) NotIn(vals ...time.Time) JobExecutionWhereCl
 	}
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (jobExecutionHeartbeatAtField) Lt(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (jobExecutionHeartbeatAtField) Lte(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (jobExecutionHeartbeatAtField) Gt(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (jobExecutionHeartbeatAtField) Gte(v time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionHeartbeatAtField) Set(v time.Time) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionHeartbeatAtField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionHeartbeatAtField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// FinishedAtField provides query operations for the finishedAt field.
 type jobExecutionFinishedAtField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionFinishedAtField) Equals(v *time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionFinishedAtField) Not(v *time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionFinishedAtField) In(vals ...*time.Time) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -671,8 +506,6 @@ func (jobExecutionFinishedAtField) In(vals ...*time.Time) JobExecutionWhereClaus
 	}
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionFinishedAtField) NotIn(vals ...*time.Time) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -680,66 +513,42 @@ func (jobExecutionFinishedAtField) NotIn(vals ...*time.Time) JobExecutionWhereCl
 	}
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (jobExecutionFinishedAtField) Lt(v *time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (jobExecutionFinishedAtField) Lte(v *time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (jobExecutionFinishedAtField) Gt(v *time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (jobExecutionFinishedAtField) Gte(v *time.Time) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (jobExecutionFinishedAtField) IsNull() JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "finished_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionFinishedAtField) Set(v time.Time) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "finished_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (jobExecutionFinishedAtField) SetNull() JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "finished_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionFinishedAtField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "finished_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionFinishedAtField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "finished_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type jobExecutionResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionResultJsonField) Equals(v *json.RawMessage) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionResultJsonField) Not(v *json.RawMessage) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionResultJsonField) In(vals ...*json.RawMessage) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -747,8 +556,6 @@ func (jobExecutionResultJsonField) In(vals ...*json.RawMessage) JobExecutionWher
 	}
 	return JobExecutionWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionResultJsonField) NotIn(vals ...*json.RawMessage) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -756,46 +563,30 @@ func (jobExecutionResultJsonField) NotIn(vals ...*json.RawMessage) JobExecutionW
 	}
 	return JobExecutionWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (jobExecutionResultJsonField) IsNull() JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionResultJsonField) Set(v json.RawMessage) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (jobExecutionResultJsonField) SetNull() JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionResultJsonField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionResultJsonField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type jobExecutionErrorField struct{}
 
-// Equals creates an equality condition.
 func (jobExecutionErrorField) Equals(v *string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (jobExecutionErrorField) Not(v *string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (jobExecutionErrorField) In(vals ...*string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -803,8 +594,6 @@ func (jobExecutionErrorField) In(vals ...*string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (jobExecutionErrorField) NotIn(vals ...*string) JobExecutionWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -812,43 +601,27 @@ func (jobExecutionErrorField) NotIn(vals ...*string) JobExecutionWhereClause {
 	}
 	return JobExecutionWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (jobExecutionErrorField) Contains(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (jobExecutionErrorField) StartsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (jobExecutionErrorField) EndsWith(v string) JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (jobExecutionErrorField) IsNull() JobExecutionWhereClause {
 	return JobExecutionWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (jobExecutionErrorField) Set(v string) JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (jobExecutionErrorField) SetNull() JobExecutionSetClause {
 	return JobExecutionSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (jobExecutionErrorField) Asc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (jobExecutionErrorField) Desc() JobExecutionOrderByClause {
 	return JobExecutionOrderByClause{Field: "error", Direction: "DESC"}
 }
@@ -885,21 +658,25 @@ type JobExecutionGroupByResult struct {
 }
 
 // JobExecutionCreateInput holds data for creating a JobExecution record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type JobExecutionCreateInput struct {
-	Id          string
+	Id          *string
 	JobType     string
 	JobId       string
 	Attempt     int
 	WorkerId    string
-	Status      model.JobStatus
-	StartedAt   time.Time
-	HeartbeatAt time.Time
+	Status      *model.JobStatus
+	StartedAt   *time.Time
+	HeartbeatAt *time.Time
 	FinishedAt  *time.Time
 	ResultJson  *json.RawMessage
 	Error       *string
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d JobExecutionCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.JobType, d.JobId, d.Attempt, d.WorkerId, d.Status, d.StartedAt, d.HeartbeatAt, d.FinishedAt, d.ResultJson, d.Error}
 }

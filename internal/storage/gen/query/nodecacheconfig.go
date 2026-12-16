@@ -156,20 +156,14 @@ func (NodeCacheConfigQuery) Cursor(field string, value any) NodeCacheConfigWhere
 	return NodeCacheConfigWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type nodeCacheConfigIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigIdField) Equals(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigIdField) Not(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigIdField) In(vals ...string) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,8 +171,6 @@ func (nodeCacheConfigIdField) In(vals ...string) NodeCacheConfigWhereClause {
 	}
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigIdField) NotIn(vals ...string) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -186,51 +178,33 @@ func (nodeCacheConfigIdField) NotIn(vals ...string) NodeCacheConfigWhereClause {
 	}
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCacheConfigIdField) Contains(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCacheConfigIdField) StartsWith(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCacheConfigIdField) EndsWith(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigIdField) Set(v string) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigIdField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigIdField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeCacheConfigNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigNodeIdField) Equals(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigNodeIdField) Not(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigNodeIdField) In(vals ...string) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -238,8 +212,6 @@ func (nodeCacheConfigNodeIdField) In(vals ...string) NodeCacheConfigWhereClause 
 	}
 	return NodeCacheConfigWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigNodeIdField) NotIn(vals ...string) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -247,36 +219,24 @@ func (nodeCacheConfigNodeIdField) NotIn(vals ...string) NodeCacheConfigWhereClau
 	}
 	return NodeCacheConfigWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigNodeIdField) Set(v string) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigNodeIdField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigNodeIdField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// CacheDirField provides query operations for the cacheDir field.
 type nodeCacheConfigCacheDirField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigCacheDirField) Equals(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigCacheDirField) Not(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigCacheDirField) In(vals ...string) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -284,8 +244,6 @@ func (nodeCacheConfigCacheDirField) In(vals ...string) NodeCacheConfigWhereClaus
 	}
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigCacheDirField) NotIn(vals ...string) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -293,51 +251,33 @@ func (nodeCacheConfigCacheDirField) NotIn(vals ...string) NodeCacheConfigWhereCl
 	}
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCacheConfigCacheDirField) Contains(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCacheConfigCacheDirField) StartsWith(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCacheConfigCacheDirField) EndsWith(v string) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "cache_dir", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigCacheDirField) Set(v string) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "cache_dir", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigCacheDirField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "cache_dir", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigCacheDirField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "cache_dir", Direction: "DESC"}
 }
 
-// AutoMaxSizeField provides query operations for the autoMaxSize field.
 type nodeCacheConfigAutoMaxSizeField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigAutoMaxSizeField) Equals(v bool) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "auto_max_size", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigAutoMaxSizeField) Not(v bool) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "auto_max_size", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigAutoMaxSizeField) In(vals ...bool) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -345,8 +285,6 @@ func (nodeCacheConfigAutoMaxSizeField) In(vals ...bool) NodeCacheConfigWhereClau
 	}
 	return NodeCacheConfigWhereClause{Field: "auto_max_size", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigAutoMaxSizeField) NotIn(vals ...bool) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -354,36 +292,24 @@ func (nodeCacheConfigAutoMaxSizeField) NotIn(vals ...bool) NodeCacheConfigWhereC
 	}
 	return NodeCacheConfigWhereClause{Field: "auto_max_size", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigAutoMaxSizeField) Set(v bool) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "auto_max_size", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigAutoMaxSizeField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "auto_max_size", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigAutoMaxSizeField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "auto_max_size", Direction: "DESC"}
 }
 
-// MaxSizeBytesField provides query operations for the maxSizeBytes field.
 type nodeCacheConfigMaxSizeBytesField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigMaxSizeBytesField) Equals(v *int64) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigMaxSizeBytesField) Not(v *int64) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigMaxSizeBytesField) In(vals ...*int64) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -391,8 +317,6 @@ func (nodeCacheConfigMaxSizeBytesField) In(vals ...*int64) NodeCacheConfigWhereC
 	}
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigMaxSizeBytesField) NotIn(vals ...*int64) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -400,66 +324,42 @@ func (nodeCacheConfigMaxSizeBytesField) NotIn(vals ...*int64) NodeCacheConfigWhe
 	}
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCacheConfigMaxSizeBytesField) Lt(v *int64) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCacheConfigMaxSizeBytesField) Lte(v *int64) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCacheConfigMaxSizeBytesField) Gt(v *int64) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCacheConfigMaxSizeBytesField) Gte(v *int64) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCacheConfigMaxSizeBytesField) IsNull() NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_size_bytes", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigMaxSizeBytesField) Set(v int64) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "max_size_bytes", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCacheConfigMaxSizeBytesField) SetNull() NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "max_size_bytes", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigMaxSizeBytesField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "max_size_bytes", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigMaxSizeBytesField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "max_size_bytes", Direction: "DESC"}
 }
 
-// MaxDiskUsagePercentField provides query operations for the maxDiskUsagePercent field.
 type nodeCacheConfigMaxDiskUsagePercentField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) Equals(v int) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) Not(v int) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) In(vals ...int) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -467,8 +367,6 @@ func (nodeCacheConfigMaxDiskUsagePercentField) In(vals ...int) NodeCacheConfigWh
 	}
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) NotIn(vals ...int) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -476,56 +374,36 @@ func (nodeCacheConfigMaxDiskUsagePercentField) NotIn(vals ...int) NodeCacheConfi
 	}
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) Lt(v int) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) Lte(v int) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) Gt(v int) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCacheConfigMaxDiskUsagePercentField) Gte(v int) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "max_disk_usage_percent", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigMaxDiskUsagePercentField) Set(v int) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "max_disk_usage_percent", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigMaxDiskUsagePercentField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "max_disk_usage_percent", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigMaxDiskUsagePercentField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "max_disk_usage_percent", Direction: "DESC"}
 }
 
-// DebugModeField provides query operations for the debugMode field.
 type nodeCacheConfigDebugModeField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigDebugModeField) Equals(v bool) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "debug_mode", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigDebugModeField) Not(v bool) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "debug_mode", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigDebugModeField) In(vals ...bool) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -533,8 +411,6 @@ func (nodeCacheConfigDebugModeField) In(vals ...bool) NodeCacheConfigWhereClause
 	}
 	return NodeCacheConfigWhereClause{Field: "debug_mode", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigDebugModeField) NotIn(vals ...bool) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -542,36 +418,24 @@ func (nodeCacheConfigDebugModeField) NotIn(vals ...bool) NodeCacheConfigWhereCla
 	}
 	return NodeCacheConfigWhereClause{Field: "debug_mode", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigDebugModeField) Set(v bool) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "debug_mode", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigDebugModeField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "debug_mode", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigDebugModeField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "debug_mode", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type nodeCacheConfigCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigCreatedAtField) Equals(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigCreatedAtField) Not(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigCreatedAtField) In(vals ...time.Time) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -579,8 +443,6 @@ func (nodeCacheConfigCreatedAtField) In(vals ...time.Time) NodeCacheConfigWhereC
 	}
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigCreatedAtField) NotIn(vals ...time.Time) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -588,56 +450,36 @@ func (nodeCacheConfigCreatedAtField) NotIn(vals ...time.Time) NodeCacheConfigWhe
 	}
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCacheConfigCreatedAtField) Lt(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCacheConfigCreatedAtField) Lte(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCacheConfigCreatedAtField) Gt(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCacheConfigCreatedAtField) Gte(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigCreatedAtField) Set(v time.Time) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigCreatedAtField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigCreatedAtField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type nodeCacheConfigUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeCacheConfigUpdatedAtField) Equals(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCacheConfigUpdatedAtField) Not(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCacheConfigUpdatedAtField) In(vals ...time.Time) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -645,8 +487,6 @@ func (nodeCacheConfigUpdatedAtField) In(vals ...time.Time) NodeCacheConfigWhereC
 	}
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCacheConfigUpdatedAtField) NotIn(vals ...time.Time) NodeCacheConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -654,46 +494,30 @@ func (nodeCacheConfigUpdatedAtField) NotIn(vals ...time.Time) NodeCacheConfigWhe
 	}
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCacheConfigUpdatedAtField) Lt(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCacheConfigUpdatedAtField) Lte(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCacheConfigUpdatedAtField) Gt(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCacheConfigUpdatedAtField) Gte(v time.Time) NodeCacheConfigWhereClause {
 	return NodeCacheConfigWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCacheConfigUpdatedAtField) Set(v time.Time) NodeCacheConfigSetClause {
 	return NodeCacheConfigSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCacheConfigUpdatedAtField) Asc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCacheConfigUpdatedAtField) Desc() NodeCacheConfigOrderByClause {
 	return NodeCacheConfigOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeCacheConfigNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeCacheConfigNodeRelation) Fetch() NodeCacheConfigIncludeClause {
 	return NodeCacheConfigIncludeClause{Relation: "node"}
 }
@@ -730,20 +554,24 @@ type NodeCacheConfigGroupByResult struct {
 }
 
 // NodeCacheConfigCreateInput holds data for creating a NodeCacheConfig record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeCacheConfigCreateInput struct {
-	Id                  string
+	Id                  *string
 	NodeId              string
-	CacheDir            string
-	AutoMaxSize         bool
+	CacheDir            *string
+	AutoMaxSize         *bool
 	MaxSizeBytes        *int64
-	MaxDiskUsagePercent int
-	DebugMode           bool
-	CreatedAt           time.Time
-	UpdatedAt           time.Time
+	MaxDiskUsagePercent *int
+	DebugMode           *bool
+	CreatedAt           *time.Time
+	UpdatedAt           *time.Time
 	Node                *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeCacheConfigCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.NodeId, d.CacheDir, d.AutoMaxSize, d.MaxSizeBytes, d.MaxDiskUsagePercent, d.DebugMode, d.CreatedAt, d.UpdatedAt}
 }

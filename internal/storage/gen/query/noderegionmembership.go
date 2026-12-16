@@ -133,20 +133,14 @@ func (NodeRegionMembershipQuery) Cursor(field string, value any) NodeRegionMembe
 	return NodeRegionMembershipWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeRegionMembershipNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeRegionMembershipNodeIdField) Equals(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeRegionMembershipNodeIdField) Not(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeRegionMembershipNodeIdField) In(vals ...string) NodeRegionMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -154,8 +148,6 @@ func (nodeRegionMembershipNodeIdField) In(vals ...string) NodeRegionMembershipWh
 	}
 	return NodeRegionMembershipWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeRegionMembershipNodeIdField) NotIn(vals ...string) NodeRegionMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -163,36 +155,24 @@ func (nodeRegionMembershipNodeIdField) NotIn(vals ...string) NodeRegionMembershi
 	}
 	return NodeRegionMembershipWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeRegionMembershipNodeIdField) Set(v string) NodeRegionMembershipSetClause {
 	return NodeRegionMembershipSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeRegionMembershipNodeIdField) Asc() NodeRegionMembershipOrderByClause {
 	return NodeRegionMembershipOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeRegionMembershipNodeIdField) Desc() NodeRegionMembershipOrderByClause {
 	return NodeRegionMembershipOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// RegionIdField provides query operations for the regionId field.
 type nodeRegionMembershipRegionIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeRegionMembershipRegionIdField) Equals(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeRegionMembershipRegionIdField) Not(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeRegionMembershipRegionIdField) In(vals ...string) NodeRegionMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -200,8 +180,6 @@ func (nodeRegionMembershipRegionIdField) In(vals ...string) NodeRegionMembership
 	}
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeRegionMembershipRegionIdField) NotIn(vals ...string) NodeRegionMembershipWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -209,49 +187,33 @@ func (nodeRegionMembershipRegionIdField) NotIn(vals ...string) NodeRegionMembers
 	}
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeRegionMembershipRegionIdField) Contains(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeRegionMembershipRegionIdField) StartsWith(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeRegionMembershipRegionIdField) EndsWith(v string) NodeRegionMembershipWhereClause {
 	return NodeRegionMembershipWhereClause{Field: "region_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeRegionMembershipRegionIdField) Set(v string) NodeRegionMembershipSetClause {
 	return NodeRegionMembershipSetClause{Field: "region_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeRegionMembershipRegionIdField) Asc() NodeRegionMembershipOrderByClause {
 	return NodeRegionMembershipOrderByClause{Field: "region_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeRegionMembershipRegionIdField) Desc() NodeRegionMembershipOrderByClause {
 	return NodeRegionMembershipOrderByClause{Field: "region_id", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeRegionMembershipNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeRegionMembershipNodeRelation) Fetch() NodeRegionMembershipIncludeClause {
 	return NodeRegionMembershipIncludeClause{Relation: "node"}
 }
 
-// RegionRelation provides relation query helpers for region.
 type nodeRegionMembershipRegionRelation struct{}
 
-// Fetch creates an include clause to fetch related region.
 func (nodeRegionMembershipRegionRelation) Fetch() NodeRegionMembershipIncludeClause {
 	return NodeRegionMembershipIncludeClause{Relation: "region"}
 }
@@ -288,6 +250,9 @@ type NodeRegionMembershipGroupByResult struct {
 }
 
 // NodeRegionMembershipCreateInput holds data for creating a NodeRegionMembership record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeRegionMembershipCreateInput struct {
 	NodeId   string
 	RegionId string
@@ -295,7 +260,8 @@ type NodeRegionMembershipCreateInput struct {
 	Region   *ClusterRegionCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeRegionMembershipCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.RegionId}
 }
@@ -308,4 +274,6 @@ type NodeRegionMembershipCreateNestedInput struct {
 
 // NodeRegionMembershipWhereUniqueInput identifies a unique NodeRegionMembership record.
 type NodeRegionMembershipWhereUniqueInput struct {
+	NodeId   *string
+	RegionId *string
 }

@@ -156,20 +156,14 @@ func (NodeCredentialQuery) Cursor(field string, value any) NodeCredentialWhereCl
 	return NodeCredentialWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeCredentialNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialNodeIdField) Equals(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialNodeIdField) Not(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialNodeIdField) In(vals ...string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,8 +171,6 @@ func (nodeCredentialNodeIdField) In(vals ...string) NodeCredentialWhereClause {
 	}
 	return NodeCredentialWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialNodeIdField) NotIn(vals ...string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -186,36 +178,24 @@ func (nodeCredentialNodeIdField) NotIn(vals ...string) NodeCredentialWhereClause
 	}
 	return NodeCredentialWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialNodeIdField) Set(v string) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialNodeIdField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialNodeIdField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// CertificateSerialField provides query operations for the certificateSerial field.
 type nodeCredentialCertificateSerialField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialCertificateSerialField) Equals(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialCertificateSerialField) Not(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialCertificateSerialField) In(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -223,8 +203,6 @@ func (nodeCredentialCertificateSerialField) In(vals ...*string) NodeCredentialWh
 	}
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialCertificateSerialField) NotIn(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -232,61 +210,39 @@ func (nodeCredentialCertificateSerialField) NotIn(vals ...*string) NodeCredentia
 	}
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCredentialCertificateSerialField) Contains(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCredentialCertificateSerialField) StartsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCredentialCertificateSerialField) EndsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialCertificateSerialField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_serial", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialCertificateSerialField) Set(v string) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "certificate_serial", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialCertificateSerialField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "certificate_serial", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialCertificateSerialField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "certificate_serial", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialCertificateSerialField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "certificate_serial", Direction: "DESC"}
 }
 
-// CertificateNotAfterField provides query operations for the certificateNotAfter field.
 type nodeCredentialCertificateNotAfterField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialCertificateNotAfterField) Equals(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialCertificateNotAfterField) Not(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialCertificateNotAfterField) In(vals ...*time.Time) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -294,8 +250,6 @@ func (nodeCredentialCertificateNotAfterField) In(vals ...*time.Time) NodeCredent
 	}
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialCertificateNotAfterField) NotIn(vals ...*time.Time) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -303,66 +257,42 @@ func (nodeCredentialCertificateNotAfterField) NotIn(vals ...*time.Time) NodeCred
 	}
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCredentialCertificateNotAfterField) Lt(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCredentialCertificateNotAfterField) Lte(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCredentialCertificateNotAfterField) Gt(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCredentialCertificateNotAfterField) Gte(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialCertificateNotAfterField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "certificate_not_after", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialCertificateNotAfterField) Set(v time.Time) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "certificate_not_after", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialCertificateNotAfterField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "certificate_not_after", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialCertificateNotAfterField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "certificate_not_after", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialCertificateNotAfterField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "certificate_not_after", Direction: "DESC"}
 }
 
-// BootstrapIdentityEncryptedField provides query operations for the bootstrapIdentityEncrypted field.
 type nodeCredentialBootstrapIdentityEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) Equals(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) Not(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) In(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -370,8 +300,6 @@ func (nodeCredentialBootstrapIdentityEncryptedField) In(vals ...*string) NodeCre
 	}
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) NotIn(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -379,61 +307,39 @@ func (nodeCredentialBootstrapIdentityEncryptedField) NotIn(vals ...*string) Node
 	}
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) Contains(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) StartsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) EndsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialBootstrapIdentityEncryptedField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "bootstrap_identity_encrypted", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialBootstrapIdentityEncryptedField) Set(v string) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "bootstrap_identity_encrypted", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialBootstrapIdentityEncryptedField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "bootstrap_identity_encrypted", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialBootstrapIdentityEncryptedField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "bootstrap_identity_encrypted", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialBootstrapIdentityEncryptedField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "bootstrap_identity_encrypted", Direction: "DESC"}
 }
 
-// PreviousCertificateSerialField provides query operations for the previousCertificateSerial field.
 type nodeCredentialPreviousCertificateSerialField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialPreviousCertificateSerialField) Equals(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialPreviousCertificateSerialField) Not(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialPreviousCertificateSerialField) In(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -441,8 +347,6 @@ func (nodeCredentialPreviousCertificateSerialField) In(vals ...*string) NodeCred
 	}
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialPreviousCertificateSerialField) NotIn(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -450,61 +354,39 @@ func (nodeCredentialPreviousCertificateSerialField) NotIn(vals ...*string) NodeC
 	}
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCredentialPreviousCertificateSerialField) Contains(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCredentialPreviousCertificateSerialField) StartsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCredentialPreviousCertificateSerialField) EndsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialPreviousCertificateSerialField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_serial", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialPreviousCertificateSerialField) Set(v string) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "previous_certificate_serial", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialPreviousCertificateSerialField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "previous_certificate_serial", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialPreviousCertificateSerialField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "previous_certificate_serial", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialPreviousCertificateSerialField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "previous_certificate_serial", Direction: "DESC"}
 }
 
-// PreviousCertificateValidUntilField provides query operations for the previousCertificateValidUntil field.
 type nodeCredentialPreviousCertificateValidUntilField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialPreviousCertificateValidUntilField) Equals(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialPreviousCertificateValidUntilField) Not(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialPreviousCertificateValidUntilField) In(vals ...*time.Time) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -512,8 +394,6 @@ func (nodeCredentialPreviousCertificateValidUntilField) In(vals ...*time.Time) N
 	}
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialPreviousCertificateValidUntilField) NotIn(vals ...*time.Time) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -521,66 +401,42 @@ func (nodeCredentialPreviousCertificateValidUntilField) NotIn(vals ...*time.Time
 	}
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCredentialPreviousCertificateValidUntilField) Lt(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCredentialPreviousCertificateValidUntilField) Lte(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCredentialPreviousCertificateValidUntilField) Gt(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCredentialPreviousCertificateValidUntilField) Gte(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialPreviousCertificateValidUntilField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "previous_certificate_valid_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialPreviousCertificateValidUntilField) Set(v time.Time) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "previous_certificate_valid_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialPreviousCertificateValidUntilField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "previous_certificate_valid_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialPreviousCertificateValidUntilField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "previous_certificate_valid_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialPreviousCertificateValidUntilField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "previous_certificate_valid_until", Direction: "DESC"}
 }
 
-// RotationCsrSha256Field provides query operations for the rotationCsrSha256 field.
 type nodeCredentialRotationCsrSha256Field struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialRotationCsrSha256Field) Equals(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialRotationCsrSha256Field) Not(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialRotationCsrSha256Field) In(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -588,8 +444,6 @@ func (nodeCredentialRotationCsrSha256Field) In(vals ...*string) NodeCredentialWh
 	}
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialRotationCsrSha256Field) NotIn(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -597,61 +451,39 @@ func (nodeCredentialRotationCsrSha256Field) NotIn(vals ...*string) NodeCredentia
 	}
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCredentialRotationCsrSha256Field) Contains(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCredentialRotationCsrSha256Field) StartsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCredentialRotationCsrSha256Field) EndsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialRotationCsrSha256Field) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_csr_sha256", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialRotationCsrSha256Field) Set(v string) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "rotation_csr_sha256", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialRotationCsrSha256Field) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "rotation_csr_sha256", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialRotationCsrSha256Field) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "rotation_csr_sha256", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialRotationCsrSha256Field) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "rotation_csr_sha256", Direction: "DESC"}
 }
 
-// RotationCertificatePemField provides query operations for the rotationCertificatePem field.
 type nodeCredentialRotationCertificatePemField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialRotationCertificatePemField) Equals(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialRotationCertificatePemField) Not(v *string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialRotationCertificatePemField) In(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -659,8 +491,6 @@ func (nodeCredentialRotationCertificatePemField) In(vals ...*string) NodeCredent
 	}
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialRotationCertificatePemField) NotIn(vals ...*string) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -668,61 +498,39 @@ func (nodeCredentialRotationCertificatePemField) NotIn(vals ...*string) NodeCred
 	}
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeCredentialRotationCertificatePemField) Contains(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeCredentialRotationCertificatePemField) StartsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeCredentialRotationCertificatePemField) EndsWith(v string) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialRotationCertificatePemField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "rotation_certificate_pem", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialRotationCertificatePemField) Set(v string) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "rotation_certificate_pem", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialRotationCertificatePemField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "rotation_certificate_pem", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialRotationCertificatePemField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "rotation_certificate_pem", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialRotationCertificatePemField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "rotation_certificate_pem", Direction: "DESC"}
 }
 
-// RevokedAtField provides query operations for the revokedAt field.
 type nodeCredentialRevokedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeCredentialRevokedAtField) Equals(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCredentialRevokedAtField) Not(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCredentialRevokedAtField) In(vals ...*time.Time) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -730,8 +538,6 @@ func (nodeCredentialRevokedAtField) In(vals ...*time.Time) NodeCredentialWhereCl
 	}
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCredentialRevokedAtField) NotIn(vals ...*time.Time) NodeCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -739,56 +545,36 @@ func (nodeCredentialRevokedAtField) NotIn(vals ...*time.Time) NodeCredentialWher
 	}
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCredentialRevokedAtField) Lt(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCredentialRevokedAtField) Lte(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCredentialRevokedAtField) Gt(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCredentialRevokedAtField) Gte(v *time.Time) NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeCredentialRevokedAtField) IsNull() NodeCredentialWhereClause {
 	return NodeCredentialWhereClause{Field: "revoked_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCredentialRevokedAtField) Set(v time.Time) NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "revoked_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeCredentialRevokedAtField) SetNull() NodeCredentialSetClause {
 	return NodeCredentialSetClause{Field: "revoked_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCredentialRevokedAtField) Asc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "revoked_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCredentialRevokedAtField) Desc() NodeCredentialOrderByClause {
 	return NodeCredentialOrderByClause{Field: "revoked_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeCredentialNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeCredentialNodeRelation) Fetch() NodeCredentialIncludeClause {
 	return NodeCredentialIncludeClause{Relation: "node"}
 }
@@ -825,6 +611,9 @@ type NodeCredentialGroupByResult struct {
 }
 
 // NodeCredentialCreateInput holds data for creating a NodeCredential record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeCredentialCreateInput struct {
 	NodeId                        string
 	CertificateSerial             *string
@@ -838,7 +627,8 @@ type NodeCredentialCreateInput struct {
 	Node                          *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeCredentialCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.CertificateSerial, d.CertificateNotAfter, d.BootstrapIdentityEncrypted, d.PreviousCertificateSerial, d.PreviousCertificateValidUntil, d.RotationCsrSha256, d.RotationCertificatePem, d.RevokedAt}
 }

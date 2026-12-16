@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // SSHCredentialQueryOption configures a SSHCredential query.
@@ -156,20 +157,14 @@ func (SSHCredentialQuery) Cursor(field string, value any) SSHCredentialWhereClau
 	return SSHCredentialWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type sSHCredentialIdField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialIdField) Equals(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialIdField) Not(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialIdField) In(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,8 +172,6 @@ func (sSHCredentialIdField) In(vals ...string) SSHCredentialWhereClause {
 	}
 	return SSHCredentialWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialIdField) NotIn(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -186,36 +179,24 @@ func (sSHCredentialIdField) NotIn(vals ...string) SSHCredentialWhereClause {
 	}
 	return SSHCredentialWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialIdField) Set(v string) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialIdField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialIdField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type sSHCredentialClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialClusterIdField) Equals(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialClusterIdField) Not(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialClusterIdField) In(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -223,8 +204,6 @@ func (sSHCredentialClusterIdField) In(vals ...string) SSHCredentialWhereClause {
 	}
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialClusterIdField) NotIn(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -232,51 +211,33 @@ func (sSHCredentialClusterIdField) NotIn(vals ...string) SSHCredentialWhereClaus
 	}
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (sSHCredentialClusterIdField) Contains(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (sSHCredentialClusterIdField) StartsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (sSHCredentialClusterIdField) EndsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialClusterIdField) Set(v string) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialClusterIdField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialClusterIdField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type sSHCredentialNameField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialNameField) Equals(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialNameField) Not(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialNameField) In(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -284,8 +245,6 @@ func (sSHCredentialNameField) In(vals ...string) SSHCredentialWhereClause {
 	}
 	return SSHCredentialWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialNameField) NotIn(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -293,51 +252,33 @@ func (sSHCredentialNameField) NotIn(vals ...string) SSHCredentialWhereClause {
 	}
 	return SSHCredentialWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (sSHCredentialNameField) Contains(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (sSHCredentialNameField) StartsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (sSHCredentialNameField) EndsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialNameField) Set(v string) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialNameField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialNameField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// UsernameField provides query operations for the username field.
 type sSHCredentialUsernameField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialUsernameField) Equals(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "username", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialUsernameField) Not(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "username", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialUsernameField) In(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -345,8 +286,6 @@ func (sSHCredentialUsernameField) In(vals ...string) SSHCredentialWhereClause {
 	}
 	return SSHCredentialWhereClause{Field: "username", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialUsernameField) NotIn(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -354,51 +293,33 @@ func (sSHCredentialUsernameField) NotIn(vals ...string) SSHCredentialWhereClause
 	}
 	return SSHCredentialWhereClause{Field: "username", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (sSHCredentialUsernameField) Contains(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "username", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (sSHCredentialUsernameField) StartsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "username", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (sSHCredentialUsernameField) EndsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "username", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialUsernameField) Set(v string) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "username", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialUsernameField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "username", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialUsernameField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "username", Direction: "DESC"}
 }
 
-// AuthTypeField provides query operations for the authType field.
 type sSHCredentialAuthTypeField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialAuthTypeField) Equals(v model.SSHAuthType) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "auth_type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialAuthTypeField) Not(v model.SSHAuthType) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "auth_type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialAuthTypeField) In(vals ...model.SSHAuthType) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -406,8 +327,6 @@ func (sSHCredentialAuthTypeField) In(vals ...model.SSHAuthType) SSHCredentialWhe
 	}
 	return SSHCredentialWhereClause{Field: "auth_type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialAuthTypeField) NotIn(vals ...model.SSHAuthType) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -415,36 +334,24 @@ func (sSHCredentialAuthTypeField) NotIn(vals ...model.SSHAuthType) SSHCredential
 	}
 	return SSHCredentialWhereClause{Field: "auth_type", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialAuthTypeField) Set(v model.SSHAuthType) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "auth_type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialAuthTypeField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "auth_type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialAuthTypeField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "auth_type", Direction: "DESC"}
 }
 
-// SecretEncryptedField provides query operations for the secretEncrypted field.
 type sSHCredentialSecretEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialSecretEncryptedField) Equals(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialSecretEncryptedField) Not(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialSecretEncryptedField) In(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -452,8 +359,6 @@ func (sSHCredentialSecretEncryptedField) In(vals ...string) SSHCredentialWhereCl
 	}
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialSecretEncryptedField) NotIn(vals ...string) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -461,51 +366,33 @@ func (sSHCredentialSecretEncryptedField) NotIn(vals ...string) SSHCredentialWher
 	}
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (sSHCredentialSecretEncryptedField) Contains(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (sSHCredentialSecretEncryptedField) StartsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (sSHCredentialSecretEncryptedField) EndsWith(v string) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "secret_encrypted", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialSecretEncryptedField) Set(v string) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "secret_encrypted", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialSecretEncryptedField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "secret_encrypted", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialSecretEncryptedField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "secret_encrypted", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type sSHCredentialCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialCreatedAtField) Equals(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialCreatedAtField) Not(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialCreatedAtField) In(vals ...time.Time) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -513,8 +400,6 @@ func (sSHCredentialCreatedAtField) In(vals ...time.Time) SSHCredentialWhereClaus
 	}
 	return SSHCredentialWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialCreatedAtField) NotIn(vals ...time.Time) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -522,56 +407,36 @@ func (sSHCredentialCreatedAtField) NotIn(vals ...time.Time) SSHCredentialWhereCl
 	}
 	return SSHCredentialWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (sSHCredentialCreatedAtField) Lt(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (sSHCredentialCreatedAtField) Lte(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (sSHCredentialCreatedAtField) Gt(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (sSHCredentialCreatedAtField) Gte(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialCreatedAtField) Set(v time.Time) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialCreatedAtField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialCreatedAtField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type sSHCredentialUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (sSHCredentialUpdatedAtField) Equals(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (sSHCredentialUpdatedAtField) Not(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (sSHCredentialUpdatedAtField) In(vals ...time.Time) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -579,8 +444,6 @@ func (sSHCredentialUpdatedAtField) In(vals ...time.Time) SSHCredentialWhereClaus
 	}
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (sSHCredentialUpdatedAtField) NotIn(vals ...time.Time) SSHCredentialWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -588,54 +451,36 @@ func (sSHCredentialUpdatedAtField) NotIn(vals ...time.Time) SSHCredentialWhereCl
 	}
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (sSHCredentialUpdatedAtField) Lt(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (sSHCredentialUpdatedAtField) Lte(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (sSHCredentialUpdatedAtField) Gt(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (sSHCredentialUpdatedAtField) Gte(v time.Time) SSHCredentialWhereClause {
 	return SSHCredentialWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (sSHCredentialUpdatedAtField) Set(v time.Time) SSHCredentialSetClause {
 	return SSHCredentialSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (sSHCredentialUpdatedAtField) Asc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (sSHCredentialUpdatedAtField) Desc() SSHCredentialOrderByClause {
 	return SSHCredentialOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type sSHCredentialClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (sSHCredentialClusterRelation) Fetch() SSHCredentialIncludeClause {
 	return SSHCredentialIncludeClause{Relation: "cluster"}
 }
 
-// NodesRelation provides relation query helpers for nodes.
 type sSHCredentialNodesRelation struct{}
 
-// Fetch creates an include clause to fetch related nodes.
 func (sSHCredentialNodesRelation) Fetch() SSHCredentialIncludeClause {
 	return SSHCredentialIncludeClause{Relation: "nodes"}
 }
@@ -672,20 +517,24 @@ type SSHCredentialGroupByResult struct {
 }
 
 // SSHCredentialCreateInput holds data for creating a SSHCredential record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type SSHCredentialCreateInput struct {
-	Id              string
+	Id              *string
 	ClusterId       string
 	Name            string
 	Username        string
 	AuthType        model.SSHAuthType
 	SecretEncrypted string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	CreatedAt       *time.Time
+	UpdatedAt       *time.Time
 	Cluster         *ClusterCreateNestedInput
 	Nodes           *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d SSHCredentialCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.Username, d.AuthType, d.SecretEncrypted, d.CreatedAt, d.UpdatedAt}
 }

@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // NodeQueryOption configures a Node query.
@@ -218,20 +219,14 @@ func (NodeQuery) Cursor(field string, value any) NodeWhereClause {
 	return NodeWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type nodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeIdField) Equals(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeIdField) Not(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeIdField) In(vals ...string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -239,8 +234,6 @@ func (nodeIdField) In(vals ...string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeIdField) NotIn(vals ...string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -248,36 +241,24 @@ func (nodeIdField) NotIn(vals ...string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeIdField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeIdField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeIdField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type nodeClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeClusterIdField) Equals(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeClusterIdField) Not(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeClusterIdField) In(vals ...string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -285,8 +266,6 @@ func (nodeClusterIdField) In(vals ...string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeClusterIdField) NotIn(vals ...string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -294,51 +273,33 @@ func (nodeClusterIdField) NotIn(vals ...string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeClusterIdField) Contains(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeClusterIdField) StartsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeClusterIdField) EndsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeClusterIdField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeClusterIdField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeClusterIdField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type nodeNameField struct{}
 
-// Equals creates an equality condition.
 func (nodeNameField) Equals(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeNameField) Not(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeNameField) In(vals ...string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -346,8 +307,6 @@ func (nodeNameField) In(vals ...string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeNameField) NotIn(vals ...string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -355,51 +314,33 @@ func (nodeNameField) NotIn(vals ...string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeNameField) Contains(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeNameField) StartsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeNameField) EndsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeNameField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeNameField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeNameField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// VersionField provides query operations for the version field.
 type nodeVersionField struct{}
 
-// Equals creates an equality condition.
 func (nodeVersionField) Equals(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "version", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeVersionField) Not(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "version", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeVersionField) In(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -407,8 +348,6 @@ func (nodeVersionField) In(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "version", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeVersionField) NotIn(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -416,61 +355,39 @@ func (nodeVersionField) NotIn(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "version", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeVersionField) Contains(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "version", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeVersionField) StartsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "version", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeVersionField) EndsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "version", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeVersionField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "version", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeVersionField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "version", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeVersionField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "version", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeVersionField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "version", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeVersionField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "version", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type nodeHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeHeartbeatAtField) Equals(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeHeartbeatAtField) Not(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeHeartbeatAtField) In(vals ...*time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -478,8 +395,6 @@ func (nodeHeartbeatAtField) In(vals ...*time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeHeartbeatAtField) NotIn(vals ...*time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -487,66 +402,42 @@ func (nodeHeartbeatAtField) NotIn(vals ...*time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeHeartbeatAtField) Lt(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeHeartbeatAtField) Lte(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeHeartbeatAtField) Gt(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeHeartbeatAtField) Gte(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeHeartbeatAtField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeHeartbeatAtField) Set(v time.Time) NodeSetClause {
 	return NodeSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeHeartbeatAtField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeHeartbeatAtField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeHeartbeatAtField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type nodeStatusField struct{}
 
-// Equals creates an equality condition.
 func (nodeStatusField) Equals(v model.NodeStatus) NodeWhereClause {
 	return NodeWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeStatusField) Not(v model.NodeStatus) NodeWhereClause {
 	return NodeWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeStatusField) In(vals ...model.NodeStatus) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -554,8 +445,6 @@ func (nodeStatusField) In(vals ...model.NodeStatus) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeStatusField) NotIn(vals ...model.NodeStatus) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -563,36 +452,24 @@ func (nodeStatusField) NotIn(vals ...model.NodeStatus) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeStatusField) Set(v model.NodeStatus) NodeSetClause {
 	return NodeSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeStatusField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeStatusField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// InstallErrorField provides query operations for the installError field.
 type nodeInstallErrorField struct{}
 
-// Equals creates an equality condition.
 func (nodeInstallErrorField) Equals(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "install_error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeInstallErrorField) Not(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "install_error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeInstallErrorField) In(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -600,8 +477,6 @@ func (nodeInstallErrorField) In(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "install_error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeInstallErrorField) NotIn(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -609,61 +484,39 @@ func (nodeInstallErrorField) NotIn(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "install_error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeInstallErrorField) Contains(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "install_error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeInstallErrorField) StartsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "install_error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeInstallErrorField) EndsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "install_error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeInstallErrorField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "install_error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeInstallErrorField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "install_error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeInstallErrorField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "install_error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeInstallErrorField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "install_error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeInstallErrorField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "install_error", Direction: "DESC"}
 }
 
-// RedisAvailableField provides query operations for the redisAvailable field.
 type nodeRedisAvailableField struct{}
 
-// Equals creates an equality condition.
 func (nodeRedisAvailableField) Equals(v *bool) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_available", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeRedisAvailableField) Not(v *bool) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_available", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeRedisAvailableField) In(vals ...*bool) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -671,8 +524,6 @@ func (nodeRedisAvailableField) In(vals ...*bool) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "redis_available", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeRedisAvailableField) NotIn(vals ...*bool) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -680,46 +531,30 @@ func (nodeRedisAvailableField) NotIn(vals ...*bool) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "redis_available", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeRedisAvailableField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "redis_available", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeRedisAvailableField) Set(v bool) NodeSetClause {
 	return NodeSetClause{Field: "redis_available", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeRedisAvailableField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "redis_available", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeRedisAvailableField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "redis_available", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeRedisAvailableField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "redis_available", Direction: "DESC"}
 }
 
-// RedisStatusErrorField provides query operations for the redisStatusError field.
 type nodeRedisStatusErrorField struct{}
 
-// Equals creates an equality condition.
 func (nodeRedisStatusErrorField) Equals(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_status_error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeRedisStatusErrorField) Not(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_status_error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeRedisStatusErrorField) In(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -727,8 +562,6 @@ func (nodeRedisStatusErrorField) In(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "redis_status_error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeRedisStatusErrorField) NotIn(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -736,61 +569,39 @@ func (nodeRedisStatusErrorField) NotIn(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "redis_status_error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeRedisStatusErrorField) Contains(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_status_error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeRedisStatusErrorField) StartsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_status_error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeRedisStatusErrorField) EndsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "redis_status_error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeRedisStatusErrorField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "redis_status_error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeRedisStatusErrorField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "redis_status_error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeRedisStatusErrorField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "redis_status_error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeRedisStatusErrorField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "redis_status_error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeRedisStatusErrorField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "redis_status_error", Direction: "DESC"}
 }
 
-// QueueRecordsField provides query operations for the queueRecords field.
 type nodeQueueRecordsField struct{}
 
-// Equals creates an equality condition.
 func (nodeQueueRecordsField) Equals(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_records", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeQueueRecordsField) Not(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_records", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeQueueRecordsField) In(vals ...int64) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -798,8 +609,6 @@ func (nodeQueueRecordsField) In(vals ...int64) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "queue_records", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeQueueRecordsField) NotIn(vals ...int64) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -807,56 +616,36 @@ func (nodeQueueRecordsField) NotIn(vals ...int64) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "queue_records", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeQueueRecordsField) Lt(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_records", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeQueueRecordsField) Lte(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_records", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeQueueRecordsField) Gt(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_records", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeQueueRecordsField) Gte(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_records", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeQueueRecordsField) Set(v int64) NodeSetClause {
 	return NodeSetClause{Field: "queue_records", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeQueueRecordsField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "queue_records", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeQueueRecordsField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "queue_records", Direction: "DESC"}
 }
 
-// QueueBytesField provides query operations for the queueBytes field.
 type nodeQueueBytesField struct{}
 
-// Equals creates an equality condition.
 func (nodeQueueBytesField) Equals(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_bytes", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeQueueBytesField) Not(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_bytes", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeQueueBytesField) In(vals ...int64) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -864,8 +653,6 @@ func (nodeQueueBytesField) In(vals ...int64) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "queue_bytes", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeQueueBytesField) NotIn(vals ...int64) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -873,56 +660,36 @@ func (nodeQueueBytesField) NotIn(vals ...int64) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "queue_bytes", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeQueueBytesField) Lt(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_bytes", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeQueueBytesField) Lte(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_bytes", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeQueueBytesField) Gt(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_bytes", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeQueueBytesField) Gte(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "queue_bytes", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeQueueBytesField) Set(v int64) NodeSetClause {
 	return NodeSetClause{Field: "queue_bytes", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeQueueBytesField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "queue_bytes", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeQueueBytesField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "queue_bytes", Direction: "DESC"}
 }
 
-// DroppedLogsField provides query operations for the droppedLogs field.
 type nodeDroppedLogsField struct{}
 
-// Equals creates an equality condition.
 func (nodeDroppedLogsField) Equals(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeDroppedLogsField) Not(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeDroppedLogsField) In(vals ...int64) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -930,8 +697,6 @@ func (nodeDroppedLogsField) In(vals ...int64) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "dropped_logs", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeDroppedLogsField) NotIn(vals ...int64) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -939,56 +704,36 @@ func (nodeDroppedLogsField) NotIn(vals ...int64) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "dropped_logs", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeDroppedLogsField) Lt(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeDroppedLogsField) Lte(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeDroppedLogsField) Gt(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeDroppedLogsField) Gte(v int64) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeDroppedLogsField) Set(v int64) NodeSetClause {
 	return NodeSetClause{Field: "dropped_logs", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeDroppedLogsField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "dropped_logs", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeDroppedLogsField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "dropped_logs", Direction: "DESC"}
 }
 
-// DroppedLogsAtField provides query operations for the droppedLogsAt field.
 type nodeDroppedLogsAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeDroppedLogsAtField) Equals(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeDroppedLogsAtField) Not(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeDroppedLogsAtField) In(vals ...*time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -996,8 +741,6 @@ func (nodeDroppedLogsAtField) In(vals ...*time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeDroppedLogsAtField) NotIn(vals ...*time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1005,66 +748,42 @@ func (nodeDroppedLogsAtField) NotIn(vals ...*time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeDroppedLogsAtField) Lt(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeDroppedLogsAtField) Lte(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeDroppedLogsAtField) Gt(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeDroppedLogsAtField) Gte(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeDroppedLogsAtField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "dropped_logs_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeDroppedLogsAtField) Set(v time.Time) NodeSetClause {
 	return NodeSetClause{Field: "dropped_logs_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeDroppedLogsAtField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "dropped_logs_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeDroppedLogsAtField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "dropped_logs_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeDroppedLogsAtField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "dropped_logs_at", Direction: "DESC"}
 }
 
-// SshCredentialIdField provides query operations for the sshCredentialId field.
 type nodeSshCredentialIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeSshCredentialIdField) Equals(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_credential_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSshCredentialIdField) Not(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_credential_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSshCredentialIdField) In(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1072,8 +791,6 @@ func (nodeSshCredentialIdField) In(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "ssh_credential_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSshCredentialIdField) NotIn(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1081,46 +798,30 @@ func (nodeSshCredentialIdField) NotIn(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "ssh_credential_id", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeSshCredentialIdField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_credential_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSshCredentialIdField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "ssh_credential_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeSshCredentialIdField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "ssh_credential_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSshCredentialIdField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "ssh_credential_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSshCredentialIdField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "ssh_credential_id", Direction: "DESC"}
 }
 
-// SshHostField provides query operations for the sshHost field.
 type nodeSshHostField struct{}
 
-// Equals creates an equality condition.
 func (nodeSshHostField) Equals(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_host", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSshHostField) Not(v *string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_host", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSshHostField) In(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1128,8 +829,6 @@ func (nodeSshHostField) In(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "ssh_host", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSshHostField) NotIn(vals ...*string) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1137,61 +836,39 @@ func (nodeSshHostField) NotIn(vals ...*string) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "ssh_host", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeSshHostField) Contains(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_host", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeSshHostField) StartsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_host", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeSshHostField) EndsWith(v string) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_host", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeSshHostField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_host", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSshHostField) Set(v string) NodeSetClause {
 	return NodeSetClause{Field: "ssh_host", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeSshHostField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "ssh_host", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSshHostField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "ssh_host", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSshHostField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "ssh_host", Direction: "DESC"}
 }
 
-// SshPortField provides query operations for the sshPort field.
 type nodeSshPortField struct{}
 
-// Equals creates an equality condition.
 func (nodeSshPortField) Equals(v *int) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSshPortField) Not(v *int) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSshPortField) In(vals ...*int) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1199,8 +876,6 @@ func (nodeSshPortField) In(vals ...*int) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "ssh_port", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSshPortField) NotIn(vals ...*int) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1208,66 +883,42 @@ func (nodeSshPortField) NotIn(vals ...*int) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "ssh_port", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeSshPortField) Lt(v *int) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeSshPortField) Lte(v *int) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeSshPortField) Gt(v *int) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeSshPortField) Gte(v *int) NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeSshPortField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "ssh_port", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSshPortField) Set(v int) NodeSetClause {
 	return NodeSetClause{Field: "ssh_port", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeSshPortField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "ssh_port", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSshPortField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "ssh_port", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSshPortField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "ssh_port", Direction: "DESC"}
 }
 
-// DnsPriorityField provides query operations for the dnsPriority field.
 type nodeDnsPriorityField struct{}
 
-// Equals creates an equality condition.
 func (nodeDnsPriorityField) Equals(v int) NodeWhereClause {
 	return NodeWhereClause{Field: "dns_priority", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeDnsPriorityField) Not(v int) NodeWhereClause {
 	return NodeWhereClause{Field: "dns_priority", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeDnsPriorityField) In(vals ...int) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1275,8 +926,6 @@ func (nodeDnsPriorityField) In(vals ...int) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "dns_priority", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeDnsPriorityField) NotIn(vals ...int) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1284,56 +933,36 @@ func (nodeDnsPriorityField) NotIn(vals ...int) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "dns_priority", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeDnsPriorityField) Lt(v int) NodeWhereClause {
 	return NodeWhereClause{Field: "dns_priority", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeDnsPriorityField) Lte(v int) NodeWhereClause {
 	return NodeWhereClause{Field: "dns_priority", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeDnsPriorityField) Gt(v int) NodeWhereClause {
 	return NodeWhereClause{Field: "dns_priority", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeDnsPriorityField) Gte(v int) NodeWhereClause {
 	return NodeWhereClause{Field: "dns_priority", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeDnsPriorityField) Set(v int) NodeSetClause {
 	return NodeSetClause{Field: "dns_priority", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeDnsPriorityField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "dns_priority", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeDnsPriorityField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "dns_priority", Direction: "DESC"}
 }
 
-// OnlineSinceField provides query operations for the onlineSince field.
 type nodeOnlineSinceField struct{}
 
-// Equals creates an equality condition.
 func (nodeOnlineSinceField) Equals(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeOnlineSinceField) Not(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeOnlineSinceField) In(vals ...*time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1341,8 +970,6 @@ func (nodeOnlineSinceField) In(vals ...*time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "online_since", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeOnlineSinceField) NotIn(vals ...*time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1350,66 +977,42 @@ func (nodeOnlineSinceField) NotIn(vals ...*time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "online_since", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeOnlineSinceField) Lt(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeOnlineSinceField) Lte(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeOnlineSinceField) Gt(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeOnlineSinceField) Gte(v *time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (nodeOnlineSinceField) IsNull() NodeWhereClause {
 	return NodeWhereClause{Field: "online_since", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (nodeOnlineSinceField) Set(v time.Time) NodeSetClause {
 	return NodeSetClause{Field: "online_since", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (nodeOnlineSinceField) SetNull() NodeSetClause {
 	return NodeSetClause{Field: "online_since", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeOnlineSinceField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "online_since", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeOnlineSinceField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "online_since", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type nodeCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeCreatedAtField) Equals(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeCreatedAtField) Not(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeCreatedAtField) In(vals ...time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1417,8 +1020,6 @@ func (nodeCreatedAtField) In(vals ...time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeCreatedAtField) NotIn(vals ...time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1426,56 +1027,36 @@ func (nodeCreatedAtField) NotIn(vals ...time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeCreatedAtField) Lt(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeCreatedAtField) Lte(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeCreatedAtField) Gt(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeCreatedAtField) Gte(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeCreatedAtField) Set(v time.Time) NodeSetClause {
 	return NodeSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeCreatedAtField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeCreatedAtField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type nodeUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeUpdatedAtField) Equals(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeUpdatedAtField) Not(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeUpdatedAtField) In(vals ...time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1483,8 +1064,6 @@ func (nodeUpdatedAtField) In(vals ...time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeUpdatedAtField) NotIn(vals ...time.Time) NodeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1492,158 +1071,114 @@ func (nodeUpdatedAtField) NotIn(vals ...time.Time) NodeWhereClause {
 	}
 	return NodeWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeUpdatedAtField) Lt(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeUpdatedAtField) Lte(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeUpdatedAtField) Gt(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeUpdatedAtField) Gte(v time.Time) NodeWhereClause {
 	return NodeWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeUpdatedAtField) Set(v time.Time) NodeSetClause {
 	return NodeSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeUpdatedAtField) Asc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeUpdatedAtField) Desc() NodeOrderByClause {
 	return NodeOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type nodeClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (nodeClusterRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "cluster"}
 }
 
-// AddressesRelation provides relation query helpers for addresses.
 type nodeAddressesRelation struct{}
 
-// Fetch creates an include clause to fetch related addresses.
 func (nodeAddressesRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "addresses"}
 }
 
-// DnsLinesRelation provides relation query helpers for dnsLines.
 type nodeDnsLinesRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsLines.
 func (nodeDnsLinesRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "dnsLines"}
 }
 
-// GroupMembershipsRelation provides relation query helpers for groupMemberships.
 type nodeGroupMembershipsRelation struct{}
 
-// Fetch creates an include clause to fetch related groupMemberships.
 func (nodeGroupMembershipsRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "groupMemberships"}
 }
 
-// RegionMembershipsRelation provides relation query helpers for regionMemberships.
 type nodeRegionMembershipsRelation struct{}
 
-// Fetch creates an include clause to fetch related regionMemberships.
 func (nodeRegionMembershipsRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "regionMemberships"}
 }
 
-// DnsRecordsRelation provides relation query helpers for dnsRecords.
 type nodeDnsRecordsRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsRecords.
 func (nodeDnsRecordsRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "dnsRecords"}
 }
 
-// CacheConfigRelation provides relation query helpers for cacheConfig.
 type nodeCacheConfigRelation struct{}
 
-// Fetch creates an include clause to fetch related cacheConfig.
 func (nodeCacheConfigRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "cacheConfig"}
 }
 
-// HardwareProfileRelation provides relation query helpers for hardwareProfile.
 type nodeHardwareProfileRelation struct{}
 
-// Fetch creates an include clause to fetch related hardwareProfile.
 func (nodeHardwareProfileRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "hardwareProfile"}
 }
 
-// CredentialRelation provides relation query helpers for credential.
 type nodeCredentialRelation struct{}
 
-// Fetch creates an include clause to fetch related credential.
 func (nodeCredentialRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "credential"}
 }
 
-// SshHostKeyRelation provides relation query helpers for sshHostKey.
 type nodeSshHostKeyRelation struct{}
 
-// Fetch creates an include clause to fetch related sshHostKey.
 func (nodeSshHostKeyRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "sshHostKey"}
 }
 
-// AgentTasksRelation provides relation query helpers for agentTasks.
 type nodeAgentTasksRelation struct{}
 
-// Fetch creates an include clause to fetch related agentTasks.
 func (nodeAgentTasksRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "agentTasks"}
 }
 
-// InstallJobsRelation provides relation query helpers for installJobs.
 type nodeInstallJobsRelation struct{}
 
-// Fetch creates an include clause to fetch related installJobs.
 func (nodeInstallJobsRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "installJobs"}
 }
 
-// AgentUpgradeJobsRelation provides relation query helpers for agentUpgradeJobs.
 type nodeAgentUpgradeJobsRelation struct{}
 
-// Fetch creates an include clause to fetch related agentUpgradeJobs.
 func (nodeAgentUpgradeJobsRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "agentUpgradeJobs"}
 }
 
-// SshCredentialRelation provides relation query helpers for sshCredential.
 type nodeSshCredentialRelation struct{}
 
-// Fetch creates an include clause to fetch related sshCredential.
 func (nodeSshCredentialRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "sshCredential"}
 }
 
-// SiteConfigVersionsRelation provides relation query helpers for siteConfigVersions.
 type nodeSiteConfigVersionsRelation struct{}
 
-// Fetch creates an include clause to fetch related siteConfigVersions.
 func (nodeSiteConfigVersionsRelation) Fetch() NodeIncludeClause {
 	return NodeIncludeClause{Relation: "siteConfigVersions"}
 }
@@ -1680,27 +1215,30 @@ type NodeGroupByResult struct {
 }
 
 // NodeCreateInput holds data for creating a Node record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeCreateInput struct {
-	Id                 string
+	Id                 *string
 	ClusterId          string
 	Name               string
 	Version            *string
 	HeartbeatAt        *time.Time
-	Status             model.NodeStatus
+	Status             *model.NodeStatus
 	InstallError       *string
 	RedisAvailable     *bool
 	RedisStatusError   *string
-	QueueRecords       int64
-	QueueBytes         int64
-	DroppedLogs        int64
+	QueueRecords       *int64
+	QueueBytes         *int64
+	DroppedLogs        *int64
 	DroppedLogsAt      *time.Time
 	SshCredentialId    *string
 	SshHost            *string
 	SshPort            *int
-	DnsPriority        int
+	DnsPriority        *int
 	OnlineSince        *time.Time
-	CreatedAt          time.Time
-	UpdatedAt          time.Time
+	CreatedAt          *time.Time
+	UpdatedAt          *time.Time
 	Cluster            *ClusterCreateNestedInput
 	Addresses          *NodeAddressCreateNestedInput
 	DnsLines           *NodeDNSLineCreateNestedInput
@@ -1718,7 +1256,8 @@ type NodeCreateInput struct {
 	SiteConfigVersions *NodeSiteConfigVersionCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.Version, d.HeartbeatAt, d.Status, d.InstallError, d.RedisAvailable, d.RedisStatusError, d.QueueRecords, d.QueueBytes, d.DroppedLogs, d.DroppedLogsAt, d.SshCredentialId, d.SshHost, d.SshPort, d.DnsPriority, d.OnlineSince, d.CreatedAt, d.UpdatedAt}
 }

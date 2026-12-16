@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // ACMEChallengeQueryOption configures a ACMEChallenge query.
@@ -175,20 +176,14 @@ func (ACMEChallengeQuery) Cursor(field string, value any) ACMEChallengeWhereClau
 	return ACMEChallengeWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type aCMEChallengeIdField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeIdField) Equals(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeIdField) Not(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeIdField) In(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -196,8 +191,6 @@ func (aCMEChallengeIdField) In(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeIdField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -205,51 +198,33 @@ func (aCMEChallengeIdField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeIdField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeIdField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeIdField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeIdField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeIdField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeIdField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// CertificateIdField provides query operations for the certificateId field.
 type aCMEChallengeCertificateIdField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeCertificateIdField) Equals(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeCertificateIdField) Not(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeCertificateIdField) In(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -257,8 +232,6 @@ func (aCMEChallengeCertificateIdField) In(vals ...string) ACMEChallengeWhereClau
 	}
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeCertificateIdField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -266,51 +239,33 @@ func (aCMEChallengeCertificateIdField) NotIn(vals ...string) ACMEChallengeWhereC
 	}
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeCertificateIdField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeCertificateIdField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeCertificateIdField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "certificate_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeCertificateIdField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "certificate_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeCertificateIdField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "certificate_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeCertificateIdField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "certificate_id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type aCMEChallengeClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeClusterIdField) Equals(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeClusterIdField) Not(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeClusterIdField) In(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -318,8 +273,6 @@ func (aCMEChallengeClusterIdField) In(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeClusterIdField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -327,51 +280,33 @@ func (aCMEChallengeClusterIdField) NotIn(vals ...string) ACMEChallengeWhereClaus
 	}
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeClusterIdField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeClusterIdField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeClusterIdField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeClusterIdField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeClusterIdField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeClusterIdField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// TypeField provides query operations for the type field.
 type aCMEChallengeTypeField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeTypeField) Equals(v model.ACMEChallengeType) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeTypeField) Not(v model.ACMEChallengeType) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeTypeField) In(vals ...model.ACMEChallengeType) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -379,8 +314,6 @@ func (aCMEChallengeTypeField) In(vals ...model.ACMEChallengeType) ACMEChallengeW
 	}
 	return ACMEChallengeWhereClause{Field: "type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeTypeField) NotIn(vals ...model.ACMEChallengeType) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -388,36 +321,24 @@ func (aCMEChallengeTypeField) NotIn(vals ...model.ACMEChallengeType) ACMEChallen
 	}
 	return ACMEChallengeWhereClause{Field: "type", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeTypeField) Set(v model.ACMEChallengeType) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeTypeField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeTypeField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "type", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type aCMEChallengeStatusField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeStatusField) Equals(v model.ACMEChallengeStatus) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeStatusField) Not(v model.ACMEChallengeStatus) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeStatusField) In(vals ...model.ACMEChallengeStatus) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -425,8 +346,6 @@ func (aCMEChallengeStatusField) In(vals ...model.ACMEChallengeStatus) ACMEChalle
 	}
 	return ACMEChallengeWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeStatusField) NotIn(vals ...model.ACMEChallengeStatus) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -434,36 +353,24 @@ func (aCMEChallengeStatusField) NotIn(vals ...model.ACMEChallengeStatus) ACMECha
 	}
 	return ACMEChallengeWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeStatusField) Set(v model.ACMEChallengeStatus) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeStatusField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeStatusField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// DomainField provides query operations for the domain field.
 type aCMEChallengeDomainField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeDomainField) Equals(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeDomainField) Not(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeDomainField) In(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -471,8 +378,6 @@ func (aCMEChallengeDomainField) In(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeDomainField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -480,51 +385,33 @@ func (aCMEChallengeDomainField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeDomainField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeDomainField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeDomainField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "domain", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeDomainField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "domain", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeDomainField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "domain", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeDomainField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "domain", Direction: "DESC"}
 }
 
-// TokenField provides query operations for the token field.
 type aCMEChallengeTokenField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeTokenField) Equals(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "token", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeTokenField) Not(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "token", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeTokenField) In(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -532,8 +419,6 @@ func (aCMEChallengeTokenField) In(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "token", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeTokenField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -541,51 +426,33 @@ func (aCMEChallengeTokenField) NotIn(vals ...string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "token", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeTokenField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "token", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeTokenField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "token", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeTokenField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "token", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeTokenField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "token", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeTokenField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "token", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeTokenField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "token", Direction: "DESC"}
 }
 
-// KeyAuthField provides query operations for the keyAuth field.
 type aCMEChallengeKeyAuthField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeKeyAuthField) Equals(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeKeyAuthField) Not(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeKeyAuthField) In(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -593,8 +460,6 @@ func (aCMEChallengeKeyAuthField) In(vals ...*string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeKeyAuthField) NotIn(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -602,61 +467,39 @@ func (aCMEChallengeKeyAuthField) NotIn(vals ...*string) ACMEChallengeWhereClause
 	}
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeKeyAuthField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeKeyAuthField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeKeyAuthField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (aCMEChallengeKeyAuthField) IsNull() ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "key_auth", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeKeyAuthField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "key_auth", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (aCMEChallengeKeyAuthField) SetNull() ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "key_auth", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeKeyAuthField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "key_auth", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeKeyAuthField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "key_auth", Direction: "DESC"}
 }
 
-// DnsNameField provides query operations for the dnsName field.
 type aCMEChallengeDnsNameField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeDnsNameField) Equals(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeDnsNameField) Not(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeDnsNameField) In(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -664,8 +507,6 @@ func (aCMEChallengeDnsNameField) In(vals ...*string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeDnsNameField) NotIn(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -673,61 +514,39 @@ func (aCMEChallengeDnsNameField) NotIn(vals ...*string) ACMEChallengeWhereClause
 	}
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeDnsNameField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeDnsNameField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeDnsNameField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (aCMEChallengeDnsNameField) IsNull() ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_name", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeDnsNameField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "dns_name", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (aCMEChallengeDnsNameField) SetNull() ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "dns_name", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeDnsNameField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "dns_name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeDnsNameField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "dns_name", Direction: "DESC"}
 }
 
-// DnsValueField provides query operations for the dnsValue field.
 type aCMEChallengeDnsValueField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeDnsValueField) Equals(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeDnsValueField) Not(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeDnsValueField) In(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -735,8 +554,6 @@ func (aCMEChallengeDnsValueField) In(vals ...*string) ACMEChallengeWhereClause {
 	}
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeDnsValueField) NotIn(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -744,61 +561,39 @@ func (aCMEChallengeDnsValueField) NotIn(vals ...*string) ACMEChallengeWhereClaus
 	}
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeDnsValueField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeDnsValueField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeDnsValueField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (aCMEChallengeDnsValueField) IsNull() ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "dns_value", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeDnsValueField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "dns_value", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (aCMEChallengeDnsValueField) SetNull() ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "dns_value", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeDnsValueField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "dns_value", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeDnsValueField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "dns_value", Direction: "DESC"}
 }
 
-// ProviderRefField provides query operations for the providerRef field.
 type aCMEChallengeProviderRefField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeProviderRefField) Equals(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeProviderRefField) Not(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeProviderRefField) In(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -806,8 +601,6 @@ func (aCMEChallengeProviderRefField) In(vals ...*string) ACMEChallengeWhereClaus
 	}
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeProviderRefField) NotIn(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -815,61 +608,39 @@ func (aCMEChallengeProviderRefField) NotIn(vals ...*string) ACMEChallengeWhereCl
 	}
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeProviderRefField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeProviderRefField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeProviderRefField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (aCMEChallengeProviderRefField) IsNull() ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "provider_ref", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeProviderRefField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "provider_ref", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (aCMEChallengeProviderRefField) SetNull() ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "provider_ref", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeProviderRefField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "provider_ref", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeProviderRefField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "provider_ref", Direction: "DESC"}
 }
 
-// LastErrorField provides query operations for the lastError field.
 type aCMEChallengeLastErrorField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeLastErrorField) Equals(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeLastErrorField) Not(v *string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeLastErrorField) In(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -877,8 +648,6 @@ func (aCMEChallengeLastErrorField) In(vals ...*string) ACMEChallengeWhereClause 
 	}
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeLastErrorField) NotIn(vals ...*string) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -886,61 +655,39 @@ func (aCMEChallengeLastErrorField) NotIn(vals ...*string) ACMEChallengeWhereClau
 	}
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (aCMEChallengeLastErrorField) Contains(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (aCMEChallengeLastErrorField) StartsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (aCMEChallengeLastErrorField) EndsWith(v string) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (aCMEChallengeLastErrorField) IsNull() ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "last_error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeLastErrorField) Set(v string) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "last_error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (aCMEChallengeLastErrorField) SetNull() ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "last_error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeLastErrorField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "last_error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeLastErrorField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "last_error", Direction: "DESC"}
 }
 
-// ExpiresAtField provides query operations for the expiresAt field.
 type aCMEChallengeExpiresAtField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeExpiresAtField) Equals(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeExpiresAtField) Not(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeExpiresAtField) In(vals ...time.Time) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -948,8 +695,6 @@ func (aCMEChallengeExpiresAtField) In(vals ...time.Time) ACMEChallengeWhereClaus
 	}
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeExpiresAtField) NotIn(vals ...time.Time) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -957,56 +702,36 @@ func (aCMEChallengeExpiresAtField) NotIn(vals ...time.Time) ACMEChallengeWhereCl
 	}
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (aCMEChallengeExpiresAtField) Lt(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (aCMEChallengeExpiresAtField) Lte(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (aCMEChallengeExpiresAtField) Gt(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (aCMEChallengeExpiresAtField) Gte(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "expires_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeExpiresAtField) Set(v time.Time) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "expires_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeExpiresAtField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "expires_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeExpiresAtField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "expires_at", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type aCMEChallengeCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeCreatedAtField) Equals(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeCreatedAtField) Not(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeCreatedAtField) In(vals ...time.Time) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1014,8 +739,6 @@ func (aCMEChallengeCreatedAtField) In(vals ...time.Time) ACMEChallengeWhereClaus
 	}
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeCreatedAtField) NotIn(vals ...time.Time) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1023,56 +746,36 @@ func (aCMEChallengeCreatedAtField) NotIn(vals ...time.Time) ACMEChallengeWhereCl
 	}
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (aCMEChallengeCreatedAtField) Lt(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (aCMEChallengeCreatedAtField) Lte(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (aCMEChallengeCreatedAtField) Gt(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (aCMEChallengeCreatedAtField) Gte(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeCreatedAtField) Set(v time.Time) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeCreatedAtField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeCreatedAtField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type aCMEChallengeUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (aCMEChallengeUpdatedAtField) Equals(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (aCMEChallengeUpdatedAtField) Not(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (aCMEChallengeUpdatedAtField) In(vals ...time.Time) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1080,8 +783,6 @@ func (aCMEChallengeUpdatedAtField) In(vals ...time.Time) ACMEChallengeWhereClaus
 	}
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (aCMEChallengeUpdatedAtField) NotIn(vals ...time.Time) ACMEChallengeWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1089,46 +790,30 @@ func (aCMEChallengeUpdatedAtField) NotIn(vals ...time.Time) ACMEChallengeWhereCl
 	}
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (aCMEChallengeUpdatedAtField) Lt(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (aCMEChallengeUpdatedAtField) Lte(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (aCMEChallengeUpdatedAtField) Gt(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (aCMEChallengeUpdatedAtField) Gte(v time.Time) ACMEChallengeWhereClause {
 	return ACMEChallengeWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (aCMEChallengeUpdatedAtField) Set(v time.Time) ACMEChallengeSetClause {
 	return ACMEChallengeSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (aCMEChallengeUpdatedAtField) Asc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (aCMEChallengeUpdatedAtField) Desc() ACMEChallengeOrderByClause {
 	return ACMEChallengeOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// CertificateRelation provides relation query helpers for certificate.
 type aCMEChallengeCertificateRelation struct{}
 
-// Fetch creates an include clause to fetch related certificate.
 func (aCMEChallengeCertificateRelation) Fetch() ACMEChallengeIncludeClause {
 	return ACMEChallengeIncludeClause{Relation: "certificate"}
 }
@@ -1165,12 +850,15 @@ type ACMEChallengeGroupByResult struct {
 }
 
 // ACMEChallengeCreateInput holds data for creating a ACMEChallenge record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ACMEChallengeCreateInput struct {
-	Id            string
+	Id            *string
 	CertificateId string
 	ClusterId     string
 	Type          model.ACMEChallengeType
-	Status        model.ACMEChallengeStatus
+	Status        *model.ACMEChallengeStatus
 	Domain        string
 	Token         string
 	KeyAuth       *string
@@ -1179,12 +867,13 @@ type ACMEChallengeCreateInput struct {
 	ProviderRef   *string
 	LastError     *string
 	ExpiresAt     time.Time
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	CreatedAt     *time.Time
+	UpdatedAt     *time.Time
 	Certificate   *CertificateCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ACMEChallengeCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.CertificateId, d.ClusterId, d.Type, d.Status, d.Domain, d.Token, d.KeyAuth, d.DnsName, d.DnsValue, d.ProviderRef, d.LastError, d.ExpiresAt, d.CreatedAt, d.UpdatedAt}
 }

@@ -146,20 +146,14 @@ func (ClusterGroupQuery) Cursor(field string, value any) ClusterGroupWhereClause
 	return ClusterGroupWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type clusterGroupIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterGroupIdField) Equals(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterGroupIdField) Not(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterGroupIdField) In(vals ...string) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -167,8 +161,6 @@ func (clusterGroupIdField) In(vals ...string) ClusterGroupWhereClause {
 	}
 	return ClusterGroupWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterGroupIdField) NotIn(vals ...string) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -176,51 +168,33 @@ func (clusterGroupIdField) NotIn(vals ...string) ClusterGroupWhereClause {
 	}
 	return ClusterGroupWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterGroupIdField) Contains(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterGroupIdField) StartsWith(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterGroupIdField) EndsWith(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterGroupIdField) Set(v string) ClusterGroupSetClause {
 	return ClusterGroupSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterGroupIdField) Asc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterGroupIdField) Desc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type clusterGroupClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (clusterGroupClusterIdField) Equals(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterGroupClusterIdField) Not(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterGroupClusterIdField) In(vals ...string) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -228,8 +202,6 @@ func (clusterGroupClusterIdField) In(vals ...string) ClusterGroupWhereClause {
 	}
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterGroupClusterIdField) NotIn(vals ...string) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -237,51 +209,33 @@ func (clusterGroupClusterIdField) NotIn(vals ...string) ClusterGroupWhereClause 
 	}
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterGroupClusterIdField) Contains(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterGroupClusterIdField) StartsWith(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterGroupClusterIdField) EndsWith(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterGroupClusterIdField) Set(v string) ClusterGroupSetClause {
 	return ClusterGroupSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterGroupClusterIdField) Asc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterGroupClusterIdField) Desc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type clusterGroupNameField struct{}
 
-// Equals creates an equality condition.
 func (clusterGroupNameField) Equals(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterGroupNameField) Not(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterGroupNameField) In(vals ...string) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -289,8 +243,6 @@ func (clusterGroupNameField) In(vals ...string) ClusterGroupWhereClause {
 	}
 	return ClusterGroupWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterGroupNameField) NotIn(vals ...string) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -298,51 +250,33 @@ func (clusterGroupNameField) NotIn(vals ...string) ClusterGroupWhereClause {
 	}
 	return ClusterGroupWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (clusterGroupNameField) Contains(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (clusterGroupNameField) StartsWith(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (clusterGroupNameField) EndsWith(v string) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterGroupNameField) Set(v string) ClusterGroupSetClause {
 	return ClusterGroupSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterGroupNameField) Asc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterGroupNameField) Desc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type clusterGroupCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterGroupCreatedAtField) Equals(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterGroupCreatedAtField) Not(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterGroupCreatedAtField) In(vals ...time.Time) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -350,8 +284,6 @@ func (clusterGroupCreatedAtField) In(vals ...time.Time) ClusterGroupWhereClause 
 	}
 	return ClusterGroupWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterGroupCreatedAtField) NotIn(vals ...time.Time) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -359,56 +291,36 @@ func (clusterGroupCreatedAtField) NotIn(vals ...time.Time) ClusterGroupWhereClau
 	}
 	return ClusterGroupWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterGroupCreatedAtField) Lt(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterGroupCreatedAtField) Lte(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterGroupCreatedAtField) Gt(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterGroupCreatedAtField) Gte(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterGroupCreatedAtField) Set(v time.Time) ClusterGroupSetClause {
 	return ClusterGroupSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterGroupCreatedAtField) Asc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterGroupCreatedAtField) Desc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type clusterGroupUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (clusterGroupUpdatedAtField) Equals(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (clusterGroupUpdatedAtField) Not(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (clusterGroupUpdatedAtField) In(vals ...time.Time) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -416,8 +328,6 @@ func (clusterGroupUpdatedAtField) In(vals ...time.Time) ClusterGroupWhereClause 
 	}
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (clusterGroupUpdatedAtField) NotIn(vals ...time.Time) ClusterGroupWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -425,54 +335,36 @@ func (clusterGroupUpdatedAtField) NotIn(vals ...time.Time) ClusterGroupWhereClau
 	}
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (clusterGroupUpdatedAtField) Lt(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (clusterGroupUpdatedAtField) Lte(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (clusterGroupUpdatedAtField) Gt(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (clusterGroupUpdatedAtField) Gte(v time.Time) ClusterGroupWhereClause {
 	return ClusterGroupWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (clusterGroupUpdatedAtField) Set(v time.Time) ClusterGroupSetClause {
 	return ClusterGroupSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (clusterGroupUpdatedAtField) Asc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (clusterGroupUpdatedAtField) Desc() ClusterGroupOrderByClause {
 	return ClusterGroupOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type clusterGroupClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (clusterGroupClusterRelation) Fetch() ClusterGroupIncludeClause {
 	return ClusterGroupIncludeClause{Relation: "cluster"}
 }
 
-// NodeMembershipsRelation provides relation query helpers for nodeMemberships.
 type clusterGroupNodeMembershipsRelation struct{}
 
-// Fetch creates an include clause to fetch related nodeMemberships.
 func (clusterGroupNodeMembershipsRelation) Fetch() ClusterGroupIncludeClause {
 	return ClusterGroupIncludeClause{Relation: "nodeMemberships"}
 }
@@ -509,17 +401,21 @@ type ClusterGroupGroupByResult struct {
 }
 
 // ClusterGroupCreateInput holds data for creating a ClusterGroup record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type ClusterGroupCreateInput struct {
-	Id              string
+	Id              *string
 	ClusterId       string
 	Name            string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	CreatedAt       *time.Time
+	UpdatedAt       *time.Time
 	Cluster         *ClusterCreateNestedInput
 	NodeMemberships *NodeGroupMembershipCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d ClusterGroupCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.CreatedAt, d.UpdatedAt}
 }

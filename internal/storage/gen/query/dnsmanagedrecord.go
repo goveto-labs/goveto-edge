@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // DNSManagedRecordQueryOption configures a DNSManagedRecord query.
@@ -181,20 +182,14 @@ func (DNSManagedRecordQuery) Cursor(field string, value any) DNSManagedRecordWhe
 	return DNSManagedRecordWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type dNSManagedRecordIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordIdField) Equals(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordIdField) Not(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordIdField) In(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -202,8 +197,6 @@ func (dNSManagedRecordIdField) In(vals ...string) DNSManagedRecordWhereClause {
 	}
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordIdField) NotIn(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -211,51 +204,33 @@ func (dNSManagedRecordIdField) NotIn(vals ...string) DNSManagedRecordWhereClause
 	}
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordIdField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordIdField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordIdField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordIdField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordIdField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordIdField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type dNSManagedRecordClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordClusterIdField) Equals(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordClusterIdField) Not(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordClusterIdField) In(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -263,8 +238,6 @@ func (dNSManagedRecordClusterIdField) In(vals ...string) DNSManagedRecordWhereCl
 	}
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordClusterIdField) NotIn(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -272,51 +245,33 @@ func (dNSManagedRecordClusterIdField) NotIn(vals ...string) DNSManagedRecordWher
 	}
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordClusterIdField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordClusterIdField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordClusterIdField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordClusterIdField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordClusterIdField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordClusterIdField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// SiteDomainIdField provides query operations for the siteDomainId field.
 type dNSManagedRecordSiteDomainIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordSiteDomainIdField) Equals(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordSiteDomainIdField) Not(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordSiteDomainIdField) In(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -324,8 +279,6 @@ func (dNSManagedRecordSiteDomainIdField) In(vals ...*string) DNSManagedRecordWhe
 	}
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordSiteDomainIdField) NotIn(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -333,61 +286,39 @@ func (dNSManagedRecordSiteDomainIdField) NotIn(vals ...*string) DNSManagedRecord
 	}
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordSiteDomainIdField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordSiteDomainIdField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordSiteDomainIdField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSManagedRecordSiteDomainIdField) IsNull() DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "site_domain_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordSiteDomainIdField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "site_domain_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSManagedRecordSiteDomainIdField) SetNull() DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "site_domain_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordSiteDomainIdField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "site_domain_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordSiteDomainIdField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "site_domain_id", Direction: "DESC"}
 }
 
-// DnsLineIdField provides query operations for the dnsLineId field.
 type dNSManagedRecordDnsLineIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordDnsLineIdField) Equals(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordDnsLineIdField) Not(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordDnsLineIdField) In(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -395,8 +326,6 @@ func (dNSManagedRecordDnsLineIdField) In(vals ...*string) DNSManagedRecordWhereC
 	}
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordDnsLineIdField) NotIn(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -404,61 +333,39 @@ func (dNSManagedRecordDnsLineIdField) NotIn(vals ...*string) DNSManagedRecordWhe
 	}
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordDnsLineIdField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordDnsLineIdField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordDnsLineIdField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSManagedRecordDnsLineIdField) IsNull() DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordDnsLineIdField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "dns_line_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSManagedRecordDnsLineIdField) SetNull() DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "dns_line_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordDnsLineIdField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "dns_line_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordDnsLineIdField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "dns_line_id", Direction: "DESC"}
 }
 
-// DnsLineKeyField provides query operations for the dnsLineKey field.
 type dNSManagedRecordDnsLineKeyField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordDnsLineKeyField) Equals(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordDnsLineKeyField) Not(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordDnsLineKeyField) In(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -466,8 +373,6 @@ func (dNSManagedRecordDnsLineKeyField) In(vals ...string) DNSManagedRecordWhereC
 	}
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordDnsLineKeyField) NotIn(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -475,51 +380,33 @@ func (dNSManagedRecordDnsLineKeyField) NotIn(vals ...string) DNSManagedRecordWhe
 	}
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordDnsLineKeyField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordDnsLineKeyField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordDnsLineKeyField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "dns_line_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordDnsLineKeyField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "dns_line_key", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordDnsLineKeyField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "dns_line_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordDnsLineKeyField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "dns_line_key", Direction: "DESC"}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type dNSManagedRecordNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordNodeIdField) Equals(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordNodeIdField) Not(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordNodeIdField) In(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -527,8 +414,6 @@ func (dNSManagedRecordNodeIdField) In(vals ...*string) DNSManagedRecordWhereClau
 	}
 	return DNSManagedRecordWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordNodeIdField) NotIn(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -536,46 +421,30 @@ func (dNSManagedRecordNodeIdField) NotIn(vals ...*string) DNSManagedRecordWhereC
 	}
 	return DNSManagedRecordWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSManagedRecordNodeIdField) IsNull() DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "node_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordNodeIdField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "node_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSManagedRecordNodeIdField) SetNull() DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "node_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordNodeIdField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordNodeIdField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// HostnameField provides query operations for the hostname field.
 type dNSManagedRecordHostnameField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordHostnameField) Equals(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordHostnameField) Not(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordHostnameField) In(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -583,8 +452,6 @@ func (dNSManagedRecordHostnameField) In(vals ...string) DNSManagedRecordWhereCla
 	}
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordHostnameField) NotIn(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -592,51 +459,33 @@ func (dNSManagedRecordHostnameField) NotIn(vals ...string) DNSManagedRecordWhere
 	}
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordHostnameField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordHostnameField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordHostnameField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "hostname", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordHostnameField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "hostname", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordHostnameField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "hostname", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordHostnameField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "hostname", Direction: "DESC"}
 }
 
-// TypeField provides query operations for the type field.
 type dNSManagedRecordTypeField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordTypeField) Equals(v model.DNSRecordType) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordTypeField) Not(v model.DNSRecordType) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordTypeField) In(vals ...model.DNSRecordType) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -644,8 +493,6 @@ func (dNSManagedRecordTypeField) In(vals ...model.DNSRecordType) DNSManagedRecor
 	}
 	return DNSManagedRecordWhereClause{Field: "type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordTypeField) NotIn(vals ...model.DNSRecordType) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -653,36 +500,24 @@ func (dNSManagedRecordTypeField) NotIn(vals ...model.DNSRecordType) DNSManagedRe
 	}
 	return DNSManagedRecordWhereClause{Field: "type", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordTypeField) Set(v model.DNSRecordType) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordTypeField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordTypeField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "type", Direction: "DESC"}
 }
 
-// ValueField provides query operations for the value field.
 type dNSManagedRecordValueField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordValueField) Equals(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordValueField) Not(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordValueField) In(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -690,8 +525,6 @@ func (dNSManagedRecordValueField) In(vals ...string) DNSManagedRecordWhereClause
 	}
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordValueField) NotIn(vals ...string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -699,51 +532,33 @@ func (dNSManagedRecordValueField) NotIn(vals ...string) DNSManagedRecordWhereCla
 	}
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordValueField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordValueField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordValueField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "value", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordValueField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "value", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordValueField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "value", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordValueField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "value", Direction: "DESC"}
 }
 
-// ProviderRecordIdField provides query operations for the providerRecordId field.
 type dNSManagedRecordProviderRecordIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordProviderRecordIdField) Equals(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordProviderRecordIdField) Not(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordProviderRecordIdField) In(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -751,8 +566,6 @@ func (dNSManagedRecordProviderRecordIdField) In(vals ...*string) DNSManagedRecor
 	}
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordProviderRecordIdField) NotIn(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -760,61 +573,39 @@ func (dNSManagedRecordProviderRecordIdField) NotIn(vals ...*string) DNSManagedRe
 	}
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordProviderRecordIdField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordProviderRecordIdField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordProviderRecordIdField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSManagedRecordProviderRecordIdField) IsNull() DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "provider_record_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordProviderRecordIdField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "provider_record_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSManagedRecordProviderRecordIdField) SetNull() DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "provider_record_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordProviderRecordIdField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "provider_record_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordProviderRecordIdField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "provider_record_id", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type dNSManagedRecordStatusField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordStatusField) Equals(v model.DNSRecordStatus) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordStatusField) Not(v model.DNSRecordStatus) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordStatusField) In(vals ...model.DNSRecordStatus) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -822,8 +613,6 @@ func (dNSManagedRecordStatusField) In(vals ...model.DNSRecordStatus) DNSManagedR
 	}
 	return DNSManagedRecordWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordStatusField) NotIn(vals ...model.DNSRecordStatus) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -831,36 +620,24 @@ func (dNSManagedRecordStatusField) NotIn(vals ...model.DNSRecordStatus) DNSManag
 	}
 	return DNSManagedRecordWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordStatusField) Set(v model.DNSRecordStatus) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordStatusField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordStatusField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// LastErrorField provides query operations for the lastError field.
 type dNSManagedRecordLastErrorField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordLastErrorField) Equals(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordLastErrorField) Not(v *string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordLastErrorField) In(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -868,8 +645,6 @@ func (dNSManagedRecordLastErrorField) In(vals ...*string) DNSManagedRecordWhereC
 	}
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordLastErrorField) NotIn(vals ...*string) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -877,61 +652,39 @@ func (dNSManagedRecordLastErrorField) NotIn(vals ...*string) DNSManagedRecordWhe
 	}
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSManagedRecordLastErrorField) Contains(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSManagedRecordLastErrorField) StartsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSManagedRecordLastErrorField) EndsWith(v string) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSManagedRecordLastErrorField) IsNull() DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordLastErrorField) Set(v string) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "last_error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSManagedRecordLastErrorField) SetNull() DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "last_error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordLastErrorField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "last_error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordLastErrorField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "last_error", Direction: "DESC"}
 }
 
-// LastSyncedAtField provides query operations for the lastSyncedAt field.
 type dNSManagedRecordLastSyncedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordLastSyncedAtField) Equals(v *time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordLastSyncedAtField) Not(v *time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordLastSyncedAtField) In(vals ...*time.Time) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -939,8 +692,6 @@ func (dNSManagedRecordLastSyncedAtField) In(vals ...*time.Time) DNSManagedRecord
 	}
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordLastSyncedAtField) NotIn(vals ...*time.Time) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -948,66 +699,42 @@ func (dNSManagedRecordLastSyncedAtField) NotIn(vals ...*time.Time) DNSManagedRec
 	}
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSManagedRecordLastSyncedAtField) Lt(v *time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSManagedRecordLastSyncedAtField) Lte(v *time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSManagedRecordLastSyncedAtField) Gt(v *time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSManagedRecordLastSyncedAtField) Gte(v *time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSManagedRecordLastSyncedAtField) IsNull() DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "last_synced_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordLastSyncedAtField) Set(v time.Time) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "last_synced_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSManagedRecordLastSyncedAtField) SetNull() DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "last_synced_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordLastSyncedAtField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "last_synced_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordLastSyncedAtField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "last_synced_at", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type dNSManagedRecordCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordCreatedAtField) Equals(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordCreatedAtField) Not(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordCreatedAtField) In(vals ...time.Time) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1015,8 +742,6 @@ func (dNSManagedRecordCreatedAtField) In(vals ...time.Time) DNSManagedRecordWher
 	}
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordCreatedAtField) NotIn(vals ...time.Time) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1024,56 +749,36 @@ func (dNSManagedRecordCreatedAtField) NotIn(vals ...time.Time) DNSManagedRecordW
 	}
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSManagedRecordCreatedAtField) Lt(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSManagedRecordCreatedAtField) Lte(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSManagedRecordCreatedAtField) Gt(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSManagedRecordCreatedAtField) Gte(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordCreatedAtField) Set(v time.Time) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordCreatedAtField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordCreatedAtField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type dNSManagedRecordUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSManagedRecordUpdatedAtField) Equals(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSManagedRecordUpdatedAtField) Not(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSManagedRecordUpdatedAtField) In(vals ...time.Time) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1081,8 +786,6 @@ func (dNSManagedRecordUpdatedAtField) In(vals ...time.Time) DNSManagedRecordWher
 	}
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSManagedRecordUpdatedAtField) NotIn(vals ...time.Time) DNSManagedRecordWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1090,70 +793,48 @@ func (dNSManagedRecordUpdatedAtField) NotIn(vals ...time.Time) DNSManagedRecordW
 	}
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSManagedRecordUpdatedAtField) Lt(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSManagedRecordUpdatedAtField) Lte(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSManagedRecordUpdatedAtField) Gt(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSManagedRecordUpdatedAtField) Gte(v time.Time) DNSManagedRecordWhereClause {
 	return DNSManagedRecordWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSManagedRecordUpdatedAtField) Set(v time.Time) DNSManagedRecordSetClause {
 	return DNSManagedRecordSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSManagedRecordUpdatedAtField) Asc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSManagedRecordUpdatedAtField) Desc() DNSManagedRecordOrderByClause {
 	return DNSManagedRecordOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type dNSManagedRecordClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (dNSManagedRecordClusterRelation) Fetch() DNSManagedRecordIncludeClause {
 	return DNSManagedRecordIncludeClause{Relation: "cluster"}
 }
 
-// SiteDomainRelation provides relation query helpers for siteDomain.
 type dNSManagedRecordSiteDomainRelation struct{}
 
-// Fetch creates an include clause to fetch related siteDomain.
 func (dNSManagedRecordSiteDomainRelation) Fetch() DNSManagedRecordIncludeClause {
 	return DNSManagedRecordIncludeClause{Relation: "siteDomain"}
 }
 
-// DnsLineRelation provides relation query helpers for dnsLine.
 type dNSManagedRecordDnsLineRelation struct{}
 
-// Fetch creates an include clause to fetch related dnsLine.
 func (dNSManagedRecordDnsLineRelation) Fetch() DNSManagedRecordIncludeClause {
 	return DNSManagedRecordIncludeClause{Relation: "dnsLine"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type dNSManagedRecordNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (dNSManagedRecordNodeRelation) Fetch() DNSManagedRecordIncludeClause {
 	return DNSManagedRecordIncludeClause{Relation: "node"}
 }
@@ -1190,29 +871,33 @@ type DNSManagedRecordGroupByResult struct {
 }
 
 // DNSManagedRecordCreateInput holds data for creating a DNSManagedRecord record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type DNSManagedRecordCreateInput struct {
-	Id               string
+	Id               *string
 	ClusterId        string
 	SiteDomainId     *string
 	DnsLineId        *string
-	DnsLineKey       string
+	DnsLineKey       *string
 	NodeId           *string
 	Hostname         string
 	Type             model.DNSRecordType
 	Value            string
 	ProviderRecordId *string
-	Status           model.DNSRecordStatus
+	Status           *model.DNSRecordStatus
 	LastError        *string
 	LastSyncedAt     *time.Time
-	CreatedAt        time.Time
-	UpdatedAt        time.Time
+	CreatedAt        *time.Time
+	UpdatedAt        *time.Time
 	Cluster          *ClusterCreateNestedInput
 	SiteDomain       *SiteDomainCreateNestedInput
 	DnsLine          *DNSLineCreateNestedInput
 	Node             *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d DNSManagedRecordCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.SiteDomainId, d.DnsLineId, d.DnsLineKey, d.NodeId, d.Hostname, d.Type, d.Value, d.ProviderRecordId, d.Status, d.LastError, d.LastSyncedAt, d.CreatedAt, d.UpdatedAt}
 }

@@ -142,20 +142,14 @@ func (DNSSyncSnapshotQuery) Cursor(field string, value any) DNSSyncSnapshotWhere
 	return DNSSyncSnapshotWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type dNSSyncSnapshotIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncSnapshotIdField) Equals(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncSnapshotIdField) Not(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncSnapshotIdField) In(vals ...string) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -163,8 +157,6 @@ func (dNSSyncSnapshotIdField) In(vals ...string) DNSSyncSnapshotWhereClause {
 	}
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncSnapshotIdField) NotIn(vals ...string) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -172,51 +164,33 @@ func (dNSSyncSnapshotIdField) NotIn(vals ...string) DNSSyncSnapshotWhereClause {
 	}
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncSnapshotIdField) Contains(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncSnapshotIdField) StartsWith(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncSnapshotIdField) EndsWith(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncSnapshotIdField) Set(v string) DNSSyncSnapshotSetClause {
 	return DNSSyncSnapshotSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncSnapshotIdField) Asc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncSnapshotIdField) Desc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type dNSSyncSnapshotClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncSnapshotClusterIdField) Equals(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncSnapshotClusterIdField) Not(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncSnapshotClusterIdField) In(vals ...string) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -224,8 +198,6 @@ func (dNSSyncSnapshotClusterIdField) In(vals ...string) DNSSyncSnapshotWhereClau
 	}
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncSnapshotClusterIdField) NotIn(vals ...string) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -233,51 +205,33 @@ func (dNSSyncSnapshotClusterIdField) NotIn(vals ...string) DNSSyncSnapshotWhereC
 	}
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSSyncSnapshotClusterIdField) Contains(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSSyncSnapshotClusterIdField) StartsWith(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSSyncSnapshotClusterIdField) EndsWith(v string) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncSnapshotClusterIdField) Set(v string) DNSSyncSnapshotSetClause {
 	return DNSSyncSnapshotSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncSnapshotClusterIdField) Asc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncSnapshotClusterIdField) Desc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// RecordsJsonField provides query operations for the recordsJson field.
 type dNSSyncSnapshotRecordsJsonField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncSnapshotRecordsJsonField) Equals(v json.RawMessage) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "records_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncSnapshotRecordsJsonField) Not(v json.RawMessage) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "records_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncSnapshotRecordsJsonField) In(vals ...json.RawMessage) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -285,8 +239,6 @@ func (dNSSyncSnapshotRecordsJsonField) In(vals ...json.RawMessage) DNSSyncSnapsh
 	}
 	return DNSSyncSnapshotWhereClause{Field: "records_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncSnapshotRecordsJsonField) NotIn(vals ...json.RawMessage) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -294,36 +246,24 @@ func (dNSSyncSnapshotRecordsJsonField) NotIn(vals ...json.RawMessage) DNSSyncSna
 	}
 	return DNSSyncSnapshotWhereClause{Field: "records_json", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncSnapshotRecordsJsonField) Set(v json.RawMessage) DNSSyncSnapshotSetClause {
 	return DNSSyncSnapshotSetClause{Field: "records_json", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncSnapshotRecordsJsonField) Asc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "records_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncSnapshotRecordsJsonField) Desc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "records_json", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type dNSSyncSnapshotCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSSyncSnapshotCreatedAtField) Equals(v time.Time) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSSyncSnapshotCreatedAtField) Not(v time.Time) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSSyncSnapshotCreatedAtField) In(vals ...time.Time) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -331,8 +271,6 @@ func (dNSSyncSnapshotCreatedAtField) In(vals ...time.Time) DNSSyncSnapshotWhereC
 	}
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSSyncSnapshotCreatedAtField) NotIn(vals ...time.Time) DNSSyncSnapshotWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -340,46 +278,30 @@ func (dNSSyncSnapshotCreatedAtField) NotIn(vals ...time.Time) DNSSyncSnapshotWhe
 	}
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSSyncSnapshotCreatedAtField) Lt(v time.Time) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSSyncSnapshotCreatedAtField) Lte(v time.Time) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSSyncSnapshotCreatedAtField) Gt(v time.Time) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSSyncSnapshotCreatedAtField) Gte(v time.Time) DNSSyncSnapshotWhereClause {
 	return DNSSyncSnapshotWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSSyncSnapshotCreatedAtField) Set(v time.Time) DNSSyncSnapshotSetClause {
 	return DNSSyncSnapshotSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSSyncSnapshotCreatedAtField) Asc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSSyncSnapshotCreatedAtField) Desc() DNSSyncSnapshotOrderByClause {
 	return DNSSyncSnapshotOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type dNSSyncSnapshotClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (dNSSyncSnapshotClusterRelation) Fetch() DNSSyncSnapshotIncludeClause {
 	return DNSSyncSnapshotIncludeClause{Relation: "cluster"}
 }
@@ -416,15 +338,19 @@ type DNSSyncSnapshotGroupByResult struct {
 }
 
 // DNSSyncSnapshotCreateInput holds data for creating a DNSSyncSnapshot record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type DNSSyncSnapshotCreateInput struct {
-	Id          string
+	Id          *string
 	ClusterId   string
 	RecordsJson json.RawMessage
-	CreatedAt   time.Time
+	CreatedAt   *time.Time
 	Cluster     *ClusterCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d DNSSyncSnapshotCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.RecordsJson, d.CreatedAt}
 }

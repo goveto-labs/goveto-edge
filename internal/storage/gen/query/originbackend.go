@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // OriginBackendQueryOption configures a OriginBackend query.
@@ -157,20 +158,14 @@ func (OriginBackendQuery) Cursor(field string, value any) OriginBackendWhereClau
 	return OriginBackendWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type originBackendIdField struct{}
 
-// Equals creates an equality condition.
 func (originBackendIdField) Equals(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendIdField) Not(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendIdField) In(vals ...string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -178,8 +173,6 @@ func (originBackendIdField) In(vals ...string) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendIdField) NotIn(vals ...string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -187,51 +180,33 @@ func (originBackendIdField) NotIn(vals ...string) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originBackendIdField) Contains(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originBackendIdField) StartsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originBackendIdField) EndsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendIdField) Set(v string) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendIdField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendIdField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// OriginPoolIdField provides query operations for the originPoolId field.
 type originBackendOriginPoolIdField struct{}
 
-// Equals creates an equality condition.
 func (originBackendOriginPoolIdField) Equals(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendOriginPoolIdField) Not(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendOriginPoolIdField) In(vals ...string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -239,8 +214,6 @@ func (originBackendOriginPoolIdField) In(vals ...string) OriginBackendWhereClaus
 	}
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendOriginPoolIdField) NotIn(vals ...string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -248,51 +221,33 @@ func (originBackendOriginPoolIdField) NotIn(vals ...string) OriginBackendWhereCl
 	}
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originBackendOriginPoolIdField) Contains(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originBackendOriginPoolIdField) StartsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originBackendOriginPoolIdField) EndsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "origin_pool_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendOriginPoolIdField) Set(v string) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "origin_pool_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendOriginPoolIdField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "origin_pool_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendOriginPoolIdField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "origin_pool_id", Direction: "DESC"}
 }
 
-// ProtocolField provides query operations for the protocol field.
 type originBackendProtocolField struct{}
 
-// Equals creates an equality condition.
 func (originBackendProtocolField) Equals(v model.OriginProtocol) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "protocol", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendProtocolField) Not(v model.OriginProtocol) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "protocol", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendProtocolField) In(vals ...model.OriginProtocol) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -300,8 +255,6 @@ func (originBackendProtocolField) In(vals ...model.OriginProtocol) OriginBackend
 	}
 	return OriginBackendWhereClause{Field: "protocol", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendProtocolField) NotIn(vals ...model.OriginProtocol) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -309,36 +262,24 @@ func (originBackendProtocolField) NotIn(vals ...model.OriginProtocol) OriginBack
 	}
 	return OriginBackendWhereClause{Field: "protocol", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendProtocolField) Set(v model.OriginProtocol) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "protocol", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendProtocolField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "protocol", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendProtocolField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "protocol", Direction: "DESC"}
 }
 
-// AddressField provides query operations for the address field.
 type originBackendAddressField struct{}
 
-// Equals creates an equality condition.
 func (originBackendAddressField) Equals(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "address", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendAddressField) Not(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "address", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendAddressField) In(vals ...string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -346,8 +287,6 @@ func (originBackendAddressField) In(vals ...string) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "address", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendAddressField) NotIn(vals ...string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -355,51 +294,33 @@ func (originBackendAddressField) NotIn(vals ...string) OriginBackendWhereClause 
 	}
 	return OriginBackendWhereClause{Field: "address", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originBackendAddressField) Contains(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "address", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originBackendAddressField) StartsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "address", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originBackendAddressField) EndsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "address", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendAddressField) Set(v string) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "address", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendAddressField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "address", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendAddressField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "address", Direction: "DESC"}
 }
 
-// HostHeaderField provides query operations for the hostHeader field.
 type originBackendHostHeaderField struct{}
 
-// Equals creates an equality condition.
 func (originBackendHostHeaderField) Equals(v *string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "host_header", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendHostHeaderField) Not(v *string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "host_header", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendHostHeaderField) In(vals ...*string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -407,8 +328,6 @@ func (originBackendHostHeaderField) In(vals ...*string) OriginBackendWhereClause
 	}
 	return OriginBackendWhereClause{Field: "host_header", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendHostHeaderField) NotIn(vals ...*string) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -416,61 +335,39 @@ func (originBackendHostHeaderField) NotIn(vals ...*string) OriginBackendWhereCla
 	}
 	return OriginBackendWhereClause{Field: "host_header", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originBackendHostHeaderField) Contains(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "host_header", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originBackendHostHeaderField) StartsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "host_header", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originBackendHostHeaderField) EndsWith(v string) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "host_header", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (originBackendHostHeaderField) IsNull() OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "host_header", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendHostHeaderField) Set(v string) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "host_header", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (originBackendHostHeaderField) SetNull() OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "host_header", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendHostHeaderField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "host_header", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendHostHeaderField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "host_header", Direction: "DESC"}
 }
 
-// WeightField provides query operations for the weight field.
 type originBackendWeightField struct{}
 
-// Equals creates an equality condition.
 func (originBackendWeightField) Equals(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "weight", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendWeightField) Not(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "weight", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendWeightField) In(vals ...int) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -478,8 +375,6 @@ func (originBackendWeightField) In(vals ...int) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "weight", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendWeightField) NotIn(vals ...int) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -487,56 +382,36 @@ func (originBackendWeightField) NotIn(vals ...int) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "weight", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (originBackendWeightField) Lt(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "weight", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (originBackendWeightField) Lte(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "weight", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (originBackendWeightField) Gt(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "weight", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (originBackendWeightField) Gte(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "weight", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendWeightField) Set(v int) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "weight", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendWeightField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "weight", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendWeightField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "weight", Direction: "DESC"}
 }
 
-// PriorityField provides query operations for the priority field.
 type originBackendPriorityField struct{}
 
-// Equals creates an equality condition.
 func (originBackendPriorityField) Equals(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "priority", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendPriorityField) Not(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "priority", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendPriorityField) In(vals ...int) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -544,8 +419,6 @@ func (originBackendPriorityField) In(vals ...int) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "priority", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendPriorityField) NotIn(vals ...int) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -553,56 +426,36 @@ func (originBackendPriorityField) NotIn(vals ...int) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "priority", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (originBackendPriorityField) Lt(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "priority", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (originBackendPriorityField) Lte(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "priority", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (originBackendPriorityField) Gt(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "priority", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (originBackendPriorityField) Gte(v int) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "priority", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendPriorityField) Set(v int) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "priority", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendPriorityField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "priority", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendPriorityField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "priority", Direction: "DESC"}
 }
 
-// EnabledField provides query operations for the enabled field.
 type originBackendEnabledField struct{}
 
-// Equals creates an equality condition.
 func (originBackendEnabledField) Equals(v bool) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendEnabledField) Not(v bool) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendEnabledField) In(vals ...bool) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -610,8 +463,6 @@ func (originBackendEnabledField) In(vals ...bool) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendEnabledField) NotIn(vals ...bool) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -619,36 +470,24 @@ func (originBackendEnabledField) NotIn(vals ...bool) OriginBackendWhereClause {
 	}
 	return OriginBackendWhereClause{Field: "enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendEnabledField) Set(v bool) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendEnabledField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendEnabledField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "enabled", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type originBackendCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (originBackendCreatedAtField) Equals(v time.Time) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originBackendCreatedAtField) Not(v time.Time) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originBackendCreatedAtField) In(vals ...time.Time) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -656,8 +495,6 @@ func (originBackendCreatedAtField) In(vals ...time.Time) OriginBackendWhereClaus
 	}
 	return OriginBackendWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originBackendCreatedAtField) NotIn(vals ...time.Time) OriginBackendWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -665,46 +502,30 @@ func (originBackendCreatedAtField) NotIn(vals ...time.Time) OriginBackendWhereCl
 	}
 	return OriginBackendWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (originBackendCreatedAtField) Lt(v time.Time) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (originBackendCreatedAtField) Lte(v time.Time) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (originBackendCreatedAtField) Gt(v time.Time) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (originBackendCreatedAtField) Gte(v time.Time) OriginBackendWhereClause {
 	return OriginBackendWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originBackendCreatedAtField) Set(v time.Time) OriginBackendSetClause {
 	return OriginBackendSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originBackendCreatedAtField) Asc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originBackendCreatedAtField) Desc() OriginBackendOrderByClause {
 	return OriginBackendOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// OriginPoolRelation provides relation query helpers for originPool.
 type originBackendOriginPoolRelation struct{}
 
-// Fetch creates an include clause to fetch related originPool.
 func (originBackendOriginPoolRelation) Fetch() OriginBackendIncludeClause {
 	return OriginBackendIncludeClause{Relation: "originPool"}
 }
@@ -741,20 +562,24 @@ type OriginBackendGroupByResult struct {
 }
 
 // OriginBackendCreateInput holds data for creating a OriginBackend record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type OriginBackendCreateInput struct {
-	Id           string
+	Id           *string
 	OriginPoolId string
-	Protocol     model.OriginProtocol
+	Protocol     *model.OriginProtocol
 	Address      string
 	HostHeader   *string
-	Weight       int
-	Priority     int
-	Enabled      bool
-	CreatedAt    time.Time
+	Weight       *int
+	Priority     *int
+	Enabled      *bool
+	CreatedAt    *time.Time
 	OriginPool   *OriginPoolCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d OriginBackendCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.OriginPoolId, d.Protocol, d.Address, d.HostHeader, d.Weight, d.Priority, d.Enabled, d.CreatedAt}
 }

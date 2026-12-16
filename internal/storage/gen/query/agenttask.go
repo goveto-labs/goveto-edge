@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // AgentTaskQueryOption configures a AgentTask query.
@@ -188,20 +189,14 @@ func (AgentTaskQuery) Cursor(field string, value any) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type agentTaskIdField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskIdField) Equals(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskIdField) Not(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskIdField) In(vals ...string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -209,8 +204,6 @@ func (agentTaskIdField) In(vals ...string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskIdField) NotIn(vals ...string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -218,36 +211,24 @@ func (agentTaskIdField) NotIn(vals ...string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskIdField) Set(v string) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskIdField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskIdField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type agentTaskNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskNodeIdField) Equals(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskNodeIdField) Not(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskNodeIdField) In(vals ...string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -255,8 +236,6 @@ func (agentTaskNodeIdField) In(vals ...string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskNodeIdField) NotIn(vals ...string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -264,36 +243,24 @@ func (agentTaskNodeIdField) NotIn(vals ...string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskNodeIdField) Set(v string) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskNodeIdField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskNodeIdField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// KindField provides query operations for the kind field.
 type agentTaskKindField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskKindField) Equals(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "kind", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskKindField) Not(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "kind", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskKindField) In(vals ...string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -301,8 +268,6 @@ func (agentTaskKindField) In(vals ...string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "kind", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskKindField) NotIn(vals ...string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -310,51 +275,33 @@ func (agentTaskKindField) NotIn(vals ...string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "kind", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentTaskKindField) Contains(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "kind", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentTaskKindField) StartsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "kind", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentTaskKindField) EndsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "kind", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskKindField) Set(v string) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "kind", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskKindField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "kind", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskKindField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "kind", Direction: "DESC"}
 }
 
-// PayloadField provides query operations for the payload field.
 type agentTaskPayloadField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskPayloadField) Equals(v json.RawMessage) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "payload", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskPayloadField) Not(v json.RawMessage) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "payload", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskPayloadField) In(vals ...json.RawMessage) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -362,8 +309,6 @@ func (agentTaskPayloadField) In(vals ...json.RawMessage) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "payload", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskPayloadField) NotIn(vals ...json.RawMessage) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -371,36 +316,24 @@ func (agentTaskPayloadField) NotIn(vals ...json.RawMessage) AgentTaskWhereClause
 	}
 	return AgentTaskWhereClause{Field: "payload", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskPayloadField) Set(v json.RawMessage) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "payload", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskPayloadField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "payload", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskPayloadField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "payload", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type agentTaskStatusField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskStatusField) Equals(v model.JobStatus) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskStatusField) Not(v model.JobStatus) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskStatusField) In(vals ...model.JobStatus) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -408,8 +341,6 @@ func (agentTaskStatusField) In(vals ...model.JobStatus) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskStatusField) NotIn(vals ...model.JobStatus) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -417,36 +348,24 @@ func (agentTaskStatusField) NotIn(vals ...model.JobStatus) AgentTaskWhereClause 
 	}
 	return AgentTaskWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskStatusField) Set(v model.JobStatus) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskStatusField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskStatusField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// LeaseOwnerField provides query operations for the leaseOwner field.
 type agentTaskLeaseOwnerField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskLeaseOwnerField) Equals(v *string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskLeaseOwnerField) Not(v *string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskLeaseOwnerField) In(vals ...*string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -454,8 +373,6 @@ func (agentTaskLeaseOwnerField) In(vals ...*string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskLeaseOwnerField) NotIn(vals ...*string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -463,61 +380,39 @@ func (agentTaskLeaseOwnerField) NotIn(vals ...*string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentTaskLeaseOwnerField) Contains(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentTaskLeaseOwnerField) StartsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentTaskLeaseOwnerField) EndsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskLeaseOwnerField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_owner", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskLeaseOwnerField) Set(v string) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "lease_owner", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskLeaseOwnerField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "lease_owner", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskLeaseOwnerField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "lease_owner", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskLeaseOwnerField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "lease_owner", Direction: "DESC"}
 }
 
-// LeaseUntilField provides query operations for the leaseUntil field.
 type agentTaskLeaseUntilField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskLeaseUntilField) Equals(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskLeaseUntilField) Not(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskLeaseUntilField) In(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -525,8 +420,6 @@ func (agentTaskLeaseUntilField) In(vals ...*time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskLeaseUntilField) NotIn(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -534,66 +427,42 @@ func (agentTaskLeaseUntilField) NotIn(vals ...*time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskLeaseUntilField) Lt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskLeaseUntilField) Lte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskLeaseUntilField) Gt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskLeaseUntilField) Gte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskLeaseUntilField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "lease_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskLeaseUntilField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "lease_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskLeaseUntilField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "lease_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskLeaseUntilField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "lease_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskLeaseUntilField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "lease_until", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type agentTaskHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskHeartbeatAtField) Equals(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskHeartbeatAtField) Not(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskHeartbeatAtField) In(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -601,8 +470,6 @@ func (agentTaskHeartbeatAtField) In(vals ...*time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskHeartbeatAtField) NotIn(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -610,66 +477,42 @@ func (agentTaskHeartbeatAtField) NotIn(vals ...*time.Time) AgentTaskWhereClause 
 	}
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskHeartbeatAtField) Lt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskHeartbeatAtField) Lte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskHeartbeatAtField) Gt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskHeartbeatAtField) Gte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskHeartbeatAtField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskHeartbeatAtField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskHeartbeatAtField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskHeartbeatAtField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskHeartbeatAtField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type agentTaskAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskAttemptsField) Equals(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskAttemptsField) Not(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskAttemptsField) In(vals ...int) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -677,8 +520,6 @@ func (agentTaskAttemptsField) In(vals ...int) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskAttemptsField) NotIn(vals ...int) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -686,56 +527,36 @@ func (agentTaskAttemptsField) NotIn(vals ...int) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskAttemptsField) Lt(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskAttemptsField) Lte(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskAttemptsField) Gt(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskAttemptsField) Gte(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskAttemptsField) Set(v int) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskAttemptsField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskAttemptsField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// MaxAttemptsField provides query operations for the maxAttempts field.
 type agentTaskMaxAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskMaxAttemptsField) Equals(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskMaxAttemptsField) Not(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskMaxAttemptsField) In(vals ...int) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -743,8 +564,6 @@ func (agentTaskMaxAttemptsField) In(vals ...int) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskMaxAttemptsField) NotIn(vals ...int) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -752,56 +571,36 @@ func (agentTaskMaxAttemptsField) NotIn(vals ...int) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskMaxAttemptsField) Lt(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskMaxAttemptsField) Lte(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskMaxAttemptsField) Gt(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskMaxAttemptsField) Gte(v int) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "max_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskMaxAttemptsField) Set(v int) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "max_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskMaxAttemptsField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "max_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskMaxAttemptsField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "max_attempts", Direction: "DESC"}
 }
 
-// NextAttemptAtField provides query operations for the nextAttemptAt field.
 type agentTaskNextAttemptAtField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskNextAttemptAtField) Equals(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskNextAttemptAtField) Not(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskNextAttemptAtField) In(vals ...time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -809,8 +608,6 @@ func (agentTaskNextAttemptAtField) In(vals ...time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskNextAttemptAtField) NotIn(vals ...time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -818,56 +615,36 @@ func (agentTaskNextAttemptAtField) NotIn(vals ...time.Time) AgentTaskWhereClause
 	}
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskNextAttemptAtField) Lt(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskNextAttemptAtField) Lte(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskNextAttemptAtField) Gt(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskNextAttemptAtField) Gte(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "next_attempt_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskNextAttemptAtField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "next_attempt_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskNextAttemptAtField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "next_attempt_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskNextAttemptAtField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "next_attempt_at", Direction: "DESC"}
 }
 
-// IdempotencyKeyField provides query operations for the idempotencyKey field.
 type agentTaskIdempotencyKeyField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskIdempotencyKeyField) Equals(v *string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskIdempotencyKeyField) Not(v *string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskIdempotencyKeyField) In(vals ...*string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -875,8 +652,6 @@ func (agentTaskIdempotencyKeyField) In(vals ...*string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskIdempotencyKeyField) NotIn(vals ...*string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -884,61 +659,39 @@ func (agentTaskIdempotencyKeyField) NotIn(vals ...*string) AgentTaskWhereClause 
 	}
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentTaskIdempotencyKeyField) Contains(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentTaskIdempotencyKeyField) StartsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentTaskIdempotencyKeyField) EndsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskIdempotencyKeyField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "idempotency_key", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskIdempotencyKeyField) Set(v string) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "idempotency_key", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskIdempotencyKeyField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "idempotency_key", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskIdempotencyKeyField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "idempotency_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskIdempotencyKeyField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "idempotency_key", Direction: "DESC"}
 }
 
-// CancelRequestedAtField provides query operations for the cancelRequestedAt field.
 type agentTaskCancelRequestedAtField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskCancelRequestedAtField) Equals(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskCancelRequestedAtField) Not(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskCancelRequestedAtField) In(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -946,8 +699,6 @@ func (agentTaskCancelRequestedAtField) In(vals ...*time.Time) AgentTaskWhereClau
 	}
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskCancelRequestedAtField) NotIn(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -955,66 +706,42 @@ func (agentTaskCancelRequestedAtField) NotIn(vals ...*time.Time) AgentTaskWhereC
 	}
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskCancelRequestedAtField) Lt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskCancelRequestedAtField) Lte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskCancelRequestedAtField) Gt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskCancelRequestedAtField) Gte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskCancelRequestedAtField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "cancel_requested_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskCancelRequestedAtField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "cancel_requested_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskCancelRequestedAtField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "cancel_requested_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskCancelRequestedAtField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "cancel_requested_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskCancelRequestedAtField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "cancel_requested_at", Direction: "DESC"}
 }
 
-// TimeoutAtField provides query operations for the timeoutAt field.
 type agentTaskTimeoutAtField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskTimeoutAtField) Equals(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskTimeoutAtField) Not(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskTimeoutAtField) In(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1022,8 +749,6 @@ func (agentTaskTimeoutAtField) In(vals ...*time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskTimeoutAtField) NotIn(vals ...*time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1031,66 +756,42 @@ func (agentTaskTimeoutAtField) NotIn(vals ...*time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskTimeoutAtField) Lt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskTimeoutAtField) Lte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskTimeoutAtField) Gt(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskTimeoutAtField) Gte(v *time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskTimeoutAtField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "timeout_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskTimeoutAtField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "timeout_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskTimeoutAtField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "timeout_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskTimeoutAtField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "timeout_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskTimeoutAtField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "timeout_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type agentTaskResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskResultJsonField) Equals(v *json.RawMessage) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskResultJsonField) Not(v *json.RawMessage) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskResultJsonField) In(vals ...*json.RawMessage) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1098,8 +799,6 @@ func (agentTaskResultJsonField) In(vals ...*json.RawMessage) AgentTaskWhereClaus
 	}
 	return AgentTaskWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskResultJsonField) NotIn(vals ...*json.RawMessage) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1107,46 +806,30 @@ func (agentTaskResultJsonField) NotIn(vals ...*json.RawMessage) AgentTaskWhereCl
 	}
 	return AgentTaskWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskResultJsonField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskResultJsonField) Set(v json.RawMessage) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskResultJsonField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskResultJsonField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskResultJsonField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// CompensationJsonField provides query operations for the compensationJson field.
 type agentTaskCompensationJsonField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskCompensationJsonField) Equals(v *json.RawMessage) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "compensation_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskCompensationJsonField) Not(v *json.RawMessage) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "compensation_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskCompensationJsonField) In(vals ...*json.RawMessage) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1154,8 +837,6 @@ func (agentTaskCompensationJsonField) In(vals ...*json.RawMessage) AgentTaskWher
 	}
 	return AgentTaskWhereClause{Field: "compensation_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskCompensationJsonField) NotIn(vals ...*json.RawMessage) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1163,46 +844,30 @@ func (agentTaskCompensationJsonField) NotIn(vals ...*json.RawMessage) AgentTaskW
 	}
 	return AgentTaskWhereClause{Field: "compensation_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskCompensationJsonField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "compensation_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskCompensationJsonField) Set(v json.RawMessage) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "compensation_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskCompensationJsonField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "compensation_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskCompensationJsonField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "compensation_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskCompensationJsonField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "compensation_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type agentTaskErrorField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskErrorField) Equals(v *string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskErrorField) Not(v *string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskErrorField) In(vals ...*string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1210,8 +875,6 @@ func (agentTaskErrorField) In(vals ...*string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskErrorField) NotIn(vals ...*string) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1219,61 +882,39 @@ func (agentTaskErrorField) NotIn(vals ...*string) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (agentTaskErrorField) Contains(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (agentTaskErrorField) StartsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (agentTaskErrorField) EndsWith(v string) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (agentTaskErrorField) IsNull() AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskErrorField) Set(v string) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (agentTaskErrorField) SetNull() AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskErrorField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskErrorField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "error", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type agentTaskCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskCreatedAtField) Equals(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskCreatedAtField) Not(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskCreatedAtField) In(vals ...time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1281,8 +922,6 @@ func (agentTaskCreatedAtField) In(vals ...time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskCreatedAtField) NotIn(vals ...time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1290,56 +929,36 @@ func (agentTaskCreatedAtField) NotIn(vals ...time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskCreatedAtField) Lt(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskCreatedAtField) Lte(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskCreatedAtField) Gt(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskCreatedAtField) Gte(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskCreatedAtField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskCreatedAtField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskCreatedAtField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type agentTaskUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (agentTaskUpdatedAtField) Equals(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (agentTaskUpdatedAtField) Not(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (agentTaskUpdatedAtField) In(vals ...time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1347,8 +966,6 @@ func (agentTaskUpdatedAtField) In(vals ...time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (agentTaskUpdatedAtField) NotIn(vals ...time.Time) AgentTaskWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1356,46 +973,30 @@ func (agentTaskUpdatedAtField) NotIn(vals ...time.Time) AgentTaskWhereClause {
 	}
 	return AgentTaskWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (agentTaskUpdatedAtField) Lt(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (agentTaskUpdatedAtField) Lte(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (agentTaskUpdatedAtField) Gt(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (agentTaskUpdatedAtField) Gte(v time.Time) AgentTaskWhereClause {
 	return AgentTaskWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (agentTaskUpdatedAtField) Set(v time.Time) AgentTaskSetClause {
 	return AgentTaskSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (agentTaskUpdatedAtField) Asc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (agentTaskUpdatedAtField) Desc() AgentTaskOrderByClause {
 	return AgentTaskOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type agentTaskNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (agentTaskNodeRelation) Fetch() AgentTaskIncludeClause {
 	return AgentTaskIncludeClause{Relation: "node"}
 }
@@ -1432,30 +1033,34 @@ type AgentTaskGroupByResult struct {
 }
 
 // AgentTaskCreateInput holds data for creating a AgentTask record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type AgentTaskCreateInput struct {
-	Id                string
+	Id                *string
 	NodeId            string
 	Kind              string
 	Payload           json.RawMessage
-	Status            model.JobStatus
+	Status            *model.JobStatus
 	LeaseOwner        *string
 	LeaseUntil        *time.Time
 	HeartbeatAt       *time.Time
-	Attempts          int
-	MaxAttempts       int
-	NextAttemptAt     time.Time
+	Attempts          *int
+	MaxAttempts       *int
+	NextAttemptAt     *time.Time
 	IdempotencyKey    *string
 	CancelRequestedAt *time.Time
 	TimeoutAt         *time.Time
 	ResultJson        *json.RawMessage
 	CompensationJson  *json.RawMessage
 	Error             *string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	Node              *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d AgentTaskCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.NodeId, d.Kind, d.Payload, d.Status, d.LeaseOwner, d.LeaseUntil, d.HeartbeatAt, d.Attempts, d.MaxAttempts, d.NextAttemptAt, d.IdempotencyKey, d.CancelRequestedAt, d.TimeoutAt, d.ResultJson, d.CompensationJson, d.Error, d.CreatedAt, d.UpdatedAt}
 }

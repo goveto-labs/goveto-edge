@@ -153,20 +153,14 @@ func (NotificationChannelQuery) Cursor(field string, value any) NotificationChan
 	return NotificationChannelWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type notificationChannelIdField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelIdField) Equals(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelIdField) Not(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelIdField) In(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -174,8 +168,6 @@ func (notificationChannelIdField) In(vals ...string) NotificationChannelWhereCla
 	}
 	return NotificationChannelWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelIdField) NotIn(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -183,36 +175,24 @@ func (notificationChannelIdField) NotIn(vals ...string) NotificationChannelWhere
 	}
 	return NotificationChannelWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelIdField) Set(v string) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelIdField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelIdField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type notificationChannelClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelClusterIdField) Equals(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelClusterIdField) Not(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelClusterIdField) In(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -220,8 +200,6 @@ func (notificationChannelClusterIdField) In(vals ...string) NotificationChannelW
 	}
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelClusterIdField) NotIn(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -229,51 +207,33 @@ func (notificationChannelClusterIdField) NotIn(vals ...string) NotificationChann
 	}
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (notificationChannelClusterIdField) Contains(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (notificationChannelClusterIdField) StartsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (notificationChannelClusterIdField) EndsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelClusterIdField) Set(v string) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelClusterIdField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelClusterIdField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type notificationChannelNameField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelNameField) Equals(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelNameField) Not(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelNameField) In(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -281,8 +241,6 @@ func (notificationChannelNameField) In(vals ...string) NotificationChannelWhereC
 	}
 	return NotificationChannelWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelNameField) NotIn(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -290,51 +248,33 @@ func (notificationChannelNameField) NotIn(vals ...string) NotificationChannelWhe
 	}
 	return NotificationChannelWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (notificationChannelNameField) Contains(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (notificationChannelNameField) StartsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (notificationChannelNameField) EndsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelNameField) Set(v string) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelNameField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelNameField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// ServiceField provides query operations for the service field.
 type notificationChannelServiceField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelServiceField) Equals(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "service", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelServiceField) Not(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "service", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelServiceField) In(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -342,8 +282,6 @@ func (notificationChannelServiceField) In(vals ...string) NotificationChannelWhe
 	}
 	return NotificationChannelWhereClause{Field: "service", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelServiceField) NotIn(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -351,51 +289,33 @@ func (notificationChannelServiceField) NotIn(vals ...string) NotificationChannel
 	}
 	return NotificationChannelWhereClause{Field: "service", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (notificationChannelServiceField) Contains(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "service", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (notificationChannelServiceField) StartsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "service", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (notificationChannelServiceField) EndsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "service", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelServiceField) Set(v string) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "service", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelServiceField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "service", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelServiceField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "service", Direction: "DESC"}
 }
 
-// UrlEncryptedField provides query operations for the urlEncrypted field.
 type notificationChannelUrlEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelUrlEncryptedField) Equals(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelUrlEncryptedField) Not(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelUrlEncryptedField) In(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -403,8 +323,6 @@ func (notificationChannelUrlEncryptedField) In(vals ...string) NotificationChann
 	}
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelUrlEncryptedField) NotIn(vals ...string) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -412,51 +330,33 @@ func (notificationChannelUrlEncryptedField) NotIn(vals ...string) NotificationCh
 	}
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (notificationChannelUrlEncryptedField) Contains(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (notificationChannelUrlEncryptedField) StartsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (notificationChannelUrlEncryptedField) EndsWith(v string) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "url_encrypted", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelUrlEncryptedField) Set(v string) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "url_encrypted", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelUrlEncryptedField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "url_encrypted", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelUrlEncryptedField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "url_encrypted", Direction: "DESC"}
 }
 
-// EnabledField provides query operations for the enabled field.
 type notificationChannelEnabledField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelEnabledField) Equals(v bool) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelEnabledField) Not(v bool) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelEnabledField) In(vals ...bool) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -464,8 +364,6 @@ func (notificationChannelEnabledField) In(vals ...bool) NotificationChannelWhere
 	}
 	return NotificationChannelWhereClause{Field: "enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelEnabledField) NotIn(vals ...bool) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -473,36 +371,24 @@ func (notificationChannelEnabledField) NotIn(vals ...bool) NotificationChannelWh
 	}
 	return NotificationChannelWhereClause{Field: "enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelEnabledField) Set(v bool) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelEnabledField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelEnabledField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "enabled", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type notificationChannelCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelCreatedAtField) Equals(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelCreatedAtField) Not(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelCreatedAtField) In(vals ...time.Time) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -510,8 +396,6 @@ func (notificationChannelCreatedAtField) In(vals ...time.Time) NotificationChann
 	}
 	return NotificationChannelWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelCreatedAtField) NotIn(vals ...time.Time) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -519,56 +403,36 @@ func (notificationChannelCreatedAtField) NotIn(vals ...time.Time) NotificationCh
 	}
 	return NotificationChannelWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (notificationChannelCreatedAtField) Lt(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (notificationChannelCreatedAtField) Lte(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (notificationChannelCreatedAtField) Gt(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (notificationChannelCreatedAtField) Gte(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelCreatedAtField) Set(v time.Time) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelCreatedAtField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelCreatedAtField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type notificationChannelUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (notificationChannelUpdatedAtField) Equals(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (notificationChannelUpdatedAtField) Not(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (notificationChannelUpdatedAtField) In(vals ...time.Time) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -576,8 +440,6 @@ func (notificationChannelUpdatedAtField) In(vals ...time.Time) NotificationChann
 	}
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (notificationChannelUpdatedAtField) NotIn(vals ...time.Time) NotificationChannelWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -585,46 +447,30 @@ func (notificationChannelUpdatedAtField) NotIn(vals ...time.Time) NotificationCh
 	}
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (notificationChannelUpdatedAtField) Lt(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (notificationChannelUpdatedAtField) Lte(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (notificationChannelUpdatedAtField) Gt(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (notificationChannelUpdatedAtField) Gte(v time.Time) NotificationChannelWhereClause {
 	return NotificationChannelWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (notificationChannelUpdatedAtField) Set(v time.Time) NotificationChannelSetClause {
 	return NotificationChannelSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (notificationChannelUpdatedAtField) Asc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (notificationChannelUpdatedAtField) Desc() NotificationChannelOrderByClause {
 	return NotificationChannelOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type notificationChannelClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (notificationChannelClusterRelation) Fetch() NotificationChannelIncludeClause {
 	return NotificationChannelIncludeClause{Relation: "cluster"}
 }
@@ -661,19 +507,23 @@ type NotificationChannelGroupByResult struct {
 }
 
 // NotificationChannelCreateInput holds data for creating a NotificationChannel record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NotificationChannelCreateInput struct {
-	Id           string
+	Id           *string
 	ClusterId    string
 	Name         string
 	Service      string
 	UrlEncrypted string
-	Enabled      bool
-	CreatedAt    time.Time
-	UpdatedAt    time.Time
+	Enabled      *bool
+	CreatedAt    *time.Time
+	UpdatedAt    *time.Time
 	Cluster      *ClusterCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NotificationChannelCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.Service, d.UrlEncrypted, d.Enabled, d.CreatedAt, d.UpdatedAt}
 }

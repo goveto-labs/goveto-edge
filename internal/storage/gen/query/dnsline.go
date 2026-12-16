@@ -157,20 +157,14 @@ func (DNSLineQuery) Cursor(field string, value any) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type dNSLineIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineIdField) Equals(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineIdField) Not(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineIdField) In(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -178,8 +172,6 @@ func (dNSLineIdField) In(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineIdField) NotIn(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -187,51 +179,33 @@ func (dNSLineIdField) NotIn(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSLineIdField) Contains(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSLineIdField) StartsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSLineIdField) EndsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineIdField) Set(v string) DNSLineSetClause {
 	return DNSLineSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineIdField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineIdField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type dNSLineClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineClusterIdField) Equals(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineClusterIdField) Not(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineClusterIdField) In(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -239,8 +213,6 @@ func (dNSLineClusterIdField) In(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineClusterIdField) NotIn(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -248,51 +220,33 @@ func (dNSLineClusterIdField) NotIn(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSLineClusterIdField) Contains(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSLineClusterIdField) StartsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSLineClusterIdField) EndsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineClusterIdField) Set(v string) DNSLineSetClause {
 	return DNSLineSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineClusterIdField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineClusterIdField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type dNSLineNameField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineNameField) Equals(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineNameField) Not(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineNameField) In(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -300,8 +254,6 @@ func (dNSLineNameField) In(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineNameField) NotIn(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -309,51 +261,33 @@ func (dNSLineNameField) NotIn(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSLineNameField) Contains(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSLineNameField) StartsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSLineNameField) EndsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineNameField) Set(v string) DNSLineSetClause {
 	return DNSLineSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineNameField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineNameField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// ProviderCodeField provides query operations for the providerCode field.
 type dNSLineProviderCodeField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineProviderCodeField) Equals(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_code", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineProviderCodeField) Not(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_code", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineProviderCodeField) In(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -361,8 +295,6 @@ func (dNSLineProviderCodeField) In(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "provider_code", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineProviderCodeField) NotIn(vals ...string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -370,51 +302,33 @@ func (dNSLineProviderCodeField) NotIn(vals ...string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "provider_code", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSLineProviderCodeField) Contains(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_code", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSLineProviderCodeField) StartsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_code", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSLineProviderCodeField) EndsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_code", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineProviderCodeField) Set(v string) DNSLineSetClause {
 	return DNSLineSetClause{Field: "provider_code", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineProviderCodeField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "provider_code", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineProviderCodeField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "provider_code", Direction: "DESC"}
 }
 
-// ProviderParentCodeField provides query operations for the providerParentCode field.
 type dNSLineProviderParentCodeField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineProviderParentCodeField) Equals(v *string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineProviderParentCodeField) Not(v *string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineProviderParentCodeField) In(vals ...*string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -422,8 +336,6 @@ func (dNSLineProviderParentCodeField) In(vals ...*string) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineProviderParentCodeField) NotIn(vals ...*string) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -431,61 +343,39 @@ func (dNSLineProviderParentCodeField) NotIn(vals ...*string) DNSLineWhereClause 
 	}
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSLineProviderParentCodeField) Contains(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSLineProviderParentCodeField) StartsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSLineProviderParentCodeField) EndsWith(v string) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSLineProviderParentCodeField) IsNull() DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "provider_parent_code", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineProviderParentCodeField) Set(v string) DNSLineSetClause {
 	return DNSLineSetClause{Field: "provider_parent_code", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSLineProviderParentCodeField) SetNull() DNSLineSetClause {
 	return DNSLineSetClause{Field: "provider_parent_code", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineProviderParentCodeField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "provider_parent_code", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineProviderParentCodeField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "provider_parent_code", Direction: "DESC"}
 }
 
-// SortOrderField provides query operations for the sortOrder field.
 type dNSLineSortOrderField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineSortOrderField) Equals(v int) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "sort_order", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineSortOrderField) Not(v int) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "sort_order", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineSortOrderField) In(vals ...int) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -493,8 +383,6 @@ func (dNSLineSortOrderField) In(vals ...int) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "sort_order", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineSortOrderField) NotIn(vals ...int) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -502,56 +390,36 @@ func (dNSLineSortOrderField) NotIn(vals ...int) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "sort_order", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSLineSortOrderField) Lt(v int) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "sort_order", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSLineSortOrderField) Lte(v int) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "sort_order", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSLineSortOrderField) Gt(v int) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "sort_order", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSLineSortOrderField) Gte(v int) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "sort_order", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineSortOrderField) Set(v int) DNSLineSetClause {
 	return DNSLineSetClause{Field: "sort_order", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineSortOrderField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "sort_order", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineSortOrderField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "sort_order", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type dNSLineCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineCreatedAtField) Equals(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineCreatedAtField) Not(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineCreatedAtField) In(vals ...time.Time) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -559,8 +427,6 @@ func (dNSLineCreatedAtField) In(vals ...time.Time) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineCreatedAtField) NotIn(vals ...time.Time) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -568,56 +434,36 @@ func (dNSLineCreatedAtField) NotIn(vals ...time.Time) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSLineCreatedAtField) Lt(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSLineCreatedAtField) Lte(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSLineCreatedAtField) Gt(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSLineCreatedAtField) Gte(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineCreatedAtField) Set(v time.Time) DNSLineSetClause {
 	return DNSLineSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineCreatedAtField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineCreatedAtField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type dNSLineUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSLineUpdatedAtField) Equals(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSLineUpdatedAtField) Not(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSLineUpdatedAtField) In(vals ...time.Time) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -625,8 +471,6 @@ func (dNSLineUpdatedAtField) In(vals ...time.Time) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSLineUpdatedAtField) NotIn(vals ...time.Time) DNSLineWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -634,62 +478,42 @@ func (dNSLineUpdatedAtField) NotIn(vals ...time.Time) DNSLineWhereClause {
 	}
 	return DNSLineWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSLineUpdatedAtField) Lt(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSLineUpdatedAtField) Lte(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSLineUpdatedAtField) Gt(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSLineUpdatedAtField) Gte(v time.Time) DNSLineWhereClause {
 	return DNSLineWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSLineUpdatedAtField) Set(v time.Time) DNSLineSetClause {
 	return DNSLineSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSLineUpdatedAtField) Asc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSLineUpdatedAtField) Desc() DNSLineOrderByClause {
 	return DNSLineOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type dNSLineClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (dNSLineClusterRelation) Fetch() DNSLineIncludeClause {
 	return DNSLineIncludeClause{Relation: "cluster"}
 }
 
-// NodesRelation provides relation query helpers for nodes.
 type dNSLineNodesRelation struct{}
 
-// Fetch creates an include clause to fetch related nodes.
 func (dNSLineNodesRelation) Fetch() DNSLineIncludeClause {
 	return DNSLineIncludeClause{Relation: "nodes"}
 }
 
-// RecordsRelation provides relation query helpers for records.
 type dNSLineRecordsRelation struct{}
 
-// Fetch creates an include clause to fetch related records.
 func (dNSLineRecordsRelation) Fetch() DNSLineIncludeClause {
 	return DNSLineIncludeClause{Relation: "records"}
 }
@@ -726,21 +550,25 @@ type DNSLineGroupByResult struct {
 }
 
 // DNSLineCreateInput holds data for creating a DNSLine record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type DNSLineCreateInput struct {
 	Id                 string
 	ClusterId          string
 	Name               string
-	ProviderCode       string
+	ProviderCode       *string
 	ProviderParentCode *string
-	SortOrder          int
-	CreatedAt          time.Time
-	UpdatedAt          time.Time
+	SortOrder          *int
+	CreatedAt          *time.Time
+	UpdatedAt          *time.Time
 	Cluster            *ClusterCreateNestedInput
 	Nodes              *NodeDNSLineCreateNestedInput
 	Records            *DNSManagedRecordCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d DNSLineCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.ProviderCode, d.ProviderParentCode, d.SortOrder, d.CreatedAt, d.UpdatedAt}
 }

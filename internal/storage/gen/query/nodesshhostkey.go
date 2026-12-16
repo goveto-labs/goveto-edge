@@ -147,20 +147,14 @@ func (NodeSSHHostKeyQuery) Cursor(field string, value any) NodeSSHHostKeyWhereCl
 	return NodeSSHHostKeyWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type nodeSSHHostKeyNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (nodeSSHHostKeyNodeIdField) Equals(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSSHHostKeyNodeIdField) Not(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSSHHostKeyNodeIdField) In(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -168,8 +162,6 @@ func (nodeSSHHostKeyNodeIdField) In(vals ...string) NodeSSHHostKeyWhereClause {
 	}
 	return NodeSSHHostKeyWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSSHHostKeyNodeIdField) NotIn(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -177,36 +169,24 @@ func (nodeSSHHostKeyNodeIdField) NotIn(vals ...string) NodeSSHHostKeyWhereClause
 	}
 	return NodeSSHHostKeyWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSSHHostKeyNodeIdField) Set(v string) NodeSSHHostKeySetClause {
 	return NodeSSHHostKeySetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSSHHostKeyNodeIdField) Asc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSSHHostKeyNodeIdField) Desc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// KeyTypeField provides query operations for the keyType field.
 type nodeSSHHostKeyKeyTypeField struct{}
 
-// Equals creates an equality condition.
 func (nodeSSHHostKeyKeyTypeField) Equals(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSSHHostKeyKeyTypeField) Not(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSSHHostKeyKeyTypeField) In(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -214,8 +194,6 @@ func (nodeSSHHostKeyKeyTypeField) In(vals ...string) NodeSSHHostKeyWhereClause {
 	}
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSSHHostKeyKeyTypeField) NotIn(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -223,51 +201,33 @@ func (nodeSSHHostKeyKeyTypeField) NotIn(vals ...string) NodeSSHHostKeyWhereClaus
 	}
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeSSHHostKeyKeyTypeField) Contains(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeSSHHostKeyKeyTypeField) StartsWith(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeSSHHostKeyKeyTypeField) EndsWith(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "key_type", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSSHHostKeyKeyTypeField) Set(v string) NodeSSHHostKeySetClause {
 	return NodeSSHHostKeySetClause{Field: "key_type", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSSHHostKeyKeyTypeField) Asc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "key_type", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSSHHostKeyKeyTypeField) Desc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "key_type", Direction: "DESC"}
 }
 
-// PublicKeyField provides query operations for the publicKey field.
 type nodeSSHHostKeyPublicKeyField struct{}
 
-// Equals creates an equality condition.
 func (nodeSSHHostKeyPublicKeyField) Equals(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSSHHostKeyPublicKeyField) Not(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSSHHostKeyPublicKeyField) In(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -275,8 +235,6 @@ func (nodeSSHHostKeyPublicKeyField) In(vals ...string) NodeSSHHostKeyWhereClause
 	}
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSSHHostKeyPublicKeyField) NotIn(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -284,51 +242,33 @@ func (nodeSSHHostKeyPublicKeyField) NotIn(vals ...string) NodeSSHHostKeyWhereCla
 	}
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeSSHHostKeyPublicKeyField) Contains(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeSSHHostKeyPublicKeyField) StartsWith(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeSSHHostKeyPublicKeyField) EndsWith(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "public_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSSHHostKeyPublicKeyField) Set(v string) NodeSSHHostKeySetClause {
 	return NodeSSHHostKeySetClause{Field: "public_key", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSSHHostKeyPublicKeyField) Asc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "public_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSSHHostKeyPublicKeyField) Desc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "public_key", Direction: "DESC"}
 }
 
-// FingerprintSha256Field provides query operations for the fingerprintSha256 field.
 type nodeSSHHostKeyFingerprintSha256Field struct{}
 
-// Equals creates an equality condition.
 func (nodeSSHHostKeyFingerprintSha256Field) Equals(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSSHHostKeyFingerprintSha256Field) Not(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSSHHostKeyFingerprintSha256Field) In(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -336,8 +276,6 @@ func (nodeSSHHostKeyFingerprintSha256Field) In(vals ...string) NodeSSHHostKeyWhe
 	}
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSSHHostKeyFingerprintSha256Field) NotIn(vals ...string) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -345,51 +283,33 @@ func (nodeSSHHostKeyFingerprintSha256Field) NotIn(vals ...string) NodeSSHHostKey
 	}
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (nodeSSHHostKeyFingerprintSha256Field) Contains(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (nodeSSHHostKeyFingerprintSha256Field) StartsWith(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (nodeSSHHostKeyFingerprintSha256Field) EndsWith(v string) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "fingerprint_sha256", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSSHHostKeyFingerprintSha256Field) Set(v string) NodeSSHHostKeySetClause {
 	return NodeSSHHostKeySetClause{Field: "fingerprint_sha256", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSSHHostKeyFingerprintSha256Field) Asc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "fingerprint_sha256", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSSHHostKeyFingerprintSha256Field) Desc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "fingerprint_sha256", Direction: "DESC"}
 }
 
-// FirstSeenAtField provides query operations for the firstSeenAt field.
 type nodeSSHHostKeyFirstSeenAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeSSHHostKeyFirstSeenAtField) Equals(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSSHHostKeyFirstSeenAtField) Not(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSSHHostKeyFirstSeenAtField) In(vals ...time.Time) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -397,8 +317,6 @@ func (nodeSSHHostKeyFirstSeenAtField) In(vals ...time.Time) NodeSSHHostKeyWhereC
 	}
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSSHHostKeyFirstSeenAtField) NotIn(vals ...time.Time) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -406,56 +324,36 @@ func (nodeSSHHostKeyFirstSeenAtField) NotIn(vals ...time.Time) NodeSSHHostKeyWhe
 	}
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeSSHHostKeyFirstSeenAtField) Lt(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeSSHHostKeyFirstSeenAtField) Lte(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeSSHHostKeyFirstSeenAtField) Gt(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeSSHHostKeyFirstSeenAtField) Gte(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "first_seen_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSSHHostKeyFirstSeenAtField) Set(v time.Time) NodeSSHHostKeySetClause {
 	return NodeSSHHostKeySetClause{Field: "first_seen_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSSHHostKeyFirstSeenAtField) Asc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "first_seen_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSSHHostKeyFirstSeenAtField) Desc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "first_seen_at", Direction: "DESC"}
 }
 
-// LastVerifiedAtField provides query operations for the lastVerifiedAt field.
 type nodeSSHHostKeyLastVerifiedAtField struct{}
 
-// Equals creates an equality condition.
 func (nodeSSHHostKeyLastVerifiedAtField) Equals(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (nodeSSHHostKeyLastVerifiedAtField) Not(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (nodeSSHHostKeyLastVerifiedAtField) In(vals ...time.Time) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -463,8 +361,6 @@ func (nodeSSHHostKeyLastVerifiedAtField) In(vals ...time.Time) NodeSSHHostKeyWhe
 	}
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (nodeSSHHostKeyLastVerifiedAtField) NotIn(vals ...time.Time) NodeSSHHostKeyWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -472,46 +368,30 @@ func (nodeSSHHostKeyLastVerifiedAtField) NotIn(vals ...time.Time) NodeSSHHostKey
 	}
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (nodeSSHHostKeyLastVerifiedAtField) Lt(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (nodeSSHHostKeyLastVerifiedAtField) Lte(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (nodeSSHHostKeyLastVerifiedAtField) Gt(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (nodeSSHHostKeyLastVerifiedAtField) Gte(v time.Time) NodeSSHHostKeyWhereClause {
 	return NodeSSHHostKeyWhereClause{Field: "last_verified_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (nodeSSHHostKeyLastVerifiedAtField) Set(v time.Time) NodeSSHHostKeySetClause {
 	return NodeSSHHostKeySetClause{Field: "last_verified_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (nodeSSHHostKeyLastVerifiedAtField) Asc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "last_verified_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (nodeSSHHostKeyLastVerifiedAtField) Desc() NodeSSHHostKeyOrderByClause {
 	return NodeSSHHostKeyOrderByClause{Field: "last_verified_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type nodeSSHHostKeyNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (nodeSSHHostKeyNodeRelation) Fetch() NodeSSHHostKeyIncludeClause {
 	return NodeSSHHostKeyIncludeClause{Relation: "node"}
 }
@@ -548,17 +428,21 @@ type NodeSSHHostKeyGroupByResult struct {
 }
 
 // NodeSSHHostKeyCreateInput holds data for creating a NodeSSHHostKey record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type NodeSSHHostKeyCreateInput struct {
 	NodeId            string
 	KeyType           string
 	PublicKey         string
 	FingerprintSha256 string
-	FirstSeenAt       time.Time
-	LastVerifiedAt    time.Time
+	FirstSeenAt       *time.Time
+	LastVerifiedAt    *time.Time
 	Node              *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d NodeSSHHostKeyCreateInput) ScalarValues() []any {
 	return []any{d.NodeId, d.KeyType, d.PublicKey, d.FingerprintSha256, d.FirstSeenAt, d.LastVerifiedAt}
 }

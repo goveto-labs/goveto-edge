@@ -155,20 +155,14 @@ func (OriginPoolQuery) Cursor(field string, value any) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type originPoolIdField struct{}
 
-// Equals creates an equality condition.
 func (originPoolIdField) Equals(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolIdField) Not(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolIdField) In(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -176,8 +170,6 @@ func (originPoolIdField) In(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolIdField) NotIn(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -185,51 +177,33 @@ func (originPoolIdField) NotIn(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originPoolIdField) Contains(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originPoolIdField) StartsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originPoolIdField) EndsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolIdField) Set(v string) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolIdField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolIdField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type originPoolClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (originPoolClusterIdField) Equals(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolClusterIdField) Not(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolClusterIdField) In(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -237,8 +211,6 @@ func (originPoolClusterIdField) In(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolClusterIdField) NotIn(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -246,51 +218,33 @@ func (originPoolClusterIdField) NotIn(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originPoolClusterIdField) Contains(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originPoolClusterIdField) StartsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originPoolClusterIdField) EndsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolClusterIdField) Set(v string) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolClusterIdField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolClusterIdField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// NameField provides query operations for the name field.
 type originPoolNameField struct{}
 
-// Equals creates an equality condition.
 func (originPoolNameField) Equals(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "name", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolNameField) Not(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "name", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolNameField) In(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -298,8 +252,6 @@ func (originPoolNameField) In(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "name", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolNameField) NotIn(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -307,51 +259,33 @@ func (originPoolNameField) NotIn(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "name", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originPoolNameField) Contains(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "name", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originPoolNameField) StartsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "name", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originPoolNameField) EndsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "name", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolNameField) Set(v string) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "name", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolNameField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "name", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolNameField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "name", Direction: "DESC"}
 }
 
-// SchedulerField provides query operations for the scheduler field.
 type originPoolSchedulerField struct{}
 
-// Equals creates an equality condition.
 func (originPoolSchedulerField) Equals(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolSchedulerField) Not(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolSchedulerField) In(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -359,8 +293,6 @@ func (originPoolSchedulerField) In(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolSchedulerField) NotIn(vals ...string) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -368,51 +300,33 @@ func (originPoolSchedulerField) NotIn(vals ...string) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (originPoolSchedulerField) Contains(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (originPoolSchedulerField) StartsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (originPoolSchedulerField) EndsWith(v string) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "scheduler", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolSchedulerField) Set(v string) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "scheduler", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolSchedulerField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "scheduler", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolSchedulerField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "scheduler", Direction: "DESC"}
 }
 
-// GovernanceField provides query operations for the governance field.
 type originPoolGovernanceField struct{}
 
-// Equals creates an equality condition.
 func (originPoolGovernanceField) Equals(v json.RawMessage) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "governance", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolGovernanceField) Not(v json.RawMessage) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "governance", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolGovernanceField) In(vals ...json.RawMessage) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -420,8 +334,6 @@ func (originPoolGovernanceField) In(vals ...json.RawMessage) OriginPoolWhereClau
 	}
 	return OriginPoolWhereClause{Field: "governance", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolGovernanceField) NotIn(vals ...json.RawMessage) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -429,36 +341,24 @@ func (originPoolGovernanceField) NotIn(vals ...json.RawMessage) OriginPoolWhereC
 	}
 	return OriginPoolWhereClause{Field: "governance", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolGovernanceField) Set(v json.RawMessage) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "governance", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolGovernanceField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "governance", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolGovernanceField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "governance", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type originPoolCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (originPoolCreatedAtField) Equals(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolCreatedAtField) Not(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolCreatedAtField) In(vals ...time.Time) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -466,8 +366,6 @@ func (originPoolCreatedAtField) In(vals ...time.Time) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolCreatedAtField) NotIn(vals ...time.Time) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -475,56 +373,36 @@ func (originPoolCreatedAtField) NotIn(vals ...time.Time) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (originPoolCreatedAtField) Lt(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (originPoolCreatedAtField) Lte(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (originPoolCreatedAtField) Gt(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (originPoolCreatedAtField) Gte(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolCreatedAtField) Set(v time.Time) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolCreatedAtField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolCreatedAtField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type originPoolUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (originPoolUpdatedAtField) Equals(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (originPoolUpdatedAtField) Not(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (originPoolUpdatedAtField) In(vals ...time.Time) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -532,8 +410,6 @@ func (originPoolUpdatedAtField) In(vals ...time.Time) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (originPoolUpdatedAtField) NotIn(vals ...time.Time) OriginPoolWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -541,62 +417,42 @@ func (originPoolUpdatedAtField) NotIn(vals ...time.Time) OriginPoolWhereClause {
 	}
 	return OriginPoolWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (originPoolUpdatedAtField) Lt(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (originPoolUpdatedAtField) Lte(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (originPoolUpdatedAtField) Gt(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (originPoolUpdatedAtField) Gte(v time.Time) OriginPoolWhereClause {
 	return OriginPoolWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (originPoolUpdatedAtField) Set(v time.Time) OriginPoolSetClause {
 	return OriginPoolSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (originPoolUpdatedAtField) Asc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (originPoolUpdatedAtField) Desc() OriginPoolOrderByClause {
 	return OriginPoolOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type originPoolClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (originPoolClusterRelation) Fetch() OriginPoolIncludeClause {
 	return OriginPoolIncludeClause{Relation: "cluster"}
 }
 
-// BackendsRelation provides relation query helpers for backends.
 type originPoolBackendsRelation struct{}
 
-// Fetch creates an include clause to fetch related backends.
 func (originPoolBackendsRelation) Fetch() OriginPoolIncludeClause {
 	return OriginPoolIncludeClause{Relation: "backends"}
 }
 
-// SitesRelation provides relation query helpers for sites.
 type originPoolSitesRelation struct{}
 
-// Fetch creates an include clause to fetch related sites.
 func (originPoolSitesRelation) Fetch() OriginPoolIncludeClause {
 	return OriginPoolIncludeClause{Relation: "sites"}
 }
@@ -633,20 +489,24 @@ type OriginPoolGroupByResult struct {
 }
 
 // OriginPoolCreateInput holds data for creating a OriginPool record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type OriginPoolCreateInput struct {
-	Id         string
+	Id         *string
 	ClusterId  string
 	Name       string
-	Scheduler  string
-	Governance json.RawMessage
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
+	Scheduler  *string
+	Governance *json.RawMessage
+	CreatedAt  *time.Time
+	UpdatedAt  *time.Time
 	Cluster    *ClusterCreateNestedInput
 	Backends   *OriginBackendCreateNestedInput
 	Sites      *SiteCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d OriginPoolCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Name, d.Scheduler, d.Governance, d.CreatedAt, d.UpdatedAt}
 }

@@ -133,20 +133,14 @@ func (SiteCertificateQuery) Cursor(field string, value any) SiteCertificateWhere
 	return SiteCertificateWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// SiteIdField provides query operations for the siteId field.
 type siteCertificateSiteIdField struct{}
 
-// Equals creates an equality condition.
 func (siteCertificateSiteIdField) Equals(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteCertificateSiteIdField) Not(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteCertificateSiteIdField) In(vals ...string) SiteCertificateWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -154,8 +148,6 @@ func (siteCertificateSiteIdField) In(vals ...string) SiteCertificateWhereClause 
 	}
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteCertificateSiteIdField) NotIn(vals ...string) SiteCertificateWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -163,51 +155,33 @@ func (siteCertificateSiteIdField) NotIn(vals ...string) SiteCertificateWhereClau
 	}
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteCertificateSiteIdField) Contains(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteCertificateSiteIdField) StartsWith(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteCertificateSiteIdField) EndsWith(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "site_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteCertificateSiteIdField) Set(v string) SiteCertificateSetClause {
 	return SiteCertificateSetClause{Field: "site_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteCertificateSiteIdField) Asc() SiteCertificateOrderByClause {
 	return SiteCertificateOrderByClause{Field: "site_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteCertificateSiteIdField) Desc() SiteCertificateOrderByClause {
 	return SiteCertificateOrderByClause{Field: "site_id", Direction: "DESC"}
 }
 
-// CertificateIdField provides query operations for the certificateId field.
 type siteCertificateCertificateIdField struct{}
 
-// Equals creates an equality condition.
 func (siteCertificateCertificateIdField) Equals(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (siteCertificateCertificateIdField) Not(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (siteCertificateCertificateIdField) In(vals ...string) SiteCertificateWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -215,8 +189,6 @@ func (siteCertificateCertificateIdField) In(vals ...string) SiteCertificateWhere
 	}
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (siteCertificateCertificateIdField) NotIn(vals ...string) SiteCertificateWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -224,49 +196,33 @@ func (siteCertificateCertificateIdField) NotIn(vals ...string) SiteCertificateWh
 	}
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (siteCertificateCertificateIdField) Contains(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (siteCertificateCertificateIdField) StartsWith(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (siteCertificateCertificateIdField) EndsWith(v string) SiteCertificateWhereClause {
 	return SiteCertificateWhereClause{Field: "certificate_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (siteCertificateCertificateIdField) Set(v string) SiteCertificateSetClause {
 	return SiteCertificateSetClause{Field: "certificate_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (siteCertificateCertificateIdField) Asc() SiteCertificateOrderByClause {
 	return SiteCertificateOrderByClause{Field: "certificate_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (siteCertificateCertificateIdField) Desc() SiteCertificateOrderByClause {
 	return SiteCertificateOrderByClause{Field: "certificate_id", Direction: "DESC"}
 }
 
-// SiteRelation provides relation query helpers for site.
 type siteCertificateSiteRelation struct{}
 
-// Fetch creates an include clause to fetch related site.
 func (siteCertificateSiteRelation) Fetch() SiteCertificateIncludeClause {
 	return SiteCertificateIncludeClause{Relation: "site"}
 }
 
-// CertificateRelation provides relation query helpers for certificate.
 type siteCertificateCertificateRelation struct{}
 
-// Fetch creates an include clause to fetch related certificate.
 func (siteCertificateCertificateRelation) Fetch() SiteCertificateIncludeClause {
 	return SiteCertificateIncludeClause{Relation: "certificate"}
 }
@@ -303,6 +259,9 @@ type SiteCertificateGroupByResult struct {
 }
 
 // SiteCertificateCreateInput holds data for creating a SiteCertificate record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type SiteCertificateCreateInput struct {
 	SiteId        string
 	CertificateId string
@@ -310,7 +269,8 @@ type SiteCertificateCreateInput struct {
 	Certificate   *CertificateCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d SiteCertificateCreateInput) ScalarValues() []any {
 	return []any{d.SiteId, d.CertificateId}
 }
@@ -323,4 +283,6 @@ type SiteCertificateCreateNestedInput struct {
 
 // SiteCertificateWhereUniqueInput identifies a unique SiteCertificate record.
 type SiteCertificateWhereUniqueInput struct {
+	SiteId        *string
+	CertificateId *string
 }

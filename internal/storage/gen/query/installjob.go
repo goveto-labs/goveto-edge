@@ -3,8 +3,9 @@ package query
 
 import (
 	"encoding/json"
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // InstallJobQueryOption configures a InstallJob query.
@@ -185,20 +186,14 @@ func (InstallJobQuery) Cursor(field string, value any) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type installJobIdField struct{}
 
-// Equals creates an equality condition.
 func (installJobIdField) Equals(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobIdField) Not(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobIdField) In(vals ...string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -206,8 +201,6 @@ func (installJobIdField) In(vals ...string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobIdField) NotIn(vals ...string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -215,51 +208,33 @@ func (installJobIdField) NotIn(vals ...string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (installJobIdField) Contains(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (installJobIdField) StartsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (installJobIdField) EndsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (installJobIdField) Set(v string) InstallJobSetClause {
 	return InstallJobSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobIdField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobIdField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// NodeIdField provides query operations for the nodeId field.
 type installJobNodeIdField struct{}
 
-// Equals creates an equality condition.
 func (installJobNodeIdField) Equals(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "node_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobNodeIdField) Not(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "node_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobNodeIdField) In(vals ...string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -267,8 +242,6 @@ func (installJobNodeIdField) In(vals ...string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "node_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobNodeIdField) NotIn(vals ...string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -276,36 +249,24 @@ func (installJobNodeIdField) NotIn(vals ...string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "node_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (installJobNodeIdField) Set(v string) InstallJobSetClause {
 	return InstallJobSetClause{Field: "node_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobNodeIdField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "node_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobNodeIdField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "node_id", Direction: "DESC"}
 }
 
-// PayloadField provides query operations for the payload field.
 type installJobPayloadField struct{}
 
-// Equals creates an equality condition.
 func (installJobPayloadField) Equals(v json.RawMessage) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "payload", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobPayloadField) Not(v json.RawMessage) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "payload", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobPayloadField) In(vals ...json.RawMessage) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -313,8 +274,6 @@ func (installJobPayloadField) In(vals ...json.RawMessage) InstallJobWhereClause 
 	}
 	return InstallJobWhereClause{Field: "payload", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobPayloadField) NotIn(vals ...json.RawMessage) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -322,36 +281,24 @@ func (installJobPayloadField) NotIn(vals ...json.RawMessage) InstallJobWhereClau
 	}
 	return InstallJobWhereClause{Field: "payload", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (installJobPayloadField) Set(v json.RawMessage) InstallJobSetClause {
 	return InstallJobSetClause{Field: "payload", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobPayloadField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "payload", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobPayloadField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "payload", Direction: "DESC"}
 }
 
-// StatusField provides query operations for the status field.
 type installJobStatusField struct{}
 
-// Equals creates an equality condition.
 func (installJobStatusField) Equals(v model.JobStatus) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "status", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobStatusField) Not(v model.JobStatus) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "status", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobStatusField) In(vals ...model.JobStatus) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -359,8 +306,6 @@ func (installJobStatusField) In(vals ...model.JobStatus) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "status", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobStatusField) NotIn(vals ...model.JobStatus) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -368,36 +313,24 @@ func (installJobStatusField) NotIn(vals ...model.JobStatus) InstallJobWhereClaus
 	}
 	return InstallJobWhereClause{Field: "status", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (installJobStatusField) Set(v model.JobStatus) InstallJobSetClause {
 	return InstallJobSetClause{Field: "status", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobStatusField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "status", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobStatusField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "status", Direction: "DESC"}
 }
 
-// AttemptsField provides query operations for the attempts field.
 type installJobAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (installJobAttemptsField) Equals(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobAttemptsField) Not(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobAttemptsField) In(vals ...int) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -405,8 +338,6 @@ func (installJobAttemptsField) In(vals ...int) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobAttemptsField) NotIn(vals ...int) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -414,56 +345,36 @@ func (installJobAttemptsField) NotIn(vals ...int) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobAttemptsField) Lt(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobAttemptsField) Lte(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobAttemptsField) Gt(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobAttemptsField) Gte(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (installJobAttemptsField) Set(v int) InstallJobSetClause {
 	return InstallJobSetClause{Field: "attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobAttemptsField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobAttemptsField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "attempts", Direction: "DESC"}
 }
 
-// MaxAttemptsField provides query operations for the maxAttempts field.
 type installJobMaxAttemptsField struct{}
 
-// Equals creates an equality condition.
 func (installJobMaxAttemptsField) Equals(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "max_attempts", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobMaxAttemptsField) Not(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "max_attempts", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobMaxAttemptsField) In(vals ...int) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -471,8 +382,6 @@ func (installJobMaxAttemptsField) In(vals ...int) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "max_attempts", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobMaxAttemptsField) NotIn(vals ...int) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -480,56 +389,36 @@ func (installJobMaxAttemptsField) NotIn(vals ...int) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "max_attempts", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobMaxAttemptsField) Lt(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "max_attempts", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobMaxAttemptsField) Lte(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "max_attempts", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobMaxAttemptsField) Gt(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "max_attempts", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobMaxAttemptsField) Gte(v int) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "max_attempts", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (installJobMaxAttemptsField) Set(v int) InstallJobSetClause {
 	return InstallJobSetClause{Field: "max_attempts", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobMaxAttemptsField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "max_attempts", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobMaxAttemptsField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "max_attempts", Direction: "DESC"}
 }
 
-// NextAttemptAtField provides query operations for the nextAttemptAt field.
 type installJobNextAttemptAtField struct{}
 
-// Equals creates an equality condition.
 func (installJobNextAttemptAtField) Equals(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobNextAttemptAtField) Not(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobNextAttemptAtField) In(vals ...time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -537,8 +426,6 @@ func (installJobNextAttemptAtField) In(vals ...time.Time) InstallJobWhereClause 
 	}
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobNextAttemptAtField) NotIn(vals ...time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -546,56 +433,36 @@ func (installJobNextAttemptAtField) NotIn(vals ...time.Time) InstallJobWhereClau
 	}
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobNextAttemptAtField) Lt(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobNextAttemptAtField) Lte(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobNextAttemptAtField) Gt(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobNextAttemptAtField) Gte(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "next_attempt_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (installJobNextAttemptAtField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "next_attempt_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobNextAttemptAtField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "next_attempt_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobNextAttemptAtField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "next_attempt_at", Direction: "DESC"}
 }
 
-// LeaseOwnerField provides query operations for the leaseOwner field.
 type installJobLeaseOwnerField struct{}
 
-// Equals creates an equality condition.
 func (installJobLeaseOwnerField) Equals(v *string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobLeaseOwnerField) Not(v *string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobLeaseOwnerField) In(vals ...*string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -603,8 +470,6 @@ func (installJobLeaseOwnerField) In(vals ...*string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobLeaseOwnerField) NotIn(vals ...*string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -612,61 +477,39 @@ func (installJobLeaseOwnerField) NotIn(vals ...*string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (installJobLeaseOwnerField) Contains(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (installJobLeaseOwnerField) StartsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (installJobLeaseOwnerField) EndsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobLeaseOwnerField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_owner", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobLeaseOwnerField) Set(v string) InstallJobSetClause {
 	return InstallJobSetClause{Field: "lease_owner", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobLeaseOwnerField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "lease_owner", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobLeaseOwnerField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "lease_owner", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobLeaseOwnerField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "lease_owner", Direction: "DESC"}
 }
 
-// LeaseUntilField provides query operations for the leaseUntil field.
 type installJobLeaseUntilField struct{}
 
-// Equals creates an equality condition.
 func (installJobLeaseUntilField) Equals(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobLeaseUntilField) Not(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobLeaseUntilField) In(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -674,8 +517,6 @@ func (installJobLeaseUntilField) In(vals ...*time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "lease_until", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobLeaseUntilField) NotIn(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -683,66 +524,42 @@ func (installJobLeaseUntilField) NotIn(vals ...*time.Time) InstallJobWhereClause
 	}
 	return InstallJobWhereClause{Field: "lease_until", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobLeaseUntilField) Lt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobLeaseUntilField) Lte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobLeaseUntilField) Gt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobLeaseUntilField) Gte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobLeaseUntilField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "lease_until", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobLeaseUntilField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "lease_until", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobLeaseUntilField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "lease_until", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobLeaseUntilField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "lease_until", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobLeaseUntilField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "lease_until", Direction: "DESC"}
 }
 
-// HeartbeatAtField provides query operations for the heartbeatAt field.
 type installJobHeartbeatAtField struct{}
 
-// Equals creates an equality condition.
 func (installJobHeartbeatAtField) Equals(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobHeartbeatAtField) Not(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobHeartbeatAtField) In(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -750,8 +567,6 @@ func (installJobHeartbeatAtField) In(vals ...*time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobHeartbeatAtField) NotIn(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -759,66 +574,42 @@ func (installJobHeartbeatAtField) NotIn(vals ...*time.Time) InstallJobWhereClaus
 	}
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobHeartbeatAtField) Lt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobHeartbeatAtField) Lte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobHeartbeatAtField) Gt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobHeartbeatAtField) Gte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobHeartbeatAtField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "heartbeat_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobHeartbeatAtField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "heartbeat_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobHeartbeatAtField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "heartbeat_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobHeartbeatAtField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "heartbeat_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobHeartbeatAtField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "heartbeat_at", Direction: "DESC"}
 }
 
-// IdempotencyKeyField provides query operations for the idempotencyKey field.
 type installJobIdempotencyKeyField struct{}
 
-// Equals creates an equality condition.
 func (installJobIdempotencyKeyField) Equals(v *string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobIdempotencyKeyField) Not(v *string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobIdempotencyKeyField) In(vals ...*string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -826,8 +617,6 @@ func (installJobIdempotencyKeyField) In(vals ...*string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobIdempotencyKeyField) NotIn(vals ...*string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -835,61 +624,39 @@ func (installJobIdempotencyKeyField) NotIn(vals ...*string) InstallJobWhereClaus
 	}
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (installJobIdempotencyKeyField) Contains(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (installJobIdempotencyKeyField) StartsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (installJobIdempotencyKeyField) EndsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobIdempotencyKeyField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "idempotency_key", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobIdempotencyKeyField) Set(v string) InstallJobSetClause {
 	return InstallJobSetClause{Field: "idempotency_key", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobIdempotencyKeyField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "idempotency_key", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobIdempotencyKeyField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "idempotency_key", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobIdempotencyKeyField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "idempotency_key", Direction: "DESC"}
 }
 
-// CancelRequestedAtField provides query operations for the cancelRequestedAt field.
 type installJobCancelRequestedAtField struct{}
 
-// Equals creates an equality condition.
 func (installJobCancelRequestedAtField) Equals(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobCancelRequestedAtField) Not(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobCancelRequestedAtField) In(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -897,8 +664,6 @@ func (installJobCancelRequestedAtField) In(vals ...*time.Time) InstallJobWhereCl
 	}
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobCancelRequestedAtField) NotIn(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -906,66 +671,42 @@ func (installJobCancelRequestedAtField) NotIn(vals ...*time.Time) InstallJobWher
 	}
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobCancelRequestedAtField) Lt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobCancelRequestedAtField) Lte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobCancelRequestedAtField) Gt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobCancelRequestedAtField) Gte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobCancelRequestedAtField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "cancel_requested_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobCancelRequestedAtField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "cancel_requested_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobCancelRequestedAtField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "cancel_requested_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobCancelRequestedAtField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "cancel_requested_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobCancelRequestedAtField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "cancel_requested_at", Direction: "DESC"}
 }
 
-// TimeoutAtField provides query operations for the timeoutAt field.
 type installJobTimeoutAtField struct{}
 
-// Equals creates an equality condition.
 func (installJobTimeoutAtField) Equals(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobTimeoutAtField) Not(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobTimeoutAtField) In(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -973,8 +714,6 @@ func (installJobTimeoutAtField) In(vals ...*time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobTimeoutAtField) NotIn(vals ...*time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -982,66 +721,42 @@ func (installJobTimeoutAtField) NotIn(vals ...*time.Time) InstallJobWhereClause 
 	}
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobTimeoutAtField) Lt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobTimeoutAtField) Lte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobTimeoutAtField) Gt(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobTimeoutAtField) Gte(v *time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: ">=", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobTimeoutAtField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "timeout_at", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobTimeoutAtField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "timeout_at", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobTimeoutAtField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "timeout_at", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobTimeoutAtField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "timeout_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobTimeoutAtField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "timeout_at", Direction: "DESC"}
 }
 
-// ResultJsonField provides query operations for the resultJson field.
 type installJobResultJsonField struct{}
 
-// Equals creates an equality condition.
 func (installJobResultJsonField) Equals(v *json.RawMessage) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "result_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobResultJsonField) Not(v *json.RawMessage) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "result_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobResultJsonField) In(vals ...*json.RawMessage) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1049,8 +764,6 @@ func (installJobResultJsonField) In(vals ...*json.RawMessage) InstallJobWhereCla
 	}
 	return InstallJobWhereClause{Field: "result_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobResultJsonField) NotIn(vals ...*json.RawMessage) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1058,46 +771,30 @@ func (installJobResultJsonField) NotIn(vals ...*json.RawMessage) InstallJobWhere
 	}
 	return InstallJobWhereClause{Field: "result_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobResultJsonField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "result_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobResultJsonField) Set(v json.RawMessage) InstallJobSetClause {
 	return InstallJobSetClause{Field: "result_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobResultJsonField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "result_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobResultJsonField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "result_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobResultJsonField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "result_json", Direction: "DESC"}
 }
 
-// CompensationJsonField provides query operations for the compensationJson field.
 type installJobCompensationJsonField struct{}
 
-// Equals creates an equality condition.
 func (installJobCompensationJsonField) Equals(v *json.RawMessage) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "compensation_json", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobCompensationJsonField) Not(v *json.RawMessage) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "compensation_json", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobCompensationJsonField) In(vals ...*json.RawMessage) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1105,8 +802,6 @@ func (installJobCompensationJsonField) In(vals ...*json.RawMessage) InstallJobWh
 	}
 	return InstallJobWhereClause{Field: "compensation_json", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobCompensationJsonField) NotIn(vals ...*json.RawMessage) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1114,46 +809,30 @@ func (installJobCompensationJsonField) NotIn(vals ...*json.RawMessage) InstallJo
 	}
 	return InstallJobWhereClause{Field: "compensation_json", Operator: "NOT IN", Value: iVals}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobCompensationJsonField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "compensation_json", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobCompensationJsonField) Set(v json.RawMessage) InstallJobSetClause {
 	return InstallJobSetClause{Field: "compensation_json", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobCompensationJsonField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "compensation_json", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobCompensationJsonField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "compensation_json", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobCompensationJsonField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "compensation_json", Direction: "DESC"}
 }
 
-// ErrorField provides query operations for the error field.
 type installJobErrorField struct{}
 
-// Equals creates an equality condition.
 func (installJobErrorField) Equals(v *string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "error", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobErrorField) Not(v *string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "error", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobErrorField) In(vals ...*string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1161,8 +840,6 @@ func (installJobErrorField) In(vals ...*string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "error", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobErrorField) NotIn(vals ...*string) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1170,61 +847,39 @@ func (installJobErrorField) NotIn(vals ...*string) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "error", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (installJobErrorField) Contains(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "error", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (installJobErrorField) StartsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "error", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (installJobErrorField) EndsWith(v string) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "error", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (installJobErrorField) IsNull() InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "error", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (installJobErrorField) Set(v string) InstallJobSetClause {
 	return InstallJobSetClause{Field: "error", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (installJobErrorField) SetNull() InstallJobSetClause {
 	return InstallJobSetClause{Field: "error", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobErrorField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "error", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobErrorField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "error", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type installJobCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (installJobCreatedAtField) Equals(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobCreatedAtField) Not(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobCreatedAtField) In(vals ...time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1232,8 +887,6 @@ func (installJobCreatedAtField) In(vals ...time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobCreatedAtField) NotIn(vals ...time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1241,56 +894,36 @@ func (installJobCreatedAtField) NotIn(vals ...time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobCreatedAtField) Lt(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobCreatedAtField) Lte(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobCreatedAtField) Gt(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobCreatedAtField) Gte(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (installJobCreatedAtField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobCreatedAtField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobCreatedAtField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type installJobUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (installJobUpdatedAtField) Equals(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (installJobUpdatedAtField) Not(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (installJobUpdatedAtField) In(vals ...time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1298,8 +931,6 @@ func (installJobUpdatedAtField) In(vals ...time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (installJobUpdatedAtField) NotIn(vals ...time.Time) InstallJobWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -1307,46 +938,30 @@ func (installJobUpdatedAtField) NotIn(vals ...time.Time) InstallJobWhereClause {
 	}
 	return InstallJobWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (installJobUpdatedAtField) Lt(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (installJobUpdatedAtField) Lte(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (installJobUpdatedAtField) Gt(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (installJobUpdatedAtField) Gte(v time.Time) InstallJobWhereClause {
 	return InstallJobWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (installJobUpdatedAtField) Set(v time.Time) InstallJobSetClause {
 	return InstallJobSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (installJobUpdatedAtField) Asc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (installJobUpdatedAtField) Desc() InstallJobOrderByClause {
 	return InstallJobOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// NodeRelation provides relation query helpers for node.
 type installJobNodeRelation struct{}
 
-// Fetch creates an include clause to fetch related node.
 func (installJobNodeRelation) Fetch() InstallJobIncludeClause {
 	return InstallJobIncludeClause{Relation: "node"}
 }
@@ -1383,14 +998,17 @@ type InstallJobGroupByResult struct {
 }
 
 // InstallJobCreateInput holds data for creating a InstallJob record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type InstallJobCreateInput struct {
-	Id                string
+	Id                *string
 	NodeId            string
 	Payload           json.RawMessage
-	Status            model.JobStatus
-	Attempts          int
-	MaxAttempts       int
-	NextAttemptAt     time.Time
+	Status            *model.JobStatus
+	Attempts          *int
+	MaxAttempts       *int
+	NextAttemptAt     *time.Time
 	LeaseOwner        *string
 	LeaseUntil        *time.Time
 	HeartbeatAt       *time.Time
@@ -1400,12 +1018,13 @@ type InstallJobCreateInput struct {
 	ResultJson        *json.RawMessage
 	CompensationJson  *json.RawMessage
 	Error             *string
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	CreatedAt         *time.Time
+	UpdatedAt         *time.Time
 	Node              *NodeCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d InstallJobCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.NodeId, d.Payload, d.Status, d.Attempts, d.MaxAttempts, d.NextAttemptAt, d.LeaseOwner, d.LeaseUntil, d.HeartbeatAt, d.IdempotencyKey, d.CancelRequestedAt, d.TimeoutAt, d.ResultJson, d.CompensationJson, d.Error, d.CreatedAt, d.UpdatedAt}
 }

@@ -2,8 +2,9 @@
 package query
 
 import (
-	"goveto-edge/internal/storage/gen/model"
 	"time"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 // DNSProviderConfigQueryOption configures a DNSProviderConfig query.
@@ -169,20 +170,14 @@ func (DNSProviderConfigQuery) Cursor(field string, value any) DNSProviderConfigW
 	return DNSProviderConfigWhereClause{Field: field, Operator: ">", Value: value}
 }
 
-// IdField provides query operations for the id field.
 type dNSProviderConfigIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigIdField) Equals(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigIdField) Not(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigIdField) In(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -190,8 +185,6 @@ func (dNSProviderConfigIdField) In(vals ...string) DNSProviderConfigWhereClause 
 	}
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigIdField) NotIn(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -199,51 +192,33 @@ func (dNSProviderConfigIdField) NotIn(vals ...string) DNSProviderConfigWhereClau
 	}
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSProviderConfigIdField) Contains(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSProviderConfigIdField) StartsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSProviderConfigIdField) EndsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigIdField) Set(v string) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigIdField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigIdField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "id", Direction: "DESC"}
 }
 
-// ClusterIdField provides query operations for the clusterId field.
 type dNSProviderConfigClusterIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigClusterIdField) Equals(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigClusterIdField) Not(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigClusterIdField) In(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -251,8 +226,6 @@ func (dNSProviderConfigClusterIdField) In(vals ...string) DNSProviderConfigWhere
 	}
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigClusterIdField) NotIn(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -260,51 +233,33 @@ func (dNSProviderConfigClusterIdField) NotIn(vals ...string) DNSProviderConfigWh
 	}
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSProviderConfigClusterIdField) Contains(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSProviderConfigClusterIdField) StartsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSProviderConfigClusterIdField) EndsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "cluster_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigClusterIdField) Set(v string) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "cluster_id", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigClusterIdField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "cluster_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigClusterIdField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "cluster_id", Direction: "DESC"}
 }
 
-// KindField provides query operations for the kind field.
 type dNSProviderConfigKindField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigKindField) Equals(v model.DNSProviderKind) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "kind", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigKindField) Not(v model.DNSProviderKind) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "kind", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigKindField) In(vals ...model.DNSProviderKind) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -312,8 +267,6 @@ func (dNSProviderConfigKindField) In(vals ...model.DNSProviderKind) DNSProviderC
 	}
 	return DNSProviderConfigWhereClause{Field: "kind", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigKindField) NotIn(vals ...model.DNSProviderKind) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -321,36 +274,24 @@ func (dNSProviderConfigKindField) NotIn(vals ...model.DNSProviderKind) DNSProvid
 	}
 	return DNSProviderConfigWhereClause{Field: "kind", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigKindField) Set(v model.DNSProviderKind) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "kind", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigKindField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "kind", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigKindField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "kind", Direction: "DESC"}
 }
 
-// ProviderField provides query operations for the provider field.
 type dNSProviderConfigProviderField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigProviderField) Equals(v model.DNSProviderType) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "provider", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigProviderField) Not(v model.DNSProviderType) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "provider", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigProviderField) In(vals ...model.DNSProviderType) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -358,8 +299,6 @@ func (dNSProviderConfigProviderField) In(vals ...model.DNSProviderType) DNSProvi
 	}
 	return DNSProviderConfigWhereClause{Field: "provider", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigProviderField) NotIn(vals ...model.DNSProviderType) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -367,36 +306,24 @@ func (dNSProviderConfigProviderField) NotIn(vals ...model.DNSProviderType) DNSPr
 	}
 	return DNSProviderConfigWhereClause{Field: "provider", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigProviderField) Set(v model.DNSProviderType) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "provider", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigProviderField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "provider", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigProviderField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "provider", Direction: "DESC"}
 }
 
-// ZoneField provides query operations for the zone field.
 type dNSProviderConfigZoneField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigZoneField) Equals(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigZoneField) Not(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigZoneField) In(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -404,8 +331,6 @@ func (dNSProviderConfigZoneField) In(vals ...string) DNSProviderConfigWhereClaus
 	}
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigZoneField) NotIn(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -413,51 +338,33 @@ func (dNSProviderConfigZoneField) NotIn(vals ...string) DNSProviderConfigWhereCl
 	}
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSProviderConfigZoneField) Contains(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSProviderConfigZoneField) StartsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSProviderConfigZoneField) EndsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigZoneField) Set(v string) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "zone", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigZoneField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "zone", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigZoneField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "zone", Direction: "DESC"}
 }
 
-// ZoneIdField provides query operations for the zoneId field.
 type dNSProviderConfigZoneIdField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigZoneIdField) Equals(v *string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigZoneIdField) Not(v *string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigZoneIdField) In(vals ...*string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -465,8 +372,6 @@ func (dNSProviderConfigZoneIdField) In(vals ...*string) DNSProviderConfigWhereCl
 	}
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigZoneIdField) NotIn(vals ...*string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -474,61 +379,39 @@ func (dNSProviderConfigZoneIdField) NotIn(vals ...*string) DNSProviderConfigWher
 	}
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSProviderConfigZoneIdField) Contains(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSProviderConfigZoneIdField) StartsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSProviderConfigZoneIdField) EndsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "ENDS_WITH", Value: v}
 }
-
-// IsNull creates an IS NULL condition.
 func (dNSProviderConfigZoneIdField) IsNull() DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "zone_id", Operator: "IS NULL", Value: nil}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigZoneIdField) Set(v string) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "zone_id", Value: v}
 }
-
-// SetNull sets the field to NULL.
 func (dNSProviderConfigZoneIdField) SetNull() DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "zone_id", Value: nil}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigZoneIdField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "zone_id", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigZoneIdField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "zone_id", Direction: "DESC"}
 }
 
-// CredentialsEncryptedField provides query operations for the credentialsEncrypted field.
 type dNSProviderConfigCredentialsEncryptedField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigCredentialsEncryptedField) Equals(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigCredentialsEncryptedField) Not(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigCredentialsEncryptedField) In(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -536,8 +419,6 @@ func (dNSProviderConfigCredentialsEncryptedField) In(vals ...string) DNSProvider
 	}
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigCredentialsEncryptedField) NotIn(vals ...string) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -545,51 +426,33 @@ func (dNSProviderConfigCredentialsEncryptedField) NotIn(vals ...string) DNSProvi
 	}
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "NOT IN", Value: iVals}
 }
-
-// Contains creates a LIKE '%v%' condition.
 func (dNSProviderConfigCredentialsEncryptedField) Contains(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "CONTAINS", Value: v}
 }
-
-// StartsWith creates a LIKE 'v%' condition.
 func (dNSProviderConfigCredentialsEncryptedField) StartsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "STARTS_WITH", Value: v}
 }
-
-// EndsWith creates a LIKE '%v' condition.
 func (dNSProviderConfigCredentialsEncryptedField) EndsWith(v string) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "credentials_encrypted", Operator: "ENDS_WITH", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigCredentialsEncryptedField) Set(v string) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "credentials_encrypted", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigCredentialsEncryptedField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "credentials_encrypted", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigCredentialsEncryptedField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "credentials_encrypted", Direction: "DESC"}
 }
 
-// DefaultTtlField provides query operations for the defaultTtl field.
 type dNSProviderConfigDefaultTtlField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigDefaultTtlField) Equals(v int) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigDefaultTtlField) Not(v int) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigDefaultTtlField) In(vals ...int) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -597,8 +460,6 @@ func (dNSProviderConfigDefaultTtlField) In(vals ...int) DNSProviderConfigWhereCl
 	}
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigDefaultTtlField) NotIn(vals ...int) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -606,56 +467,36 @@ func (dNSProviderConfigDefaultTtlField) NotIn(vals ...int) DNSProviderConfigWher
 	}
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSProviderConfigDefaultTtlField) Lt(v int) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSProviderConfigDefaultTtlField) Lte(v int) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSProviderConfigDefaultTtlField) Gt(v int) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSProviderConfigDefaultTtlField) Gte(v int) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "default_ttl", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigDefaultTtlField) Set(v int) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "default_ttl", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigDefaultTtlField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "default_ttl", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigDefaultTtlField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "default_ttl", Direction: "DESC"}
 }
 
-// ProxiedField provides query operations for the proxied field.
 type dNSProviderConfigProxiedField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigProxiedField) Equals(v bool) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "proxied", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigProxiedField) Not(v bool) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "proxied", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigProxiedField) In(vals ...bool) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -663,8 +504,6 @@ func (dNSProviderConfigProxiedField) In(vals ...bool) DNSProviderConfigWhereClau
 	}
 	return DNSProviderConfigWhereClause{Field: "proxied", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigProxiedField) NotIn(vals ...bool) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -672,36 +511,24 @@ func (dNSProviderConfigProxiedField) NotIn(vals ...bool) DNSProviderConfigWhereC
 	}
 	return DNSProviderConfigWhereClause{Field: "proxied", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigProxiedField) Set(v bool) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "proxied", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigProxiedField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "proxied", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigProxiedField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "proxied", Direction: "DESC"}
 }
 
-// PlacementField provides query operations for the placement field.
 type dNSProviderConfigPlacementField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigPlacementField) Equals(v model.DNSPlacement) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "placement", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigPlacementField) Not(v model.DNSPlacement) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "placement", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigPlacementField) In(vals ...model.DNSPlacement) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -709,8 +536,6 @@ func (dNSProviderConfigPlacementField) In(vals ...model.DNSPlacement) DNSProvide
 	}
 	return DNSProviderConfigWhereClause{Field: "placement", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigPlacementField) NotIn(vals ...model.DNSPlacement) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -718,36 +543,24 @@ func (dNSProviderConfigPlacementField) NotIn(vals ...model.DNSPlacement) DNSProv
 	}
 	return DNSProviderConfigWhereClause{Field: "placement", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigPlacementField) Set(v model.DNSPlacement) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "placement", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigPlacementField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "placement", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigPlacementField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "placement", Direction: "DESC"}
 }
 
-// EnabledField provides query operations for the enabled field.
 type dNSProviderConfigEnabledField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigEnabledField) Equals(v bool) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "enabled", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigEnabledField) Not(v bool) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "enabled", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigEnabledField) In(vals ...bool) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -755,8 +568,6 @@ func (dNSProviderConfigEnabledField) In(vals ...bool) DNSProviderConfigWhereClau
 	}
 	return DNSProviderConfigWhereClause{Field: "enabled", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigEnabledField) NotIn(vals ...bool) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -764,36 +575,24 @@ func (dNSProviderConfigEnabledField) NotIn(vals ...bool) DNSProviderConfigWhereC
 	}
 	return DNSProviderConfigWhereClause{Field: "enabled", Operator: "NOT IN", Value: iVals}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigEnabledField) Set(v bool) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "enabled", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigEnabledField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "enabled", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigEnabledField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "enabled", Direction: "DESC"}
 }
 
-// CreatedAtField provides query operations for the createdAt field.
 type dNSProviderConfigCreatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigCreatedAtField) Equals(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigCreatedAtField) Not(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigCreatedAtField) In(vals ...time.Time) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -801,8 +600,6 @@ func (dNSProviderConfigCreatedAtField) In(vals ...time.Time) DNSProviderConfigWh
 	}
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigCreatedAtField) NotIn(vals ...time.Time) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -810,56 +607,36 @@ func (dNSProviderConfigCreatedAtField) NotIn(vals ...time.Time) DNSProviderConfi
 	}
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSProviderConfigCreatedAtField) Lt(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSProviderConfigCreatedAtField) Lte(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSProviderConfigCreatedAtField) Gt(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSProviderConfigCreatedAtField) Gte(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "created_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigCreatedAtField) Set(v time.Time) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "created_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigCreatedAtField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "created_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigCreatedAtField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "created_at", Direction: "DESC"}
 }
 
-// UpdatedAtField provides query operations for the updatedAt field.
 type dNSProviderConfigUpdatedAtField struct{}
 
-// Equals creates an equality condition.
 func (dNSProviderConfigUpdatedAtField) Equals(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: "=", Value: v}
 }
-
-// Not creates a not-equal condition.
 func (dNSProviderConfigUpdatedAtField) Not(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: "!=", Value: v}
 }
-
-// In creates an IN condition.
 func (dNSProviderConfigUpdatedAtField) In(vals ...time.Time) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -867,8 +644,6 @@ func (dNSProviderConfigUpdatedAtField) In(vals ...time.Time) DNSProviderConfigWh
 	}
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: "IN", Value: iVals}
 }
-
-// NotIn creates a NOT IN condition.
 func (dNSProviderConfigUpdatedAtField) NotIn(vals ...time.Time) DNSProviderConfigWhereClause {
 	iVals := make([]any, len(vals))
 	for i, v := range vals {
@@ -876,46 +651,30 @@ func (dNSProviderConfigUpdatedAtField) NotIn(vals ...time.Time) DNSProviderConfi
 	}
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: "NOT IN", Value: iVals}
 }
-
-// Lt creates a less-than condition.
 func (dNSProviderConfigUpdatedAtField) Lt(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: "<", Value: v}
 }
-
-// Lte creates a less-than-or-equal condition.
 func (dNSProviderConfigUpdatedAtField) Lte(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: "<=", Value: v}
 }
-
-// Gt creates a greater-than condition.
 func (dNSProviderConfigUpdatedAtField) Gt(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: ">", Value: v}
 }
-
-// Gte creates a greater-than-or-equal condition.
 func (dNSProviderConfigUpdatedAtField) Gte(v time.Time) DNSProviderConfigWhereClause {
 	return DNSProviderConfigWhereClause{Field: "updated_at", Operator: ">=", Value: v}
 }
-
-// Set creates a set operation for create/update.
 func (dNSProviderConfigUpdatedAtField) Set(v time.Time) DNSProviderConfigSetClause {
 	return DNSProviderConfigSetClause{Field: "updated_at", Value: v}
 }
-
-// Asc returns an ascending order clause for this field.
 func (dNSProviderConfigUpdatedAtField) Asc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "updated_at", Direction: "ASC"}
 }
-
-// Desc returns a descending order clause for this field.
 func (dNSProviderConfigUpdatedAtField) Desc() DNSProviderConfigOrderByClause {
 	return DNSProviderConfigOrderByClause{Field: "updated_at", Direction: "DESC"}
 }
 
-// ClusterRelation provides relation query helpers for cluster.
 type dNSProviderConfigClusterRelation struct{}
 
-// Fetch creates an include clause to fetch related cluster.
 func (dNSProviderConfigClusterRelation) Fetch() DNSProviderConfigIncludeClause {
 	return DNSProviderConfigIncludeClause{Relation: "cluster"}
 }
@@ -952,24 +711,28 @@ type DNSProviderConfigGroupByResult struct {
 }
 
 // DNSProviderConfigCreateInput holds data for creating a DNSProviderConfig record.
+// Fields with a database default are pointers: nil uses the column DEFAULT.
+// A cuid() field left empty gets a client-generated id. Generated (computed)
+// columns are read-only and therefore absent.
 type DNSProviderConfigCreateInput struct {
-	Id                   string
+	Id                   *string
 	ClusterId            string
-	Kind                 model.DNSProviderKind
+	Kind                 *model.DNSProviderKind
 	Provider             model.DNSProviderType
 	Zone                 string
 	ZoneId               *string
 	CredentialsEncrypted string
-	DefaultTtl           int
-	Proxied              bool
-	Placement            model.DNSPlacement
-	Enabled              bool
-	CreatedAt            time.Time
-	UpdatedAt            time.Time
+	DefaultTtl           *int
+	Proxied              *bool
+	Placement            *model.DNSPlacement
+	Enabled              *bool
+	CreatedAt            *time.Time
+	UpdatedAt            *time.Time
 	Cluster              *ClusterCreateNestedInput
 }
 
-// ScalarValues returns the scalar field values in column order.
+// ScalarValues returns the writable scalar field values in column order.
+// Defaulted fields are returned as their pointer (nil means DEFAULT).
 func (d DNSProviderConfigCreateInput) ScalarValues() []any {
 	return []any{d.Id, d.ClusterId, d.Kind, d.Provider, d.Zone, d.ZoneId, d.CredentialsEncrypted, d.DefaultTtl, d.Proxied, d.Placement, d.Enabled, d.CreatedAt, d.UpdatedAt}
 }
