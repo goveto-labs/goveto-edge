@@ -3,6 +3,7 @@ package settings
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -16,6 +17,7 @@ import (
 
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/storage/gen/client"
+	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
 )
 
@@ -145,8 +147,17 @@ func New(db *client.Client, recorder audit.Recorder) *Store {
 	return &Store{db: db, recorder: recorder}
 }
 
-func (s *Store) Get(ctx context.Context, key string, target any) (bool, error) {
+// Settings are optional until first configured.
+func (s *Store) findSetting(ctx context.Context, key string) (*model.DynamicSetting, error) {
 	setting, err := s.db.DynamicSetting.FindUnique(ctx, query.DynamicSetting.Key.Equals(key))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return setting, err
+}
+
+func (s *Store) Get(ctx context.Context, key string, target any) (bool, error) {
+	setting, err := s.findSetting(ctx, key)
 	if err != nil {
 		return false, fmt.Errorf("read setting %q: %w", key, err)
 	}
@@ -176,7 +187,7 @@ func prepareSetting(key string, value any, description string) (preparedSetting,
 }
 
 func (s *Store) setPrepared(ctx context.Context, setting preparedSetting) error {
-	previous, err := s.db.DynamicSetting.FindUnique(ctx, query.DynamicSetting.Key.Equals(setting.key))
+	previous, err := s.findSetting(ctx, setting.key)
 	if err != nil {
 		return fmt.Errorf("read setting %q before update: %w", setting.key, err)
 	}
@@ -526,7 +537,7 @@ func prepareAuthProviders(providers, existing []AuthProviderConfig, cipher Secre
 // RewrapAuthProviderSecrets upgrades encrypted client secrets in place while
 // preserving provider fields that may have been written by a newer version.
 func (s *Store) RewrapAuthProviderSecrets(ctx context.Context, cipher SecretRewrapper) error {
-	setting, err := s.db.DynamicSetting.FindUnique(ctx, query.DynamicSetting.Key.Equals(AuthProvidersKey))
+	setting, err := s.findSetting(ctx, AuthProvidersKey)
 	if err != nil {
 		return fmt.Errorf("read authentication providers for rewrap: %w", err)
 	}
@@ -902,7 +913,7 @@ type CaptchaSecretCipher interface {
 // RewrapCaptchaSecret encrypts legacy plaintext settings and rotates existing
 // ciphertext while retaining fields written by newer versions.
 func (s *Store) RewrapCaptchaSecret(ctx context.Context, cipher CaptchaSecretCipher) error {
-	setting, err := s.db.DynamicSetting.FindUnique(ctx, query.DynamicSetting.Key.Equals(CaptchaKey))
+	setting, err := s.findSetting(ctx, CaptchaKey)
 	if err != nil {
 		return fmt.Errorf("read CAPTCHA setting for rewrap: %w", err)
 	}

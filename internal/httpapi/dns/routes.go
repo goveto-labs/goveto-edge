@@ -1255,11 +1255,11 @@ func storeProviderLines(
 			Id:                 uuid.NewString(),
 			ClusterId:          clusterID,
 			Name:               name,
-			ProviderCode:       code,
+			ProviderCode:       &code,
 			ProviderParentCode: optionalCreateString(line.ParentCode),
-			SortOrder:          line.SortOrder,
-			CreatedAt:          now,
-			UpdatedAt:          now,
+			SortOrder:          &line.SortOrder,
+			CreatedAt:          &now,
+			UpdatedAt:          &now,
 		})
 	}
 	_, err = tx.DNSLine.BulkCreate(items).

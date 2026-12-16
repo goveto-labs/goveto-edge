@@ -2,6 +2,7 @@ package apikey
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -99,10 +100,10 @@ func TestKeyLifecycleIntegration(t *testing.T) {
 	expiredRows := make([]query.ClusterApiKeyCreateInput, MaxKeysPerCluster)
 	for index := range expiredRows {
 		expiredRows[index] = query.ClusterApiKeyCreateInput{
-			Id: uuid.NewString(), ClusterId: quotaCluster.Id, Name: fmt.Sprintf("expired-%03d", index),
+			Id: new(uuid.NewString()), ClusterId: quotaCluster.Id, Name: fmt.Sprintf("expired-%03d", index),
 			Prefix: "gve1_expired", TokenHash: fmt.Sprintf("quota-expired-hash-%03d-%s", index, suffix),
-			PermissionsJson: []byte(`["cluster.read"]`), Status: model.ApiKeyStatusACTIVE,
-			ExpiresAt: &expiredAt, CreatedBy: user.Id, CreatedAt: now, UpdatedAt: now,
+			PermissionsJson: new(json.RawMessage(`["cluster.read"]`)), Status: new(model.ApiKeyStatusACTIVE),
+			ExpiresAt: &expiredAt, CreatedBy: user.Id, CreatedAt: &now, UpdatedAt: &now,
 		}
 	}
 	if _, err = orm.ClusterApiKey.BulkCreate(expiredRows).BatchSize(MaxKeysPerCluster).Do(ctx); err != nil {
