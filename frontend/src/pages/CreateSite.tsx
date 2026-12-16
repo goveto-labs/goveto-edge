@@ -1,7 +1,7 @@
-import type { Certificate, SiteOrigin } from '@/api';
+import type { Certificate } from '@/api';
 
 import { Button, Input } from '@heroui/react';
-import { ArrowLeft, Globe2, Plus, Server, ShieldCheck, Trash2 } from 'lucide-react';
+import { ArrowLeft, Globe2, Server, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -10,22 +10,14 @@ import { ContentCard } from '@/components/ContentCard.tsx';
 import { DomainAddField } from '@/components/DomainAddField.tsx';
 import { FormError } from '@/components/FormField.tsx';
 import { FormRow } from '@/components/FormRow.tsx';
+import {
+    createOriginDraft,
+    type OriginFormItem,
+    OriginServersEditor,
+} from '@/components/OriginServersEditor.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SearchableMultiAddField } from '@/components/SearchableMultiAddField.tsx';
-import { SelectField } from '@/components/SelectField.tsx';
 import { useCluster } from '@/hooks/useCluster.ts';
-
-type OriginFormItem = SiteOrigin & { localId: string };
-
-function createOrigin(): OriginFormItem {
-    return {
-        localId: crypto.randomUUID(),
-        protocol: 'HTTP',
-        address: '',
-        host_header: '',
-        weight: 1,
-    };
-}
 
 function StepNavigation() {
     return (
@@ -69,7 +61,7 @@ export default function CreateSite() {
     const [certificateIds, setCertificateIds] = useState<Set<string>>(new Set());
     const [name, setName] = useState('');
     const [domains, setDomains] = useState<string[]>([]);
-    const [origins, setOrigins] = useState<OriginFormItem[]>([createOrigin()]);
+    const [origins, setOrigins] = useState<OriginFormItem[]>([createOriginDraft()]);
     const [loadingOptions, setLoadingOptions] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
@@ -107,12 +99,6 @@ export default function CreateSite() {
             })),
         [certificates]
     );
-
-    const updateOrigin = (localId: string, patch: Partial<SiteOrigin>) => {
-        setOrigins((current) =>
-            current.map((origin) => (origin.localId === localId ? { ...origin, ...patch } : origin))
-        );
-    };
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -250,115 +236,8 @@ export default function CreateSite() {
                         <div className='scroll-mt-20' id='site-origins'>
                             <ContentCard className='overflow-visible p-0' noPadding>
                                 <SectionHeader number={2} title='Origin servers' />
-                                <div className='space-y-4 p-6'>
-                                    <p className='text-sm text-muted'>
-                                        Requests are forwarded to these backends. Add multiple
-                                        origins for weighted load distribution.
-                                    </p>
-                                    {origins.map((origin, index) => (
-                                        <div
-                                            className='rounded-xl border border-border bg-surface-secondary/20 p-4'
-                                            key={origin.localId}
-                                        >
-                                            <div className='mb-4 flex items-center justify-between gap-3'>
-                                                <div className='text-sm font-semibold'>
-                                                    Origin {index + 1}
-                                                </div>
-                                                {origins.length > 1 && (
-                                                    <Button
-                                                        isIconOnly
-                                                        aria-label={`Remove origin ${index + 1}`}
-                                                        size='sm'
-                                                        type='button'
-                                                        variant='ghost'
-                                                        onPress={() =>
-                                                            setOrigins((current) =>
-                                                                current.filter(
-                                                                    (item) =>
-                                                                        item.localId !==
-                                                                        origin.localId
-                                                                )
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2
-                                                            aria-hidden='true'
-                                                            className='h-4 w-4 text-muted'
-                                                        />
-                                                    </Button>
-                                                )}
-                                            </div>
-                                            <div className='grid gap-4 md:grid-cols-2'>
-                                                <div className='flex gap-2'>
-                                                    <SelectField
-                                                        ariaLabel={`Origin ${index + 1} protocol`}
-                                                        className='w-32 shrink-0'
-                                                        options={[
-                                                            { id: 'HTTP', label: 'HTTP' },
-                                                            { id: 'HTTPS', label: 'HTTPS' },
-                                                        ]}
-                                                        value={origin.protocol}
-                                                        variant='secondary'
-                                                        onChange={(value) =>
-                                                            updateOrigin(origin.localId, {
-                                                                protocol: value as 'HTTP' | 'HTTPS',
-                                                            })
-                                                        }
-                                                    />
-                                                    <Input
-                                                        aria-label={`Origin ${index + 1} address`}
-                                                        className='flex-1'
-                                                        placeholder='origin.example.com:80'
-                                                        required={index === 0}
-                                                        value={origin.address}
-                                                        variant='secondary'
-                                                        onChange={(event) =>
-                                                            updateOrigin(origin.localId, {
-                                                                address: event.target.value,
-                                                            })
-                                                        }
-                                                    />
-                                                </div>
-                                                <Input
-                                                    aria-label={`Origin ${index + 1} host header`}
-                                                    placeholder='Host header (optional)'
-                                                    value={origin.host_header}
-                                                    variant='secondary'
-                                                    onChange={(event) =>
-                                                        updateOrigin(origin.localId, {
-                                                            host_header: event.target.value,
-                                                        })
-                                                    }
-                                                />
-                                                <Input
-                                                    aria-label={`Origin ${index + 1} weight`}
-                                                    className='md:max-w-48'
-                                                    min={1}
-                                                    placeholder='Weight'
-                                                    type='number'
-                                                    value={String(origin.weight ?? 1)}
-                                                    variant='secondary'
-                                                    onChange={(event) =>
-                                                        updateOrigin(origin.localId, {
-                                                            weight: Number(event.target.value),
-                                                        })
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                    ))}
-                                    <Button
-                                        className='w-fit'
-                                        size='sm'
-                                        type='button'
-                                        variant='ghost'
-                                        onPress={() =>
-                                            setOrigins((current) => [...current, createOrigin()])
-                                        }
-                                    >
-                                        <Plus aria-hidden='true' className='mr-1.5 h-4 w-4' />
-                                        Add origin
-                                    </Button>
+                                <div className='p-6'>
+                                    <OriginServersEditor origins={origins} onChange={setOrigins} />
                                 </div>
                             </ContentCard>
                         </div>

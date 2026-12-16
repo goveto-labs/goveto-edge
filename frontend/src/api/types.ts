@@ -616,6 +616,7 @@ export interface SiteOrigin {
     address: string;
     host_header?: string;
     weight?: number;
+    priority?: number;
 }
 
 export interface Site {
