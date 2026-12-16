@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -16,6 +17,19 @@ import (
 	"goveto-edge/internal/node"
 	"goveto-edge/internal/storage/gen/model"
 )
+
+func TestOptionalRowOnlyIgnoresMissingRecords(t *testing.T) {
+	version := &model.ConfigVersion{Version: 3}
+	if got, err := optionalRow(version, nil); err != nil || got != version {
+		t.Fatalf("existing version: got %v, err %v", got, err)
+	}
+	if got, err := optionalRow[model.ConfigVersion](nil, fmt.Errorf("ConfigVersion.FindFirst: %w", sql.ErrNoRows)); err != nil || got != nil {
+		t.Fatalf("missing history: got %v, err %v", got, err)
+	}
+	if _, err := optionalRow[model.ConfigVersion](nil, context.DeadlineExceeded); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("query failure should prevent rollback: %v", err)
+	}
+}
 
 func TestSemanticConfigHashIgnoresVersion(t *testing.T) {
 	left := edgeprotocol.SiteConfig{SiteID: "site-1", Version: 4, Domains: []string{"example.test"}}

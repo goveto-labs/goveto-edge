@@ -2,6 +2,7 @@ package alerting
 
 import (
 	"context"
+	"database/sql"
 	"encoding/base64"
 	"errors"
 	"fmt"
@@ -134,7 +135,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 	// First tick: node_offline has forSeconds=0, so the instance fires
 	// immediately and one delivery is enqueued per channel.
 	engine.Tick(ctx)
-	instance := findInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
+	instance := findActiveInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
 	if instance.Status != model.AlertStatusFIRING {
 		t.Fatalf("instance status = %s, want FIRING", instance.Status)
 	}
@@ -176,7 +177,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatalf("revive node: %v", err)
 	}
 	engine.Tick(ctx)
-	instance = findInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
+	instance = reloadInstance(t, orm, instance.Id)
 	if instance.Status != model.AlertStatusRESOLVED {
 		t.Fatalf("instance status after recovery = %s, want RESOLVED", instance.Status)
 	}
@@ -207,7 +208,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	instance = findInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
+	instance = findActiveInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
 	if instance.Status != model.AlertStatusFIRING {
 		t.Fatalf("instance status after re-offline = %s, want FIRING", instance.Status)
 	}
@@ -263,7 +264,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	recreated := findInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
+	recreated := findActiveInstance(t, orm, cluster.Id, KindNodeOffline, nodeRow.Id)
 	if recreated.Id == manuallyResolvedID || recreated.Status != model.AlertStatusFIRING {
 		t.Fatalf("recurrence instance = %s/%s, want new FIRING instance", recreated.Id, recreated.Status)
 	}
@@ -357,7 +358,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	pending := findInstance(t, orm, cluster.Id, KindNodeRedisDown, nodeRow.Id)
+	pending := findActiveInstance(t, orm, cluster.Id, KindNodeRedisDown, nodeRow.Id)
 	if pending.Status != model.AlertStatusPENDING {
 		t.Fatalf("redis instance status = %s, want PENDING (for-duration not yet reached)", pending.Status)
 	}
@@ -373,7 +374,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	pending = findInstance(t, orm, cluster.Id, KindNodeRedisDown, nodeRow.Id)
+	pending = reloadInstance(t, orm, pending.Id)
 	if pending.Status != model.AlertStatusRESOLVED {
 		t.Fatalf("redis instance status = %s, want RESOLVED", pending.Status)
 	}
@@ -403,7 +404,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	mutedInstance := findInstance(t, orm, cluster.Id, KindNodeOffline, mutedNode.Id)
+	mutedInstance := findActiveInstance(t, orm, cluster.Id, KindNodeOffline, mutedNode.Id)
 	if mutedInstance.Status != model.AlertStatusFIRING {
 		t.Fatalf("muted instance status = %s, want FIRING", mutedInstance.Status)
 	}
@@ -429,7 +430,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	badChannelInstance := findInstance(t, orm, cluster.Id, KindNodeOffline, badChannelNode.Id)
+	badChannelInstance := findActiveInstance(t, orm, cluster.Id, KindNodeOffline, badChannelNode.Id)
 	if badChannelInstance.Status != model.AlertStatusFIRING || badChannelInstance.LastNotifiedAt != nil || badChannelInstance.NotifyCount != 0 {
 		t.Fatalf("bad-channel instance bookkeeping = %+v", badChannelInstance)
 	}
@@ -438,7 +439,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	engine.Tick(ctx)
-	badChannelInstance = findInstance(t, orm, cluster.Id, KindNodeOffline, badChannelNode.Id)
+	badChannelInstance = reloadInstance(t, orm, badChannelInstance.Id)
 	if badChannelInstance.LastNotifiedAt == nil || badChannelInstance.NotifyCount == 0 {
 		t.Fatalf("fixed channel config did not notify immediately: %+v", badChannelInstance)
 	}
@@ -501,7 +502,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 	engine.lastSweep = time.Time{}
 	engine.sweepHistory(ctx)
 	deleted, err := orm.AlertInstance.FindUnique(ctx, query.AlertInstance.Id.Equals(retainedIDs[0]))
-	if err != nil || deleted != nil {
+	if !errors.Is(err, sql.ErrNoRows) || deleted != nil {
 		t.Fatalf("ordinary expired history still exists: %+v err=%v", deleted, err)
 	}
 	retained, err := orm.AlertInstance.FindUnique(ctx, query.AlertInstance.Id.Equals(retainedIDs[1]))
@@ -577,7 +578,7 @@ func TestEngineLifecycleIntegration(t *testing.T) {
 	}
 }
 
-func findInstance(t *testing.T, orm *client.Client, clusterID, kind, resourceID string) *model.AlertInstance {
+func findActiveInstance(t *testing.T, orm *client.Client, clusterID, kind, resourceID string) *model.AlertInstance {
 	t.Helper()
 	instance, err := orm.AlertInstance.FindFirst(ctxless(),
 		query.AlertInstance.ClusterId.Equals(clusterID),
@@ -588,18 +589,14 @@ func findInstance(t *testing.T, orm *client.Client, clusterID, kind, resourceID 
 	if err != nil {
 		t.Fatalf("find %s instance: %v", kind, err)
 	}
-	if instance == nil {
-		instance, err = orm.AlertInstance.FindFirst(ctxless(),
-			query.AlertInstance.ClusterId.Equals(clusterID),
-			query.AlertInstance.Kind.Equals(kind),
-			query.AlertInstance.Fingerprint.Equals(Fingerprint(kind, resourceID)),
-		)
-		if err != nil {
-			t.Fatalf("find %s instance (history): %v", kind, err)
-		}
-		if instance == nil {
-			t.Fatalf("%s instance for resource %s not found", kind, resourceID)
-		}
+	return instance
+}
+
+func reloadInstance(t *testing.T, orm *client.Client, id string) *model.AlertInstance {
+	t.Helper()
+	instance, err := orm.AlertInstance.FindUnique(t.Context(), query.AlertInstance.Id.Equals(id))
+	if err != nil {
+		t.Fatalf("reload alert instance %s: %v", id, err)
 	}
 	return instance
 }

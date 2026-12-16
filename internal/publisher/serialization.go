@@ -76,11 +76,11 @@ func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, re
 			return err
 		}
 		plan = rollbackPlan{Version: nextPublishVersion(job.Version, nil, latest), Results: results, Targets: targets}
-		previous, err := tx.ConfigVersion.Query().Where(
+		previous, err := optionalRow(tx.ConfigVersion.Query().Where(
 			query.ConfigVersion.SiteId.Equals(job.SiteId),
 			query.ConfigVersion.Status.In(model.ConfigStatusPUBLISHED, model.ConfigStatusROLLED_BACK),
 			query.ConfigVersion.Version.Lt(job.Version),
-		).OrderBy(query.ConfigVersion.Version.Desc()).First(ctx)
+		).OrderBy(query.ConfigVersion.Version.Desc()).First(ctx))
 		if err != nil {
 			return err
 		}

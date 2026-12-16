@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -42,8 +43,8 @@ type Service struct {
 	derivationCipher  *node.CredentialCipher
 	configSecrets     *configseal.Sealer
 	gateway           Dispatcher
-	jobs        *jobqueue.Manager
-	concurrency int
+	jobs              *jobqueue.Manager
+	concurrency       int
 }
 
 type EnqueueMode string
@@ -91,6 +92,14 @@ type ConfigRewrapFailure struct {
 // startup rewrap so one bad row cannot take the control plane down.
 type ConfigRewrapResult struct {
 	Skipped []ConfigRewrapFailure
+}
+
+// optionalRow maps absent publish history to nil while preserving database errors.
+func optionalRow[T any](row *T, err error) (*T, error) {
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	return row, err
 }
 
 // RewrapSecrets reseals config_versions snapshots onto the current primary
@@ -234,7 +243,7 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 			if _, err := tx.RawExec(ctx, "SELECT pg_advisory_xact_lock(hashtext($1))", "publish:"+idempotencyKey); err != nil {
 				return err
 			}
-			existing, err := tx.PublishJob.Query().Where(query.PublishJob.IdempotencyKey.Equals(&idempotencyKey)).First(ctx)
+			existing, err := optionalRow(tx.PublishJob.Query().Where(query.PublishJob.IdempotencyKey.Equals(&idempotencyKey)).First(ctx))
 			if err != nil {
 				return err
 			}
@@ -274,14 +283,14 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 		}
 		var running *model.PublishJob
 		if pending == nil {
-			running, err = tx.PublishJob.Query().
+			running, err = optionalRow(tx.PublishJob.Query().
 				Where(
 					query.PublishJob.SiteId.Equals(siteID),
 					query.PublishJob.Status.In(model.JobStatusRUNNING, model.JobStatusPENDING),
 					query.PublishJob.CompensationJson.IsNull(),
 				).
 				OrderBy(query.PublishJob.CreatedAt.Desc()).
-				First(ctx)
+				First(ctx))
 			if err != nil {
 				return err
 			}
@@ -289,10 +298,10 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 
 		var latest *model.ConfigVersion
 		if pending == nil {
-			latest, err = tx.ConfigVersion.Query().
+			latest, err = optionalRow(tx.ConfigVersion.Query().
 				Where(query.ConfigVersion.SiteId.Equals(siteID)).
 				OrderBy(query.ConfigVersion.Version.Desc()).
-				First(ctx)
+				First(ctx))
 			if err != nil {
 				return err
 			}
@@ -314,12 +323,12 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 			return err
 		}
 		if running != nil && canCoalesceIdempotencyKey(running, idempotencyKey) {
-			runningConfig, loadErr := tx.ConfigVersion.Query().
+			runningConfig, loadErr := optionalRow(tx.ConfigVersion.Query().
 				Where(
 					query.ConfigVersion.SiteId.Equals(siteID),
 					query.ConfigVersion.Version.Equals(running.Version),
 				).
-				First(ctx)
+				First(ctx))
 			if loadErr != nil {
 				return loadErr
 			}
@@ -339,19 +348,19 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 			}
 		}
 		if pending == nil && running == nil && site.Version > 0 {
-			currentConfig, loadErr := tx.ConfigVersion.Query().Where(
+			currentConfig, loadErr := optionalRow(tx.ConfigVersion.Query().Where(
 				query.ConfigVersion.SiteId.Equals(siteID),
 				query.ConfigVersion.Version.Equals(site.Version),
 				query.ConfigVersion.Status.Equals(model.ConfigStatusPUBLISHED),
-			).First(ctx)
+			).First(ctx))
 			if loadErr != nil {
 				return loadErr
 			}
-			currentJob, loadErr := tx.PublishJob.Query().Where(
+			currentJob, loadErr := optionalRow(tx.PublishJob.Query().Where(
 				query.PublishJob.SiteId.Equals(siteID),
 				query.PublishJob.Version.Equals(site.Version),
 				query.PublishJob.Status.Equals(model.JobStatusSUCCEEDED),
-			).OrderBy(query.PublishJob.CreatedAt.Desc()).First(ctx)
+			).OrderBy(query.PublishJob.CreatedAt.Desc()).First(ctx))
 			if loadErr != nil {
 				return loadErr
 			}
