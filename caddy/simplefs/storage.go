@@ -190,10 +190,9 @@ func (s *Storage) RecordStreamEncodeDrop() {
 	s.provider.rejections.Add(1)
 }
 
-// ReserveCapture limits concurrent staging bytes to MaxSizeBytes and the
-// remaining physical disk budget. Committed objects count against the disk
-// budget but can be evicted at commit, so they must not consume the staging
-// quota. An abandoned capture never evicts an existing object.
+// ReserveCapture bounds staging by the cache limits and actual filesystem
+// space. The disk watermark applies to the committed cache after LRU eviction.
+// An abandoned capture never evicts an existing object.
 func (s *Storage) ReserveCapture(bytes uint64) bool {
 	if s == nil || s.provider == nil {
 		return false
@@ -207,10 +206,10 @@ func (s *Storage) ReserveCapture(bytes uint64) bool {
 		return false
 	}
 	budget := p.capacityAvailableWithUsage(p.limits, 0, usage)
-	stagingFree := budget.accountedAvailable - min(budget.accountedAvailable, p.captureBytes)
-	physicalFree := budget.physicalAvailable - min(budget.physicalAvailable, budget.physicalUsed)
-	physicalFree -= min(physicalFree, p.captureBytes)
-	if bytes > stagingFree || bytes > physicalFree {
+	// physicalAvailable already excludes non-cache usage. Committed objects
+	// are replaceable, but their blocks aren't free for staging until commit.
+	limit := min(budget.accountedAvailable, budget.physicalAvailable, usage.Free)
+	if bytes > limit-min(limit, p.captureBytes) {
 		p.captureRejections.Add(1)
 		return false
 	}

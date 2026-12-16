@@ -573,7 +573,10 @@ func diskUsageForProvider(path string) diskUsageFunc {
 		if value, ok := diskUsageTestOverrides.Load(current); ok {
 			snapshot := value.(diskUsageSnapshot)
 			return func(actualPath string) (*disk.UsageStat, error) {
-				return &disk.UsageStat{Path: actualPath, Total: snapshot.total, Used: snapshot.used}, nil
+				return &disk.UsageStat{
+					Path: actualPath, Total: snapshot.total, Used: snapshot.used,
+					Free: snapshot.total - min(snapshot.total, snapshot.used),
+				}, nil
 			}
 		}
 		parent := filepath.Dir(current)
