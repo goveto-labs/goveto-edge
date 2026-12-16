@@ -140,7 +140,6 @@ export function Layout() {
         clusters,
         error: clusterError,
         ready: clustersReady,
-        requiresCluster,
         createCluster,
     } = useCluster();
     const { resolvedTheme, setTheme } = useTheme();
@@ -253,7 +252,10 @@ export function Layout() {
                             className='hidden md:flex'
                             size='sm'
                             variant='ghost'
-                            onPress={createModal.open}
+                            onPress={() => {
+                                setCreateError(null);
+                                createModal.open();
+                            }}
                         >
                             <Plus className='h-4 w-4' />
                         </Button>
@@ -298,9 +300,9 @@ export function Layout() {
                                 : 'max-w-[1600px]'
                         }`}
                     >
+                        {clusterError && <FormError className='mb-6' message={clusterError} />}
                         {clustersReady &&
                             !clusterId &&
-                            !requiresCluster &&
                             location.pathname !== '/' &&
                             !location.pathname.startsWith('/settings/') && (
                                 <Alert className='mb-6' status='warning'>
@@ -308,7 +310,9 @@ export function Layout() {
                                     <Alert.Content>
                                         <Alert.Title>No cluster selected</Alert.Title>
                                         <Alert.Description>
-                                            Select a cluster in the header to use cluster features.
+                                            {clusters.length === 0
+                                                ? 'Create a cluster or ask an administrator for access to use cluster features.'
+                                                : 'Select a cluster in the header to use cluster features.'}
                                         </Alert.Description>
                                     </Alert.Content>
                                 </Alert>
@@ -322,19 +326,17 @@ export function Layout() {
 
             <DialogShell
                 clusterContext='none'
-                isDismissable={!requiresCluster}
-                isOpen={requiresCluster || createModal.isOpen}
+                isOpen={createModal.isOpen}
                 size='sm'
-                title={requiresCluster ? 'Create your first cluster' : 'Create cluster'}
+                title='Create cluster'
                 onOpenChange={(open) => {
-                    if (!requiresCluster) createModal.setOpen(open);
+                    if (!open) setCreateError(null);
+                    createModal.setOpen(open);
                 }}
             >
                 <form className='flex flex-col' onSubmit={handleCreateCluster}>
                     <div className='space-y-4 p-6'>
-                        {(createError || clusterError) && (
-                            <FormError message={createError || clusterError || ''} />
-                        )}
+                        {createError && <FormError message={createError} />}
                         <FormField htmlFor='cluster-name' label='Cluster name' required>
                             <Input
                                 autoFocus
@@ -349,11 +351,9 @@ export function Layout() {
                         </FormField>
                     </div>
                     <DialogFooter>
-                        {!requiresCluster && (
-                            <Button type='button' variant='ghost' onPress={createModal.close}>
-                                Cancel
-                            </Button>
-                        )}
+                        <Button type='button' variant='ghost' onPress={createModal.close}>
+                            Cancel
+                        </Button>
                         <Button isDisabled={creating || !clusterName.trim()} type='submit'>
                             {creating ? 'Creating…' : 'Create cluster'}
                         </Button>
@@ -365,7 +365,10 @@ export function Layout() {
                 isIconOnly
                 aria-label='Create cluster'
                 className='fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg md:hidden'
-                onPress={createModal.open}
+                onPress={() => {
+                    setCreateError(null);
+                    createModal.open();
+                }}
             >
                 <Plus className='h-5 w-5' />
             </Button>

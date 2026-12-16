@@ -20,7 +20,6 @@ interface ClusterContextValue {
     loading: boolean;
     ready: boolean;
     error: string | null;
-    requiresCluster: boolean;
     setClusterId: (id: string) => Promise<void>;
     createCluster: (name: string) => Promise<void>;
     refresh: () => Promise<void>;
@@ -108,7 +107,6 @@ export function ClusterProvider({ children }: { children: React.ReactNode }) {
             loading,
             ready,
             error,
-            requiresCluster: ready && !loading && clusters.length === 0,
             setClusterId,
             createCluster,
             refresh,

@@ -22,6 +22,7 @@ import (
 )
 
 const initializationLockID = 691782413
+const defaultClusterName = "Default"
 
 type request struct {
 	InitializationToken       string `json:"initialization_token"`
@@ -71,7 +72,7 @@ func status(settingStore *settings.Store) echo.HandlerFunc {
 }
 
 // @summary Initialize instance
-// @description Create the first administrator account and mark the instance initialized.
+// @description Create the first administrator account, the Default cluster, and mark the instance initialized.
 // @Tags initialization
 func initialize(db *client.Client, settingStore *settings.Store, authority *edgecontrol.Authority, gateway *edgecontrol.Gateway, bootstrapToken string) echo.HandlerFunc {
 	return func(c *echo.Context) error {
@@ -146,6 +147,12 @@ func initialize(db *client.Client, settingStore *settings.Store, authority *edge
 				query.User.UpdatedAt.Set(time.Now().UTC()),
 			).Do(ctx)
 			if err != nil {
+				return err
+			}
+			if _, err := tx.Cluster.Create().Set(
+				query.Cluster.CreatorId.Set(administrator.Id),
+				query.Cluster.Name.Set(defaultClusterName),
+			).Do(ctx); err != nil {
 				return err
 			}
 			if err := store.SetAgentGatewayPublicAddress(ctx, gatewayAddress); err != nil {

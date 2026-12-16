@@ -12364,7 +12364,7 @@ paths:
         post:
             operationId: initialize
             summary: Initialize instance
-            description: Create the first administrator account and mark the instance initialized.
+            description: Create the first administrator account, the Default cluster, and mark the instance initialized.
             tags:
                 - initialization
             x-middlewares:
