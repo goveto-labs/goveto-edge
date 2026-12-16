@@ -673,6 +673,23 @@ func TestMixedOriginProtocolsRejected(t *testing.T) {
 	}
 }
 
+func TestRenderCaddyConfigDefaultsIdleLimitToConnectionCap(t *testing.T) {
+	config := validHTTPConfig(t)
+	config.OriginPolicy.Transport.MaxConnsPerHost = 64
+	if err := config.Validate(); err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := renderCaddyConfig(map[string]SiteConfig{config.SiteID: config}, ":80", "node-host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"max_conns_per_host":64`, `"max_idle_conns_per_host":64`} {
+		if !strings.Contains(string(encoded), want) {
+			t.Errorf("missing origin transport setting %s", want)
+		}
+	}
+}
+
 func TestRenderCaddyConfigMapsOriginGovernance(t *testing.T) {
 	config := validHTTPConfig(t)
 	config.Origins = []OriginConfig{

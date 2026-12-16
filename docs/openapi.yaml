@@ -13977,6 +13977,7 @@ components:
                     type: integer
                     format: int32
                 keep_alive_max_idle_conns_per_host:
+                    description: When omitted or zero, defaults to 128 capped by a positive max_conns_per_host. Explicit values must not exceed a positive connection limit.
                     type: integer
                     format: int32
                 max_conns_per_host:

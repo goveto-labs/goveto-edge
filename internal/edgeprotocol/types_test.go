@@ -159,6 +159,32 @@ func TestNormalizeAndValidateOriginConnectionPool(t *testing.T) {
 	}
 }
 
+func TestOriginIdleLimitDefaultsToConnectionCap(t *testing.T) {
+	for _, tc := range []struct{ maxConns, idle, want int }{
+		{0, 0, 128}, {1, 0, 1}, {64, 0, 64}, {128, 0, 128}, {256, 0, 128}, {64, 16, 16}, {256, 200, 200},
+	} {
+		policy := NormalizeOriginPolicy(OriginPolicyConfig{Transport: OriginTransportConfig{
+			MaxConnsPerHost: tc.maxConns, KeepAliveMaxIdleConnsPerHost: tc.idle,
+		}})
+		if err := ValidateOriginPolicy(policy); err != nil || policy.Transport.KeepAliveMaxIdleConnsPerHost != tc.want {
+			t.Errorf("max=%d idle=%d: got %d, want %d, validation: %v", tc.maxConns, tc.idle, policy.Transport.KeepAliveMaxIdleConnsPerHost, tc.want, err)
+		}
+	}
+}
+
+func TestParseOriginPolicyDistinguishesOmittedAndExplicitIdleLimit(t *testing.T) {
+	policy, err := ParseOriginPolicy(json.RawMessage(`{"transport":{"max_conns_per_host":64}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if policy.Transport.KeepAliveMaxIdleConnsPerHost != 64 || !policy.PassiveHealth.Enabled {
+		t.Fatalf("unexpected defaults: %+v", policy)
+	}
+	if _, err := ParseOriginPolicy(json.RawMessage(`{"transport":{"max_conns_per_host":64,"keep_alive_max_idle_conns_per_host":128}}`)); err == nil {
+		t.Fatal("explicit idle limit above connection cap was accepted")
+	}
+}
+
 func TestNormalizeOriginPolicyPreservesResponseBasedHealthFailures(t *testing.T) {
 	policy := DefaultOriginPolicy()
 	policy.PassiveHealth.UnhealthyStatus = []int{404, 500, 503}

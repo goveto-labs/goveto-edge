@@ -129,6 +129,9 @@ func DefaultOriginPolicy() OriginPolicyConfig {
 
 func ParseOriginPolicy(governance json.RawMessage) (OriginPolicyConfig, error) {
 	policy := DefaultOriginPolicy()
+	// Defer this default until the connection cap is known. An explicit
+	// idle limit of 128 must remain distinguishable from an omitted one.
+	policy.Transport.KeepAliveMaxIdleConnsPerHost = 0
 	if len(governance) > 0 && string(governance) != "null" {
 		if err := json.Unmarshal(governance, &policy); err != nil {
 			return OriginPolicyConfig{}, fmt.Errorf("decode origin governance: %w", err)
@@ -222,7 +225,11 @@ func NormalizeOriginPolicy(policy OriginPolicyConfig) OriginPolicyConfig {
 		policy.Transport.MaxConnsPerHost = defaults.Transport.MaxConnsPerHost
 	}
 	if policy.Transport.KeepAliveMaxIdleConnsPerHost == 0 {
-		policy.Transport.KeepAliveMaxIdleConnsPerHost = defaults.Transport.KeepAliveMaxIdleConnsPerHost
+		idle := defaults.Transport.KeepAliveMaxIdleConnsPerHost
+		if limit := policy.Transport.MaxConnsPerHost; limit > 0 {
+			idle = min(idle, limit)
+		}
+		policy.Transport.KeepAliveMaxIdleConnsPerHost = idle
 	}
 	if policy.Transport.KeepAliveIdleTimeoutMS == 0 {
 		policy.Transport.KeepAliveIdleTimeoutMS = defaults.Transport.KeepAliveIdleTimeoutMS
