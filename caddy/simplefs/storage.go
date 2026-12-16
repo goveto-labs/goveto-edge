@@ -190,13 +190,10 @@ func (s *Storage) RecordStreamEncodeDrop() {
 	s.provider.rejections.Add(1)
 }
 
-// ReserveCapture accounts temporary origin bytes against the same provider
-// budget as committed objects. It never evicts objects to buffer a response.
-// Held reservations gate admission here — and only here — so concurrent
-// captures cannot oversubscribe capacity, while normal cache writes
-// (capacityAvailable) are never rejected by reserved-but-unwritten bytes.
-// Admission runs on the per-chunk write hot path, so the disk usage snapshot
-// is reused within captureUsageTTL instead of statfs-ing every call.
+// ReserveCapture limits concurrent staging bytes to MaxSizeBytes and the
+// remaining physical disk budget. Committed objects count against the disk
+// budget but can be evicted at commit, so they must not consume the staging
+// quota. An abandoned capture never evicts an existing object.
 func (s *Storage) ReserveCapture(bytes uint64) bool {
 	if s == nil || s.provider == nil {
 		return false
@@ -210,11 +207,10 @@ func (s *Storage) ReserveCapture(bytes uint64) bool {
 		return false
 	}
 	budget := p.capacityAvailableWithUsage(p.limits, 0, usage)
-	accountedFree := budget.accountedAvailable - min(budget.accountedAvailable, budget.accountedUsed)
+	stagingFree := budget.accountedAvailable - min(budget.accountedAvailable, p.captureBytes)
 	physicalFree := budget.physicalAvailable - min(budget.physicalAvailable, budget.physicalUsed)
-	accountedFree -= min(accountedFree, p.captureBytes)
 	physicalFree -= min(physicalFree, p.captureBytes)
-	if bytes > accountedFree || bytes > physicalFree {
+	if bytes > stagingFree || bytes > physicalFree {
 		p.captureRejections.Add(1)
 		return false
 	}

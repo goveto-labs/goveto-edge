@@ -11,6 +11,8 @@ import (
 func TestConcurrentCaptureReservationsShareCapacity(t *testing.T) {
 	p := newTestProvider(t, t.TempDir(), 0)
 	p.limits.maxBytes = 1 << 20
+	// A full cache must still admit concurrent captures up to the staging limit.
+	p.cacheUsed.Store(p.limits.maxBytes)
 	s := &Storage{provider: p}
 	var accepted atomic.Int32
 	var done sync.WaitGroup
@@ -51,6 +53,7 @@ func TestCaptureReservationsUnlimitedWhenMaxBytesZero(t *testing.T) {
 func TestCaptureReservationsRespectUnallocatedDiskSpace(t *testing.T) {
 	p := newTestProvider(t, t.TempDir(), 0)
 	p.limits.auto = true
+	p.physicalUsed.Store(4 << 20)
 	p.limits.maxDiskUsagePercent = 80
 	p.diskUsage = func(string) (*disk.UsageStat, error) {
 		return &disk.UsageStat{Total: 100 << 20, Used: 79 << 20}, nil

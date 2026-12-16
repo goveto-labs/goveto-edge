@@ -3,6 +3,7 @@ package govetocache
 import (
 	"fmt"
 	"io"
+	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -14,6 +15,10 @@ import (
 	"time"
 
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
+	"go.uber.org/zap"
+
+	"goveto-edge/caddy/simplefs"
+	"goveto-edge/internal/policy"
 )
 
 func TestOriginCaptureRespectsObjectAndCapacityLimits(t *testing.T) {
@@ -84,19 +89,13 @@ func TestOriginCaptureRespectsObjectAndCapacityLimits(t *testing.T) {
 							t.Fatal("stale fallback entry deleted on transient capacity failure")
 						}
 						_ = staleEntry.Body.Close()
-						// The retained entry occupies part of the budget; a
-						// half-budget reservation still detects a leak.
-						if !storage.ReserveCapture(512 << 10) {
-							t.Fatal("capture reservation leaked")
-						}
-						storage.ReleaseCapture(512 << 10)
 					} else {
 						assertNoBodyObjects(t, dir)
-						if !storage.ReserveCapture(1 << 20) {
-							t.Fatal("capture reservation leaked")
-						}
-						storage.ReleaseCapture(1 << 20)
 					}
+					if !storage.ReserveCapture(1 << 20) {
+						t.Fatal("capture reservation leaked")
+					}
+					storage.ReleaseCapture(1 << 20)
 				})
 			}
 		}
@@ -206,10 +205,6 @@ func TestRefreshCaptureLimitDeleteDependsOnRejectedSize(t *testing.T) {
 			if !test.wantEntry {
 				assertNoCacheEntry(t, storage, baseKey, request)
 				assertNoBodyObjects(t, dir)
-				if !storage.ReserveCapture(1 << 20) {
-					t.Fatal("capture reservation leaked")
-				}
-				storage.ReleaseCapture(1 << 20)
 			} else {
 				fresh, stale, _ := storage.LookupEntry(baseKey, request)
 				if fresh != nil {
@@ -220,13 +215,11 @@ func TestRefreshCaptureLimitDeleteDependsOnRejectedSize(t *testing.T) {
 					t.Fatal("stale fallback entry deleted on transient capture failure")
 				}
 				_ = stale.Body.Close()
-				// The retained entry occupies part of the budget; a
-				// half-budget reservation still detects a leak.
-				if !storage.ReserveCapture(512 << 10) {
-					t.Fatal("capture reservation leaked")
-				}
-				storage.ReleaseCapture(512 << 10)
 			}
+			if !storage.ReserveCapture(1 << 20) {
+				t.Fatal("capture reservation leaked")
+			}
+			storage.ReleaseCapture(1 << 20)
 		})
 	}
 }
@@ -268,4 +261,49 @@ func TestOverLimitResponseCarriesBypassHeader(t *testing.T) {
 		t.Fatalf("X-Cache=%q, want BYPASS", got)
 	}
 	assertNoBodyObjects(t, dir)
+}
+
+func TestFullCacheKeepsAdmittingOriginResponses(t *testing.T) {
+	const capacity = 2 << 20
+	const objects = 400
+	dir := t.TempDir()
+	t.Cleanup(simplefs.OverrideDiskUsageForTesting(dir, 1<<40, 0))
+	storage, err := simplefs.Acquire(simplefs.Config{Path: dir, MaxSizeBytes: capacity}, zap.NewNop().Sugar())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer storage.Close()
+	h := &Handler{SiteID: "churn", storage: storage, Path: dir, DefaultTTL: 3600, KeyParts: []string{policy.CacheKeyPartPath}}
+	random := rand.NewChaCha8([32]byte{})
+	body := make([]byte, 32<<10)
+	origin := caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+		_, err := w.Write(body)
+		return err
+	})
+	request := func(id int) *http.Request {
+		return httptest.NewRequest(http.MethodGet, fmt.Sprintf("http://example.test/%03d", id), nil)
+	}
+	for id := range objects {
+		_, _ = random.Read(body)
+		if err := h.ServeHTTP(httptest.NewRecorder(), request(id), origin); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stats := simplefs.Stats(dir)
+	t.Logf("committed=%d cached=%d evicted=%d dropped=%d bytes=%d", stats.WriteObjectsCommitted, stats.BodyEntries, stats.Evictions, stats.StreamEncodeDrops, stats.AccountedBytes)
+	if stats.Evictions == 0 || stats.AccountedBytes > capacity || stats.WriteObjectsCommitted != objects ||
+		stats.StreamEncodeDrops != 0 || stats.CaptureRejections != 0 {
+		t.Fatalf("cache turnover failed: %+v", stats)
+	}
+	for _, id := range []int{0, objects - 1} {
+		req := request(id)
+		fresh := lookupFresh(t, storage, h.storageKey(h.cacheKey(req, nil)), req)
+		if fresh != nil {
+			_ = fresh.Body.Close()
+		}
+		if (fresh != nil) != (id == objects-1) {
+			t.Fatalf("unexpected cache presence for object %d", id)
+		}
+	}
 }
