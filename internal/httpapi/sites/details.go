@@ -225,14 +225,31 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 		}
 
 		ctx := c.Request().Context()
-		siteModel, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(current.ID))
-		if err != nil {
-			return err
-		}
+		migrating := targetCluster != current.ClusterID
+		var removal publisher.ClusterRemoval
 		err = db.Tx(ctx, func(tx *client.Client) error {
+			if migrating {
+				if lockErr := publisher.LockSiteTx(ctx, tx, current.ID); lockErr != nil {
+					return lockErr
+				}
+			}
+			siteModel, findErr := storage.Optional(tx.Site.FindUnique(ctx, query.Site.Id.Equals(current.ID)))
+			if findErr != nil {
+				return findErr
+			}
+			if siteModel == nil || siteModel.ClusterId != current.ClusterID {
+				return echo.NewHTTPError(http.StatusNotFound, "site not found")
+			}
 			sets := []query.SiteSetClause{query.Site.Name.Set(name)}
-			if targetCluster != current.ClusterID {
-				sets = append(sets, query.Site.ClusterId.Set(targetCluster))
+			if migrating {
+				removal, findErr = publishService.RemoveSiteFromClusterTx(ctx, tx, current.ClusterID, current.ID, siteModel.Version)
+				if findErr != nil {
+					return findErr
+				}
+				sets = append(sets,
+					query.Site.ClusterId.Set(targetCluster),
+					query.Site.Version.Set(int64(removal.Version)),
+				)
 			}
 			if _, updateErr := tx.Site.Update().Where(query.Site.Id.Equals(current.ID)).Set(sets...).Do(ctx); updateErr != nil {
 				return updateErr
@@ -241,7 +258,7 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 			// Origin mTLS AAD includes cluster id. A transfer that rewrites
 			// ClusterId without resealing leaves ciphertext bound to the old
 			// cluster, and later unseal/rewrap with the new id fail closed.
-			if input.OriginPolicy != nil || targetCluster != current.ClusterID {
+			if input.OriginPolicy != nil || migrating {
 				governance, governanceErr := sealedGovernanceJSON(configSecrets, targetCluster, siteModel.OriginPoolId, originPolicy)
 				if governanceErr != nil {
 					return governanceErr
@@ -264,15 +281,11 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 				}
 			}
 			if input.Origins != nil {
-				site, findErr := tx.Site.FindUnique(ctx, query.Site.Id.Equals(current.ID))
-				if findErr != nil {
-					return findErr
-				}
-				if _, deleteErr := tx.OriginBackend.Delete().Where(query.OriginBackend.OriginPoolId.Equals(site.OriginPoolId)).DoMany(ctx); deleteErr != nil {
+				if _, deleteErr := tx.OriginBackend.Delete().Where(query.OriginBackend.OriginPoolId.Equals(siteModel.OriginPoolId)).DoMany(ctx); deleteErr != nil {
 					return deleteErr
 				}
 				for _, origin := range origins {
-					clauses := []query.OriginBackendSetClause{query.OriginBackend.OriginPoolId.Set(site.OriginPoolId), query.OriginBackend.Protocol.Set(origin.Protocol), query.OriginBackend.Address.Set(origin.Address), query.OriginBackend.Weight.Set(origin.Weight), query.OriginBackend.Priority.Set(origin.Priority)}
+					clauses := []query.OriginBackendSetClause{query.OriginBackend.OriginPoolId.Set(siteModel.OriginPoolId), query.OriginBackend.Protocol.Set(origin.Protocol), query.OriginBackend.Address.Set(origin.Address), query.OriginBackend.Weight.Set(origin.Weight), query.OriginBackend.Priority.Set(origin.Priority)}
 					if origin.HostHeader != "" {
 						clauses = append(clauses, query.OriginBackend.HostHeader.Set(origin.HostHeader))
 					}
@@ -294,7 +307,7 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 					}
 				}
 			}
-			if targetCluster != current.ClusterID {
+			if migrating {
 				if _, deleteErr := tx.NodeSiteConfigVersion.Delete().Where(query.NodeSiteConfigVersion.SiteId.Equals(current.ID)).DoMany(ctx); deleteErr != nil {
 					return deleteErr
 				}
@@ -304,11 +317,17 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 		if err != nil {
 			return err
 		}
+		if migrating {
+			publishService.NotifyClusterRemoval(ctx, removal)
+		}
 		if _, publishErr := publishService.Enqueue(ctx, current.ID); publishErr != nil {
 			return echo.NewHTTPError(http.StatusAccepted, "saved, but publish could not be queued: "+publishErr.Error())
 		}
 		current.Name = name
 		current.ClusterID = targetCluster
+		if migrating {
+			current.Version = int64(removal.Version)
+		}
 		current.Domains = domains
 		current.CertificateIDs = certificateIDs
 		current.Certificates = len(certificateIDs)
@@ -336,18 +355,29 @@ func preserveOriginMTLS(candidate, current edgeprotocol.OriginPolicyConfig) edge
 	return candidate
 }
 
-func deleteSite(db *client.Client) echo.HandlerFunc {
+func deleteSite(db *client.Client, publishService *publisher.Service) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		current, err := loadDetails(c, db, nil)
 		if err != nil {
 			return err
 		}
 		ctx := c.Request().Context()
-		site, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(current.ID))
-		if err != nil {
-			return err
-		}
+		var removal publisher.ClusterRemoval
 		err = db.Tx(ctx, func(tx *client.Client) error {
+			if lockErr := publisher.LockSiteTx(ctx, tx, current.ID); lockErr != nil {
+				return lockErr
+			}
+			site, findErr := storage.Optional(tx.Site.FindUnique(ctx, query.Site.Id.Equals(current.ID)))
+			if findErr != nil {
+				return findErr
+			}
+			if site == nil || site.ClusterId != current.ClusterID {
+				return echo.NewHTTPError(http.StatusNotFound, "site not found")
+			}
+			removal, findErr = publishService.RemoveSiteFromClusterTx(ctx, tx, site.ClusterId, site.Id, site.Version)
+			if findErr != nil {
+				return findErr
+			}
 			if _, e := tx.NodeSiteConfigVersion.Delete().Where(query.NodeSiteConfigVersion.SiteId.Equals(current.ID)).DoMany(ctx); e != nil {
 				return e
 			}
@@ -381,6 +411,7 @@ func deleteSite(db *client.Client) echo.HandlerFunc {
 		if err != nil {
 			return err
 		}
+		publishService.NotifyClusterRemoval(ctx, removal)
 		audit.SetChange(c, current, nil)
 		return c.NoContent(http.StatusNoContent)
 	}
