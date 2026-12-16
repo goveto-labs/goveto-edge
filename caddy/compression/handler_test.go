@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
@@ -269,6 +270,72 @@ func TestHandlerPassesThroughBeforeFinish(t *testing.T) {
 			}
 			if recorder.Body.String() != chunk+chunk || recorder.Header().Get("Content-Encoding") != "" {
 				t.Fatal("stream changed at finish")
+			}
+		})
+	}
+}
+
+func TestHeadPreservesOriginLength(t *testing.T) {
+	for _, length := range []string{"", "0", "1234"} {
+		req := httptest.NewRequest(http.MethodHead, "/asset.txt", nil)
+		req.Header.Set("Accept-Encoding", "gzip")
+		rec := httptest.NewRecorder()
+		header := http.Header{"Content-Type": {"text/plain"}}
+		if length != "" {
+			header.Set("Content-Length", length)
+		}
+		if err := testHandler().ServeHTTP(rec, req, responseHandler{header: header, status: http.StatusOK}); err != nil {
+			t.Fatal(err)
+		}
+		if got := rec.Result().Header.Get("Content-Length"); got != length || rec.Body.Len() != 0 {
+			t.Fatalf("HEAD length=%q want %q body=%d", got, length, rec.Body.Len())
+		}
+	}
+}
+
+func TestNotModifiedRestoresOnlyTranslatedETags(t *testing.T) {
+	for _, tc := range []struct {
+		name, client, upstream, origin, want string
+	}{
+		{"strong", `"v1-gzip"`, `"v1"`, `"v1"`, `"v1-gzip"`},
+		{"list", `"a,b-gzip", "v1-gzip", W/"weak-gzip"`, `"a,b", "v1", W/"weak-gzip"`, `"a,b"`, `"a,b-gzip"`},
+		{"weak", `W/"v1-gzip"`, `W/"v1-gzip"`, `W/"v1-gzip"`, `W/"v1-gzip"`},
+		{"identity", `"v1"`, `"v1"`, `"v1"`, `"v1"`},
+		{"other encoding", `"v1-br"`, `"v1-br"`, `"v1-br"`, `"v1-br"`},
+		{"wildcard", "*", "*", `"v1"`, `"v1"`},
+		{"already encoded", `"v1-gzip"`, `"v1"`, `"v1-gzip"`, `"v1-gzip"`},
+		{"missing", `"v1-gzip"`, `"v1"`, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/asset", nil)
+			req.Header.Set("Accept-Encoding", "gzip")
+			req.Header.Set("If-None-Match", tc.client)
+			rec := httptest.NewRecorder()
+			err := testHandler().ServeHTTP(rec, req, caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+				if got := r.Header.Get("If-None-Match"); got != tc.upstream {
+					t.Fatalf("upstream got %q want %q", got, tc.upstream)
+				}
+				if tc.origin != "" {
+					w.Header().Set("ETag", tc.origin)
+				}
+				w.Header().Set("Vary", "Origin")
+				w.Header().Set("Content-Length", "512")
+				w.WriteHeader(http.StatusNotModified)
+				return http.NewResponseController(w).Flush()
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			res := rec.Result()
+			if res.StatusCode != 304 || res.Header.Get("ETag") != tc.want || rec.Body.Len() != 0 {
+				t.Fatalf("got %d %v body=%d", res.StatusCode, res.Header, rec.Body.Len())
+			}
+			if tc.want != tc.origin {
+				if res.Header.Get("Content-Length") != "" || strings.Join(res.Header.Values("Vary"), ",") != "Origin,Accept-Encoding" {
+					t.Fatalf("variant metadata: %v", res.Header)
+				}
+			} else if res.Header.Get("Content-Length") != "512" || len(res.Header.Values("Vary")) != 1 {
+				t.Fatalf("unexpected header changes: %v", res.Header)
 			}
 		})
 	}

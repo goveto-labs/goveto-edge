@@ -97,6 +97,13 @@ func TestBehaviorCompressionAlgorithmsRecompressBoundsAndETag(t *testing.T) {
 			w.Header().Set("Content-Encoding", "gzip")
 			w.Header().Set("ETag", `"pre-v1-gzip"`)
 			_, _ = w.Write(preGzipped.Bytes())
+		case "/chunked.txt":
+			w.Header().Set("Content-Type", "text/plain")
+			w.WriteHeader(http.StatusOK)
+			w.(http.Flusher).Flush()
+			if r.Method != http.MethodHead {
+				_, _ = w.Write(payload)
+			}
 		case "/etag.txt":
 			w.Header().Set("Content-Type", "text/plain")
 			w.Header().Set("ETag", `"v1"`)
@@ -192,6 +199,13 @@ func TestBehaviorCompressionAlgorithmsRecompressBoundsAndETag(t *testing.T) {
 		}
 	})
 
+	t.Run("head_without_origin_length", func(t *testing.T) {
+		resp := requestEdgeRaw(t, port, "comp.example.test", http.MethodHead, "/chunked.txt", http.Header{"Accept-Encoding": {"gzip"}}, nil)
+		if resp.status != http.StatusOK || resp.header.Get("Content-Length") != "" || len(resp.body) != 0 {
+			t.Fatalf("HEAD status=%d length=%q body bytes=%d", resp.status, resp.header.Get("Content-Length"), len(resp.body))
+		}
+	})
+
 	t.Run("etag_suffix_and_if_none_match_304_roundtrip", func(t *testing.T) {
 		r1 := requestEdgeRaw(t, port, "comp.example.test", http.MethodGet, "/etag.txt", http.Header{"Accept-Encoding": {"br"}}, nil)
 		if r1.status != http.StatusOK || r1.header.Get("Content-Encoding") != "br" || r1.header.Get("ETag") != `"v1-br"` {
@@ -199,10 +213,13 @@ func TestBehaviorCompressionAlgorithmsRecompressBoundsAndETag(t *testing.T) {
 		}
 		r2 := requestEdgeRaw(t, port, "comp.example.test", http.MethodGet, "/etag.txt", http.Header{
 			"Accept-Encoding": {"br"},
-			"If-None-Match":   {`"v1-br"`},
+			"If-None-Match":   {r1.header.Get("ETag")},
 		}, nil)
 		if r2.status != http.StatusNotModified {
 			t.Fatalf("conditional request with suffixed ETag got status=%d want 304", r2.status)
+		}
+		if r2.header.Get("ETag") != r1.header.Get("ETag") || r2.header.Get("Vary") != r1.header.Get("Vary") {
+			t.Fatalf("inconsistent 304 validator: 200=%v 304=%v", r1.header, r2.header)
 		}
 	})
 

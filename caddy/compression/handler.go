@@ -8,6 +8,7 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -108,10 +109,10 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 	if algorithm == "" || requestBypassesCompression(r, h.ExcludedPaths, h.excludedExtensions) {
 		return next.ServeHTTP(w, r)
 	}
-	stripEncodingETag(r.Header, algorithm)
 
 	writer := bufferedWriterPool.Get().(*bufferedResponseWriter)
 	writer.ResponseWriter = w
+	writer.variantETags = stripEncodingETags(r.Header, algorithm)
 	writer.buffer.Reset()
 	writer.policy = h
 	writer.requestPath = r.URL.Path
@@ -121,6 +122,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 	writer.writeErr = nil
 	defer func() {
 		writer.ResponseWriter = nil
+		writer.variantETags = nil
 		writer.policy = Handler{}
 		writer.requestPath = ""
 		if writer.buffer.Cap() > maxPooledBufferCap {
@@ -140,13 +142,14 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyhtt
 
 type bufferedResponseWriter struct {
 	http.ResponseWriter
-	buffer      bytes.Buffer
-	policy      Handler
-	requestPath string
-	status      int
-	wroteHeader bool
-	passthrough bool
-	writeErr    error
+	buffer       bytes.Buffer
+	policy       Handler
+	requestPath  string
+	variantETags map[string]string
+	status       int
+	wroteHeader  bool
+	passthrough  bool
+	writeErr     error
 }
 
 func (w *bufferedResponseWriter) WriteHeader(status int) {
@@ -159,6 +162,15 @@ func (w *bufferedResponseWriter) WriteHeader(status int) {
 	}
 	w.status = status
 	w.wroteHeader = true
+	if status == http.StatusNotModified {
+		header := w.Header()
+		if variant, ok := w.variantETags[header.Get("ETag")]; ok {
+			header.Set("ETag", variant)
+			addVary(header, "Accept-Encoding")
+			// The origin length describes the uncompressed representation.
+			header.Del("Content-Length")
+		}
+	}
 	// An explicit type can rule out compression before the first body byte.
 	// Keep buffering unknown types for content sniffing at finish.
 	if contentType := w.Header().Get("Content-Type"); contentType != "" && !w.policy.matches(w.requestPath, contentType) {
@@ -226,7 +238,10 @@ func (w *bufferedResponseWriter) finish(r *http.Request, algorithm string) error
 	}
 	body := w.buffer.Bytes()
 	if !responseCanHaveBody(r.Method, w.status) {
-		return w.writeResponse(body)
+		// HEAD and 304 metadata describe a GET representation. The empty
+		// response buffer tells us nothing about its length.
+		w.ResponseWriter.WriteHeader(w.status)
+		return nil
 	}
 
 	header := w.Header()
@@ -283,7 +298,7 @@ func (w *bufferedResponseWriter) finish(r *http.Request, algorithm string) error
 }
 
 func (w *bufferedResponseWriter) writeResponse(body []byte) error {
-	if w.Header().Get("Content-Length") == "" && responseCanHaveBody(http.MethodGet, w.status) {
+	if w.Header().Get("Content-Length") == "" {
 		w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	}
 	w.ResponseWriter.WriteHeader(w.status)
@@ -337,14 +352,36 @@ func requestBypassesCompression(r *http.Request, excludedPaths []string, exclude
 	return extension != "" && excluded
 }
 
-func stripEncodingETag(header http.Header, algorithm string) {
-	etag := header.Get("If-None-Match")
-	if etag == "" || strings.HasPrefix(etag, "W/") {
-		return
+// A comma inside a quoted entity tag is part of the tag, not a separator.
+var entityTag = regexp.MustCompile(`(?:W/)?"[^"]*"`)
+
+// stripEncodingETags remembers which strong validators were translated so
+// that a 304 can identify the same representation as the original 200.
+func stripEncodingETags(header http.Header, algorithm string) map[string]string {
+	var variants map[string]string
+	suffix := "-" + algorithm + `"`
+	for i, line := range header.Values("If-None-Match") {
+		if !strings.Contains(line, suffix) {
+			continue
+		}
+		rewritten := entityTag.ReplaceAllStringFunc(line, func(tag string) string {
+			base, ok := strings.CutSuffix(tag, suffix)
+			if !ok || strings.HasPrefix(tag, "W/") {
+				return tag
+			}
+			if variants == nil {
+				variants = make(map[string]string)
+				header["If-None-Match"] = append([]string(nil), header.Values("If-None-Match")...)
+			}
+			origin := base + `"`
+			variants[origin] = tag
+			return origin
+		})
+		if rewritten != line {
+			header["If-None-Match"][i] = rewritten
+		}
 	}
-	if value, ok := strings.CutSuffix(etag, "-"+algorithm+`"`); ok {
-		header.Set("If-None-Match", value+`"`)
-	}
+	return variants
 }
 
 func preferredAlgorithm(r *http.Request) string {
