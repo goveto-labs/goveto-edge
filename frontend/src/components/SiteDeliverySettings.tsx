@@ -579,7 +579,7 @@ function SplitsEditor({
         <div className='space-y-3'>
             <EditorHeader
                 actionLabel='Add split'
-                description='Select an origin pool using a request value or a stable traffic percentage.'
+                description='A pool used by a split only receives requests that match its paths and a split rule. Other requests fall through to a matching standalone pool or the default origin.'
                 title='Traffic splits'
                 onAdd={() =>
                     onChange([...splits, { name: '', pool: poolNames[0] || '', percentage: 0 }])

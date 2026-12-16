@@ -259,7 +259,9 @@ func deliveryPoolRoutes(site SiteConfig, policy deliverypolicy.DeliveryPolicy, h
 		pools[pool.Name] = pool
 	}
 	routes := make([]any, 0, len(policy.Splits)+len(policy.OriginPools))
+	splitPools := make(map[string]bool, len(policy.Splits))
 	for index, split := range policy.Splits {
+		splitPools[split.Pool] = true
 		pool := pools[split.Pool]
 		proxy, err := deliveryProxy(baseProxy, pool, site.SiteID, originPolicy)
 		if err != nil {
@@ -275,6 +277,11 @@ func deliveryPoolRoutes(site SiteConfig, policy deliverypolicy.DeliveryPolicy, h
 		})
 	}
 	for index, pool := range policy.OriginPools {
+		// A split target's paths constrain its splits. A second path-only
+		// route would send split misses back to the same target.
+		if splitPools[pool.Name] {
+			continue
+		}
 		proxy, err := deliveryProxy(baseProxy, pool, site.SiteID, originPolicy)
 		if err != nil {
 			return nil, err

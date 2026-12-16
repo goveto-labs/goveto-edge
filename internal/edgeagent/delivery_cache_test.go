@@ -92,7 +92,6 @@ func TestDeliveryPercentageSplitUsesIsolatedCache(t *testing.T) {
 	defer manager.Stop()
 	delivery := policy.DefaultDeliveryPolicy()
 	delivery.OriginPools = []policy.PathOriginPool{
-		{Name: "base", Paths: []string{"/assets/*"}, Origins: []policy.DeliveryOrigin{{Protocol: "http", Address: strings.TrimPrefix(base.URL, "http://")}}},
 		{Name: "canary", Paths: []string{"/assets/*"}, Origins: []policy.DeliveryOrigin{{Protocol: "http", Address: strings.TrimPrefix(canary.URL, "http://")}}},
 	}
 	delivery.Splits = []policy.TrafficSplitRule{{Name: "canary", Pool: "canary", Percentage: 50}}
@@ -102,7 +101,7 @@ func TestDeliveryPercentageSplitUsesIsolatedCache(t *testing.T) {
 	}
 	// A percentage split decides from the client identity, not a request
 	// header, so both groups share the same URL; only key_namespace keeps the
-	// split and pool caches from serving each other's entries.
+	// split and default caches from serving each other's entries.
 	salt := config.SiteID + ":" + delivery.Splits[0].Name
 	client := edgeTestClient
 	for _, group := range []struct {

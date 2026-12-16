@@ -383,14 +383,14 @@ func TestBehaviorDeliveryOriginPoolsCookieSplitAndHTTPSPool(t *testing.T) {
 	delivery := policy.DefaultDeliveryPolicy()
 	delivery.OriginPools = []policy.PathOriginPool{
 		{
-			Name:    "api-main",
-			Paths:   []string{"/api/*"},
-			Origins: []policy.DeliveryOrigin{{Protocol: "http", Address: strings.TrimPrefix(apiOrigin.URL, "http://")}},
-		},
-		{
 			Name:    "api-beta",
 			Paths:   []string{"/api/*"},
 			Origins: []policy.DeliveryOrigin{{Protocol: "https", Address: betaOrigin.Listener.Addr().String()}},
+		},
+		{
+			Name:    "api-main",
+			Paths:   []string{"/api/*"},
+			Origins: []policy.DeliveryOrigin{{Protocol: "http", Address: strings.TrimPrefix(apiOrigin.URL, "http://")}},
 		},
 	}
 	delivery.Splits = []policy.TrafficSplitRule{
@@ -433,5 +433,49 @@ func TestBehaviorDeliveryOriginPoolsCookieSplitAndHTTPSPool(t *testing.T) {
 	// Non-/api path with release=beta cookie must NOT match api-beta split (pool path constraint preserved)
 	if r := requestEdgeRaw(t, port, "pools.example.test", http.MethodGet, "/home", http.Header{"Cookie": {"release=beta"}}, nil); r.status != 200 || string(r.body) != "default" {
 		t.Fatalf("/home beta cookie leaked to api-beta: status=%d body=%q", r.status, r.body)
+	}
+}
+
+func TestDeliverySharedSplitPoolFallsBackToDefaultOrigin(t *testing.T) {
+	origin := func(name string) *httptest.Server {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, name) }))
+		t.Cleanup(server.Close)
+		return server
+	}
+	base, canary := origin("A"), origin("B")
+	port := freePort(t)
+	manager, _ := newBehaviorManager(t, port)
+	delivery := policy.DefaultDeliveryPolicy()
+	delivery.OriginPools = []policy.PathOriginPool{{
+		Name: "pool-canary", Paths: []string{"/canary/*"},
+		Origins: []policy.DeliveryOrigin{{Protocol: "http", Address: canary.Listener.Addr().String()}},
+	}}
+	delivery.Splits = []policy.TrafficSplitRule{
+		{Name: "header", Pool: "pool-canary", HeaderName: "X-Canary", Value: "true"},
+		{Name: "cookie", Pool: "pool-canary", CookieName: "release", Value: "beta"},
+	}
+	const host = "canary.example.test"
+	site := SiteConfig{SiteID: "canary", Version: 1, Domains: []string{host},
+		Listener: ListenerConfig{HTTPEnabled: true, HTTPPort: port},
+		Origins:  []OriginConfig{{Protocol: "http", Address: base.Listener.Addr().String()}},
+		Delivery: toMap(t, delivery)}
+	if err := manager.ApplySite(site); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		path    string
+		headers http.Header
+		want    string
+	}{
+		{"/canary/item", http.Header{"X-Canary": {"true"}}, "B"},
+		{"/canary/item", http.Header{"Cookie": {"release=beta"}}, "B"},
+		{"/canary/item", nil, "A"},
+		{"/canary/item", http.Header{"X-Canary": {"false"}}, "A"},
+		{"/other", http.Header{"X-Canary": {"true"}}, "A"},
+	} {
+		got := requestEdgeRaw(t, port, host, http.MethodGet, tc.path, tc.headers, nil)
+		if got.status != http.StatusOK || string(got.body) != tc.want {
+			t.Errorf("%s headers=%v: status=%d origin=%q, want %q", tc.path, tc.headers, got.status, got.body, tc.want)
+		}
 	}
 }
