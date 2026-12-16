@@ -24,6 +24,7 @@ import { ApiError, analyticsApi, clusterApi, nodesApi } from '@/api';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { chartColors } from '@/components/chartColors.ts';
 import { DataTable } from '@/components/DataTable.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatCard } from '@/components/StatCard.tsx';
@@ -473,16 +474,14 @@ export default function Analytics() {
                 </div>
             </PageHeader>
 
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
 
             <ContentCard title='Monitoring filters'>
                 <div className='flex flex-wrap items-end gap-4'>
-                    <div className='flex flex-col gap-1'>
+                    <div className='flex w-full flex-col gap-1 sm:w-auto'>
                         <Label htmlFor='analytics-site-id'>Site ID (optional)</Label>
                         <Input
-                            className='w-72'
+                            className='w-full sm:w-72'
                             id='analytics-site-id'
                             spellCheck={false}
                             value={siteId}

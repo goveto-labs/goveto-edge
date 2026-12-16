@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import {
     BarChart3,
@@ -96,6 +97,7 @@ export function navigationFor(isPlatformAdmin = false, canManageAPIKeys = false)
 interface SidebarProps {
     collapsed?: boolean;
     onNavigate?: () => void;
+    headerSlot?: ReactNode;
 }
 
 function SidebarBrand({ collapsed }: { collapsed?: boolean }) {
@@ -209,10 +211,11 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate
     );
 }
 
-export function Sidebar({ collapsed, onNavigate }: SidebarProps) {
+export function Sidebar({ collapsed, onNavigate, headerSlot }: SidebarProps) {
     return (
         <div className='flex h-full flex-col'>
             <SidebarBrand collapsed={collapsed} />
+            {headerSlot}
             <SidebarNav collapsed={collapsed} onNavigate={onNavigate} />
         </div>
     );

@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { ApiError, authApi } from '@/api';
 import { CaptchaWidget } from '@/components/CaptchaWidget.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { useAuth } from '@/hooks/useAuth.ts';
 
 export default function Register() {
@@ -116,14 +117,7 @@ export default function Register() {
                     </div>
                 ) : (
                     <form className='space-y-4' onSubmit={handleSubmit}>
-                        {error && (
-                            <div
-                                className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'
-                                role='alert'
-                            >
-                                {error}
-                            </div>
-                        )}
+                        {error && <FormError message={error} />}
                         <div className='flex flex-col gap-1'>
                             <Label htmlFor='register-name'>Name</Label>
                             <Input

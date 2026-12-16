@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { JobExecution, ManagedJob, ManagedJobKind } from '@/api';
 
 import { Button, Tabs, Tooltip } from '@heroui/react';
-import { Copy, ExternalLink } from 'lucide-react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { JsonDiff } from '@/components/JsonDiff.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
@@ -102,20 +103,58 @@ function JSONBlock({ title, value }: { title: string; value: unknown }) {
 }
 
 function CopyButton({ label, value }: { label: string; value: string }) {
+    const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const resetTimer = useRef<number | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
+        };
+    }, []);
+
+    const handleCopy = () => {
+        const write = navigator.clipboard?.writeText;
+        if (!write) {
+            setStatus('failed');
+            return;
+        }
+        void write
+            .call(navigator.clipboard, value)
+            .then(() => {
+                setStatus('copied');
+                if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
+                resetTimer.current = window.setTimeout(() => setStatus('idle'), 1500);
+            })
+            .catch(() => {
+                setStatus('failed');
+            });
+    };
+
+    const tooltipText =
+        status === 'copied'
+            ? `Copied ${label}`
+            : status === 'failed'
+              ? `Unable to copy ${label}`
+              : `Copy ${label}`;
+
     return (
         <Tooltip>
             <Tooltip.Trigger>
                 <Button
                     isIconOnly
-                    aria-label={`Copy ${label}`}
+                    aria-label={tooltipText}
                     size='sm'
                     variant='ghost'
-                    onPress={() => void navigator.clipboard.writeText(value)}
+                    onPress={handleCopy}
                 >
-                    <Copy aria-hidden='true' className='h-3.5 w-3.5' />
+                    {status === 'copied' ? (
+                        <Check aria-hidden='true' className='h-3.5 w-3.5 text-success' />
+                    ) : (
+                        <Copy aria-hidden='true' className='h-3.5 w-3.5' />
+                    )}
                 </Button>
             </Tooltip.Trigger>
-            <Tooltip.Content>Copy {label}</Tooltip.Content>
+            <Tooltip.Content>{tooltipText}</Tooltip.Content>
         </Tooltip>
     );
 }

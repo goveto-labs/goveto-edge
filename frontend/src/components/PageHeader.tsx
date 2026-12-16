@@ -66,7 +66,7 @@ export function PageHeader({
             {tabs && tabs.length > 0 && (
                 <div
                     aria-label={`${title} views`}
-                    className='flex w-fit items-center gap-1 rounded-xl border border-border/60 bg-surface p-1'
+                    className='flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-border/60 bg-surface p-1'
                     role='tablist'
                     onKeyDown={(event) => {
                         if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -92,7 +92,7 @@ export function PageHeader({
                             <button
                                 aria-selected={active}
                                 key={tab.id}
-                                className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+                                className={`shrink-0 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
                                     active
                                         ? 'bg-accent-soft text-accent-soft-foreground'
                                         : 'text-muted hover:bg-surface-secondary hover:text-foreground'

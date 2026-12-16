@@ -8,6 +8,7 @@ import { ApiError, dnsApi } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
@@ -184,9 +185,7 @@ export default function DNSZones() {
                 )}
             </PageHeader>
 
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
             {!clusterId && (
                 <div className='rounded-lg border border-border bg-surface-secondary px-4 py-3 text-sm text-muted'>
                     Select a cluster to manage DNS zones.
@@ -380,11 +379,7 @@ export default function DNSZones() {
                             This zone creates temporary ACME TXT records and does not change the
                             cluster scheduling hostname.
                         </div>
-                        {error && (
-                            <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger md:col-span-2'>
-                                {error}
-                            </div>
-                        )}
+                        {error && <FormError className='md:col-span-2' message={error} />}
                     </div>
                     <DialogFooter>
                         <Button

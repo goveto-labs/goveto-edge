@@ -51,12 +51,17 @@ export function ConfirmDialog({
     // biome-ignore lint/correctness/useExhaustiveDependencies: changing the open target must clear prior confirmation input
     useEffect(() => setTypedConfirmation(''), [confirmationText, isOpen]);
 
+    const handleOpenChange = (open: boolean) => {
+        if (!open && loading) return;
+        onOpenChange(open);
+    };
+
     return (
-        <AlertDialog isOpen={isOpen} onOpenChange={onOpenChange}>
-            <AlertDialog.Backdrop>
+        <AlertDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
+            <AlertDialog.Backdrop isDismissable={!loading}>
                 <AlertDialog.Container placement='center'>
                     <AlertDialog.Dialog>
-                        <AlertDialog.CloseTrigger />
+                        <AlertDialog.CloseTrigger isDisabled={loading} />
                         <AlertDialog.Header>
                             <AlertDialog.Icon status={danger ? 'danger' : 'warning'} />
                             <AlertDialog.Heading>{title}</AlertDialog.Heading>

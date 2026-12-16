@@ -16,6 +16,14 @@ const clusterMocks = vi.hoisted(() => ({
     refresh: vi.fn(),
 }));
 
+const logoutMock = vi.hoisted(() => vi.fn());
+const requestActionMock = vi.hoisted(() =>
+    vi.fn((action: () => void | Promise<void>, _description?: string) => {
+        void action();
+        return true;
+    })
+);
+
 vi.mock('@/hooks/useCluster.ts', () => ({
     useCluster: () => clusterMocks,
 }));
@@ -29,7 +37,15 @@ vi.mock('@/hooks/useAuth.ts', () => ({
             role: 'ADMIN',
             status: 'ACTIVE',
         },
-        logout: vi.fn(),
+        logout: logoutMock,
+    }),
+}));
+
+vi.mock('@/hooks/useUnsavedChanges.tsx', () => ({
+    useUnsavedChanges: () => ({
+        hasUnsavedChanges: false,
+        requestAction: requestActionMock,
+        setDirty: vi.fn(),
     }),
 }));
 
@@ -39,7 +55,9 @@ vi.mock('@/components/AlertBell.tsx', () => ({
 
 vi.mock('@/components/Sidebar.tsx', () => ({
     ClusterPicker: () => <div data-testid='cluster-picker' />,
-    Sidebar: () => <div data-testid='sidebar' />,
+    Sidebar: ({ headerSlot }: { headerSlot?: React.ReactNode }) => (
+        <div data-testid='sidebar'>{headerSlot}</div>
+    ),
     navigationFor: () => [],
 }));
 
@@ -85,7 +103,7 @@ describe('Layout', () => {
     test('does not force open a first-cluster creation modal when no clusters exist', () => {
         renderLayout('/sites');
         expect(screen.queryByText('Create your first cluster')).toBeNull();
-        expect(screen.queryByText('Create cluster')).toBeNull();
+        expect(screen.queryByRole('heading', { name: 'Create cluster' })).toBeNull();
         expect(screen.getByText('No cluster selected')).toBeTruthy();
         expect(
             screen.getByText(
@@ -112,5 +130,16 @@ describe('Layout', () => {
         await user.click(screen.getAllByRole('button', { name: 'Create cluster' })[0]);
         expect(screen.getByRole('heading', { name: 'Create cluster' })).toBeTruthy();
         expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    });
+
+    test('guards logout through unsaved changes confirmation', async () => {
+        const user = userEvent.setup();
+        renderLayout('/');
+
+        await user.click(screen.getByRole('button', { name: 'Account menu' }));
+        await user.click(screen.getByRole('button', { name: 'Log out' }));
+
+        expect(requestActionMock).toHaveBeenCalledTimes(1);
+        expect(requestActionMock.mock.calls[0]?.[1]).toContain('logging out');
     });
 });

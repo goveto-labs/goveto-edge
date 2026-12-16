@@ -48,6 +48,7 @@ describe('Init', () => {
             </MemoryRouter>
         );
 
+        expect(document.activeElement?.id).toBe('init-token');
         expect(screen.getByText(/Don't know where to find it\?/i)).toBeTruthy();
         expect(screen.queryByRole('heading', { name: title })).toBeNull();
 

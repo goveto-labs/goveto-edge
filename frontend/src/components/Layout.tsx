@@ -19,6 +19,7 @@ import { PageTransition } from '@/components/PageTransition.tsx';
 import { ClusterPicker, navigationFor, Sidebar } from '@/components/Sidebar.tsx';
 import { useAuth } from '@/hooks/useAuth.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges.tsx';
 import { preloadAllRoutes, scheduleIdle } from '@/routes.tsx';
 import { canManageCluster } from '@/utils/rbac.ts';
 
@@ -84,7 +85,15 @@ function ContentFallback() {
  * Header account menu: avatar trigger, popover with user details and logout.
  * Replaces the sidebar profile card so the sidebar stays purely navigational.
  */
-function UserMenu({ onLogout }: { onLogout: () => void }) {
+function UserMenu({
+    resolvedTheme,
+    onToggleTheme,
+    onLogout,
+}: {
+    resolvedTheme: string | undefined;
+    onToggleTheme: () => void;
+    onLogout: () => void;
+}) {
     const { user } = useAuth();
     const label = user?.name || user?.email || user?.id || 'User';
     const initial = label.slice(0, 1).toUpperCase();
@@ -118,6 +127,20 @@ function UserMenu({ onLogout }: { onLogout: () => void }) {
                 </div>
                 <div className='border-t border-border p-1.5'>
                     <Button
+                        className='w-full justify-start gap-2.5 text-sm font-medium text-muted sm:hidden'
+                        variant='ghost'
+                        onPress={onToggleTheme}
+                    >
+                        {resolvedTheme === 'dark' ? (
+                            <Sun aria-hidden='true' className='h-4 w-4' />
+                        ) : (
+                            <Moon aria-hidden='true' className='h-4 w-4' />
+                        )}
+                        {resolvedTheme === 'dark'
+                            ? 'Switch to light theme'
+                            : 'Switch to dark theme'}
+                    </Button>
+                    <Button
                         className='w-full justify-start gap-2.5 text-sm font-medium text-muted'
                         variant='ghost'
                         onPress={onLogout}
@@ -143,6 +166,7 @@ export function Layout() {
         createCluster,
     } = useCluster();
     const { resolvedTheme, setTheme } = useTheme();
+    const { requestAction } = useUnsavedChanges();
     const mobileMenu = useOverlayState();
     const createModal = useOverlayState();
     const [clusterName, setClusterName] = useState('');
@@ -158,12 +182,14 @@ export function Layout() {
         setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
     };
 
-    const handleLogout = async () => {
-        try {
-            await logout();
-        } finally {
-            navigate('/login');
-        }
+    const handleLogout = () => {
+        requestAction(async () => {
+            try {
+                await logout();
+            } finally {
+                navigate('/login');
+            }
+        }, 'Unsaved changes will be discarded before logging out.');
     };
 
     const handleCreateCluster = async (event: React.FormEvent) => {
@@ -202,11 +228,36 @@ export function Layout() {
                 <header className='sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/95 px-4 backdrop-blur supports-backdrop-filter:bg-surface/80'>
                     <div className='flex items-center gap-3'>
                         <Drawer state={mobileMenu}>
-                            <Drawer.Trigger aria-label='Open navigation' className='md:hidden'>
+                            <Drawer.Trigger
+                                aria-label='Open navigation'
+                                className='inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-surface-secondary md:hidden'
+                            >
                                 <Menu aria-hidden='true' className='h-5 w-5' />
                             </Drawer.Trigger>
                             <Drawer.Content className='w-70'>
-                                <Sidebar onNavigate={mobileMenu.close} />
+                                <Sidebar
+                                    headerSlot={
+                                        <div className='flex items-center gap-2 border-b border-border px-3 py-3'>
+                                            <div className='min-w-0 flex-1'>
+                                                <ClusterPicker />
+                                            </div>
+                                            <Button
+                                                isIconOnly
+                                                aria-label='Create cluster'
+                                                size='sm'
+                                                variant='ghost'
+                                                onPress={() => {
+                                                    mobileMenu.close();
+                                                    setCreateError(null);
+                                                    createModal.open();
+                                                }}
+                                            >
+                                                <Plus aria-hidden='true' className='h-4 w-4' />
+                                            </Button>
+                                        </div>
+                                    }
+                                    onNavigate={mobileMenu.close}
+                                />
                             </Drawer.Content>
                         </Drawer>
 
@@ -281,7 +332,11 @@ export function Layout() {
 
                         <AlertBell />
 
-                        <UserMenu onLogout={handleLogout} />
+                        <UserMenu
+                            resolvedTheme={resolvedTheme}
+                            onLogout={handleLogout}
+                            onToggleTheme={toggleTheme}
+                        />
                     </div>
                 </header>
 
@@ -360,18 +415,6 @@ export function Layout() {
                     </DialogFooter>
                 </form>
             </DialogShell>
-
-            <Button
-                isIconOnly
-                aria-label='Create cluster'
-                className='fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg md:hidden'
-                onPress={() => {
-                    setCreateError(null);
-                    createModal.open();
-                }}
-            >
-                <Plus className='h-5 w-5' />
-            </Button>
         </div>
     );
 }

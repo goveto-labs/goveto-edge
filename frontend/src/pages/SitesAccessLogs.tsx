@@ -9,7 +9,7 @@ import { ApiError, analyticsApi, sitesApi } from '@/api';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogShell } from '@/components/DialogShell.tsx';
-import { FormField } from '@/components/FormField.tsx';
+import { FormError, FormField } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { TablePagination } from '@/components/TablePagination.tsx';
@@ -77,10 +77,10 @@ function requestURL(entry: NodeRequestLog) {
 }
 
 function statusClass(status: number) {
-    if (status >= 500) return 'bg-danger/15 text-danger';
-    if (status >= 400) return 'bg-warning/15 text-warning-foreground';
-    if (status >= 300) return 'bg-accent/15 text-accent';
-    return 'bg-success/15 text-success';
+    if (status >= 500) return 'bg-danger-soft text-danger-soft-foreground';
+    if (status >= 400) return 'bg-warning-soft text-warning-soft-foreground';
+    if (status >= 300) return 'bg-accent-soft text-accent-soft-foreground';
+    return 'bg-success-soft text-success-soft-foreground';
 }
 
 const accessLogsQuery = {
@@ -288,9 +288,7 @@ export function SiteAccessLogsView({ embeddedSiteId }: SitesAccessLogsProps) {
                 />
             )}
 
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
 
             <ContentCard allowOverflow>
                 <div

@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
@@ -240,9 +241,7 @@ export default function Nodes() {
                 )}
             </PageHeader>
 
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
 
             <DataTable
                 aria-label='Nodes'
@@ -496,11 +495,7 @@ export default function Nodes() {
                 }}
             >
                 <div className='space-y-4 px-6 py-5'>
-                    {dnsLineError && (
-                        <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>
-                            {dnsLineError}
-                        </div>
-                    )}
+                    {dnsLineError && <FormError message={dnsLineError} />}
 
                     <div className='relative'>
                         <Search

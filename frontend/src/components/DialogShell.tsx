@@ -31,8 +31,12 @@ export function DialogShell({
     const { clusterId, clusters } = useCluster();
     const clusterName = clusters.find((cluster) => cluster.id === clusterId)?.name;
     const showCluster = clusterName && clusterContext !== 'none';
+    const handleOpenChange = (open: boolean) => {
+        if (!open && !isDismissable) return;
+        onOpenChange(open);
+    };
     return (
-        <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
+        <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
             <Modal.Backdrop isDismissable={isDismissable}>
                 <Modal.Container
                     placement='center'
@@ -67,9 +71,10 @@ export function DialogShell({
                                 isIconOnly
                                 aria-label='Close dialog'
                                 className='-mr-2 -mt-2 text-muted'
+                                isDisabled={!isDismissable}
                                 size='sm'
                                 variant='ghost'
-                                onPress={() => onOpenChange(false)}
+                                onPress={() => handleOpenChange(false)}
                             >
                                 <X aria-hidden='true' className='h-4 w-4' />
                             </Button>

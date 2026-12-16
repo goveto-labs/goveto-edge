@@ -9,6 +9,7 @@ import { ApiError, sshCredentialsApi } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogShell } from '@/components/DialogShell.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SSHCredentialDialog } from '@/components/SSHCredentialDialog.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
@@ -114,9 +115,7 @@ export default function SSHCredentials() {
                     Only the cluster owner can view or manage SSH credentials.
                 </div>
             )}
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
 
             <DataTable
                 aria-label='SSH credentials'

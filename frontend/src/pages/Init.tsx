@@ -105,6 +105,7 @@ export default function Init() {
                         >
                             <Input
                                 autoComplete='off'
+                                autoFocus
                                 id='init-token'
                                 required
                                 type='password'
@@ -114,7 +115,6 @@ export default function Init() {
                         </FormField>
                         <FormField htmlFor='init-name' label='Administrator name' required>
                             <Input
-                                autoFocus
                                 autoComplete='name'
                                 id='init-name'
                                 placeholder='Your name'

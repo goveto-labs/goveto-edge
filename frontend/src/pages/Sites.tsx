@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { ApiError, sitesApi } from '@/api';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
@@ -281,9 +282,7 @@ export default function Sites() {
                 )}
             </PageHeader>
 
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
 
             {canOperate && selected.size > 0 && (
                 <div className='flex flex-wrap items-center gap-2 border-y border-border bg-surface-secondary/40 px-4 py-3'>

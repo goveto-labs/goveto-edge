@@ -24,6 +24,7 @@ import { ApiError, dnsApi } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
+import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
@@ -490,9 +491,7 @@ export default function DNS() {
                 )}
             </PageHeader>
 
-            {error && (
-                <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger'>{error}</div>
-            )}
+            {error && <FormError message={error} />}
             {!isOwner && ready && (
                 <div className='rounded-lg border border-border bg-surface-secondary px-4 py-3 text-sm text-muted'>
                     DNS settings are read-only because only the cluster owner can change provider
@@ -676,32 +675,28 @@ export default function DNS() {
                             </label>
                         )}
                         <div className='flex flex-col gap-1'>
-                            <Label htmlFor='dns-placement'>Node placement</Label>
-                            <select
+                            <SelectField
                                 id='dns-placement'
-                                className='rounded-lg border bg-background px-3 py-2 text-sm'
-                                disabled={!canEdit}
+                                isDisabled={!canEdit}
+                                label='Node placement'
+                                options={[
+                                    { id: 'ALL', label: 'Publish all eligible nodes' },
+                                    {
+                                        id: 'PRIMARY_BACKUP',
+                                        label: 'Primary tier with backup expansion',
+                                    },
+                                ]}
                                 value={placement}
-                                onChange={(event) =>
-                                    setPlacement(event.target.value as DNSPlacement)
-                                }
-                            >
-                                <option value='ALL'>Publish all eligible nodes</option>
-                                <option value='PRIMARY_BACKUP'>
-                                    Primary tier with backup expansion
-                                </option>
-                            </select>
-                            <p className='text-xs text-foreground/60'>
+                                variant='secondary'
+                                onChange={(value) => setPlacement(value as DNSPlacement)}
+                            />
+                            <p className='text-xs text-muted'>
                                 {placement === 'ALL'
                                     ? 'Every eligible node address is published.'
                                     : 'Nodes with the lowest DNS priority are published first; further tiers are added only until the configured minimum is covered.'}
                             </p>
                         </div>
-                        {error && (
-                            <div className='rounded-lg bg-danger px-4 py-3 text-sm text-danger md:col-span-2'>
-                                {error}
-                            </div>
-                        )}
+                        {error && <FormError className='md:col-span-2' message={error} />}
                     </div>
                     <DialogFooter>
                         <Button
