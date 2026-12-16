@@ -876,7 +876,7 @@ export default function NodeDetail() {
                         <ContentCard className='overflow-hidden p-0' noPadding>
                             <div className='border-t border-danger/20 bg-danger/10 px-5 py-3 text-sm text-danger'>
                                 <div className='font-medium'>Installation error</div>
-                                <pre className='mt-1 whitespace-pre-wrap break-words font-sans text-xs leading-5'>
+                                <pre className='mt-1 whitespace-pre-wrap wrap-break-word font-sans text-xs leading-5'>
                                     {node.installError}
                                 </pre>
                             </div>
@@ -1469,7 +1469,7 @@ export default function NodeDetail() {
                                     </div>
                                 )}
                                 <div className='overflow-x-auto'>
-                                    <table className='w-full min-w-[900px] text-left text-sm'>
+                                    <table className='w-full min-w-225 text-left text-sm'>
                                         <thead className='bg-surface-secondary/50 text-xs uppercase text-muted'>
                                             <tr>
                                                 <th className='px-4 py-3'>Time</th>
@@ -1742,7 +1742,7 @@ export default function NodeDetail() {
                                                 <Input
                                                     aria-label='New IP address'
                                                     className='flex-1'
-                                                    placeholder='203.0.113.10'
+                                                    placeholder='203.0.113.10 or 2001:db8::10'
                                                     value={newAddress}
                                                     variant='secondary'
                                                     onChange={(event) =>

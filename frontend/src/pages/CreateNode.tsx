@@ -478,7 +478,7 @@ export default function CreateNode() {
                                 {sshExpanded && (
                                     <div className='px-6 py-2'>
                                         <FormRow
-                                            hint='For example, 192.168.1.100. Used to install the edge agent remotely.'
+                                            hint='For example, 192.168.1.100 or 2001:db8::10. Used to install the edge agent remotely.'
                                             htmlFor='node-ssh-ip'
                                             label='SSH host'
                                             required

@@ -66,6 +66,8 @@ func liveLogs(s *analytics.Store) echo.HandlerFunc {
 		response.Header().Set("X-Accel-Buffering", "no")
 		response.WriteHeader(http.StatusOK)
 
+		_ = http.NewResponseController(response).SetWriteDeadline(time.Time{})
+
 		heartbeat := time.NewTicker(15 * time.Second)
 		defer heartbeat.Stop()
 		if _, err := fmt.Fprint(response, "event: ready\ndata: {}\n\n"); err != nil {

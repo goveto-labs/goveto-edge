@@ -127,6 +127,8 @@ func clusterEvents(db *client.Client) echo.HandlerFunc {
 		response.Header().Set("X-Accel-Buffering", "no")
 		response.WriteHeader(http.StatusOK)
 
+		_ = http.NewResponseController(response).SetWriteDeadline(time.Time{})
+
 		poll := time.NewTicker(time.Second)
 		heartbeat := time.NewTicker(15 * time.Second)
 		defer poll.Stop()

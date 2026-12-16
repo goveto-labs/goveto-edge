@@ -40,8 +40,10 @@ type SSHInstallReference struct {
 func (s *SSHInstallReference) Validate() error {
 	s.EntryIP = strings.TrimSpace(s.EntryIP)
 	s.CredentialID = strings.TrimSpace(s.CredentialID)
-	if net.ParseIP(s.EntryIP) == nil {
+	if parsed := net.ParseIP(s.EntryIP); parsed == nil {
 		return errors.New("ssh.entry_ip must be a valid IP address")
+	} else {
+		s.EntryIP = parsed.String()
 	}
 	if s.Port == 0 {
 		s.Port = 22
@@ -89,8 +91,10 @@ func (i *CreateInput) Validate() error {
 func (s *SSHInstallInput) Validate() error {
 	s.EntryIP = strings.TrimSpace(s.EntryIP)
 	s.User = strings.TrimSpace(s.User)
-	if net.ParseIP(s.EntryIP) == nil {
+	if parsed := net.ParseIP(s.EntryIP); parsed == nil {
 		return errors.New("ssh.entry_ip must be a valid IP address")
+	} else {
+		s.EntryIP = parsed.String()
 	}
 	if s.Port == 0 {
 		s.Port = 22

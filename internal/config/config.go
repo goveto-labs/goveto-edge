@@ -12,6 +12,7 @@ import (
 	"io"
 	"log/slog"
 	"math"
+	"net"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -457,11 +458,11 @@ func envBool(key string, fallback bool) bool {
 }
 
 func (c Config) HTTPAddress() string {
-	return fmt.Sprintf("%s:%d", c.HTTPHost, c.HTTPPort)
+	return net.JoinHostPort(c.HTTPHost, strconv.Itoa(c.HTTPPort))
 }
 
 func (c Config) AgentGatewayAddress() string {
-	return fmt.Sprintf("%s:%d", c.AgentGatewayHost, c.AgentGatewayPort)
+	return net.JoinHostPort(c.AgentGatewayHost, strconv.Itoa(c.AgentGatewayPort))
 }
 
 func loadOrCreateMasterKey(dataDir string) (string, error) {

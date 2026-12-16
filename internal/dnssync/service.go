@@ -713,11 +713,12 @@ func (s *Service) scheduledRecords(
 	// order and paceRemovals appends deferred nodes at the end.
 	for _, item := range selected {
 		for _, address := range item.Addresses {
-			if net.ParseIP(address.Address) == nil {
+			parsed := net.ParseIP(address.Address)
+			if parsed == nil {
 				continue
 			}
 			recordType := model.DNSRecordTypeA
-			if strings.Contains(address.Address, ":") {
+			if parsed.To4() == nil {
 				recordType = model.DNSRecordTypeAAAA
 			}
 			lines := item.Lines
