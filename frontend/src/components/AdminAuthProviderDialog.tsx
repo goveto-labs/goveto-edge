@@ -204,6 +204,7 @@ export function AdminAuthProviderDialog({
 
     return (
         <DialogShell
+            clusterContext='none'
             icon={<KeyRound className='h-5 w-5' />}
             isOpen={isOpen}
             size='lg'

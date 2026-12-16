@@ -94,6 +94,7 @@ export default function Users({ embedded = false }: { embedded?: boolean }) {
                     </Button>
                 }
                 embedded={embedded}
+                showCluster={false}
                 subtitle='Review accounts and control access to this Goveto instance.'
                 title='Users'
             />
@@ -247,6 +248,7 @@ export default function Users({ embedded = false }: { embedded?: boolean }) {
                 </Pagination>
             )}
             <ConfirmDialog
+                clusterContext='none'
                 confirmLabel={target?.status === 'ACTIVE' ? 'Disable user' : 'Enable user'}
                 danger={target?.status === 'ACTIVE'}
                 description={

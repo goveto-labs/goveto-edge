@@ -173,7 +173,11 @@ export default function Settings() {
 
     return (
         <div className='mx-auto max-w-3xl space-y-5'>
-            <PageHeader subtitle='Manage security for your account.' title='Settings' />
+            <PageHeader
+                showCluster={false}
+                subtitle='Manage security for your account.'
+                title='Settings'
+            />
 
             {error && !setupDialog.isOpen && !verificationDialog.isOpen && (
                 <FormError message={error} />
@@ -296,6 +300,7 @@ export default function Settings() {
             )}
 
             <DialogShell
+                clusterContext='none'
                 icon={<ShieldCheck className='h-5 w-5' />}
                 isOpen={setupDialog.isOpen}
                 size='sm'
@@ -385,6 +390,7 @@ export default function Settings() {
             </DialogShell>
 
             <DialogShell
+                clusterContext='none'
                 icon={<KeyRound className='h-5 w-5' />}
                 isOpen={verificationDialog.isOpen}
                 size='sm'
@@ -443,6 +449,7 @@ export default function Settings() {
             </DialogShell>
 
             <DialogShell
+                clusterContext='none'
                 icon={<KeyRound className='h-5 w-5' />}
                 isDismissable={false}
                 isOpen={recoveryDialog.isOpen}

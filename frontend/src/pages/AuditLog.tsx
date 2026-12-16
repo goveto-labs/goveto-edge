@@ -93,6 +93,7 @@ export default function AuditLog({ embedded = false }: { embedded?: boolean }) {
                     </Button>
                 }
                 embedded={embedded}
+                showCluster={false}
                 subtitle='Review security-relevant control-plane activity.'
                 title='Audit log'
             />
@@ -262,6 +263,7 @@ export default function AuditLog({ embedded = false }: { embedded?: boolean }) {
                 </Pagination>
             )}
             <DialogShell
+                clusterContext='none'
                 icon={<FileClock className='h-5 w-5' />}
                 isOpen={selected !== null}
                 size='xl'

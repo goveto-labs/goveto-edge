@@ -16,6 +16,7 @@ interface ConfirmDialogProps {
     danger?: boolean;
     loading?: boolean;
     clusterName?: string;
+    clusterContext?: 'current' | 'none';
     impact?: ReactNode;
     recoverability?: string;
     confirmationText?: string;
@@ -33,6 +34,7 @@ export function ConfirmDialog({
     danger = false,
     loading = false,
     clusterName,
+    clusterContext = 'current',
     impact,
     recoverability,
     confirmationText,
@@ -46,7 +48,9 @@ export function ConfirmDialog({
     const hasSpecificActionLabel =
         Boolean(confirmLabel.trim()) && confirmLabel.trim().toLowerCase() !== 'confirm';
     const resolvedClusterName =
-        clusterName || clusters.find((cluster) => cluster.id === clusterId)?.name;
+        clusterContext === 'none'
+            ? undefined
+            : clusterName || clusters.find((cluster) => cluster.id === clusterId)?.name;
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: changing the open target must clear prior confirmation input
     useEffect(() => setTypedConfirmation(''), [confirmationText, isOpen]);

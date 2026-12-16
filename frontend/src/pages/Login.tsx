@@ -225,6 +225,7 @@ export default function Login() {
             </main>
 
             <DialogShell
+                clusterContext='none'
                 icon={<ShieldCheck aria-hidden='true' className='h-5 w-5' />}
                 isOpen={otpModal.isOpen}
                 size='sm'

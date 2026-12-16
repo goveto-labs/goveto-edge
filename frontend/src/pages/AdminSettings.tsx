@@ -356,6 +356,7 @@ export default function AdminSettings() {
     return (
         <div className='mx-auto max-w-[1400px] space-y-5'>
             <PageHeader
+                showCluster={false}
                 subtitle='Instance-wide configuration, access, and audit controls.'
                 title='Admin settings'
             />
@@ -1128,6 +1129,7 @@ export default function AdminSettings() {
             )}
 
             <ConfirmDialog
+                clusterContext='none'
                 confirmLabel='Delete'
                 danger
                 description={
