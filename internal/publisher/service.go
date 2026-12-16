@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -220,6 +221,14 @@ func (s *Service) Enqueue(ctx context.Context, siteID string) (*model.PublishJob
 	return result.Job, err
 }
 
+// EnqueueACMEChallenge enqueues a site publish for presenting or cleaning up an
+// ACME HTTP-01 challenge. Unlike Enqueue, it tolerates expired or unavailable
+// bound certificates so automatic renewal cannot deadlock after expiry.
+func (s *Service) EnqueueACMEChallenge(ctx context.Context, siteID string) (*model.PublishJob, error) {
+	result, err := s.enqueueWithOptions(ctx, siteID, "", publishBuildOptions{allowExpiredCertificates: true})
+	return result.Job, err
+}
+
 func (s *Service) EnqueueIdempotent(ctx context.Context, siteID, idempotencyKey string) (*model.PublishJob, error) {
 	result, err := s.EnqueueIdempotentDetailed(ctx, siteID, idempotencyKey)
 	return result.Job, err
@@ -230,6 +239,10 @@ func (s *Service) EnqueueDetailed(ctx context.Context, siteID string) (EnqueueRe
 }
 
 func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempotencyKey string) (EnqueueResult, error) {
+	return s.enqueueWithOptions(ctx, siteID, idempotencyKey, publishBuildOptions{})
+}
+
+func (s *Service) enqueueWithOptions(ctx context.Context, siteID, idempotencyKey string, opts publishBuildOptions) (EnqueueResult, error) {
 	if err := jobqueue.ValidateIdempotencyKey(idempotencyKey); err != nil {
 		return EnqueueResult{}, err
 	}
@@ -305,7 +318,7 @@ func (s *Service) EnqueueIdempotentDetailed(ctx context.Context, siteID, idempot
 		}
 		version := nextPublishVersion(site.Version, pending, latest)
 
-		config, targets, err := s.buildWith(tx, ctx, site, uint64(version))
+		config, targets, err := s.buildWithOptions(tx, ctx, site, uint64(version), opts)
 		if err != nil {
 			return err
 		}
@@ -1014,11 +1027,26 @@ func errorString(err error) string {
 	return err.Error()
 }
 
+type publishBuildOptions struct {
+	allowExpiredCertificates bool
+}
+
+type resolvedSiteCertificates struct {
+	certificates    []edgeprotocol.CertificateConfig
+	revokedAttached bool
+	expiredRetained bool
+	expiredSkipped  bool
+}
+
 func (s *Service) build(ctx context.Context, site *model.Site, version uint64) (edgeprotocol.SiteConfig, []target, error) {
 	return s.buildWith(s.db, ctx, site, version)
 }
 
 func (s *Service) buildWith(db *client.Client, ctx context.Context, site *model.Site, version uint64) (edgeprotocol.SiteConfig, []target, error) {
+	return s.buildWithOptions(db, ctx, site, version, publishBuildOptions{})
+}
+
+func (s *Service) buildWithOptions(db *client.Client, ctx context.Context, site *model.Site, version uint64, opts publishBuildOptions) (edgeprotocol.SiteConfig, []target, error) {
 	domains, err := db.SiteDomain.Query().
 		Where(query.SiteDomain.SiteId.Equals(site.Id)).
 		Do(ctx)
@@ -1092,42 +1120,32 @@ func (s *Service) buildWith(db *client.Client, ctx context.Context, site *model.
 	if err != nil {
 		return config, nil, err
 	}
-	revokedAttached := false
+	attachedCertificates := make([]model.Certificate, 0, len(links))
 	for _, link := range links {
-		certificate, err := db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(link.CertificateId))
-		if err != nil {
-			return config, nil, err
+		certificate, certErr := db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(link.CertificateId))
+		if certErr != nil {
+			return config, nil, certErr
 		}
-		if certificate.RevokedAt != nil || certificate.Status == model.CertificateStatusREVOKED {
-			revokedAttached = true
-			continue
-		}
-		if certificate.CertPem == nil || certificate.ExpiresAt == nil || !time.Now().UTC().Before(*certificate.ExpiresAt) {
-			return config, nil, fmt.Errorf("certificate %s is unavailable or expired", certificate.Id)
-		}
-		certificateDomains, err := certmanager.DecodeDomains(certificate.DomainsJson)
-		if err != nil {
-			return config, nil, err
-		}
-		if err = certmanager.CoversDomains(certificateDomains, config.Domains); err != nil {
-			return config, nil, fmt.Errorf("certificate %s: %w", certificate.Id, err)
-		}
-		privateKey, err := certmanager.DecryptPrivateKey(s.certificateCipher, certificate)
-		if err != nil {
-			return config, nil, err
-		}
-		config.Certificates = append(config.Certificates, edgeprotocol.CertificateConfig{
-			CertificatePEM: *certificate.CertPem,
-			PrivateKeyPEM:  privateKey,
-		})
+		attachedCertificates = append(attachedCertificates, *certificate)
 	}
+	now := time.Now().UTC()
+	certResult, err := resolveSiteCertificates(
+		site.Id, site.ClusterId, config.Domains, attachedCertificates, now, opts,
+		func(certificate *model.Certificate) (string, error) {
+			return certmanager.DecryptPrivateKey(s.certificateCipher, certificate)
+		},
+	)
+	if err != nil {
+		return config, nil, err
+	}
+	config.Certificates = certResult.certificates
 	if len(config.Domains) > 0 {
 		challenges, challengeErr := db.ACMEChallenge.Query().Where(
 			query.ACMEChallenge.ClusterId.Equals(site.ClusterId),
 			query.ACMEChallenge.Type.Equals(model.ACMEChallengeTypeHTTP_01),
 			query.ACMEChallenge.Status.Equals(model.ACMEChallengeStatusPRESENTED),
 			query.ACMEChallenge.Domain.In(config.Domains...),
-			query.ACMEChallenge.ExpiresAt.Gt(time.Now().UTC()),
+			query.ACMEChallenge.ExpiresAt.Gt(now),
 		).Do(ctx)
 		if challengeErr != nil {
 			return config, nil, challengeErr
@@ -1142,8 +1160,10 @@ func (s *Service) buildWith(db *client.Client, ctx context.Context, site *model.
 	}
 	if config.Listener.HTTPSEnabled && len(config.Certificates) == 0 {
 		message := "site configured for HTTPS has no usable certificates; serving over HTTP only"
-		if revokedAttached {
+		if certResult.revokedAttached {
 			message = "site configured for HTTPS has no usable certificates after certificate revocation; serving over HTTP only"
+		} else if certResult.expiredSkipped {
+			message = "site configured for HTTPS has no usable certificates after skipping unavailable expired certificates; serving over HTTP only"
 		}
 		slog.Warn(message, "site_id", site.Id, "cluster_id", site.ClusterId)
 	}
@@ -1217,6 +1237,108 @@ func wafChallengeSecret(cipher *node.CredentialCipher, siteID string) string {
 	return base64.RawURLEncoding.EncodeToString(
 		cipher.Derive("goveto-edge/waf-challenge/v2\x00" + siteID),
 	)
+}
+
+func resolveSiteCertificates(
+	siteID, clusterID string,
+	siteDomains []string,
+	certificates []model.Certificate,
+	now time.Time,
+	opts publishBuildOptions,
+	decrypt func(*model.Certificate) (string, error),
+) (resolvedSiteCertificates, error) {
+	var result resolvedSiteCertificates
+	valid := make([]edgeprotocol.CertificateConfig, 0, len(certificates))
+	var expiredFallback []edgeprotocol.CertificateConfig
+
+	for index := range certificates {
+		certificate := &certificates[index]
+		if certificate.RevokedAt != nil || certificate.Status == model.CertificateStatusREVOKED {
+			result.revokedAttached = true
+			continue
+		}
+		hasPEM := certificate.CertPem != nil && strings.TrimSpace(*certificate.CertPem) != ""
+		expired := certificate.ExpiresAt == nil || !now.Before(*certificate.ExpiresAt)
+		if !hasPEM || expired {
+			if !opts.allowExpiredCertificates {
+				return result, fmt.Errorf("certificate %s is unavailable or expired", certificate.Id)
+			}
+			if !hasPEM {
+				result.expiredSkipped = true
+				continue
+			}
+			material, ok := loadExpiredFallbackCertificate(siteID, clusterID, siteDomains, certificate, decrypt)
+			if !ok {
+				result.expiredSkipped = true
+				continue
+			}
+			expiredFallback = append(expiredFallback, material)
+			continue
+		}
+		certificateDomains, err := certmanager.DecodeDomains(certificate.DomainsJson)
+		if err != nil {
+			return result, err
+		}
+		if err = certmanager.CoversDomains(certificateDomains, siteDomains); err != nil {
+			return result, fmt.Errorf("certificate %s: %w", certificate.Id, err)
+		}
+		privateKey, err := decrypt(certificate)
+		if err != nil {
+			return result, err
+		}
+		valid = append(valid, edgeprotocol.CertificateConfig{
+			CertificatePEM: *certificate.CertPem,
+			PrivateKeyPEM:  privateKey,
+		})
+	}
+
+	if len(valid) > 0 {
+		result.certificates = valid
+		return result, nil
+	}
+	if len(expiredFallback) > 0 {
+		result.certificates = expiredFallback
+		result.expiredRetained = true
+		slog.Warn(
+			"retaining expired certificate during ACME challenge publish to preserve HTTPS listener policy",
+			"site_id", siteID, "cluster_id", clusterID,
+		)
+	}
+	return result, nil
+}
+
+func loadExpiredFallbackCertificate(
+	siteID, clusterID string,
+	siteDomains []string,
+	certificate *model.Certificate,
+	decrypt func(*model.Certificate) (string, error),
+) (edgeprotocol.CertificateConfig, bool) {
+	certificateDomains, err := certmanager.DecodeDomains(certificate.DomainsJson)
+	if err != nil {
+		slog.Warn("skipping expired certificate with unreadable domains during ACME challenge publish",
+			"site_id", siteID, "cluster_id", clusterID, "certificate_id", certificate.Id, "error", err)
+		return edgeprotocol.CertificateConfig{}, false
+	}
+	if err = certmanager.CoversDomains(certificateDomains, siteDomains); err != nil {
+		slog.Warn("skipping expired certificate that does not cover site domains during ACME challenge publish",
+			"site_id", siteID, "cluster_id", clusterID, "certificate_id", certificate.Id, "error", err)
+		return edgeprotocol.CertificateConfig{}, false
+	}
+	privateKey, err := decrypt(certificate)
+	if err != nil {
+		slog.Warn("skipping expired certificate whose private key could not be decrypted during ACME challenge publish",
+			"site_id", siteID, "cluster_id", clusterID, "certificate_id", certificate.Id, "error", err)
+		return edgeprotocol.CertificateConfig{}, false
+	}
+	if _, err = tls.X509KeyPair([]byte(*certificate.CertPem), []byte(privateKey)); err != nil {
+		slog.Warn("skipping expired certificate with invalid keypair during ACME challenge publish",
+			"site_id", siteID, "cluster_id", clusterID, "certificate_id", certificate.Id, "error", err)
+		return edgeprotocol.CertificateConfig{}, false
+	}
+	return edgeprotocol.CertificateConfig{
+		CertificatePEM: *certificate.CertPem,
+		PrivateKeyPEM:  privateKey,
+	}, true
 }
 
 // Sites can be created without a certificate. Keep those sites reachable over

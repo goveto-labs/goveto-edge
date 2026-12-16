@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"strings"
 	"time"
@@ -108,28 +109,41 @@ func (s *challengeSolver) Wait(ctx context.Context, challenge acme.Challenge) er
 }
 
 func (s *challengeSolver) CleanUp(ctx context.Context, challenge acme.Challenge) error {
+	cleanupCtx := ctx
+	if cleanupCtx.Err() != nil {
+		var cancel context.CancelFunc
+		cleanupCtx, cancel = context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		defer cancel()
+	}
 	value, _ := s.service.httpState.LoadAndDelete(challenge.Token)
 	if challenge.Type == acme.ChallengeTypeDNS01 && value != nil {
 		state := value.(challengeState)
 		if state.DNSRecord != nil && state.DNSProvider != nil {
-			if err := state.DNSProvider.Delete(ctx, *state.DNSRecord); err != nil {
+			if err := state.DNSProvider.Delete(cleanupCtx, *state.DNSRecord); err != nil {
 				return err
 			}
 		}
 	}
 	items, err := s.service.db.ACMEChallenge.Query().Where(
 		query.ACMEChallenge.CertificateId.Equals(s.certificate.Id), query.ACMEChallenge.Token.Equals(challenge.Token),
-	).Do(ctx)
+	).Do(cleanupCtx)
 	if err != nil {
 		return err
 	}
+	var cleanupErrors []error
 	for _, item := range items {
-		_, _ = s.service.db.ACMEChallenge.Delete().Where(query.ACMEChallenge.Id.Equals(item.Id)).DoMany(ctx)
+		if _, deleteErr := s.service.db.ACMEChallenge.Delete().Where(query.ACMEChallenge.Id.Equals(item.Id)).DoMany(cleanupCtx); deleteErr != nil {
+			cleanupErrors = append(cleanupErrors, deleteErr)
+			continue
+		}
 		if item.Type == model.ACMEChallengeTypeHTTP_01 {
-			_, _ = s.publishHTTPChallenge(ctx, &item)
+			if _, publishErr := s.publishHTTPChallenge(cleanupCtx, &item); publishErr != nil {
+				slog.Warn("cleanup ACME HTTP-01 challenge publish", "certificate_id", s.certificate.Id, "domain", item.Domain, "error", publishErr)
+				cleanupErrors = append(cleanupErrors, publishErr)
+			}
 		}
 	}
-	return nil
+	return errors.Join(cleanupErrors...)
 }
 
 func (s *challengeSolver) publishHTTPChallenge(ctx context.Context, challenge *model.ACMEChallenge) ([]string, error) {
@@ -140,9 +154,13 @@ func (s *challengeSolver) publishHTTPChallenge(ctx context.Context, challenge *m
 	if len(domains) == 0 {
 		return nil, fmt.Errorf("HTTP-01 domain %q is not attached to a site", challenge.Domain)
 	}
+	return enqueueHTTPChallengeSites(ctx, s.service.publisher, domains)
+}
+
+func enqueueHTTPChallengeSites(ctx context.Context, publisher Publisher, domains []model.SiteDomain) ([]string, error) {
 	jobs := make([]string, 0, len(domains))
 	for _, domain := range domains {
-		job, enqueueErr := s.service.publisher.Enqueue(ctx, domain.SiteId)
+		job, enqueueErr := publisher.EnqueueACMEChallenge(ctx, domain.SiteId)
 		if enqueueErr != nil {
 			return jobs, enqueueErr
 		}

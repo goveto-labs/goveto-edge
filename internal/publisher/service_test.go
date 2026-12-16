@@ -3,15 +3,24 @@ package publisher
 import (
 	"bytes"
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
+	"math/big"
 	"strings"
 	"testing"
+	"time"
 
+	"goveto-edge/internal/certmanager"
 	"goveto-edge/internal/configseal"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/node"
@@ -698,4 +707,307 @@ func TestRewrapConfigVersionRowsSkipsOnPersistTimeout(t *testing.T) {
 			t.Fatalf("skipped error = %v, want context canceled", failure.Err)
 		}
 	}
+}
+
+func testSelfSignedCertPEM(t *testing.T, domains []string, notBefore, notAfter time.Time) (string, string) {
+	t.Helper()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(1),
+		Subject:      pkix.Name{CommonName: domains[0]},
+		DNSNames:     domains,
+		NotBefore:    notBefore,
+		NotAfter:     notAfter,
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	certPEM := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
+	keyPEM := string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}))
+	return certPEM, keyPEM
+}
+
+func testCertificateModel(
+	t *testing.T,
+	cipher *node.CredentialCipher,
+	id string,
+	domains []string,
+	notBefore, notAfter time.Time,
+	status model.CertificateStatus,
+) (model.Certificate, string, string) {
+	t.Helper()
+	certPEM, keyPEM := testSelfSignedCertPEM(t, domains, notBefore, notAfter)
+	encryptedKey, err := certmanager.EncryptPrivateKey(cipher, "cluster-1", id, keyPEM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return model.Certificate{
+		Id:                  id,
+		ClusterId:           "cluster-1",
+		Status:              status,
+		CertPem:             &certPEM,
+		PrivateKeyEncrypted: encryptedKey,
+		DomainsJson:         certmanager.EncodeDomains(domains),
+		NotBefore:           &notBefore,
+		ExpiresAt:           &notAfter,
+	}, certPEM, keyPEM
+}
+
+func TestResolveSiteCertificatesNormalPublishRejectsExpiredAndUnavailable(t *testing.T) {
+	now := time.Now().UTC()
+	cipher, err := node.NewCredentialCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expiredCert, _, _ := testCertificateModel(
+		t, cipher, "cert-expired", []string{"example.test"},
+		now.Add(-48*time.Hour), now.Add(-time.Hour), model.CertificateStatusEXPIRED,
+	)
+	decrypt := func(cert *model.Certificate) (string, error) {
+		return certmanager.DecryptPrivateKey(cipher, cert)
+	}
+
+	_, err = resolveSiteCertificates(
+		"site-1", "cluster-1", []string{"example.test"},
+		[]model.Certificate{expiredCert}, now, publishBuildOptions{}, decrypt,
+	)
+	if err == nil || !strings.Contains(err.Error(), "certificate cert-expired is unavailable or expired") {
+		t.Fatalf("normal publish with expired cert: err=%v, want unavailable or expired error", err)
+	}
+
+	unissued := model.Certificate{
+		Id:          "cert-pending",
+		ClusterId:   "cluster-1",
+		Status:      model.CertificateStatusPENDING,
+		DomainsJson: certmanager.EncodeDomains([]string{"example.test"}),
+	}
+	_, err = resolveSiteCertificates(
+		"site-1", "cluster-1", []string{"example.test"},
+		[]model.Certificate{unissued}, now, publishBuildOptions{}, decrypt,
+	)
+	if err == nil || !strings.Contains(err.Error(), "certificate cert-pending is unavailable or expired") {
+		t.Fatalf("normal publish with unissued cert: err=%v, want unavailable or expired error", err)
+	}
+}
+
+func TestResolveSiteCertificatesACMEChallengeAllowsExpiredAndPreservesHTTPSPolicy(t *testing.T) {
+	now := time.Now().UTC()
+	cipher, err := node.NewCredentialCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expiredCert, certPEM, keyPEM := testCertificateModel(
+		t, cipher, "cert-expired", []string{"example.test"},
+		now.Add(-48*time.Hour), now.Add(-time.Hour), model.CertificateStatusPENDING,
+	)
+	decrypt := func(cert *model.Certificate) (string, error) {
+		return certmanager.DecryptPrivateKey(cipher, cert)
+	}
+
+	resolved, err := resolveSiteCertificates(
+		"site-1", "cluster-1", []string{"example.test"},
+		[]model.Certificate{expiredCert}, now, publishBuildOptions{allowExpiredCertificates: true}, decrypt,
+	)
+	if err != nil {
+		t.Fatalf("ACME challenge publish with expired cert failed: %v", err)
+	}
+	if !resolved.expiredRetained || resolved.expiredSkipped || resolved.revokedAttached {
+		t.Fatalf("unexpected flags: %+v", resolved)
+	}
+	if len(resolved.certificates) != 1 ||
+		resolved.certificates[0].CertificatePEM != certPEM ||
+		resolved.certificates[0].PrivateKeyPEM != keyPEM {
+		t.Fatalf("expired cert not retained for HTTPS listener preservation: %+v", resolved.certificates)
+	}
+
+	// Verify both HTTP->HTTPS redirect and HTTPS-only site configs remain valid
+	// and do not downgrade to plaintext HTTP during presentation or cleanup.
+	for _, tc := range []struct {
+		name       string
+		listener   edgeprotocol.ListenerConfig
+		challenges []edgeprotocol.ACMEChallengeConfig
+	}{
+		{
+			name: "present with redirect to HTTPS",
+			listener: edgeprotocol.ListenerConfig{
+				HTTPEnabled:         true,
+				HTTPPort:            80,
+				RedirectHTTPToHTTPS: true,
+				HTTPSEnabled:        true,
+				HTTPSPort:           443,
+				HSTSEnabled:         true,
+			},
+			challenges: []edgeprotocol.ACMEChallengeConfig{
+				{Domain: "example.test", Token: "tok-1", KeyAuth: "tok-1.key"},
+			},
+		},
+		{
+			name: "present on HTTPS-only site",
+			listener: edgeprotocol.ListenerConfig{
+				HTTPEnabled:  false,
+				HTTPPort:     80,
+				HTTPSEnabled: true,
+				HTTPSPort:    443,
+			},
+			challenges: []edgeprotocol.ACMEChallengeConfig{
+				{Domain: "example.test", Token: "tok-2", KeyAuth: "tok-2.key"},
+			},
+		},
+		{
+			name: "cleanup after failed renewal with expired cert still bound",
+			listener: edgeprotocol.ListenerConfig{
+				HTTPEnabled:         true,
+				HTTPPort:            80,
+				RedirectHTTPToHTTPS: true,
+				HTTPSEnabled:        true,
+				HTTPSPort:           443,
+			},
+			challenges: nil,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			config := edgeprotocol.SiteConfig{
+				SiteID:         "site-1",
+				Version:        2,
+				Domains:        []string{"example.test"},
+				Origins:        []edgeprotocol.OriginConfig{{Protocol: "http", Address: "origin.test:80"}},
+				Listener:       tc.listener,
+				Certificates:   resolved.certificates,
+				ACMEChallenges: tc.challenges,
+			}
+			normalizeListenerForCertificates(&config)
+			if config.Listener != tc.listener {
+				t.Fatalf("listener downgraded during ACME challenge: got %+v, want %+v", config.Listener, tc.listener)
+			}
+			if err := config.Validate(); err != nil {
+				t.Fatalf("site config validation failed: %v", err)
+			}
+		})
+	}
+}
+
+func TestResolveSiteCertificatesACMEChallengePrefersValidCertOverExpired(t *testing.T) {
+	now := time.Now().UTC()
+	cipher, err := node.NewCredentialCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expiredCert, _, _ := testCertificateModel(
+		t, cipher, "cert-expired", []string{"example.test"},
+		now.Add(-48*time.Hour), now.Add(-time.Hour), model.CertificateStatusEXPIRED,
+	)
+	validCert, validPEM, validKeyPEM := testCertificateModel(
+		t, cipher, "cert-valid", []string{"example.test"},
+		now.Add(-time.Hour), now.Add(48*time.Hour), model.CertificateStatusACTIVE,
+	)
+	decrypt := func(cert *model.Certificate) (string, error) {
+		return certmanager.DecryptPrivateKey(cipher, cert)
+	}
+
+	resolved, err := resolveSiteCertificates(
+		"site-1", "cluster-1", []string{"example.test"},
+		[]model.Certificate{expiredCert, validCert}, now,
+		publishBuildOptions{allowExpiredCertificates: true}, decrypt,
+	)
+	if err != nil {
+		t.Fatalf("resolveSiteCertificates failed: %v", err)
+	}
+	if resolved.expiredRetained {
+		t.Fatal("expired cert should not be retained when a valid cert is attached")
+	}
+	if len(resolved.certificates) != 1 ||
+		resolved.certificates[0].CertificatePEM != validPEM ||
+		resolved.certificates[0].PrivateKeyPEM != validKeyPEM {
+		t.Fatalf("expected only valid cert, got %+v", resolved.certificates)
+	}
+}
+
+func TestResolveSiteCertificatesACMEChallengeSkipsUnusableExpiredAndRevoked(t *testing.T) {
+	now := time.Now().UTC()
+	cipher, err := node.NewCredentialCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	decrypt := func(cert *model.Certificate) (string, error) {
+		return certmanager.DecryptPrivateKey(cipher, cert)
+	}
+
+	t.Run("revoked cert is never retained even during ACME challenge", func(t *testing.T) {
+		revokedAt := now.Add(-time.Minute)
+		revokedCert, _, _ := testCertificateModel(
+			t, cipher, "cert-revoked", []string{"example.test"},
+			now.Add(-48*time.Hour), now.Add(-time.Hour), model.CertificateStatusREVOKED,
+		)
+		revokedCert.RevokedAt = &revokedAt
+
+		resolved, err := resolveSiteCertificates(
+			"site-1", "cluster-1", []string{"example.test"},
+			[]model.Certificate{revokedCert}, now,
+			publishBuildOptions{allowExpiredCertificates: true}, decrypt,
+		)
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !resolved.revokedAttached || resolved.expiredRetained || len(resolved.certificates) != 0 {
+			t.Fatalf("revoked cert must be omitted: %+v", resolved)
+		}
+	})
+
+	t.Run("unissued or corrupt expired cert falls back to HTTP without deadlocking", func(t *testing.T) {
+		badPEM := "not-a-valid-pem"
+		expiredAt := now.Add(-time.Hour)
+		corruptCert := model.Certificate{
+			Id:                  "cert-corrupt",
+			ClusterId:           "cluster-1",
+			Status:              model.CertificateStatusEXPIRED,
+			CertPem:             &badPEM,
+			PrivateKeyEncrypted: "invalid-envelope",
+			DomainsJson:         certmanager.EncodeDomains([]string{"example.test"}),
+			ExpiresAt:           &expiredAt,
+		}
+		unissuedCert := model.Certificate{
+			Id:          "cert-unissued",
+			ClusterId:   "cluster-1",
+			Status:      model.CertificateStatusPENDING,
+			DomainsJson: certmanager.EncodeDomains([]string{"example.test"}),
+		}
+
+		resolved, err := resolveSiteCertificates(
+			"site-1", "cluster-1", []string{"example.test"},
+			[]model.Certificate{corruptCert, unissuedCert}, now,
+			publishBuildOptions{allowExpiredCertificates: true}, decrypt,
+		)
+		if err != nil {
+			t.Fatalf("ACME challenge publish deadlocked on unusable certs: %v", err)
+		}
+		if !resolved.expiredSkipped || resolved.expiredRetained || len(resolved.certificates) != 0 {
+			t.Fatalf("expected unusable certs skipped: %+v", resolved)
+		}
+		config := edgeprotocol.SiteConfig{
+			SiteID:         "site-1",
+			Version:        2,
+			Domains:        []string{"example.test"},
+			Origins:        []edgeprotocol.OriginConfig{{Protocol: "http", Address: "origin.test:80"}},
+			Listener:       edgeprotocol.ListenerConfig{HTTPPort: 80, HTTPSEnabled: true, HTTPSPort: 443, RedirectHTTPToHTTPS: true},
+			Certificates:   resolved.certificates,
+			ACMEChallenges: []edgeprotocol.ACMEChallengeConfig{{Domain: "example.test", Token: "tok", KeyAuth: "tok.key"}},
+		}
+		normalizeListenerForCertificates(&config)
+		if !config.Listener.HTTPEnabled || config.Listener.HTTPSEnabled {
+			t.Fatalf("expected HTTP-only fallback when no usable certs remain: %+v", config.Listener)
+		}
+		if err := config.Validate(); err != nil {
+			t.Fatalf("fallback config invalid: %v", err)
+		}
+	})
 }
