@@ -355,7 +355,7 @@ export function SiteCompressionSettings({
                                     error={
                                         limitsValid
                                             ? undefined
-                                            : 'Maximum must be at least the minimum and no more than 64 MB.'
+                                            : 'Maximum size must be greater than or equal to the minimum, and at most 64 MB.'
                                     }
                                 >
                                     <ByteSizeInput
@@ -378,7 +378,7 @@ export function SiteCompressionSettings({
                         <Section
                             icon={RouteOff}
                             title='Excluded URLs'
-                            description='Ignore exact paths and their descendants. Query strings are not considered.'
+                            description='Skip compression for these paths and any subpaths under them. Query strings are ignored.'
                         >
                             <FormField
                                 htmlFor='compression-excluded-paths'
@@ -412,8 +412,9 @@ export function SiteCompressionSettings({
                                         Recompress encoded content
                                     </div>
                                     <div className='mt-0.5 text-xs leading-5 text-muted'>
-                                        Decode supported origin encodings and apply a
-                                        higher-priority algorithm accepted by the client.
+                                        Decompress responses from your origin and recompress them
+                                        using a better format supported by the visitor&apos;s
+                                        browser.
                                     </div>
                                 </div>
                                 <ToggleSwitch

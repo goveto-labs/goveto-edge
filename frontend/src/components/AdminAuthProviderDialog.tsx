@@ -208,7 +208,7 @@ export function AdminAuthProviderDialog({
             icon={<KeyRound className='h-5 w-5' />}
             isOpen={isOpen}
             size='lg'
-            subtitle='Configure authorization and account matching for this identity provider.'
+            subtitle='Configure connection details and account matching for this sign-in provider.'
             title={editing ? 'Edit provider' : 'Add provider'}
             onOpenChange={(open) => {
                 if (!open) onClose();
@@ -280,7 +280,7 @@ export function AdminAuthProviderDialog({
                     <FormField
                         htmlFor='auth-provider-issuer'
                         label='Issuer URL'
-                        hint='Use the exact issuer advertised by the provider discovery document.'
+                        hint="Must match the exact issuer URL from the provider's OpenID discovery configuration."
                         required
                     >
                         <Input
@@ -350,7 +350,7 @@ export function AdminAuthProviderDialog({
                         <FormField
                             htmlFor='auth-provider-email-url'
                             label='Verified email URL'
-                            hint='Optional. The endpoint must return a list with email, primary, and verified fields.'
+                            hint='Optional. Endpoint returning a JSON list of emails with email, primary, and verified fields.'
                         >
                             <Input
                                 autoCapitalize='none'
@@ -369,8 +369,8 @@ export function AdminAuthProviderDialog({
                                 <Alert.Indicator />
                                 <Alert.Content>
                                     <Alert.Description>
-                                        User info must return id or sub, email, name, and
-                                        email_verified=true.
+                                        The User info endpoint must return id (or sub), email, name,
+                                        and email_verified: true.
                                     </Alert.Description>
                                 </Alert.Content>
                             </Alert>
@@ -381,7 +381,7 @@ export function AdminAuthProviderDialog({
                 <FormField
                     htmlFor='auth-provider-redirect-url'
                     label='Redirect URL'
-                    hint='Register this exact URL in the provider application.'
+                    hint="Add this exact callback URL in your identity provider's OAuth app settings."
                     required
                 >
                     <Input
@@ -424,7 +424,7 @@ export function AdminAuthProviderDialog({
                         <div>
                             <div className='text-sm font-medium'>Enabled</div>
                             <p className='mt-1 text-xs text-muted'>
-                                Show this provider on sign-in.
+                                Display this option on the login page.
                             </p>
                         </div>
                         <ToggleSwitch
@@ -437,7 +437,8 @@ export function AdminAuthProviderDialog({
                         <div>
                             <div className='text-sm font-medium'>Automatically create users</div>
                             <p className='mt-1 text-xs text-muted'>
-                                Create viewer accounts for verified emails without a local match.
+                                Automatically create a viewer account on first sign-in if no
+                                matching local user exists yet.
                             </p>
                         </div>
                         <ToggleSwitch

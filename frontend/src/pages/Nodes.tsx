@@ -374,7 +374,7 @@ export default function Nodes() {
                                                 type='button'
                                                 onClick={() => openDnsLineEditor(node)}
                                             >
-                                                [EDIT]
+                                                Edit
                                             </button>
                                         )}
                                     </div>
@@ -593,7 +593,7 @@ export default function Nodes() {
                 confirmLabel='Disable'
                 danger
                 description={pendingDisable ? `Disable node "${pendingDisable.name}"?` : undefined}
-                impact='The node is removed from DNS scheduling and stops serving managed traffic.'
+                impact='This node will be removed from DNS and stop serving traffic.'
                 isOpen={pendingDisable !== null}
                 recoverability='Recoverable. Enable the node to return it to rotation.'
                 title='Disable node?'
@@ -612,7 +612,7 @@ export default function Nodes() {
                 confirmationText={pendingDelete?.name}
                 danger
                 description={pendingDelete ? `Delete node "${pendingDelete.name}"?` : undefined}
-                impact='One edge node will stop receiving configuration and serving managed traffic.'
+                impact='This node will stop receiving configuration updates and serving traffic.'
                 isOpen={pendingDelete !== null}
                 recoverability='Not recoverable. The node must be added and installed again.'
                 title='Delete node?'

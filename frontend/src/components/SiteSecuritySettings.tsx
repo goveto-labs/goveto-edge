@@ -65,7 +65,7 @@ const fields = [
     ['RAW_QUERY', 'Raw query'],
     ['QUERY', 'Query parameter'],
     ['QUERY_VALUES', 'All decoded query values'],
-    ['REQUEST_TARGET', 'Request target variants'],
+    ['REQUEST_TARGET', 'Request target (raw & normalized)'],
     ['HEADER', 'Header'],
     ['COOKIE', 'Cookie'],
     ['BODY', 'Request body'],
@@ -235,7 +235,7 @@ function ActionEditor({ rule, onChange }: { rule: WAFRule; onChange: (rule: WAFR
     return (
         <div className='space-y-3'>
             <SelectField
-                label='Execute action'
+                label='Action to take'
                 options={actions}
                 value={action.type}
                 variant='secondary'
@@ -629,7 +629,7 @@ function RuleEditor({
                         label='Rule type'
                         options={[
                             { id: 'MATCH', label: 'Request match' },
-                            { id: 'RATE_LIMIT', label: 'Request frequency' },
+                            { id: 'RATE_LIMIT', label: 'Rate limit' },
                         ]}
                         value={rule.type}
                         variant='secondary'
@@ -675,10 +675,10 @@ function RuleEditor({
                             onChange={(key) => onChange({ ...rule, key })}
                         />
                         <SelectField
-                            label='Counter backend'
+                            label='Rate limit storage'
                             options={[
-                                { id: 'LOCAL', label: 'Local process' },
-                                { id: 'REDIS', label: 'Redis shared' },
+                                { id: 'LOCAL', label: 'Per-node (local)' },
+                                { id: 'REDIS', label: 'Shared (Redis)' },
                             ]}
                             value={rule.backend ?? 'LOCAL'}
                             variant='secondary'
@@ -804,7 +804,7 @@ function SortableRule({
                     <span className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
                         <span className='truncate text-sm font-medium'>{rule.name}</span>
                         <span className='shrink-0 text-xs text-muted'>
-                            {rule.type === 'RATE_LIMIT' ? 'Frequency' : 'Request match'}
+                            {rule.type === 'RATE_LIMIT' ? 'Rate limit' : 'Request match'}
                         </span>
                         <span className='shrink-0 text-xs font-medium text-accent'>
                             {actions.find((action) => action.id === rule.action.type)?.label}
@@ -1303,7 +1303,9 @@ function SortableRuleSet({
                             <ChevronRight className='h-4 w-4' />
                         )}
                         <span className='truncate text-sm font-semibold'>{ruleSet.name}</span>
-                        <span className='text-xs text-muted'>{ruleSet.rules.length} rules</span>
+                        <span className='text-xs text-muted'>
+                            {ruleSet.rules.length} {ruleSet.rules.length === 1 ? 'rule' : 'rules'}
+                        </span>
                     </button>
                     <ToggleSwitch
                         label={`Enable ${ruleSet.name}`}
@@ -1548,7 +1550,7 @@ export function SiteSecuritySettings({
                         label='When body exceeds limit'
                         variant='secondary'
                         options={[
-                            { id: 'PARTIAL', label: 'Inspect head and pass through' },
+                            { id: 'PARTIAL', label: 'Inspect up to the limit and pass through' },
                             { id: 'BLOCK', label: 'Reject with 413' },
                         ]}
                         value={policy.waf.body_over_limit_action ?? 'PARTIAL'}

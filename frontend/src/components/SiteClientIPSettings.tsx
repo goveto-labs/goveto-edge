@@ -47,9 +47,9 @@ export function SiteClientIPSettings({
             </div>
             <div className='space-y-4 p-5'>
                 <p className='text-sm text-muted'>
-                    Enable this when the site runs behind another CDN or reverse proxy and this
-                    service acts as the L2 CDN. X-Forwarded-For is used only when the direct TCP
-                    peer matches a trusted network below.
+                    Enable this when traffic passes through another CDN or reverse proxy before
+                    reaching Goveto Edge. The X-Forwarded-For header is only trusted when the
+                    incoming connection comes from a network listed below.
                 </p>
                 {waf.trusted_proxy_chain && (
                     <div className='space-y-4'>
@@ -57,8 +57,9 @@ export function SiteClientIPSettings({
                             <div className='min-w-0'>
                                 <div className='text-sm font-medium'>Allow all source networks</div>
                                 <p className='mt-1 text-xs text-muted'>
-                                    Accept proxy headers from any TCP peer. Use this only when
-                                    direct access to the CDN edge is blocked upstream.
+                                    Trust X-Forwarded-For headers from any IP address. Only use this
+                                    if your edge nodes cannot be reached directly from the public
+                                    internet.
                                 </p>
                             </div>
                             <ToggleSwitch

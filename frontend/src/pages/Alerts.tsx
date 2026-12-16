@@ -98,7 +98,7 @@ function AlertTimeline({ events }: { events: AlertEvent[] }) {
         NOTIFY: 'Notification',
         ACK: 'Acknowledged',
         RESOLVE: 'Resolved',
-        REARM: 'Rearmed after condition cleared',
+        REARM: 'Reset after condition cleared',
     };
     if (events.length === 0) {
         return <p className='text-sm text-muted'>No events recorded.</p>;
@@ -136,7 +136,8 @@ function DeliveryList({ deliveries }: { deliveries: AlertDelivery[] }) {
     if (deliveries.length === 0) {
         return (
             <p className='text-sm text-muted'>
-                No notification deliveries. Bind channels to the rule to receive notifications.
+                No notifications sent yet. Assign notification channels to this rule to receive
+                alerts.
             </p>
         );
     }
@@ -385,7 +386,9 @@ export default function Alerts() {
                 setActionError('');
                 await Promise.all([load(), loadCounts(), refreshAlertOverview()]);
             } catch (ackError) {
-                setActionError(ackError instanceof ApiError ? ackError.message : 'Ack failed');
+                setActionError(
+                    ackError instanceof ApiError ? ackError.message : 'Failed to acknowledge alert'
+                );
             } finally {
                 setMutating(false);
             }
@@ -588,7 +591,7 @@ export default function Alerts() {
                                                         aria-hidden='true'
                                                         className='h-4 w-4'
                                                     />
-                                                    Ack all firing ({firingOnPage})
+                                                    Acknowledge all firing ({firingOnPage})
                                                 </Button>
                                             </Tooltip.Trigger>
                                             <Tooltip.Content>
@@ -882,7 +885,7 @@ export default function Alerts() {
                     }
                 }}
                 size='md'
-                subtitle='The alert stays suppressed while this condition persists and can fire again only after the condition clears.'
+                subtitle="This alert won't fire again while the current issue continues. It will only trigger again if the issue clears and returns."
                 title='Resolve alert'
             >
                 <div className='space-y-4 px-6 py-6'>

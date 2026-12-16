@@ -26,7 +26,7 @@ interface TestResult {
 
 const logTypeOptions: { id: LogpushLogType; label: string }[] = [
     { id: 'access', label: 'Access logs' },
-    { id: 'caddy', label: 'Caddy runtime logs' },
+    { id: 'caddy', label: 'Proxy runtime logs' },
     { id: 'node_runtime', label: 'Node runtime metrics' },
     { id: 'origin_health', label: 'Origin health metrics' },
 ];
@@ -291,7 +291,8 @@ export default function Logpush() {
                         <Waves aria-hidden='true' className='mx-auto h-6 w-6 text-muted' />
                         <div className='mt-3 text-sm font-medium'>No logpush destinations</div>
                         <div className='mt-1 text-xs text-muted'>
-                            Edge logs are only stored in the built-in analytics database.
+                            Logs are currently stored only in the built-in analytics database. Add a
+                            destination to stream them externally.
                         </div>
                     </div>
                 ) : (
@@ -394,7 +395,7 @@ export default function Logpush() {
                 icon={<Waves className='h-5 w-5' />}
                 isOpen={dialogOpen}
                 size='md'
-                subtitle='Credentials are encrypted and scoped to this cluster. Delivery is best-effort.'
+                subtitle='Credentials are encrypted and limited to this cluster.'
                 title={editing ? 'Edit logpush destination' : 'Add logpush destination'}
                 onOpenChange={(open) => {
                     setDialogOpen(open);

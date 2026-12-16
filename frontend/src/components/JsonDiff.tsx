@@ -197,7 +197,7 @@ export function JsonDiff({ before, after }: JsonDiffProps) {
             </div>
             <div className='max-h-[58vh] overflow-y-auto'>
                 {empty ? (
-                    <div className='px-3 py-4 text-muted'>No snapshot data.</div>
+                    <div className='px-3 py-4 text-muted'>No data to compare.</div>
                 ) : (
                     <div className='grid grid-cols-2'>
                         {rows.map((row) => (

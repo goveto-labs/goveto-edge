@@ -121,16 +121,16 @@ export function AlertRulesPanel({
                 aria-label='Alert rules'
                 className='[&_td]:py-3 [&_th]:tracking-normal'
                 empty={rules.length === 0}
-                emptyDescription='Built-in rules are seeded on the next evaluation cycle.'
+                emptyDescription='Default alert rules are created automatically on the next check.'
                 emptyTitle='No alert rules'
                 loading={loading && rules.length === 0}
-                title={`${rules.length} rules`}
+                title={`${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}`}
             >
                 <thead>
                     <tr>
                         <th>Rule</th>
                         <th>Severity</th>
-                        <th>Hold</th>
+                        <th>Trigger delay</th>
                         <th>Reminder</th>
                         <th>Channels</th>
                         <th>State</th>
@@ -151,7 +151,9 @@ export function AlertRulesPanel({
                                         {rule.description}
                                     </div>
                                 </td>
-                                <td className='text-xs'>{rule.severity.toLowerCase()}</td>
+                                <td className='text-xs capitalize'>
+                                    {rule.severity.toLowerCase()}
+                                </td>
                                 <td className='text-xs text-muted'>
                                     {formatRuleSeconds(rule.forSeconds)}
                                 </td>
@@ -161,8 +163,8 @@ export function AlertRulesPanel({
                                 <td className='text-xs tabular text-muted'>
                                     {rule.channels.length === 0
                                         ? channels.length === 0
-                                            ? 'no channels configured'
-                                            : 'all channels'
+                                            ? 'No channels configured'
+                                            : 'All channels'
                                         : `${rule.channels.length} selected`}
                                 </td>
                                 <td>
@@ -173,7 +175,7 @@ export function AlertRulesPanel({
                                         {muted && (
                                             <span className='inline-flex items-center gap-1 text-xs text-warning'>
                                                 <BellOff aria-hidden='true' className='h-3 w-3' />
-                                                muted
+                                                Muted
                                             </span>
                                         )}
                                     </div>
@@ -313,11 +315,15 @@ function RuleEditDialog({
             const hold = Number(forSeconds);
             const cooldown = Number(cooldownSeconds);
             if (!Number.isInteger(hold) || hold < 0 || hold > 86_400) {
-                throw new ApiError('Hold seconds must be an integer from 0 to 86400', 400, null);
+                throw new ApiError(
+                    'Trigger delay must be a whole number between 0 and 86,400 seconds.',
+                    400,
+                    null
+                );
             }
             if (!Number.isInteger(cooldown) || cooldown < 60 || cooldown > 86_400) {
                 throw new ApiError(
-                    'Cooldown seconds must be an integer from 60 to 86400',
+                    'Reminder interval must be a whole number between 60 and 86,400 seconds.',
                     400,
                     null
                 );
@@ -405,11 +411,11 @@ function RuleEditDialog({
                 </FormField>
                 <div className='grid gap-4 sm:grid-cols-2'>
                     <FormField
-                        label='Hold before firing (s)'
-                        hint='The condition must persist this long before the alert fires.'
+                        label='Trigger delay (seconds)'
+                        hint='How long the condition must stay active before triggering an alert.'
                     >
                         <Input
-                            aria-label='Hold seconds'
+                            aria-label='Trigger delay seconds'
                             max={86400}
                             min={0}
                             step={1}
@@ -420,11 +426,11 @@ function RuleEditDialog({
                         />
                     </FormField>
                     <FormField
-                        label='Reminder cooldown (s)'
-                        hint='Minimum interval between repeated firing notifications.'
+                        label='Reminder interval (seconds)'
+                        hint='Minimum wait time between repeat notifications for an ongoing alert.'
                     >
                         <Input
-                            aria-label='Cooldown seconds'
+                            aria-label='Reminder interval seconds'
                             max={86400}
                             min={60}
                             step={1}
@@ -464,7 +470,7 @@ function RuleEditDialog({
                 )}
                 <FormField
                     label='Notification channels'
-                    hint='Leave empty to deliver through every enabled channel in this cluster.'
+                    hint='Leave all unchecked to notify every enabled channel in this cluster.'
                 >
                     <div className='space-y-2 rounded-lg border border-border p-3'>
                         {channels.length === 0 ? (

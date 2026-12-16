@@ -58,7 +58,7 @@ export function WAFDSLEditorDialog({
             .catch((loadError) => {
                 if (version !== requestVersion.current) return;
                 setError(
-                    loadError instanceof ApiError ? loadError.message : 'Failed to render DSL'
+                    loadError instanceof ApiError ? loadError.message : 'Failed to load WAF DSL'
                 );
             })
             .finally(() => {

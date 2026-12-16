@@ -479,27 +479,27 @@ export default function Dashboard() {
                 />
                 <StatCell
                     footer='Distinct clients since midnight UTC'
-                    label='Today unique IPs'
+                    label='Unique IPs today'
                     value={(overview?.today_unique_ips ?? 0).toLocaleString()}
                 />
                 <StatCell
                     footer={`${(overview?.today.requests ?? 0).toLocaleString()} requests`}
-                    label='Today traffic'
+                    label='Traffic today'
                     value={formatBytes(totalTraffic(overview?.today))}
                 />
                 <StatCell
                     footer={`${(overview?.yesterday.requests ?? 0).toLocaleString()} requests`}
-                    label='Yesterday traffic'
+                    label='Traffic yesterday'
                     value={formatBytes(totalTraffic(overview?.yesterday))}
                 />
                 <StatCell
                     footer={`${(overview?.month.requests ?? 0).toLocaleString()} requests`}
-                    label='Month traffic'
+                    label='Traffic this month'
                     value={formatBytes(totalTraffic(overview?.month))}
                 />
                 <StatCell
                     footer='Highest hourly average this month'
-                    label='Month peak bandwidth'
+                    label='Peak bandwidth this month'
                     value={formatBandwidth(overview?.month_peak_bandwidth_bps ?? 0)}
                 />
             </div>

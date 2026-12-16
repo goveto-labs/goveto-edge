@@ -124,7 +124,7 @@ export default function Login() {
                         </h2>
                         <p className='text-sm text-muted'>
                             {methods.local_login_enabled
-                                ? 'Use your control plane credentials to continue.'
+                                ? 'Sign in with your email and password.'
                                 : 'Choose an identity provider to continue.'}
                         </p>
                     </div>

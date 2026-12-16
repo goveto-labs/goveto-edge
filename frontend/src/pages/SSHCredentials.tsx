@@ -276,8 +276,8 @@ export default function SSHCredentials() {
                         : undefined
                 }
                 isOpen={pendingDelete !== null}
-                impact={`${pendingDelete?.node_count ?? 0} node(s) reference this credential.`}
-                recoverability='Not recoverable. Secret material is never retained after deletion.'
+                impact={`Used by ${pendingDelete?.node_count ?? 0} ${(pendingDelete?.node_count ?? 0) === 1 ? 'node' : 'nodes'}.`}
+                recoverability='Not recoverable. Deleted credentials cannot be restored.'
                 title='Delete SSH credential?'
                 onConfirm={() => {
                     const credential = pendingDelete;

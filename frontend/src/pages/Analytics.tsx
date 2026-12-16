@@ -445,7 +445,7 @@ export default function Analytics() {
         return (
             <div className='space-y-6'>
                 <PageHeader
-                    subtitle='Traffic, node runtime and cache monitoring.'
+                    subtitle='Traffic, node health, and cache monitoring.'
                     title='Analytics'
                 />
                 <ContentCard className='p-8 text-center'>
@@ -457,7 +457,7 @@ export default function Analytics() {
 
     return (
         <div className='space-y-6'>
-            <PageHeader subtitle='Traffic, node runtime and cache monitoring.' title='Analytics'>
+            <PageHeader subtitle='Traffic, node health, and cache monitoring.' title='Analytics'>
                 <div className='flex flex-wrap gap-2'>
                     <Button
                         isDisabled={loading || traffic.length === 0}
@@ -479,10 +479,11 @@ export default function Analytics() {
             <ContentCard title='Monitoring filters'>
                 <div className='flex flex-wrap items-end gap-4'>
                     <div className='flex w-full flex-col gap-1 sm:w-auto'>
-                        <Label htmlFor='analytics-site-id'>Site ID (optional)</Label>
+                        <Label htmlFor='analytics-site-id'>Filter by Site ID (optional)</Label>
                         <Input
                             className='w-full sm:w-72'
                             id='analytics-site-id'
+                            placeholder='All sites'
                             spellCheck={false}
                             value={siteId}
                             variant='secondary'
@@ -509,27 +510,27 @@ export default function Analytics() {
                         color='primary'
                         footer={`${overview.today.requests.toLocaleString()} requests · ${formatBytes(overview.today.cache_egress_bytes)} cache`}
                         icon={Activity}
-                        label='Today traffic'
+                        label='Traffic today'
                         value={formatBytes(totalTraffic(overview.today))}
                     />
                     <StatCard
                         footer={`${overview.yesterday.requests.toLocaleString()} requests · ${formatBytes(overview.yesterday.cache_egress_bytes)} cache`}
                         icon={CalendarDays}
-                        label='Yesterday traffic'
+                        label='Traffic yesterday'
                         value={formatBytes(totalTraffic(overview.yesterday))}
                     />
                     <StatCard
                         color='success'
                         footer={`${overview.month.requests.toLocaleString()} requests · ${formatBytes(overview.month.cache_egress_bytes)} cache`}
                         icon={CalendarDays}
-                        label='Current month traffic'
+                        label='Traffic this month'
                         value={formatBytes(totalTraffic(overview.month))}
                     />
                     <StatCard
                         color='warning'
                         footer={`${formatBytes(totalTraffic(overview.today))} traffic · ${formatBytes(overview.today.cache_egress_bytes)} cache`}
                         icon={MousePointerClick}
-                        label='Today requests'
+                        label='Requests today'
                         value={overview.today.requests.toLocaleString()}
                     />
                 </div>
@@ -538,15 +539,15 @@ export default function Analytics() {
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3'>
                 <StatCard
                     color='primary'
-                    footer={`${period === '24h' ? 'Hourly' : 'Daily'} buckets; not 5-minute billing P95`}
+                    footer={`Calculated from ${period === '24h' ? 'hourly' : 'daily'} averages, not 5-minute billing intervals`}
                     icon={Gauge}
-                    label={`${period} P95 average bandwidth`}
+                    label={`95th percentile bandwidth (${period})`}
                     value={formatBandwidth(p95Traffic, bucketSeconds)}
                 />
                 <StatCard
-                    footer={`Largest ${period === '24h' ? 'hour' : 'day'} in the selected period`}
+                    footer={`Highest ${period === '24h' ? 'hour' : 'day'} in the selected period`}
                     icon={Activity}
-                    label='Peak bucket traffic'
+                    label={`Peak ${period === '24h' ? 'hourly' : 'daily'} traffic`}
                     value={formatBytes(peakTraffic)}
                 />
                 <StatCard
@@ -593,7 +594,7 @@ export default function Analytics() {
                         onChange={setSelectedNode}
                     />
                 }
-                title='Node runtime trends (12h)'
+                title='Node performance (12h)'
             >
                 <div className='grid grid-cols-1 gap-6 xl:grid-cols-2'>
                     <div>
@@ -622,11 +623,10 @@ export default function Analytics() {
                     </div>
                     <div className='xl:col-span-2'>
                         <div className='mb-3 flex items-center gap-2 text-sm font-medium'>
-                            <HardDrive aria-hidden='true' className='h-4 w-4' /> Cache directory
-                            usage
+                            <HardDrive aria-hidden='true' className='h-4 w-4' /> Cache disk usage
                         </div>
                         <TimeSeriesChart
-                            ariaLabel='Cache directory usage trend over 12 hours'
+                            ariaLabel='Cache disk usage trend over 12 hours'
                             data={cacheData}
                             series={[{ key: 'used', label: 'Used', color: chartColors.tertiary }]}
                             valueFormatter={formatBytes}
@@ -648,23 +648,23 @@ export default function Analytics() {
                 />
                 <RankingTable
                     items={deliveryRegions}
-                    title='Delivery traffic by node region membership'
+                    title='Traffic by node region'
                     valueLabel='Node region'
                 />
                 <RankingTable
                     items={deliveryLines}
-                    title='Delivery traffic by DNS line membership'
+                    title='Traffic by DNS line'
                     valueLabel='DNS line'
                 />
             </div>
             <p className='text-xs text-muted'>
-                Delivery membership reports attribute a node's full usage to each region or DNS line
-                it belongs to, so overlapping memberships are not additive totals.
+                If a node belongs to multiple regions or DNS lines, its full traffic is counted
+                under each one, so the rows above may add up to more than the cluster total.
             </p>
 
             <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
                 <RankingTable items={domains} title='Domain request volume' valueLabel='Domain' />
-                <Breakdown items={extensions} title='File extension composition' />
+                <Breakdown items={extensions} title='File types' />
                 <RankingTable
                     items={statuses}
                     title='Status code distribution'
@@ -681,12 +681,12 @@ export default function Analytics() {
             <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
                 <RankingTable
                     items={ipsByRequests}
-                    title='Unique IPs by requests'
+                    title='Top client IPs by requests'
                     valueLabel='Client IP'
                 />
                 <RankingTable
                     items={ipsByTraffic}
-                    title='Unique IPs by traffic'
+                    title='Top client IPs by traffic'
                     valueLabel='Client IP'
                 />
             </div>

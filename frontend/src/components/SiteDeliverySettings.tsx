@@ -674,7 +674,7 @@ function ErrorPagesEditor({
         <div className='space-y-3'>
             <EditorHeader
                 actionLabel='Add error response'
-                description='Return a custom body for one or more 4xx or 5xx responses.'
+                description='Return a custom error page or response body for specific 4xx or 5xx status codes.'
                 title='Custom error responses'
                 onAdd={() =>
                     onChange([
@@ -773,7 +773,7 @@ function summary(policy: DeliveryPolicy) {
         policy.request_headers.length +
         policy.response_headers.length;
     const routing = policy.origin_pools.length + policy.splits.length;
-    return `${rules} request rules, ${routing} routing rules`;
+    return `${rules} request rule${rules === 1 ? '' : 's'}, ${routing} routing rule${routing === 1 ? '' : 's'}`;
 }
 
 export function SiteDeliverySettings({
@@ -820,7 +820,8 @@ export function SiteDeliverySettings({
                             <div>
                                 <div className='text-sm font-medium'>Maintenance mode</div>
                                 <div className='mt-0.5 text-xs leading-5 text-muted'>
-                                    Return a controlled response before any origin request is made.
+                                    Show a maintenance response to visitors without forwarding
+                                    requests to your origin.
                                 </div>
                             </div>
                             <ToggleSwitch
@@ -1009,7 +1010,7 @@ export function SiteDeliverySettings({
                                     />
                                 </FormField>
                                 <FormField
-                                    hint='Leave empty to allow no request headers.'
+                                    hint='Leave empty if no custom request headers should be allowed.'
                                     label='Allowed headers'
                                 >
                                     <TextArea
@@ -1158,7 +1159,7 @@ export function SiteDeliverySettings({
                 </Section>
 
                 <Section
-                    description='Replace selected origin error responses with a controlled response body.'
+                    description='Replace specific origin error responses with a custom page or message.'
                     icon={FileWarning}
                     title='Error responses'
                 >
@@ -1170,7 +1171,7 @@ export function SiteDeliverySettings({
             </ContentCard>
 
             <SettingsActionBar
-                error={!complete ? 'Complete all added rules before saving.' : undefined}
+                error={!complete ? 'Finish configuring all rules before saving.' : undefined}
                 isDirty={isDirty}
                 isDiscardDisabled={saving}
                 onDiscard={onDiscard}

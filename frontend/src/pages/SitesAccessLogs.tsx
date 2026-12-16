@@ -67,7 +67,7 @@ function isPrivateIPAddress(value: string) {
 function geoLabel(entry: NodeRequestLog) {
     return (
         formatLocation(entry) ||
-        (isPrivateIPAddress(entry.client_ip) ? 'Private network' : 'GEO unavailable')
+        (isPrivateIPAddress(entry.client_ip) ? 'Private network' : 'Location unavailable')
     );
 }
 
@@ -141,7 +141,7 @@ function RequestDetails({ entry }: { entry: NodeRequestLog }) {
 
             <DetailSection title='Client'>
                 <DetailValue label='IP address' mono value={normalizeIPAddress(entry.client_ip)} />
-                <DetailValue label='GEO' value={location} />
+                <DetailValue label='Location' value={location} />
                 <DetailValue label='User agent' value={entry.user_agent} wide />
                 <DetailValue label='Referer' mono value={entry.referer} wide />
             </DetailSection>
@@ -441,7 +441,7 @@ export function SiteAccessLogsView({ embeddedSiteId }: SitesAccessLogsProps) {
                                 </td>
                                 <td>
                                     <div className='text-xs font-medium'>
-                                        {entry.cache_status || 'No cache status'}
+                                        {entry.cache_status || '—'}
                                     </div>
                                     <div className='max-w-44 truncate font-mono text-xs text-muted'>
                                         {entry.upstream_address || 'No upstream'}

@@ -21,7 +21,7 @@ export function AsyncState({
     children,
     error,
     emptyTitle = 'No data yet',
-    emptyDescription = 'There is nothing to display for the current scope.',
+    emptyDescription = 'There is nothing to show here yet.',
     lastSuccessfulAt,
     onRetry,
     retrying,
@@ -72,7 +72,8 @@ export function AsyncState({
                                 : 'Data may be stale'}
                         </Alert.Title>
                         <Alert.Description>
-                            {error || 'Automatic refresh failed. Previously loaded data is shown.'}
+                            {error ||
+                                'Automatic refresh failed. Showing the most recently loaded data.'}
                             {lastSuccessfulAt && (
                                 <> Last updated {lastSuccessfulAt.toLocaleString()}.</>
                             )}

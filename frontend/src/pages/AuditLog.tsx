@@ -94,7 +94,7 @@ export default function AuditLog({ embedded = false }: { embedded?: boolean }) {
                 }
                 embedded={embedded}
                 showCluster={false}
-                subtitle='Review security-relevant control-plane activity.'
+                subtitle='Track account, configuration, and security events across the platform.'
                 title='Audit log'
             />
             {error && <FormError message={error} />}

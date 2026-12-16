@@ -101,7 +101,7 @@ export default function Register() {
                 </div>
 
                 <h1 className='text-2xl font-bold'>Create account</h1>
-                <p className='mb-6 text-sm text-muted'>Register to access the control plane.</p>
+                <p className='mb-6 text-sm text-muted'>Create an account to get started.</p>
 
                 {success ? (
                     <div className='space-y-4'>

@@ -82,7 +82,7 @@ export function SSHCredentialDialog({
             isDismissable={!saving}
             isOpen={isOpen}
             size='lg'
-            subtitle='Secrets are encrypted before they are stored in PostgreSQL.'
+            subtitle='Credentials are encrypted before being saved.'
             title={editing ? 'Edit SSH credential' : 'Add SSH credential'}
             onOpenChange={onOpenChange}
         >

@@ -24,7 +24,7 @@ export const statuses = [
     ['RUNNING', 'Running'],
     ['SUCCEEDED', 'Succeeded'],
     ['FAILED', 'Failed'],
-    ['DEAD_LETTER', 'Dead letter'],
+    ['DEAD_LETTER', 'Failed permanently'],
     ['CANCELLED', 'Cancelled'],
 ] as const;
 
@@ -199,7 +199,7 @@ function SummaryTab({ job, onNavigate }: { job: ManagedJob; onNavigate: () => vo
                         mono
                         value={`${job.attempts}/${job.max_attempts}`}
                     />
-                    <DetailValue label='Resource hint' value={job.resource_hint} />
+                    <DetailValue label='Details' value={job.resource_hint} />
                     <DetailValue label='Created' value={formatTime(job.created_at)} />
                     <DetailValue label='Updated' value={formatTime(job.updated_at)} />
                     <DetailValue label='Type' value={humanize(job.resource_type)} />
@@ -229,12 +229,12 @@ function SummaryTab({ job, onNavigate }: { job: ManagedJob; onNavigate: () => vo
                 </div>
             </DetailSection>
             {hasScheduling && (
-                <DetailSection title='Scheduling and lease'>
+                <DetailSection title='Worker assignment'>
                     <dl className='grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3'>
                         <DetailValue label='Next attempt' value={formatTime(job.next_attempt_at)} />
                         <DetailValue label='Timeout' value={formatTime(job.timeout_at)} />
-                        <DetailValue label='Lease owner' mono value={job.lease_owner} />
-                        <DetailValue label='Lease until' value={formatTime(job.lease_until)} />
+                        <DetailValue label='Assigned worker' mono value={job.lease_owner} />
+                        <DetailValue label='Lock expires' value={formatTime(job.lease_until)} />
                         <DetailValue label='Heartbeat' value={formatTime(job.heartbeat_at)} />
                         <DetailValue
                             label='Cancel requested'
@@ -250,7 +250,7 @@ function SummaryTab({ job, onNavigate }: { job: ManagedJob; onNavigate: () => vo
                             <JSONBlock title='Result' value={job.result_json} />
                         )}
                         {job.compensation_json !== undefined && (
-                            <JSONBlock title='Compensation' value={job.compensation_json} />
+                            <JSONBlock title='Rollback details' value={job.compensation_json} />
                         )}
                     </div>
                 </DetailSection>
@@ -283,7 +283,7 @@ function ChangeTab({ job }: { job: ManagedJob }) {
                     value={context ? <StatusBadge status={context.status} /> : '-'}
                 />
                 <DetailValue
-                    label='Baseline version'
+                    label='Previous version'
                     mono
                     value={
                         context?.baseline_version

@@ -344,7 +344,7 @@ export default function Certificates() {
             acmeModal.close();
             await load();
         } catch (err) {
-            setSubmitError(message(err, 'Failed to enqueue ACME issuance'));
+            setSubmitError(message(err, 'Failed to start certificate issuance'));
         } finally {
             setSubmitting(false);
         }
@@ -376,7 +376,7 @@ export default function Certificates() {
             setPendingRevoke(null);
             await load();
         } catch (err) {
-            setSubmitError(message(err, 'Failed to enqueue certificate revocation'));
+            setSubmitError(message(err, 'Failed to start certificate revocation'));
         } finally {
             setBusyId('');
         }
@@ -420,7 +420,7 @@ export default function Certificates() {
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
                 <StatCard
                     color={expiredCount > 0 ? 'danger' : 'default'}
-                    footer='Already past the certificate expiry time'
+                    footer='Past expiration date'
                     icon={ShieldAlert}
                     label='Expired'
                     value={expiredCount.toLocaleString()}
@@ -434,7 +434,7 @@ export default function Certificates() {
                 />
                 <StatCard
                     color={attentionCount > 0 ? 'warning' : 'success'}
-                    footer='Expiry, renewal, or deployment requires review'
+                    footer='Expiring soon, expired, or has a renewal or deployment error'
                     icon={ShieldCheck}
                     label='Needs attention'
                     value={attentionCount.toLocaleString()}
@@ -743,7 +743,7 @@ export default function Certificates() {
                 icon={<Zap className='h-5 w-5' />}
                 isOpen={acmeModal.isOpen}
                 size='lg'
-                subtitle='Add domains with chips, then choose HTTP-01 or DNS-01. Wildcards always use DNS-01.'
+                subtitle='Add one or more domains, then choose a verification method (HTTP-01 or DNS-01). Wildcard domains require DNS-01.'
                 title='Issue with ACME'
                 onOpenChange={acmeModal.setOpen}
             >
@@ -783,7 +783,7 @@ export default function Certificates() {
                         <div className='md:col-span-2'>
                             <FormField
                                 label='Domains'
-                                hint='Add one domain, paste many, or include matching wildcards.'
+                                hint='Enter a domain or paste multiple domains. Wildcards (e.g. *.example.com) are supported.'
                                 required
                             >
                                 <DomainAddField
@@ -857,11 +857,11 @@ export default function Certificates() {
                             options={[
                                 {
                                     id: 'HTTP_01',
-                                    label: 'HTTP-01 · domain attached to a site',
+                                    label: 'HTTP-01 · Verify via an active site',
                                 },
                                 {
                                     id: 'DNS_01',
-                                    label: 'DNS-01 · provider zone / wildcards',
+                                    label: 'DNS-01 · Verify via DNS provider (supports wildcards)',
                                 },
                             ]}
                             value={effectiveChallenge}
@@ -916,20 +916,20 @@ export default function Certificates() {
                             <div className='rounded-lg border border-border px-4 py-3 text-sm text-muted'>
                                 {directoryPreset === 'production'
                                     ? "Uses Let's Encrypt production. Certificates are trusted by browsers."
-                                    : "Uses Let's Encrypt staging. Ideal for testing rate limits and DNS-01 wiring."}
+                                    : "Uses Let's Encrypt staging. Ideal for testing without hitting production rate limits; certificates are not trusted by browsers."}
                             </div>
                         )}
                         {hasWildcard && (
                             <div className='rounded-lg border border-border bg-surface-secondary px-4 py-3 text-sm text-muted md:col-span-2'>
-                                Wildcard names were detected, so the challenge is locked to DNS-01.
+                                Wildcard domains require DNS-01 verification.
                             </div>
                         )}
                         <div className='flex items-center justify-between rounded-lg border border-border px-4 py-3 text-sm md:col-span-2'>
                             <span>
                                 <span className='font-medium'>Automatic renewal</span>
                                 <span className='mt-0.5 block text-xs text-muted'>
-                                    Retries failures and republishes the previous certificate on
-                                    rollout errors.
+                                    Automatically renews before expiry, retries on failure, and
+                                    keeps your existing certificate active if deployment fails.
                                 </span>
                             </span>
                             <ToggleSwitch
@@ -986,7 +986,7 @@ export default function Certificates() {
                 isDismissable={!busyId}
                 isOpen={pendingRevoke !== null}
                 size='sm'
-                subtitle='The CA revocation is permanent. Attached sites will be republished without this certificate.'
+                subtitle='Revoking a certificate with the certificate authority is permanent. Any sites using this certificate will be republished without it.'
                 title='Revoke certificate'
                 onOpenChange={(open) => {
                     if (!open && !busyId) {

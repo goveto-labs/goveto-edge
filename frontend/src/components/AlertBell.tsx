@@ -8,7 +8,8 @@ export function AlertBell() {
     const navigate = useNavigate();
     const { overview, loading, error, updatedAt } = useAlertOverview();
     const firing = overview?.firingTotal ?? 0;
-    const label = firing > 0 ? `${firing} firing alerts` : 'No firing alerts';
+    const label =
+        firing > 0 ? `${firing} active ${firing === 1 ? 'alert' : 'alerts'}` : 'No active alerts';
     const status = error
         ? `Alert status unavailable: ${error}`
         : updatedAt

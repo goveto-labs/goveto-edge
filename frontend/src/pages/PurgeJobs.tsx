@@ -191,7 +191,9 @@ export function CacheOperations({
             setJobs(loaded);
             const failedCount = results.filter((result) => result.status === 'rejected').length;
             setError(
-                failedCount > 0 ? `Refresh history is unavailable for ${failedCount} site(s).` : ''
+                failedCount > 0
+                    ? `Refresh history is unavailable for ${failedCount} ${failedCount === 1 ? 'site' : 'sites'}.`
+                    : ''
             );
         } finally {
             setLoading(false);
@@ -210,9 +212,13 @@ export function CacheOperations({
         setJobs((current) => [...queued, ...current]);
         const failed = results.length - queued.length;
         if (failed > 0) {
-            setError(`${failed} URL refresh request(s) could not be queued.`);
+            setError(
+                `${failed} URL refresh ${failed === 1 ? 'request' : 'requests'} could not be queued.`
+            );
         }
-        setMessage(`${queued.length} of ${results.length} URL refresh request(s) queued.`);
+        setMessage(
+            `${queued.length} of ${results.length} URL refresh ${results.length === 1 ? 'request' : 'requests'} queued.`
+        );
     };
 
     const submitPrewarm = async (targets: MatchedURL[]) => {
@@ -236,8 +242,12 @@ export function CacheOperations({
         setPrewarmResults(results);
         const succeeded = results.filter((result) => result.success).length;
         const failed = results.length - succeeded;
-        if (failed > 0) setError(`${failed} URL(s) could not be prewarmed.`);
-        setMessage(`${succeeded} of ${results.length} URL(s) prewarmed.`);
+        if (failed > 0) {
+            setError(`${failed} ${failed === 1 ? 'URL' : 'URLs'} could not be prewarmed.`);
+        }
+        setMessage(
+            `${succeeded} of ${results.length} ${results.length === 1 ? 'URL' : 'URLs'} prewarmed.`
+        );
     };
 
     const handleSubmit = async (event: React.FormEvent) => {
@@ -333,7 +343,7 @@ export function CacheOperations({
                         <div className='space-y-4 p-5'>
                             <FormField
                                 htmlFor='cache-operation-urls'
-                                hint='One absolute HTTP or HTTPS URL per line. Query strings are preserved; fragments are ignored.'
+                                hint='One full HTTP or HTTPS URL per line. Query strings are kept; #hash fragments are ignored.'
                                 label={mode === 'refresh' ? 'URLs to refresh' : 'URLs to prewarm'}
                                 required
                             >
@@ -370,7 +380,7 @@ export function CacheOperations({
                                     ? 'Loading site domains…'
                                     : lineCount === 0
                                       ? 'Enter at least one URL.'
-                                      : `${parsedURLs.matched.length} URL(s) matched across ${matchedSiteCount} site(s).`}
+                                      : `${parsedURLs.matched.length} ${parsedURLs.matched.length === 1 ? 'URL' : 'URLs'} matched across ${matchedSiteCount} ${matchedSiteCount === 1 ? 'site' : 'sites'}.`}
                             </div>
                             <Button
                                 isDisabled={
@@ -433,7 +443,7 @@ export function CacheOperations({
                 action={
                     <Button isDisabled={loading} size='sm' variant='secondary' onPress={loadJobs}>
                         <RefreshCw aria-hidden='true' className='h-3.5 w-3.5' />
-                        Refresh
+                        Reload
                     </Button>
                 }
                 empty={jobs.length === 0}

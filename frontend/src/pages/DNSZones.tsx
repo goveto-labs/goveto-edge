@@ -261,7 +261,9 @@ export default function DNSZones() {
                                             <Trash2 aria-hidden='true' className='h-3.5 w-3.5' />
                                         </Button>
                                     ) : (
-                                        <span className='text-xs text-muted'>Managed in DNS</span>
+                                        <span className='text-xs text-muted'>
+                                            Managed in DNS settings
+                                        </span>
                                     )}
                                 </div>
                             </td>
@@ -376,8 +378,8 @@ export default function DNSZones() {
                         </div>
 
                         <div className='rounded-lg border border-border bg-surface-secondary px-4 py-3 text-sm text-muted md:col-span-2'>
-                            This zone creates temporary ACME TXT records and does not change the
-                            cluster scheduling hostname.
+                            This zone is only used for temporary ACME verification records and
+                            won&apos;t affect your cluster&apos;s CNAME hostname.
                         </div>
                         {error && <FormError className='md:col-span-2' message={error} />}
                     </div>

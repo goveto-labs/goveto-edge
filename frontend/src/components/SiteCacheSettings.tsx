@@ -226,7 +226,7 @@ function EditCacheKeyDialog({
             isOpen
             size='md'
             title='Edit key template'
-            subtitle='Select every request value that should distinguish cached objects.'
+            subtitle='Choose which parts of a request create a separate cached version.'
             onOpenChange={(open) => {
                 if (!open) onClose();
             }}
@@ -338,7 +338,7 @@ function EditCacheKeyDialog({
 
                 {selectedParts.includes('QUERY') && (
                     <SettingToggle
-                        description='Sort query parameters by name so ?b=2&a=1 and ?a=1&b=2 share one cache object. On by default for every site unless you turn it off.'
+                        description='Sort query parameters alphabetically so ?b=2&a=1 and ?a=1&b=2 share the same cached response.'
                         label='Normalize query string'
                         selected={normalizeQuery}
                         onChange={setNormalizeQuery}
@@ -351,7 +351,7 @@ function EditCacheKeyDialog({
                             ? 'Enter a unique cookie name (no spaces).'
                             : undefined
                     }
-                    hint='Cookie values are appended to the key. Prefer low-cardinality flags, not session IDs.'
+                    hint='Cookie values are added to the cache key. Use only cookies with a few possible values (like locale or currency)—avoid session or user ID cookies.'
                     htmlFor='cache-key-cookie-name'
                     label='Request cookie'
                 >
@@ -377,9 +377,9 @@ function EditCacheKeyDialog({
                 {selectedCookies.length > 0 && (
                     <>
                         <div className='rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-5 text-warning'>
-                            Each distinct cookie value creates a separate cache object. Session or
-                            user-id cookies can exhaust storage and collapse hit rates — use only
-                            low-cardinality cookies (feature flags, locale, currency).
+                            Each unique cookie value is cached separately. Session or user ID
+                            cookies can fill cache storage and hurt hit rates—only use cookies with
+                            a small set of values (such as feature flags, locale, or currency).
                         </div>
                         <div className='grid gap-2 sm:grid-cols-2'>
                             {selectedCookies.map((cookie) => (
@@ -637,14 +637,14 @@ export function SiteCacheSettings({
                 <SettingsCard
                     icon={KeyRound}
                     title='Cache key'
-                    description='Build the request identity used to find cached objects. Parts are applied in the order shown.'
+                    description='Define what makes each cached response unique. Requests are matched using these parts in order.'
                 >
                     <div className='space-y-5'>
                         <fieldset>
                             <legend className='text-sm font-medium'>Stored key format</legend>
                             <p className='mt-0.5 text-xs text-muted'>
-                                Hashing shortens stored keys. Hidden keys are omitted from
-                                Cache-Status.
+                                Hashing shortens stored keys. Hidden keys are left out of the
+                                Cache-Status response header.
                             </p>
                             <div className='mt-2 inline-flex max-w-full overflow-x-auto rounded-lg border border-border p-1'>
                                 {[
@@ -689,7 +689,8 @@ export function SiteCacheSettings({
                                 <div>
                                     <div className='text-sm font-medium'>Key template</div>
                                     <div className='mt-0.5 text-xs text-muted'>
-                                        Every selected value must match before an object is reused.
+                                        Requests only share a cached response when all selected
+                                        parts match.
                                     </div>
                                 </div>
                                 <Button
@@ -737,16 +738,17 @@ export function SiteCacheSettings({
                                     <p className='mt-2 text-xs text-muted'>
                                         Query string:{' '}
                                         {queryNormalize
-                                            ? 'parameters are sorted by name (default).'
-                                            : 'raw order is preserved.'}
+                                            ? 'Parameters are sorted alphabetically (default).'
+                                            : 'Original parameter order is preserved.'}
                                     </p>
                                 )}
                             </div>
                             {cacheKeyCookies.length > 0 && (
                                 <div className='mt-3 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-xs leading-5 text-warning'>
-                                    Cookie values are part of the cache key. High-cardinality
-                                    cookies (session, user id) create one object per visitor and can
-                                    exhaust cache storage.
+                                    Cookie values are part of the cache key. Cookies with unique
+                                    values per visitor (such as session or user ID cookies) create a
+                                    separate cached copy for each visitor and can fill cache
+                                    storage.
                                 </div>
                             )}
                             {(!cacheKeyPartsValid ||
@@ -870,7 +872,7 @@ export function SiteCacheSettings({
                         <div className='grid gap-3 md:grid-cols-2'>
                             <SettingToggle
                                 label='Request coalescing'
-                                description='Combine simultaneous misses for safe methods.'
+                                description='Combine simultaneous requests for the same uncached resource into a single origin request.'
                                 selected={cache.request_coalescing ?? true}
                                 onChange={(request_coalescing) =>
                                     onChange({ ...cache, request_coalescing })
@@ -886,7 +888,7 @@ export function SiteCacheSettings({
                             />
                             <SettingToggle
                                 label='Expose X-Cache'
-                                description='Return HIT, MISS, STALE, or BYPASS.'
+                                description='Include the X-Cache response header (HIT, MISS, STALE, or BYPASS).'
                                 selected={cache.response_headers?.x_cache ?? true}
                                 onChange={(x_cache) =>
                                     onChange({
@@ -901,7 +903,7 @@ export function SiteCacheSettings({
                             />
                             <SettingToggle
                                 label='Expose Age'
-                                description='Return current cached response age.'
+                                description='Include the Age header showing how long the response has been cached.'
                                 selected={cache.response_headers?.age ?? true}
                                 onChange={(age) =>
                                     onChange({

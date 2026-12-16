@@ -360,7 +360,7 @@ export default function DNS() {
     };
 
     const sync = async () => {
-        await mutate(() => api.sync(), 'Failed to enqueue DNS sync', undefined, refreshStatus);
+        await mutate(() => api.sync(), 'Failed to start DNS sync', undefined, refreshStatus);
     };
 
     const rollback = async () => {
@@ -401,7 +401,7 @@ export default function DNS() {
     return (
         <div className='space-y-6'>
             <PageHeader
-                subtitle='Publish the cluster scheduling hostname to edge node IP addresses.'
+                subtitle="Map your cluster's CNAME hostname to your edge node IP addresses."
                 title='DNS'
             >
                 <Button
@@ -683,7 +683,7 @@ export default function DNS() {
                                     { id: 'ALL', label: 'Publish all eligible nodes' },
                                     {
                                         id: 'PRIMARY_BACKUP',
-                                        label: 'Primary tier with backup expansion',
+                                        label: 'Primary nodes first, with backup failover',
                                     },
                                 ]}
                                 value={placement}
@@ -693,7 +693,7 @@ export default function DNS() {
                             <p className='text-xs text-muted'>
                                 {placement === 'ALL'
                                     ? 'Every eligible node address is published.'
-                                    : 'Nodes with the lowest DNS priority are published first; further tiers are added only until the configured minimum is covered.'}
+                                    : 'Publishes nodes with the lowest priority number first, adding higher-numbered backup tiers only when needed to maintain minimum coverage.'}
                             </p>
                         </div>
                         {error && <FormError className='md:col-span-2' message={error} />}
@@ -772,7 +772,9 @@ export default function DNS() {
                     {jobs.map((job) => (
                         <tr key={job.id}>
                             <td className='max-w-48 truncate font-mono text-xs'>{job.id}</td>
-                            <td>{job.action === 'UPSERT_CLUSTER' ? 'SYNC_NODE_IP' : job.action}</td>
+                            <td>
+                                {job.action === 'UPSERT_CLUSTER' ? 'Sync node IPs' : job.action}
+                            </td>
                             <td>{job.status}</td>
                             <td className='max-w-12 tabular'>
                                 {job.attempts}/{job.maxAttempts}

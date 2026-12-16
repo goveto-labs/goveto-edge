@@ -266,7 +266,7 @@ export default function Jobs() {
     if (!clusterId) {
         return (
             <div className='space-y-6'>
-                <PageHeader subtitle='Inspect and recover background work.' title='Jobs' />
+                <PageHeader subtitle='Monitor and manage background jobs.' title='Jobs' />
                 <ContentCard className='p-8 text-center text-sm text-muted'>
                     Select a cluster in the header to view jobs.
                 </ContentCard>
@@ -285,7 +285,7 @@ export default function Jobs() {
                         />
                     </Button>
                 }
-                subtitle='Inspect job inputs, execution attempts, results, and dead letters.'
+                subtitle='View job inputs, execution attempts, results, and failed jobs.'
                 title='Jobs'
             />
 
@@ -363,7 +363,7 @@ export default function Jobs() {
                         <th>Resource</th>
                         <th>Operation</th>
                         <th>Status</th>
-                        <th>Attempt</th>
+                        <th>Attempts</th>
                         <th>Updated</th>
                         <th aria-label='Actions' />
                     </tr>

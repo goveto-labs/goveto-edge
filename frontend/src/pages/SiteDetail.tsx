@@ -417,7 +417,7 @@ export default function SiteDetail() {
             const result = await api.updateListener(siteId, listener);
             savedListenerRef.current = result.listener;
             setListener(result.listener);
-        }, 'Listener settings saved and publishing queued.');
+        }, 'Listener settings saved. Changes are being published to edge nodes.');
     const saveHTTPS = () =>
         runSave(async () => {
             const [updated, result] = await Promise.all([
@@ -428,13 +428,13 @@ export default function SiteDetail() {
             setCertificateIds(new Set(updated.certificate_ids));
             savedListenerRef.current = result.listener;
             setListener(result.listener);
-        }, 'HTTPS settings saved and publishing queued.');
+        }, 'HTTPS settings saved. Changes are being published to edge nodes.');
     const saveCache = () =>
         runSave(async () => {
             const result = await api.updateCache(siteId, cache);
             savedCacheRef.current = result.cache;
             setCache(result.cache);
-        }, 'Cache settings saved and publishing queued.');
+        }, 'Cache settings saved. Changes are being published to edge nodes.');
     const toggleDevMode = () => {
         const enabling = !(cache.dev_mode ?? false);
         return runSave(
@@ -456,21 +456,21 @@ export default function SiteDetail() {
             const result = await api.updateCompression(siteId, compression);
             savedCompressionRef.current = result.compression;
             setCompression(result.compression);
-        }, 'Compression settings saved and publishing queued.');
+        }, 'Compression settings saved. Changes are being published to edge nodes.');
     const saveDelivery = () =>
         runSave(async () => {
             const result = await api.updateDelivery(siteId, delivery);
             const savedDelivery = normalizeDeliveryPolicy(result.delivery);
             savedDeliveryRef.current = savedDelivery;
             setDelivery(savedDelivery);
-        }, 'Delivery settings saved and publishing queued.');
+        }, 'Delivery settings saved. Changes are being published to edge nodes.');
     const saveSecurity = () =>
         runSave(async () => {
             const result = await api.updateSecurity(siteId, security);
             const savedSecurity = withSecurityEditorIDs({ waf: result.waf });
             savedSecurityRef.current = savedSecurity;
             setSecurity(savedSecurity);
-        }, 'Security settings saved and publishing queued.');
+        }, 'Security settings saved. Changes are being published to edge nodes.');
     const saveBasic = () =>
         runSave(async () => {
             if (clientIPDirty) {
@@ -491,7 +491,7 @@ export default function SiteDetail() {
         setError('');
         try {
             await publishing.enqueueSite(siteId);
-            toast.success('Publish queued. Opening Jobs for progress.');
+            toast.success('Publish started. Opening Jobs…');
             navigate('/jobs?kind=PUBLISH');
         } catch (publishError) {
             setError(publishError instanceof ApiError ? publishError.message : 'Failed to publish');
@@ -728,25 +728,25 @@ export default function SiteDetail() {
                                                 note='Latest hourly average'
                                             />
                                             <Metric
-                                                label='Today peak bandwidth'
+                                                label='Peak bandwidth today'
                                                 value={formatBandwidth(
                                                     overview?.today_peak_bandwidth_bps || 0
                                                 )}
                                             />
                                             <Metric
-                                                label='Month peak bandwidth'
+                                                label='Peak bandwidth this month'
                                                 value={formatBandwidth(
                                                     overview?.month_peak_bandwidth_bps || 0
                                                 )}
                                             />
                                             <Metric
-                                                label='Today unique IPs'
+                                                label='Unique IPs today'
                                                 value={(
                                                     overview?.today_unique_ips || 0
                                                 ).toLocaleString()}
                                             />
                                             <Metric
-                                                label='Today traffic'
+                                                label='Traffic today'
                                                 value={formatBytes(
                                                     trafficOf(
                                                         overview?.today || {
@@ -853,8 +853,8 @@ export default function SiteDetail() {
                                     </div>
                                     <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-4'>
                                         {[
-                                            ['Suffix composition', toSlices(extensions, 0)],
-                                            ['Hostname composition', toSlices(hostnames, 1)],
+                                            ['File types', toSlices(extensions, 0)],
+                                            ['Hostnames', toSlices(hostnames, 1)],
                                             ['Status codes', toSlices(statuses, 2)],
                                             ['Request methods', toSlices(methods, 3)],
                                         ].map(([title, slices]) => (
@@ -873,12 +873,12 @@ export default function SiteDetail() {
                                     </div>
                                     <div className='grid gap-4 xl:grid-cols-2'>
                                         <RankingTable
-                                            title='Unique IPs by requests'
+                                            title='Top client IPs by requests'
                                             label='Client IP'
                                             items={ipsRequests}
                                         />
                                         <RankingTable
-                                            title='Unique IPs by traffic'
+                                            title='Top client IPs by traffic'
                                             label='Client IP'
                                             items={ipsTraffic}
                                         />
@@ -1098,7 +1098,7 @@ export default function SiteDetail() {
                                                             hint={
                                                                 site.certificate_count > 0
                                                                     ? 'Remove certificates before transferring this site.'
-                                                                    : 'Transferring clears node publish state and republishes in the target cluster.'
+                                                                    : 'Transferring removes this site from the current cluster nodes and republishes it to the new cluster.'
                                                             }
                                                         >
                                                             <SelectField
@@ -1229,9 +1229,10 @@ export default function SiteDetail() {
                                                                 <p className='text-xs text-muted'>
                                                                     Create a CNAME for each
                                                                     hostname. For an apex domain,
-                                                                    use provider CNAME flattening,
-                                                                    ALIAS, or ANAME. Goveto does not
-                                                                    check external DNS propagation
+                                                                    use your DNS provider&apos;s
+                                                                    CNAME flattening, ALIAS, or
+                                                                    ANAME record. Automatic DNS
+                                                                    verification is not available
                                                                     yet.
                                                                 </p>
                                                             </div>
@@ -1381,7 +1382,7 @@ export default function SiteDetail() {
                                                     <div className='space-y-5 p-5'>
                                                         <FormField
                                                             label='Certificates'
-                                                            hint='Select from every certificate available in this cluster.'
+                                                            hint='Choose from the certificates configured in this cluster.'
                                                         >
                                                             <SearchableMultiAddField
                                                                 addLabel='Add certificate'
@@ -1571,7 +1572,7 @@ export default function SiteDetail() {
                                                 <ContentCard noPadding>
                                                     <SectionHeader
                                                         title='Origin configuration'
-                                                        description='Requests are distributed across enabled upstreams by weight.'
+                                                        description='Requests are distributed across active origins based on their weight.'
                                                     />
                                                     <div className='space-y-4 p-5'>
                                                         {origins.map((origin, index) => (
@@ -1873,7 +1874,7 @@ export default function SiteDetail() {
                 description={`Delete site "${site?.name ?? ''}" and all of its configuration?`}
                 impact='Traffic configuration is removed from all assigned nodes.'
                 isOpen={deleteSiteOpen}
-                recoverability='Not recoverable. Recreating the site requires a new publish.'
+                recoverability='Not recoverable. If you recreate this site, you will need to publish it again.'
                 title='Delete site?'
                 onConfirm={() => {
                     setDeleteSiteOpen(false);

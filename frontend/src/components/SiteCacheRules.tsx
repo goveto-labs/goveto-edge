@@ -208,7 +208,7 @@ function RuleDialog({
             icon={<Clock3 className='h-4 w-4' />}
             isOpen
             size='xl'
-            subtitle='Configure matching and expiration as one ordered cache rule.'
+            subtitle='Define which requests this rule matches and how long responses stay cached.'
             title={editingIndex === null ? 'Add cache rule' : 'Edit cache rule'}
             onOpenChange={(open) => {
                 if (!open) onClose();
@@ -259,7 +259,7 @@ function RuleDialog({
                         <div className='space-y-3'>
                             <SettingToggle
                                 label='Override browser TTL'
-                                description='Write a separate client max-age value.'
+                                description="Set a separate cache duration for visitors' browsers."
                                 selected={draft.ttl?.override_client_ttl ?? false}
                                 onChange={(override_client_ttl) =>
                                     onChange({
@@ -386,15 +386,16 @@ function RuleDialog({
                         <div>
                             <div className='text-sm font-semibold'>Matching conditions</div>
                             <div className='mt-0.5 text-xs text-muted'>
-                                Groups support nested AND/OR matching inside this cache rule.
+                                Combine condition groups with AND or OR logic to control which
+                                requests match.
                             </div>
                         </div>
                         <SelectField
                             ariaLabel='Combine condition groups'
-                            className='min-w-36'
+                            className='min-w-48'
                             options={[
-                                { id: 'OR', label: 'OR groups' },
-                                { id: 'AND', label: 'AND groups' },
+                                { id: 'OR', label: 'Match any group (OR)' },
+                                { id: 'AND', label: 'Match all groups (AND)' },
                             ]}
                             value={draft.conditions?.group_operator ?? 'OR'}
                             onChange={(group_operator) =>
@@ -417,10 +418,10 @@ function RuleDialog({
                                     <div className='flex items-center justify-between gap-3 border-b border-border bg-surface-secondary/30 px-3 py-2'>
                                         <SelectField
                                             ariaLabel={`Condition group ${groupIndex + 1}`}
-                                            className='min-w-32'
+                                            className='min-w-52'
                                             options={[
-                                                { id: 'OR', label: 'OR conditions' },
-                                                { id: 'AND', label: 'AND conditions' },
+                                                { id: 'OR', label: 'Match any condition (OR)' },
+                                                { id: 'AND', label: 'Match all conditions (AND)' },
                                             ]}
                                             value={group.operator ?? 'OR'}
                                             onChange={(operator) =>
@@ -627,8 +628,8 @@ function RuleDialog({
                     </Button>
                     {(!conditionsValid(draft.conditions) || allMustBeLast || duplicateAll) && (
                         <div className='mt-3 rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
-                            Conditions must be complete. All requests must be used alone and its
-                            cache rule must be last.
+                            Complete all conditions. "All requests" cannot be combined with other
+                            conditions, and its rule must be last.
                         </div>
                     )}
                 </div>
@@ -712,7 +713,7 @@ export function SiteCacheRules({
                     <Section
                         icon={FileCode2}
                         title='Cache rules'
-                        description='Rules are evaluated from top to bottom. Each rule owns its matching expression and expiration policy.'
+                        description='Rules are checked in order from top to bottom. The first matching rule sets how long the response is cached.'
                     >
                         <div className='space-y-3'>
                             <div className='flex justify-end'>
@@ -867,8 +868,8 @@ export function SiteCacheRules({
                             </Table>
                             {!rulesValid && (
                                 <div className='rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
-                                    Resolve invalid or duplicate rules before saving. An All
-                                    requests rule must remain last.
+                                    Fix invalid or duplicate rules before saving. An "All requests"
+                                    rule must stay at the bottom of the list.
                                 </div>
                             )}
                         </div>

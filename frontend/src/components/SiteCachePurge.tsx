@@ -42,7 +42,7 @@ const customPurgeOptions: Array<{
     {
         id: 'TAG',
         label: 'Cache tag',
-        description: 'Remove responses associated with surrogate keys.',
+        description: 'Remove all cached responses matching a cache tag.',
         placeholder: 'product:1234',
         inputLabel: 'Cache tags',
         validate: (value) => /^\S+$/.test(value),
@@ -95,9 +95,7 @@ export function SiteCachePurge({
             setMessage('Full cache purge was queued.');
         } catch (purgeError) {
             setError(
-                purgeError instanceof ApiError
-                    ? purgeError.message
-                    : 'Failed to enqueue cache purge'
+                purgeError instanceof ApiError ? purgeError.message : 'Failed to start cache purge'
             );
         } finally {
             setSubmitting(false);
@@ -117,14 +115,12 @@ export function SiteCachePurge({
                 queued += 1;
             }
             setMessage(
-                `${queued} ${selectedPurge.label.toLowerCase()} purge job${queued === 1 ? '' : 's'} were queued.`
+                `Started ${queued} ${selectedPurge.label.toLowerCase()} purge ${queued === 1 ? 'request' : 'requests'}.`
             );
             setValuesText('');
         } catch (purgeError) {
             setError(
-                purgeError instanceof ApiError
-                    ? purgeError.message
-                    : 'Failed to enqueue cache purge'
+                purgeError instanceof ApiError ? purgeError.message : 'Failed to start cache purge'
             );
         } finally {
             setSubmitting(false);
@@ -142,8 +138,8 @@ export function SiteCachePurge({
                         <div>
                             <h2 className='text-base font-semibold'>Purge cache</h2>
                             <p className='mt-0.5 text-xs text-muted'>
-                                Invalidate cached responses for {site.name} without changing the
-                                cache policy.
+                                Clear cached content for {site.name} without changing your cache
+                                settings.
                             </p>
                         </div>
                     </div>
@@ -186,11 +182,11 @@ export function SiteCachePurge({
                 danger
                 confirmLabel='Purge everything'
                 confirmationText={site.domains[0] || site.name}
-                description={`All cached responses for ${site.name} will be removed. New requests will repopulate content from the origin.`}
-                impact='All cached objects for this site will be invalidated across assigned nodes.'
+                description={`All cached responses for ${site.name} will be removed. Fresh content will be fetched from your origin as new requests arrive.`}
+                impact='All cached files for this site will be cleared across its nodes.'
                 isOpen={purgeAllOpen}
                 loading={submitting}
-                recoverability='Not recoverable. Content repopulates from origin traffic.'
+                recoverability='Cleared cache cannot be restored. Fresh responses will be fetched from your origin as new requests arrive.'
                 title='Purge entire cache?'
                 onConfirm={() => void purgeAll()}
                 onOpenChange={setPurgeAllOpen}
@@ -200,7 +196,7 @@ export function SiteCachePurge({
                 icon={<Eraser className='h-4 w-4' />}
                 isOpen={customOpen}
                 size='lg'
-                subtitle='Choose the smallest scope that contains the content you need to invalidate.'
+                subtitle='Choose how you want to target the cached content to clear.'
                 title='Custom purge'
                 onOpenChange={setCustomOpen}
             >
@@ -246,9 +242,9 @@ export function SiteCachePurge({
                     <FormField
                         error={
                             invalidValues.length > 0
-                                ? `${invalidValues.length} value${invalidValues.length === 1 ? '' : 's'} do not match the ${selectedPurge.label.toLowerCase()} format.`
+                                ? `${invalidValues.length} value${invalidValues.length === 1 ? ' does' : 's do'} not match the ${selectedPurge.label.toLowerCase()} format.`
                                 : values.length > maxBatchValues
-                                  ? `Keep at most ${maxBatchValues} values.`
+                                  ? `Enter up to ${maxBatchValues} values at a time.`
                                   : undefined
                         }
                         hint={`One value per line. Duplicates are removed. ${values.length}/${maxBatchValues} values.`}
@@ -258,7 +254,7 @@ export function SiteCachePurge({
                         <TextArea
                             className='w-full'
                             id='custom-purge-values'
-                            placeholder={`${selectedPurge.placeholder}\n${selectedPurge.placeholder}`}
+                            placeholder={selectedPurge.placeholder}
                             rows={5}
                             value={valuesText}
                             variant='secondary'

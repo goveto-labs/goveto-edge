@@ -239,7 +239,7 @@ export function GeoTrafficPanel({
                                             No country data
                                         </p>
                                         <p className='mt-0.5 text-xs text-muted'>
-                                            No visits were geolocated in this period.
+                                            No visitor location data was recorded for this period.
                                         </p>
                                     </div>
                                 </div>
@@ -253,7 +253,9 @@ export function GeoTrafficPanel({
                         <span className='text-xs font-semibold uppercase tracking-wide text-muted'>
                             Top countries
                         </span>
-                        <span className='text-xs text-muted'>{countries.length} regions</span>
+                        <span className='text-xs text-muted'>
+                            {countries.length} {countries.length === 1 ? 'country' : 'countries'}
+                        </span>
                     </div>
                     <div className='mt-1 flex-1 divide-y divide-border/70'>
                         {loading && countries.length === 0
@@ -308,12 +310,12 @@ export function GeoTrafficPanel({
                     </div>
                     {!loading && countries.length === 0 && (
                         <div className='flex flex-1 items-center justify-center py-6 text-sm text-muted'>
-                            No ranked countries
+                            No country data yet
                         </div>
                     )}
                     {countries.length > 0 && (
                         <div className='mt-2 flex items-center justify-between border-t border-border pt-2 text-xs text-muted'>
-                            <span>Reported traffic</span>
+                            <span>Total traffic</span>
                             <span className='font-medium tabular-nums text-foreground'>
                                 {formatBytes(totalTraffic)}
                             </span>

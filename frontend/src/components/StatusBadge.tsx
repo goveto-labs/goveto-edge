@@ -24,13 +24,16 @@ const statusMap: Record<string, { className: string; label: string }> = {
     RUNNING: { className: 'bg-warning-soft text-warning-soft-foreground', label: 'Running' },
     COMPLETED: { className: 'bg-success-soft text-success-soft-foreground', label: 'Completed' },
     FAILED: { className: 'bg-danger-soft text-danger-soft-foreground', label: 'Failed' },
-    DEAD_LETTER: { className: 'bg-danger-soft text-danger-soft-foreground', label: 'Dead letter' },
+    DEAD_LETTER: {
+        className: 'bg-danger-soft text-danger-soft-foreground',
+        label: 'Failed permanently',
+    },
     CANCELLED: { className: 'bg-default text-muted', label: 'Cancelled' },
     SUCCEEDED: { className: 'bg-success-soft text-success-soft-foreground', label: 'Succeeded' },
     ACTIVE: { className: 'bg-success-soft text-success-soft-foreground', label: 'Active' },
     DEPLOYING: {
         className: 'bg-warning-soft text-warning-soft-foreground',
-        label: 'Not active yet',
+        label: 'Deploying',
     },
     EXPIRING: {
         className: 'bg-warning-soft text-warning-soft-foreground',

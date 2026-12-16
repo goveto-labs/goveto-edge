@@ -492,7 +492,7 @@ export default function ApiKeys() {
                 icon={<KeyRound className='h-5 w-5' />}
                 isOpen={createOpen}
                 size='md'
-                subtitle='Keys are bound to this cluster and hold only the permissions you grant.'
+                subtitle='API keys are scoped to this cluster and only have the permissions you select.'
                 title='Create API key'
                 onOpenChange={setCreateOpen}
             >
@@ -510,7 +510,7 @@ export default function ApiKeys() {
                             />
                         </FormField>
                         <FormField
-                            hint='Automation can never manage keys, nodes or credentials.'
+                            hint='API keys cannot be used to manage other keys, nodes, or SSH credentials.'
                             label='Permissions'
                         >
                             <div className='space-y-3'>
@@ -662,7 +662,7 @@ export default function ApiKeys() {
                 isOpen={Boolean(issued)}
                 isDismissable={false}
                 size='md'
-                subtitle='This is the only time the token is shown. Store it now.'
+                subtitle='This token is only shown once. Copy and save it now.'
                 title='API key ready'
                 onOpenChange={(open) => {
                     if (!open) setIssued(null);
@@ -691,7 +691,7 @@ export default function ApiKeys() {
                             setIssued(null);
                         }}
                     >
-                        I stored the token
+                        I&apos;ve saved this token
                     </Button>
                 </DialogFooter>
             </DialogShell>
@@ -717,12 +717,12 @@ export default function ApiKeys() {
             <ConfirmDialog
                 clusterName={clusters.find((item) => item.id === clusterId)?.name}
                 confirmLabel='Rotate key'
-                description={`Replace the token of "${rotateTarget?.name}". The previous token keeps working for 10 minutes so automation can cut over safely.`}
+                description={`Generate a new token for "${rotateTarget?.name}". The previous token will keep working for 10 minutes so your integrations can switch over without downtime.`}
                 error={error}
-                impact='Requests using the old token fail after the grace window.'
+                impact='Requests using the old token will fail once the 10-minute transition ends.'
                 isOpen={Boolean(rotateTarget)}
                 loading={busy === 'rotate'}
-                recoverability='The new token works immediately; the old one expires after the grace window.'
+                recoverability='The new token works immediately; the old one expires after 10 minutes.'
                 title='Rotate API key'
                 onConfirm={rotate}
                 onOpenChange={(open) => {
@@ -740,7 +740,7 @@ export default function ApiKeys() {
                 impact='All automation using this key stops working.'
                 isOpen={Boolean(revokeTarget)}
                 loading={busy === 'revoke'}
-                recoverability='Revocation is permanent; create a new key instead.'
+                recoverability='Not recoverable. Create a new key to restore access.'
                 title='Revoke API key'
                 onConfirm={revoke}
                 onOpenChange={(open) => {

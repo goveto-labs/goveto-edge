@@ -178,9 +178,7 @@ export default function CreateSite() {
                                             <DomainAddField value={domains} onChange={setDomains} />
                                             {domains.length > 0 && (
                                                 <div className='rounded-lg border border-border bg-surface-secondary px-4 py-3 text-sm'>
-                                                    <div className='font-medium'>
-                                                        DNS connection
-                                                    </div>
+                                                    <div className='font-medium'>DNS setup</div>
                                                     {cnameTarget ? (
                                                         <div className='mt-1 space-y-1 text-xs text-muted'>
                                                             <p>
@@ -191,10 +189,11 @@ export default function CreateSite() {
                                                                 {cnameTarget}
                                                             </code>
                                                             <p>
-                                                                For an apex domain, use provider
-                                                                CNAME flattening, ALIAS, or ANAME.
-                                                                Automatic DNS verification is not
-                                                                available yet.
+                                                                For an apex domain, use your DNS
+                                                                provider&apos;s CNAME flattening,
+                                                                ALIAS, or ANAME record. Automatic
+                                                                DNS verification is not available
+                                                                yet.
                                                             </p>
                                                         </div>
                                                     ) : (

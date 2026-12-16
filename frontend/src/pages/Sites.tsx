@@ -400,7 +400,7 @@ export default function Sites() {
                         <th>Domains</th>
                         <th>Status</th>
                         <th>Bandwidth</th>
-                        <th>QPS</th>
+                        <th>Requests/s</th>
                         <th>Certificates</th>
                         <th>Updated</th>
                         <th className='text-right'>Actions</th>

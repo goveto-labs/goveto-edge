@@ -261,7 +261,7 @@ export default function Settings() {
                         <div>
                             <h2 className='text-sm font-semibold'>External identities</h2>
                             <p className='mt-1 text-xs leading-5 text-muted'>
-                                Connect a verified sign-in provider to this account.
+                                Link an external sign-in provider to your account.
                             </p>
                         </div>
                         <div className='divide-y divide-border rounded-lg border border-border'>

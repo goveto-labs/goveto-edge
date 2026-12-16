@@ -44,7 +44,7 @@ export function ValueListAddField({
     const addValue = () => {
         const value = normalize(draft);
         if (!value) {
-            setError(`Enter a ${label.toLocaleLowerCase()}.`);
+            setError('Enter a value.');
             return;
         }
         const validationError = validate?.(value) ?? '';

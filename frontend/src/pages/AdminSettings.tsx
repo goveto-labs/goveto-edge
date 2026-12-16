@@ -7,6 +7,7 @@ import type {
 import { Alert, Button, Input, Spinner, Tooltip } from '@heroui/react';
 import {
     AlertTriangle,
+    Database,
     FileClock,
     KeyRound,
     ListTodo,
@@ -28,6 +29,7 @@ import {
     AdminAuthProviderDialog,
     authenticationProviderPresets,
 } from '@/components/AdminAuthProviderDialog.tsx';
+import { AdminLogServer } from '@/components/AdminLogServer.tsx';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { FormError, FormField } from '@/components/FormField.tsx';
@@ -40,7 +42,7 @@ import { useUnsavedChanges } from '@/hooks/useUnsavedChanges.tsx';
 import AuditLog from '@/pages/AuditLog.tsx';
 import Users from '@/pages/Users.tsx';
 
-type AdminTab = 'general' | 'jobs' | 'authentication' | 'providers' | 'users' | 'audit';
+type AdminTab = 'logs' | 'general' | 'jobs' | 'authentication' | 'providers' | 'users' | 'audit';
 
 const tabs: Array<{
     id: AdminTab;
@@ -49,6 +51,7 @@ const tabs: Array<{
     dividerBefore?: boolean;
 }> = [
     { id: 'general', label: 'General', icon: Settings2 },
+    { id: 'logs', label: 'Log storage', icon: Database },
     { id: 'jobs', label: 'Jobs', icon: ListTodo },
     { id: 'authentication', label: 'Authentication', icon: ShieldCheck },
     { id: 'providers', label: 'Providers', icon: KeyRound },
@@ -381,6 +384,7 @@ export default function AdminSettings() {
                                         const go = () => navigate(`/settings/admin/${item.id}`);
                                         if (
                                             settingsTab &&
+                                            item.id !== 'logs' &&
                                             item.id !== 'users' &&
                                             item.id !== 'audit'
                                         )
@@ -397,6 +401,7 @@ export default function AdminSettings() {
                 </nav>
 
                 <div className='min-w-0 space-y-5'>
+                    {tab === 'logs' && <AdminLogServer />}
                     {tab === 'users' && <Users embedded />}
                     {tab === 'audit' && <AuditLog embedded />}
 
@@ -405,10 +410,10 @@ export default function AdminSettings() {
                         <Alert status='success'>
                             <Alert.Indicator />
                             <Alert.Content>
-                                <Alert.Title>Restart requested</Alert.Title>
+                                <Alert.Title>Restarting control plane</Alert.Title>
                                 <Alert.Description>
-                                    The control plane is shutting down gracefully. Its service
-                                    supervisor must start it again before this page can reconnect.
+                                    The control plane is restarting to apply your network changes.
+                                    This page will reconnect automatically once it is back online.
                                 </Alert.Description>
                             </Alert.Content>
                         </Alert>
@@ -448,7 +453,7 @@ export default function AdminSettings() {
                                             <FormField
                                                 htmlFor='agent-gateway-public-address'
                                                 label='Agent gateway public address'
-                                                hint='Use host:port. IPv6 addresses require brackets.'
+                                                hint='Public host:port that edge nodes connect to (wrap IPv6 addresses in brackets, e.g. [::1]:8443).'
                                                 required
                                             >
                                                 <Input
@@ -483,7 +488,7 @@ export default function AdminSettings() {
                                         >
                                             <div className='gap-3 grid'>
                                                 <SettingToggle
-                                                    description='Accept the configured client IP headers from every direct connection.'
+                                                    description='Read client IPs from the HTTP headers below for all incoming connections.'
                                                     label='Trust headers from all sources'
                                                     selected={form.http_proxy.trust_all}
                                                     onChange={(trustAll) =>
@@ -502,8 +507,9 @@ export default function AdminSettings() {
                                                             aria-hidden='true'
                                                             className='mt-0.5 h-4 w-4 shrink-0 text-warning'
                                                         />
-                                                        Direct clients can spoof these headers
-                                                        unless an external proxy strips them.
+                                                        Anyone connecting directly can forge these
+                                                        headers. Only enable this if a trusted proxy
+                                                        or CDN sits in front of the control plane.
                                                     </div>
                                                 )}
                                                 <SelectField
@@ -573,7 +579,7 @@ export default function AdminSettings() {
                                         >
                                             <div className='grid gap-3'>
                                                 <SettingToggle
-                                                    description='Allow email and password sign-in. Keep this enabled while setting up or changing providers.'
+                                                    description='Allow users to sign in with an email and password. Keep this enabled while configuring external providers.'
                                                     label='Local login'
                                                     selected={
                                                         form.authentication.local_login_enabled
@@ -590,8 +596,8 @@ export default function AdminSettings() {
                                                     }
                                                 />
                                                 <SettingToggle
-                                                    description='Require active users to enroll a time-based one-time password.'
-                                                    label='Require TOTP'
+                                                    description='Require all users to set up an authenticator app before accessing the dashboard.'
+                                                    label='Require 2FA (TOTP)'
                                                     selected={form.authentication.require_totp}
                                                     onChange={(requireTOTP) =>
                                                         updateForm({
@@ -627,7 +633,7 @@ export default function AdminSettings() {
                                         >
                                             <div className='space-y-5'>
                                                 <SettingToggle
-                                                    description='Allow new users to create viewer accounts after completing a CAPTCHA challenge.'
+                                                    description='Allow visitors to sign up for a viewer account on the login page (requires CAPTCHA).'
                                                     label='Public registration'
                                                     selected={
                                                         form.authentication.registration.enabled
@@ -736,8 +742,8 @@ export default function AdminSettings() {
                                                         hint={
                                                             form.authentication.registration
                                                                 .captcha_secret_configured
-                                                                ? 'A secret is configured. Leave blank to keep it, or enter a replacement.'
-                                                                : 'Stored encrypted and never returned by the API.'
+                                                                ? 'Leave blank to keep the existing secret, or enter a new one to replace it.'
+                                                                : 'Encrypted at rest and never shown again after saving.'
                                                         }
                                                         required={
                                                             form.authentication.registration
@@ -810,7 +816,7 @@ export default function AdminSettings() {
                                                 </div>
                                                 <div>
                                                     <div className='text-xs text-muted'>
-                                                        Automatic users
+                                                        Auto-provisioning providers
                                                     </div>
                                                     <div className='tabular mt-1 text-xl font-semibold'>
                                                         {
@@ -840,7 +846,7 @@ export default function AdminSettings() {
                                             }
                                         >
                                             <SettingToggle
-                                                description='Upgrade online agents to the version embedded in this control plane. Disabling cancels queued automatic upgrades; an upgrade already replacing a binary will finish verification or roll back.'
+                                                description='Automatically update online edge nodes whenever the control plane is upgraded. Turning this off cancels pending updates, while in-progress updates will finish or roll back on their own.'
                                                 label='Automatic agent upgrades'
                                                 selected={form.agent_auto_upgrade_enabled}
                                                 onChange={(enabled) =>
@@ -867,7 +873,7 @@ export default function AdminSettings() {
                                                     htmlFor='job-history-days'
                                                     label='Job history (days)'
                                                     hint={
-                                                        "Terminal jobs and their execution attempts older than this window are removed. Active jobs and each site's latest successful publish remain protected."
+                                                        "Completed and failed jobs older than this number of days are automatically deleted. Running jobs and each site's currently active deployment are always kept."
                                                     }
                                                 >
                                                     <Input
@@ -896,7 +902,7 @@ export default function AdminSettings() {
                                                 <FormField
                                                     htmlFor='config-versions-per-site'
                                                     label='Minimum versions per site'
-                                                    hint='Keep at least this many recent configuration versions per site, even after the history window expires. Current and rollback baseline versions are always protected.'
+                                                    hint='Always keep at least this many recent configuration versions per site, even after older job history is deleted. Active and rollback-eligible versions are never removed.'
                                                 >
                                                     <Input
                                                         id='config-versions-per-site'
@@ -923,8 +929,8 @@ export default function AdminSettings() {
                                                 </FormField>
                                             </div>
                                             <p className='mt-5 border-t border-border pt-4 text-xs leading-5 text-muted'>
-                                                Cleanup runs hourly in batches. Changes apply
-                                                without a control-plane restart.
+                                                Old records are cleaned up automatically every hour.
+                                                Changes take effect immediately without restarting.
                                             </p>
                                         </ContentCard>
                                     </div>
@@ -964,8 +970,8 @@ export default function AdminSettings() {
                                                     No providers configured
                                                 </div>
                                                 <p className='mt-1 max-w-sm text-xs leading-5 text-muted'>
-                                                    Add a provider to offer single sign-on on the
-                                                    login page.
+                                                    Add an OAuth 2.0 or OpenID Connect provider to
+                                                    enable single sign-on (SSO) on the login page.
                                                 </p>
                                             </div>
                                         ) : (
@@ -989,11 +995,11 @@ export default function AdminSettings() {
                                                                 </span>
                                                             </div>
                                                             <p className='mt-1 truncate text-xs text-muted'>
-                                                                {providerPresetLabel(provider)},{' '}
-                                                                {provider.type}.
+                                                                {providerPresetLabel(provider)} (
+                                                                {provider.type}) ·{' '}
                                                                 {provider.client_id
-                                                                    ? ` Client ${provider.client_id}`
-                                                                    : ' Client ID not set'}
+                                                                    ? `Client ID: ${provider.client_id}`
+                                                                    : 'Client ID missing'}
                                                             </p>
                                                         </div>
                                                         <div className='flex shrink-0 items-center gap-2'>
@@ -1086,10 +1092,10 @@ export default function AdminSettings() {
                                             />
                                         )}
                                         {restartAffected
-                                            ? 'Connectivity and client IP changes restart the control plane after saving.'
+                                            ? 'Saving changes to Connectivity or Client IP resolution will restart the control plane.'
                                             : dirty
-                                              ? 'These changes take effect only after you save them.'
-                                              : 'Changes on this page remain a draft until you save them.'}
+                                              ? 'You have unsaved changes.'
+                                              : 'All changes saved.'}
                                     </div>
                                     <Button
                                         className='shrink-0'

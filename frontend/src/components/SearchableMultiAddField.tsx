@@ -196,7 +196,7 @@ export function SearchableMultiAddField({
                 size='lg'
                 subtitle={
                     dialogSubtitle ??
-                    `${options.length} available. Search and select the ${itemLabel}s assigned to this node.`
+                    `${options.length} available. Search and select ${itemLabel}s to include.`
                 }
                 title={dialogTitle}
                 onOpenChange={handleOpenChange}

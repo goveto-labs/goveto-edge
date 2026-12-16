@@ -890,12 +890,11 @@ export default function NodeDetail() {
                                     SSH host key trust required
                                 </div>
                                 <p className='mt-1 text-xs leading-5'>
-                                    Installation and reinstall cannot continue until this
-                                    node&apos;s SSH host key is trusted. This is expected after an
-                                    operating system reinstall or for nodes created before host-key
-                                    pinning, but a changed key can also indicate a man-in-the-middle
-                                    attack. Preview the fingerprint, verify it on the server out of
-                                    band, then trust it before retrying.
+                                    Installation cannot continue until you trust this node&apos;s
+                                    SSH host key. This is normal after reinstalling the OS or for
+                                    older nodes, though an unexpected change may indicate traffic
+                                    interception. Verify the fingerprint directly on the server
+                                    before trusting it.
                                 </p>
                                 <Button
                                     className='mt-3'
@@ -1104,7 +1103,7 @@ export default function NodeDetail() {
                                             footer={
                                                 node.hardwareProfile
                                                     ? `Measured ${new Date(node.hardwareProfile.measured_at).toLocaleString()} · ${formatBytes(node.hardwareProfile.benchmark_bytes ?? 0)} sample`
-                                                    : 'Run during agent installation'
+                                                    : 'Measured during agent installation'
                                             }
                                             label='Cache disk write speed'
                                             value={
@@ -1535,7 +1534,7 @@ export default function NodeDetail() {
                                 <div className='grid gap-4'>
                                     <ContentCard className='overflow-visible p-0' noPadding>
                                         <SectionTitle
-                                            description='Choose every provider routing line served by this node.'
+                                            description='Select the DNS routing lines served by this node.'
                                             icon={Globe2}
                                             title='DNS routing lines'
                                         />
@@ -1569,7 +1568,7 @@ export default function NodeDetail() {
 
                                     <ContentCard className='overflow-visible p-0' noPadding>
                                         <SectionTitle
-                                            description='Nodes with the lowest priority tier are published first; higher tiers only join when backups are needed.'
+                                            description='Nodes with a lower priority number (such as 0) are published first. Higher-numbered backup tiers are only added when needed.'
                                             icon={ArrowDownWideNarrow}
                                             title='DNS scheduling priority'
                                         />
@@ -1581,7 +1580,7 @@ export default function NodeDetail() {
                                                         ? undefined
                                                         : 'Enter an integer between 0 and 1000.'
                                                 }
-                                                hint='0 is the primary tier. Requires the cluster DNS placement to be Primary/backup.'
+                                                hint='0 is the primary tier. Only applies when cluster DNS placement is set to Primary nodes first, with backup failover.'
                                                 htmlFor='dns-priority-input'
                                                 label='Priority tier'
                                             >
@@ -1731,8 +1730,8 @@ export default function NodeDetail() {
                                             ))}
                                             {node.addresses.length === 0 && (
                                                 <div className='px-5 py-6 text-sm text-muted'>
-                                                    No IP addresses. This node is excluded from DNS
-                                                    resolution.
+                                                    No IP addresses configured. This node won&apos;t
+                                                    be included in DNS records.
                                                 </div>
                                             )}
                                         </div>
@@ -1861,9 +1860,9 @@ export default function NodeDetail() {
                                                     Debug mode
                                                 </div>
                                                 <p className='mt-1 max-w-2xl text-xs leading-5 text-muted'>
-                                                    When enabled, the edge returns detailed cache
-                                                    diagnostics such as Cache-Status (including key
-                                                    and TTL). Keep this off on production nodes.
+                                                    When enabled, responses include detailed cache
+                                                    diagnostics (such as Cache-Status, cache key,
+                                                    and TTL). Keep this disabled in production.
                                                 </p>
                                             </div>
                                             <ToggleSwitch
@@ -2081,11 +2080,11 @@ export default function NodeDetail() {
                                                         </>
                                                     ) : (
                                                         <p className='mt-1.5 text-xs leading-5 text-muted'>
-                                                            Preview and trust the server host key
-                                                            before SSH install or reinstall. New
-                                                            nodes pin automatically at creation;
-                                                            existing nodes need an explicit trust
-                                                            step.
+                                                            Review and trust the server&apos;s SSH
+                                                            host key before installing over SSH. New
+                                                            nodes save this automatically when
+                                                            created; older nodes must be trusted
+                                                            manually.
                                                         </p>
                                                     )}
                                                     {!hostKeyIssue && trustHostKeyMessage && (
@@ -2307,9 +2306,9 @@ systemctl status goveto-edge-agent`}
                                                         Finish initialization
                                                     </h3>
                                                     <p className='mt-2 text-sm leading-6 text-muted'>
-                                                        After the service is active, verify the
-                                                        Agent, synchronize node configuration, and
-                                                        start health monitoring.
+                                                        After the service is running, verify the
+                                                        agent, sync node configuration, and start
+                                                        health monitoring.
                                                     </p>
                                                     <div className='flex-1'></div>
                                                     <Button
@@ -2438,9 +2437,9 @@ systemctl status goveto-edge-agent`}
                     ) : trustPreview ? (
                         <div className='space-y-3 text-sm'>
                             <p>
-                                Verify this fingerprint on the server out of band before trusting
-                                it. After you confirm, the control plane pins this key for future
-                                SSH connections.
+                                Verify this fingerprint directly on the server before trusting it.
+                                Once confirmed, it will be saved and checked on all future SSH
+                                connections.
                             </p>
                             <div className='rounded-xl border border-border bg-surface-secondary/40 px-3 py-2'>
                                 <div className='text-xs font-medium text-muted'>

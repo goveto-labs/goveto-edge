@@ -347,7 +347,7 @@ export default function CreateNode() {
                                         />
                                     </FormRow>
 
-                                    <FormRow label='IP' required>
+                                    <FormRow label='IP addresses' required>
                                         <div className='space-y-2'>
                                             {addresses.map((item, index) => (
                                                 <div
@@ -401,7 +401,7 @@ export default function CreateNode() {
                                     </FormRow>
 
                                     <FormRow
-                                        hint='Select every DNS routing line served by this node.'
+                                        hint='Select the DNS routing lines served by this node.'
                                         label='DNS lines'
                                     >
                                         <SearchableMultiAddField
@@ -416,7 +416,7 @@ export default function CreateNode() {
                                     </FormRow>
 
                                     <FormRow
-                                        hint='Groups can be used for filtering and cache topology. A node may belong to multiple groups.'
+                                        hint='Groups help organize nodes for filtering and cache routing. A node can belong to multiple groups.'
                                         label='Groups'
                                     >
                                         <SearchableMultiAddField
@@ -572,12 +572,12 @@ export default function CreateNode() {
                                                     </div>
                                                     <p className='mt-1.5 text-xs leading-5 text-muted'>
                                                         Verify this fingerprint on the server before
-                                                        creating the node, for example with{' '}
+                                                        creating the node (for example, with{' '}
                                                         <span className='font-mono'>
                                                             ssh-keygen -lf
                                                             /etc/ssh/ssh_host_ed25519_key.pub
                                                         </span>
-                                                        . It is pinned on first install and checked
+                                                        ). It is saved on first install and checked
                                                         on every connection.
                                                     </p>
                                                 </div>

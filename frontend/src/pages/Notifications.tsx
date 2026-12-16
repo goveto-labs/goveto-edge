@@ -125,7 +125,7 @@ export default function Notifications() {
         }
         if (!editing && !composedURL) {
             return mode === customTemplateId
-                ? 'Enter a Shoutrrr URL.'
+                ? 'Enter a notification URL.'
                 : 'Fill in the destination details.';
         }
         return '';
@@ -255,7 +255,7 @@ export default function Notifications() {
                         <BellRing aria-hidden='true' className='mx-auto h-6 w-6 text-muted' />
                         <div className='mt-3 text-sm font-medium'>No notification channels</div>
                         <div className='mt-1 text-xs text-muted'>
-                            Cluster alerts have no delivery destination.
+                            Add a notification channel to receive alerts for this cluster.
                         </div>
                     </div>
                 ) : (
@@ -417,7 +417,7 @@ export default function Notifications() {
                                         rel='noreferrer'
                                         target='_blank'
                                     >
-                                        Shoutrrr {activeTemplate.label} documentation
+                                        {activeTemplate.label} configuration docs
                                     </a>
                                     {editing
                                         ? ' — leave the fields empty to keep the current destination.'
@@ -429,10 +429,10 @@ export default function Notifications() {
                                 hint={
                                     editing
                                         ? 'Leave empty to keep the current destination.'
-                                        : 'Any Shoutrrr service URL, e.g. discord://token@webhook-id.'
+                                        : 'Any supported notification URL, e.g. discord://token@webhook-id.'
                                 }
                                 htmlFor='notification-url'
-                                label='Shoutrrr URL'
+                                label='Notification URL'
                                 required={!editing}
                             >
                                 <Input
