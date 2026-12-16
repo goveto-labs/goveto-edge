@@ -5,7 +5,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"time"
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/jobqueue"
@@ -15,54 +14,25 @@ import (
 )
 
 type rollbackPlan struct {
-	Version int64          `json:"rollback_version"`
-	Targets []target       `json:"rollback_targets"`
-	Results []targetResult `json:"publish_results"`
+	ClusterID string         `json:"cluster_id,omitempty"`
+	Version   int64          `json:"rollback_version"`
+	Targets   []target       `json:"rollback_targets"`
+	Results   []targetResult `json:"publish_results"`
 }
 
-func (s *Service) execute(ctx context.Context, job *model.PublishJob) (outcome jobqueue.Outcome) {
-	// This transaction owns only the execution lock. Snapshots and recovery
-	// plans commit through separate transactions before any agent sees them.
-	err := s.db.Tx(ctx, func(lock *client.Client) error {
-		rows, err := client.Raw[struct {
-			Locked bool `db:"locked"`
-		}](ctx, lock,
-			"SELECT pg_try_advisory_xact_lock(hashtext($1)) AS locked", "publish-execute:"+job.SiteId)
-		if err != nil {
-			return err
-		}
-		if len(rows) != 1 || !rows[0].Locked {
-			outcome = jobqueue.Outcome{RequeueAfter: time.Second}
-			return nil
-		}
-		// A compensation may have moved a queued job to a later version.
-		// Reload deliberately goes through s.db (another pool connection), not
-		// the lock client: this read must not be tied to the lock transaction.
-		current, err := optionalRow(s.db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(job.Id)))
-		if err != nil {
-			return err
-		}
-		if current == nil {
-			return errors.New("publish job not found")
-		}
-		outcome = s.executeLocked(ctx, current)
-		return nil
-	})
+// The queue owns per-site serialization and renews the lease during fanout.
+// No transaction or dedicated connection is held while waiting for agents.
+func (s *Service) execute(ctx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
+	jobs, err := client.Raw[model.PublishJob](ctx, s.db, `SELECT * FROM publish_jobs
+		WHERE id=$1 AND status='RUNNING' AND lease_owner=$2 AND attempts=$3
+		AND lease_until>clock_timestamp() AND cancel_requested_at IS NULL`, lease.ID, lease.WorkerID, lease.Attempt)
 	if err != nil {
-		// The handler's business transactions are deliberately separate from
-		// this lock-only transaction. If committing the lock transaction fails
-		// after a compensation plan was persisted, retain that plan and retry it
-		// instead of replacing it with an empty outcome. An outcome without a
-		// compensation (e.g. every node rejected the config) is a terminal
-		// business failure and must not be retried.
-		if outcome.Compensation != nil {
-			outcome.Err = err
-			outcome.Retryable = true
-			return outcome
-		}
 		return publishOutcome(model.JobStatusFAILED, nil, err, true)
 	}
-	return outcome
+	if len(jobs) != 1 {
+		return jobqueue.Outcome{Err: jobqueue.ErrLeaseLost, Retryable: true}
+	}
+	return s.executeLocked(ctx, &jobs[0])
 }
 
 func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, expectedClusterID string, results []targetResult, targets []target) (plan rollbackPlan, err error) {
@@ -78,11 +48,26 @@ func (s *Service) reserveRollback(ctx context.Context, job *model.PublishJob, ex
 		if currentSite == nil || currentSite.ClusterId != expectedClusterID {
 			return errSiteRemovedFromCluster
 		}
+		// Fence a worker whose lease was replaced while agents were responding.
+		if job.LeaseOwner == nil {
+			return jobqueue.ErrLeaseLost
+		}
+		locked, err := client.Raw[struct {
+			ID string `db:"id"`
+		}](ctx, tx, `SELECT id FROM publish_jobs
+			WHERE id=$1 AND status='RUNNING' AND lease_owner=$2 AND attempts=$3
+			AND lease_until>clock_timestamp() AND cancel_requested_at IS NULL FOR UPDATE`, job.Id, *job.LeaseOwner, job.Attempts)
+		if err != nil {
+			return err
+		}
+		if len(locked) != 1 {
+			return jobqueue.ErrLeaseLost
+		}
 		latest, err := optionalRow(tx.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(job.SiteId)).OrderBy(query.ConfigVersion.Version.Desc()).First(ctx))
 		if err != nil {
 			return err
 		}
-		plan = rollbackPlan{Version: nextPublishVersion(job.Version, nil, latest), Results: results, Targets: targets}
+		plan = rollbackPlan{ClusterID: expectedClusterID, Version: nextPublishVersion(job.Version, nil, latest), Results: results, Targets: targets}
 		previous, err := optionalRow(tx.ConfigVersion.Query().Where(
 			query.ConfigVersion.SiteId.Equals(job.SiteId),
 			query.ConfigVersion.Status.In(model.ConfigStatusPUBLISHED, model.ConfigStatusROLLED_BACK),
@@ -149,5 +134,53 @@ func (s *Service) createSnapshot(ctx context.Context, tx *client.Client, config 
 		query.ConfigVersion.ConfigJson.Set(encoded), query.ConfigVersion.Hash.Set(hex.EncodeToString(hash[:])),
 		query.ConfigVersion.Status.Set(model.ConfigStatusDRAFT),
 	).Do(ctx)
+	return err
+}
+
+func markSnapshot(ctx context.Context, tx *client.Client, siteID string, version int64, status model.ConfigStatus) error {
+	count, err := tx.ConfigVersion.Update().Where(query.ConfigVersion.SiteId.Equals(siteID), query.ConfigVersion.Version.Equals(version)).Set(query.ConfigVersion.Status.Set(status)).DoMany(ctx)
+	if err != nil {
+		return err
+	}
+	if count != 1 {
+		return errors.New("publication snapshot missing")
+	}
+	return nil
+}
+
+// Called by jobqueue while the current lease is locked. The conditional site
+// update also fences transfers and newer versions committed during fanout.
+func finalizePublication(ctx context.Context, tx *client.Client, job *model.PublishJob, clusterID string, version int64, status model.ConfigStatus, targets []target) error {
+	count, err := tx.RawExec(ctx, `UPDATE sites SET version=$3,updated_at=NOW()
+		WHERE id=$1 AND cluster_id=$2 AND version<=$3`, job.SiteId, clusterID, version)
+	if err != nil {
+		return err
+	}
+	if count != 1 {
+		return errSiteRemovedFromCluster
+	}
+	if status == model.ConfigStatusROLLED_BACK {
+		if err := markSnapshot(ctx, tx, job.SiteId, job.Version, model.ConfigStatusFAILED); err != nil {
+			return err
+		}
+	}
+	if err := markSnapshot(ctx, tx, job.SiteId, version, status); err != nil {
+		return err
+	}
+	// Batch the node writes so finalization stays short for large clusters.
+	if len(targets) == 0 {
+		return nil
+	}
+	encoded, err := json.Marshal(targets)
+	if err != nil {
+		return err
+	}
+	_, err = tx.RawExec(ctx, `INSERT INTO node_site_config_versions (node_id,site_id,version,status,updated_at)
+		SELECT n.id,$2,$3,$4,NOW()
+		FROM jsonb_to_recordset($1::jsonb) AS target(node_id uuid)
+		JOIN nodes n ON n.id=target.node_id AND n.cluster_id=$5
+		ON CONFLICT (node_id,site_id) DO UPDATE
+		SET version=EXCLUDED.version,status=EXCLUDED.status,updated_at=NOW()
+		WHERE node_site_config_versions.version<=EXCLUDED.version`, encoded, job.SiteId, version, status, clusterID)
 	return err
 }

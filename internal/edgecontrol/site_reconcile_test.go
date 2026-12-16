@@ -2,32 +2,24 @@ package edgecontrol
 
 import (
 	"context"
+	"crypto/x509"
 	"database/sql"
 	"database/sql/driver"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"math/big"
 	"strings"
 	"sync"
 	"testing"
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/storage/gen/client"
+	"goveto-edge/internal/storage/gen/model"
+	"goveto-edge/internal/storage/gen/query"
+	"goveto-edge/internal/testutil"
 )
-
-func TestSiteTombstoneDeduplicatesCompletedVersion(t *testing.T) {
-	for _, fragment := range []string{
-		"t.status IN ('PENDING','RUNNING','SUCCEEDED')",
-		"t.payload->>'site_id'=$6",
-		"(t.payload->>'disabled')::boolean",
-		"(t.payload->>'version')::numeric,0) >= $7::numeric",
-		"ON CONFLICT (idempotency_key) DO NOTHING",
-	} {
-		if !strings.Contains(enqueueSiteTombstoneSQL, fragment) {
-			t.Fatalf("site tombstone SQL missing %q: %s", fragment, enqueueSiteTombstoneSQL)
-		}
-	}
-}
 
 func TestClusterSiteTombstoneSQLTargetsNonDisabledClusterNodesWithoutTimeout(t *testing.T) {
 	for _, fragment := range []string{
@@ -53,8 +45,6 @@ type reconcileRecordedOp struct {
 type reconcileStubState struct {
 	mu           sync.Mutex
 	ops          []reconcileRecordedOp
-	rearmRows    int64
-	insertRows   int64
 	clusterNodes []string
 }
 
@@ -96,14 +86,7 @@ func (c *reconcileStubConn) ExecContext(_ context.Context, query string, args []
 	defer c.state.mu.Unlock()
 	copied := append([]driver.NamedValue(nil), args...)
 	c.state.ops = append(c.state.ops, reconcileRecordedOp{query: query, args: copied})
-	switch {
-	case strings.Contains(query, "WHERE idempotency_key=$1 AND status IN ('FAILED','DEAD_LETTER','CANCELLED')"):
-		return driver.RowsAffected(c.state.rearmRows), nil
-	case strings.Contains(query, "INSERT INTO agent_tasks"):
-		return driver.RowsAffected(c.state.insertRows), nil
-	default:
-		return driver.RowsAffected(1), nil
-	}
+	return driver.RowsAffected(1), nil
 }
 
 func (c *reconcileStubConn) QueryContext(_ context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {
@@ -226,52 +209,114 @@ func TestGatewayWakeNodesSignalsAndDeduplicates(t *testing.T) {
 	}
 }
 
-func TestEnsureSiteTombstoneRearmsFailedOrInsertsAtNextVersion(t *testing.T) {
-	t.Run("rearms failed tombstone without duplicate insert", func(t *testing.T) {
-		state := &reconcileStubState{rearmRows: 1}
-		sqlDB := sql.OpenDB(reconcileStubConnector{state: state})
-		t.Cleanup(func() { _ = sqlDB.Close() })
-		gw := NewGateway(nil, client.New(sqlDB), nil, nil, nil)
-		s := &session{cancel: func() {}, wake: make(chan struct{}, 1), owner: "s1"}
-		gw.register("node-1", s)
-
-		if err := gw.ensureSiteTombstone(context.Background(), "node-1", "site-1", 5); err != nil {
+func TestHeartbeatCredentialAndReconciliationIntegration(t *testing.T) {
+	db := testutil.Database(t)
+	ctx := t.Context()
+	user, err := db.User.Create().Set(query.User.Email.Set("heartbeat@example.test"), query.User.Name.Set("agent"), query.User.PasswordHash.Set("x")).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cluster, err := db.Cluster.Create().Set(query.Cluster.Name.Set("edge"), query.Cluster.CreatorId.Set(user.Id)).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := db.Node.Create().Set(query.Node.ClusterId.Set(cluster.Id), query.Node.Name.Set("test"), query.Node.Status.Set(model.NodeStatusPENDING)).Do(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.RawExec(ctx, `INSERT INTO node_credentials(node_id,certificate_serial,bootstrap_identity_encrypted) VALUES($1,'a','bootstrap')`, n.Id); err != nil {
+		t.Fatal(err)
+	}
+	g := NewGateway(nil, db, nil, nil, nil)
+	cert := &x509.Certificate{SerialNumber: big.NewInt(10)}
+	beat := func(serial string, versions map[string]uint64) error {
+		_, _, err := g.recordHeartbeat(ctx, n.Id, serial, edgeprotocol.NodeCacheConfig{}, versions, "", nil, nil)
+		return err
+	}
+	exec := func(sql string) {
+		t.Helper()
+		if _, err := db.RawExec(ctx, sql, n.Id); err != nil {
 			t.Fatal(err)
 		}
-		if len(s.wake) != 1 {
-			t.Fatal("expected node-1 to be woken after rearm")
-		}
-		// Expect rearm UPDATE + pg_notify (no INSERT).
-		for _, op := range state.ops {
-			if strings.Contains(op.query, "INSERT INTO agent_tasks") {
-				t.Fatalf("did not expect INSERT after rearm succeeded: %s", op.query)
-			}
-		}
-		if state.ops[0].args[0].Value != "node-1:site-tombstone:site-1:6" || state.ops[0].args[4].Value != "6" {
-			t.Fatalf("rearm args = %#v, want version 6", state.ops[0].args)
-		}
-	})
-
-	t.Run("inserts new tombstone comparing against version reported+1", func(t *testing.T) {
-		state := &reconcileStubState{rearmRows: 0, insertRows: 1}
-		sqlDB := sql.OpenDB(reconcileStubConnector{state: state})
-		t.Cleanup(func() { _ = sqlDB.Close() })
-		gw := NewGateway(nil, client.New(sqlDB), nil, nil, nil)
-		s := &session{cancel: func() {}, wake: make(chan struct{}, 1), owner: "s1"}
-		gw.register("node-1", s)
-
-		if err := gw.ensureSiteTombstone(context.Background(), "node-1", "site-1", 5); err != nil {
+	}
+	for _, change := range []string{
+		"UPDATE node_credentials SET revoked_at=NOW() WHERE node_id=$1",
+		"UPDATE node_credentials SET certificate_serial='b' WHERE node_id=$1",
+	} {
+		exec("UPDATE node_credentials SET revoked_at=NULL,certificate_serial='a' WHERE node_id=$1")
+		if err := g.authorize(ctx, n.Id, cert); err != nil {
 			t.Fatal(err)
 		}
-		if len(s.wake) != 1 {
-			t.Fatal("expected node-1 to be woken after insert")
+		exec(change)
+		if err := beat("a", nil); !errors.Is(err, errInvalidNodeCredential) {
+			t.Fatalf("stale heartbeat: %v", err)
 		}
-		if len(state.ops) < 2 || !strings.Contains(state.ops[1].query, "INSERT INTO agent_tasks") {
-			t.Fatalf("expected INSERT as second op, got %#v", state.ops)
+		node, err := db.Node.FindUnique(ctx, query.Node.Id.Equals(n.Id))
+		if err != nil || node.Status != model.NodeStatusPENDING || node.HeartbeatAt != nil {
+			t.Fatalf("stale heartbeat changed node: %+v %v", node, err)
 		}
-		// $7 must be "6" (reportedVersion + 1), not "5".
-		if state.ops[1].args[6].Value != "6" {
-			t.Fatalf("tombstone dedup version arg = %v, want 6", state.ops[1].args[6].Value)
+	}
+	exec("UPDATE node_credentials SET previous_certificate_serial='a',previous_certificate_valid_until=NOW()+INTERVAL '1 minute' WHERE node_id=$1")
+	if err := beat("a", nil); err != nil {
+		t.Fatal(err)
+	}
+	checkBootstrap := func(want bool) {
+		t.Helper()
+		c, err := db.NodeCredential.FindUnique(ctx, query.NodeCredential.NodeId.Equals(n.Id))
+		if err != nil || (c.BootstrapIdentityEncrypted != nil) != want {
+			t.Fatalf("bootstrap present want=%v err=%v", want, err)
 		}
-	})
+	}
+	checkBootstrap(true)
+	exec("UPDATE node_credentials SET previous_certificate_valid_until=NOW() WHERE node_id=$1")
+	if err := beat("a", nil); !errors.Is(err, errInvalidNodeCredential) {
+		t.Fatalf("expired previous certificate: %v", err)
+	}
+	versions := map[string]uint64{}
+	for i := range 100 {
+		versions[fmt.Sprintf("site-%03d", i)] = 5
+	}
+	active := &session{wake: make(chan struct{}, 8), cancel: func() {}}
+	g.register(n.Id, active)
+	// Disjoint reports race for the same per-node budget. Idempotency
+	// alone cannot bound the number of tasks in this case.
+	other := map[string]uint64{}
+	for i := range 100 {
+		other[fmt.Sprintf("other-%03d", i)] = 5
+	}
+	done := make(chan error, 2)
+	for _, report := range []map[string]uint64{versions, other} {
+		go func() { done <- beat("b", report) }()
+	}
+	for range 2 {
+		if err := <-done; err != nil {
+			t.Fatal(err)
+		}
+	}
+	checkBootstrap(false)
+	tasks, err := db.AgentTask.Query().Where(query.AgentTask.NodeId.Equals(n.Id)).Do(ctx)
+	if err != nil || len(tasks) != maxOrphanTasksPerMinute || len(active.wake) != 1 {
+		t.Fatalf("tasks=%d wakes=%d err=%v", len(tasks), len(active.wake), err)
+	}
+	exec("UPDATE agent_tasks SET updated_at=NOW()-INTERVAL '2 minutes',status='SUCCEEDED' WHERE node_id=$1")
+	var failed, completed edgeprotocol.SiteConfig
+	if err := json.Unmarshal(tasks[0].Payload, &failed); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(tasks[1].Payload, &completed); err != nil {
+		t.Fatal(err)
+	}
+	if !failed.Disabled || failed.Version != 6 {
+		t.Fatalf("invalid tombstone: %+v", failed)
+	}
+	if _, err := db.RawExec(ctx, "UPDATE agent_tasks SET status='FAILED' WHERE id=$1", tasks[0].Id); err != nil {
+		t.Fatal(err)
+	}
+	if err := beat("b", map[string]uint64{failed.SiteID: 5, completed.SiteID: 4}); err != nil {
+		t.Fatal(err)
+	}
+	pending, err := db.AgentTask.Query().Where(query.AgentTask.Status.Equals(model.JobStatusPENDING)).Do(ctx)
+	if err != nil || len(pending) != 1 || pending[0].Id != tasks[0].Id || *pending[0].IdempotencyKey != n.Id+":site-tombstone:"+failed.SiteID+":6" {
+		t.Fatalf("rearm=%+v err=%v", pending, err)
+	}
 }

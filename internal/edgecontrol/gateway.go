@@ -279,11 +279,11 @@ func (g *Gateway) Connect(stream edgeprotocol.ManagementConnectServer) error {
 	}()
 
 	clusterID, wasOnline, err := g.recordHeartbeat(
-		ctx, nodeID, first.Hello.CacheConfig, first.Hello.SiteVersions, first.Hello.AgentVersion, first.Hello.Redis,
+		ctx, nodeID, certificate.SerialNumber.Text(16), first.Hello.CacheConfig, first.Hello.SiteVersions, first.Hello.AgentVersion, first.Hello.Redis,
 		nil,
 	)
 	if err != nil {
-		return status.Error(codes.Internal, err.Error())
+		return heartbeatError(err)
 	}
 	if !wasOnline {
 		g.notifyStatusChange(ctx, clusterID)
@@ -377,14 +377,14 @@ func (g *Gateway) Connect(stream edgeprotocol.ManagementConnectServer) error {
 					return status.Error(codes.PermissionDenied, err.Error())
 				}
 				if _, _, err := g.recordHeartbeat(
-					ctx, nodeID, message.Heartbeat.CacheConfig, message.Heartbeat.SiteVersions, "", message.Heartbeat.Redis,
+					ctx, nodeID, certificate.SerialNumber.Text(16), message.Heartbeat.CacheConfig, message.Heartbeat.SiteVersions, "", message.Heartbeat.Redis,
 					&agentLogQueueMetrics{
 						Records: message.Heartbeat.QueueRecords,
 						Bytes:   message.Heartbeat.QueueBytes,
 						Dropped: message.Heartbeat.DroppedLogs,
 					},
 				); err != nil {
-					return status.Error(codes.Internal, err.Error())
+					return heartbeatError(err)
 				}
 				g.observeAgentLogQueue(nodeID, current, *message.Heartbeat)
 				g.ensureGeoIPTask(ctx, nodeID, message.Heartbeat.GeoIP)
@@ -545,13 +545,26 @@ func peerCertificate(ctx context.Context) (*x509.Certificate, error) {
 	return info.State.PeerCertificates[0], nil
 }
 
-func (g *Gateway) authorize(ctx context.Context, nodeID string, certificate *x509.Certificate) error {
-	type credentialState struct {
-		Serial             *string    `db:"certificate_serial"`
-		PreviousSerial     *string    `db:"previous_certificate_serial"`
-		PreviousValidUntil *time.Time `db:"previous_certificate_valid_until"`
-		RevokedAt          *time.Time `db:"revoked_at"`
+var errInvalidNodeCredential = errors.New("node certificate has been rotated or revoked")
+
+type credentialState struct {
+	Serial             *string    `db:"certificate_serial"`
+	PreviousSerial     *string    `db:"previous_certificate_serial"`
+	PreviousValidUntil *time.Time `db:"previous_certificate_valid_until"`
+	RevokedAt          *time.Time `db:"revoked_at"`
+}
+
+func (c credentialState) valid(serial string) bool {
+	if c.RevokedAt != nil || serial == "" {
+		return false
 	}
+	current := c.Serial != nil && *c.Serial == serial
+	previous := c.PreviousSerial != nil && *c.PreviousSerial == serial &&
+		c.PreviousValidUntil != nil && time.Now().Before(*c.PreviousValidUntil)
+	return current || previous
+}
+
+func (g *Gateway) authorize(ctx context.Context, nodeID string, certificate *x509.Certificate) error {
 	rows, err := client.Raw[credentialState](ctx, g.db, `SELECT c.certificate_serial,
 		c.previous_certificate_serial, c.previous_certificate_valid_until, c.revoked_at
 		FROM node_credentials c JOIN nodes n ON n.id = c.node_id
@@ -559,17 +572,20 @@ func (g *Gateway) authorize(ctx context.Context, nodeID string, certificate *x50
 	if err != nil || len(rows) != 1 {
 		return errors.New("node credential is not registered")
 	}
-	if rows[0].RevokedAt != nil {
-		return errors.New("node credential is revoked")
-	}
-	serial := certificate.SerialNumber.Text(16)
-	current := rows[0].Serial != nil && *rows[0].Serial == serial
-	previous := rows[0].PreviousSerial != nil && *rows[0].PreviousSerial == serial &&
-		rows[0].PreviousValidUntil != nil && time.Now().Before(*rows[0].PreviousValidUntil)
-	if !current && !previous {
-		return errors.New("node certificate has been rotated or revoked")
+	if !rows[0].valid(certificate.SerialNumber.Text(16)) {
+		return errInvalidNodeCredential
 	}
 	return nil
+}
+
+func heartbeatError(err error) error {
+	if errors.Is(err, errInvalidNodeCredential) {
+		return status.Error(codes.PermissionDenied, errInvalidNodeCredential.Error())
+	}
+	if errors.Is(err, edgeprotocol.ErrInvalidSiteVersions) {
+		return status.Error(codes.InvalidArgument, err.Error())
+	}
+	return status.Error(codes.Internal, err.Error())
 }
 
 type agentLogQueueMetrics struct {
@@ -580,13 +596,17 @@ type agentLogQueueMetrics struct {
 
 func (g *Gateway) recordHeartbeat(
 	ctx context.Context,
-	nodeID string,
+	nodeID, serial string,
 	current edgeprotocol.NodeCacheConfig,
 	siteVersions map[string]uint64,
 	agentVersion string,
 	redis *edgeprotocol.RedisStatus,
 	logQueue *agentLogQueueMetrics,
 ) (string, bool, error) {
+	if err := edgeprotocol.SiteVersions(siteVersions).Validate(); err != nil {
+		return "", false, err
+	}
+	var wake bool
 	type nodeState struct {
 		ClusterID string `db:"cluster_id"`
 		Status    string `db:"status"`
@@ -600,16 +620,14 @@ func (g *Gateway) recordHeartbeat(
 		queueRecords, queueBytes, droppedLogs = &records, &bytes, &dropped
 	}
 	err := g.db.Tx(ctx, func(tx *client.Client) error {
-		type credentialLock struct {
-			NodeID string `db:"node_id"`
-		}
-		credentials, err := client.Raw[credentialLock](ctx, tx, `SELECT node_id FROM node_credentials
-			WHERE node_id = $1 FOR UPDATE`, nodeID)
+		// Recheck after acquiring the same row lock as revocation and reinstall.
+		credentials, err := client.Raw[credentialState](ctx, tx, `SELECT certificate_serial, previous_certificate_serial,
+			previous_certificate_valid_until, revoked_at FROM node_credentials WHERE node_id=$1 FOR UPDATE`, nodeID)
 		if err != nil {
 			return err
 		}
-		if len(credentials) != 1 {
-			return errors.New("node credential is not registered")
+		if len(credentials) != 1 || !credentials[0].valid(serial) {
+			return errInvalidNodeCredential
 		}
 		rows, err := client.Raw[nodeState](ctx, tx, `WITH candidate AS (
 			SELECT id, cluster_id, status FROM nodes
@@ -646,8 +664,11 @@ func (g *Gateway) recordHeartbeat(
 				return err
 			}
 		}
-		_, err = tx.RawExec(ctx, `UPDATE node_credentials SET bootstrap_identity_encrypted = NULL
-			WHERE node_id = $1 AND bootstrap_identity_encrypted IS NOT NULL`, nodeID)
+		if _, err = tx.RawExec(ctx, `UPDATE node_credentials SET bootstrap_identity_encrypted = NULL
+			WHERE node_id=$1 AND certificate_serial=$2 AND revoked_at IS NULL AND bootstrap_identity_encrypted IS NOT NULL`, nodeID, serial); err != nil {
+			return err
+		}
+		wake, err = reconcileSiteVersions(ctx, tx, nodeID, state.ClusterID, siteVersions)
 		return err
 	})
 	if err != nil {
@@ -656,8 +677,8 @@ func (g *Gateway) recordHeartbeat(
 	if err := g.reconcileCacheConfig(ctx, nodeID, current); err != nil {
 		slog.Warn("reconcile cache config from heartbeat", "node_id", nodeID, "error", err)
 	}
-	if err := g.reconcileSiteVersions(ctx, nodeID, state.ClusterID, siteVersions); err != nil {
-		slog.Warn("reconcile site configs from heartbeat", "node_id", nodeID, "error", err)
+	if wake {
+		g.signal(ctx, "wake", nodeID)
 	}
 	return state.ClusterID, state.Status == "ONLINE", nil
 }

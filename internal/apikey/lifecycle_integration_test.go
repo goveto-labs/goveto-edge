@@ -391,7 +391,11 @@ func TestMiddlewareAuthenticatesRequest(t *testing.T) {
 	principalSeen := ""
 	loadSession := func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
-			c.Set("auth.current_uid", "stale-user")
+			// Exercise session precedence only on explicit key requests.
+			// The anonymous case must have neither a key nor a session.
+			if c.Request().Header.Get("Authorization") != "" {
+				c.Set("auth.current_uid", "stale-user")
+			}
 			return next(c)
 		}
 	}

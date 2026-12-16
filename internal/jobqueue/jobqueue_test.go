@@ -120,14 +120,14 @@ func TestClaimInitializesDeadlineFromClaimTime(t *testing.T) {
 	}
 }
 
-func TestClaimPublishSiteGuardIgnoresCancellationRequestedJobs(t *testing.T) {
+func TestClaimPublishSiteGuardWaitsForCancellingWorkers(t *testing.T) {
 	statement := claimSQL("publish_jobs")
 	if !strings.Contains(statement,
 		"older.status IN ('PENDING', 'RUNNING')") {
 		t.Fatalf("publish claim lost the per-site older version guard: %s", statement)
 	}
-	if !strings.Contains(statement, "older.cancel_requested_at IS NULL") {
-		t.Fatalf("publish site guard must ignore cancellation-requested jobs: %s", statement)
+	if !strings.Contains(statement, "older.cancel_requested_at IS NULL OR older.status='RUNNING'") {
+		t.Fatalf("publish site guard must wait for cancelling workers: %s", statement)
 	}
 	nonPublish := claimSQL("purge_jobs")
 	if strings.Contains(nonPublish, "older.") {

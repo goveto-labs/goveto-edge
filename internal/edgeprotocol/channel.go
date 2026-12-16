@@ -46,22 +46,22 @@ type RedisStatus struct {
 }
 
 type AgentHello struct {
-	NodeID       string            `json:"node_id"`
-	AgentVersion string            `json:"agent_version,omitempty"`
-	CacheConfig  NodeCacheConfig   `json:"cache_config"`
-	SiteVersions map[string]uint64 `json:"site_versions,omitempty"`
-	GeoIP        GeoIPStatus       `json:"geoip"`
-	Redis        *RedisStatus      `json:"redis,omitempty"`
+	NodeID       string          `json:"node_id"`
+	AgentVersion string          `json:"agent_version,omitempty"`
+	CacheConfig  NodeCacheConfig `json:"cache_config"`
+	SiteVersions SiteVersions    `json:"site_versions,omitempty"`
+	GeoIP        GeoIPStatus     `json:"geoip"`
+	Redis        *RedisStatus    `json:"redis,omitempty"`
 }
 
 type AgentHeartbeat struct {
-	CacheConfig  NodeCacheConfig   `json:"cache_config"`
-	SiteVersions map[string]uint64 `json:"site_versions,omitempty"`
-	QueueBytes   uint64            `json:"queue_bytes,omitempty"`
-	QueueRecords uint64            `json:"queue_records,omitempty"`
-	DroppedLogs  uint64            `json:"dropped_logs,omitempty"`
-	GeoIP        GeoIPStatus       `json:"geoip"`
-	Redis        *RedisStatus      `json:"redis,omitempty"`
+	CacheConfig  NodeCacheConfig `json:"cache_config"`
+	SiteVersions SiteVersions    `json:"site_versions,omitempty"`
+	QueueBytes   uint64          `json:"queue_bytes,omitempty"`
+	QueueRecords uint64          `json:"queue_records,omitempty"`
+	DroppedLogs  uint64          `json:"dropped_logs,omitempty"`
+	GeoIP        GeoIPStatus     `json:"geoip"`
+	Redis        *RedisStatus    `json:"redis,omitempty"`
 }
 
 type AgentTask struct {

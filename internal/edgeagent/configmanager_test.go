@@ -1600,3 +1600,20 @@ func contains(values []string, want string) bool {
 	}
 	return false
 }
+
+func TestSiteVersionReportsRotateLargeSets(t *testing.T) {
+	manager := NewConfigManager("", ":0")
+	for i := range edgeprotocol.MaxSiteVersions + 2 {
+		manager.sites[strconv.Itoa(i)] = SiteConfig{Version: 1}
+	}
+	c := channelClient{configs: manager}
+	first, second := c.nextSiteVersions(), c.nextSiteVersions()
+	if len(first) != edgeprotocol.MaxSiteVersions || len(second) != 2 {
+		t.Fatalf("batch sizes %d %d", len(first), len(second))
+	}
+	for id := range second {
+		if _, ok := first[id]; ok {
+			t.Fatalf("repeated site %s", id)
+		}
+	}
+}

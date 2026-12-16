@@ -71,6 +71,10 @@ type Lease struct {
 }
 
 type Outcome struct {
+	// Finalize persists business state in the same transaction as the job and
+	// execution records. It runs only for a valid, uncancelled lease.
+	Finalize func(context.Context, *client.Client) error
+
 	Result       any
 	Compensation any
 	Err          error
@@ -197,13 +201,14 @@ func (m *Manager) claim(ctx context.Context, kind Kind, defaultTimeout time.Dura
 func claimSQL(table string) string {
 	siteOrder := ""
 	if table == "publish_jobs" {
-		// Per-site serialization: an older version must finish before a newer
-		// one is claimed. Jobs already requested for cancellation are excluded;
-		// a PENDING job in retry backoff keeps the newer version waiting until
-		// its next attempt is due, which is the intended serialization.
-		siteOrder = ` AND NOT EXISTS (SELECT 1 FROM publish_jobs older WHERE older.site_id=candidate.site_id
-		AND older.version<candidate.version AND older.cancel_requested_at IS NULL
-		AND older.status IN ('PENDING', 'RUNNING'))`
+		// A cancelling worker may still be dispatching. Keep its site
+		// reserved until the lease is released or swept. Break version ties by ID.
+		siteOrder = ` AND NOT EXISTS (SELECT 1 FROM publish_jobs older
+			WHERE older.site_id=candidate.site_id AND older.id<>candidate.id AND (
+				(older.status='RUNNING' AND older.lease_until>NOW())
+				OR ((older.version,older.id)<(candidate.version,candidate.id)
+					AND (older.cancel_requested_at IS NULL OR older.status='RUNNING')
+					AND older.status IN ('PENDING', 'RUNNING'))))`
 	}
 	return fmt.Sprintf(`WITH picked AS (
 		SELECT id FROM %s candidate WHERE cancel_requested_at IS NULL AND attempts<max_attempts
@@ -257,6 +262,16 @@ func (m *Manager) sweep(ctx context.Context, kind Kind, table string) error {
 			WHERE j.id=e.job_id AND j.status='CANCELLED' AND j.cancel_requested_at IS NOT NULL
 			AND j.attempts=e.attempt)`, table), string(kind)); err != nil {
 			return err
+		}
+		// A crashed worker may have exhausted its last attempt after
+		// reserving a rollback. Give the next worker a fresh recovery window.
+		if kind == Publish {
+			if _, err = tx.RawExec(ctx, `UPDATE publish_jobs SET timeout_at=NULL,
+				max_attempts=GREATEST(max_attempts, attempts+1)
+				WHERE compensation_json->>'rollback_version' IS NOT NULL
+				AND (attempts>=max_attempts OR timeout_at<=NOW()) AND `+sweepableJobPredicate); err != nil {
+				return err
+			}
 		}
 		if _, err = tx.RawExec(ctx, fmt.Sprintf(`UPDATE %s SET status='DEAD_LETTER',
 			error=COALESCE(error, 'job execution deadline expired'), lease_owner=NULL,
@@ -404,9 +419,8 @@ func (m *Manager) finish(ctx context.Context, lease Lease, outcome Outcome) erro
 	// result from a later transient error must not erase that plan.
 	compensationJSON := nullableJSON(outcome.Compensation)
 	return m.db.Tx(ctx, func(tx *client.Client) error {
-		var cancelled bool
 		rows, queryErr := client.Raw[leaseState](ctx, tx, fmt.Sprintf(`SELECT cancel_requested_at FROM %s
-			WHERE id=$1 AND status='RUNNING' AND lease_owner=$2 AND attempts=$3 FOR UPDATE`, table),
+			WHERE id=$1 AND status='RUNNING' AND lease_owner=$2 AND attempts=$3 AND lease_until>clock_timestamp() FOR UPDATE`, table),
 			lease.ID, lease.WorkerID, lease.Attempt)
 		if queryErr != nil {
 			return queryErr
@@ -414,7 +428,32 @@ func (m *Manager) finish(ctx context.Context, lease Lease, outcome Outcome) erro
 		if len(rows) != 1 {
 			return ErrLeaseLost
 		}
-		cancelled = rows[0].CancelRequestedAt != nil
+		cancelled := rows[0].CancelRequestedAt != nil
+		if !cancelled && outcome.Finalize != nil {
+			// Roll back all business writes together on failure, then persist the
+			// retry decision without losing a previously committed recovery plan.
+			if err := tx.Tx(ctx, func(savepoint *client.Client) error { return outcome.Finalize(ctx, savepoint) }); err != nil {
+				outcome.Err = err
+				outcome.Retryable = true
+				status, nextAttempt, message, requeue = outcomeDecision(time.Now().UTC(), lease, outcome)
+				resultJSON = nil
+			}
+		}
+		// A persisted rollback must survive ordinary attempt and deadline
+		// exhaustion. Keep the site ordered, with capped backoff and explicit
+		// cancellation still available to the operator.
+		if !cancelled && lease.Kind == Publish && outcome.Retryable && outcome.Err != nil {
+			n, err := tx.RawExec(ctx, `UPDATE publish_jobs SET timeout_at=NULL,
+				max_attempts=GREATEST(max_attempts,attempts+1)
+				WHERE id=$1 AND compensation_json->>'rollback_version' IS NOT NULL`, lease.ID)
+			if err != nil {
+				return err
+			}
+			if n == 1 {
+				status = "PENDING"
+				nextAttempt = time.Now().UTC().Add(retryDelay(lease, outcome.RetryAfter))
+			}
+		}
 		if cancelled {
 			status = "CANCELLED"
 			requeue = false

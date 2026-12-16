@@ -4,32 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"math"
 	"strconv"
-
-	"github.com/google/uuid"
 
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/storage/gen/client"
 )
-
-const rearmSiteTombstoneSQL = `UPDATE agent_tasks SET status='PENDING', attempts=0,
-	next_attempt_at=NOW(), lease_owner=NULL, lease_until=NULL, heartbeat_at=NULL,
-	cancel_requested_at=NULL, result_json=NULL, error=NULL, updated_at=NOW()
-	WHERE idempotency_key=$1 AND status IN ('FAILED','DEAD_LETTER','CANCELLED')
-	AND NOT EXISTS (SELECT 1 FROM agent_tasks t
-		WHERE t.node_id=$2 AND t.kind=$3 AND t.status IN ('PENDING','RUNNING','SUCCEEDED')
-		AND t.payload->>'site_id'=$4 AND COALESCE((t.payload->>'disabled')::boolean,FALSE)
-		AND COALESCE((t.payload->>'version')::numeric,0) >= $5::numeric)`
-
-const enqueueSiteTombstoneSQL = `INSERT INTO agent_tasks
-	(id,node_id,kind,payload,status,idempotency_key,created_at,updated_at)
-	SELECT $1,$2,$3,$4,'PENDING',$5,NOW(),NOW()
-	WHERE NOT EXISTS (SELECT 1 FROM agent_tasks t
-		WHERE t.node_id=$2 AND t.kind=$3 AND t.status IN ('PENDING','RUNNING','SUCCEEDED')
-		AND t.payload->>'site_id'=$6 AND COALESCE((t.payload->>'disabled')::boolean,FALSE)
-		AND COALESCE((t.payload->>'version')::numeric,0) >= $7::numeric)
-	ON CONFLICT (idempotency_key) DO NOTHING`
 
 const cancelPendingSiteApplyTasksSQL = `UPDATE agent_tasks SET status='CANCELLED',
 	cancel_requested_at=NOW(), error='superseded by site removal from cluster',
@@ -113,64 +92,46 @@ func (g *Gateway) WakeNodes(ctx context.Context, nodeIDs []string) {
 	}
 }
 
-func (g *Gateway) reconcileSiteVersions(
-	ctx context.Context,
-	nodeID, clusterID string,
-	reported map[string]uint64,
-) error {
-	if len(reported) == 0 {
-		return nil
-	}
-	type desiredSite struct {
-		ID string `db:"id"`
-	}
-	rows, err := client.Raw[desiredSite](ctx, g.db, `SELECT id FROM sites WHERE cluster_id=$1`, clusterID)
-	if err != nil {
-		return err
-	}
-	desired := make(map[string]struct{}, len(rows))
-	for _, site := range rows {
-		desired[site.ID] = struct{}{}
-	}
-	for siteID, version := range reported {
-		if _, exists := desired[siteID]; exists {
-			continue
-		}
-		if version == math.MaxUint64 {
-			return fmt.Errorf("orphan site %s has exhausted its version", siteID)
-		}
-		if err := g.ensureSiteTombstone(ctx, nodeID, siteID, version); err != nil {
-			return fmt.Errorf("disable orphan site %s: %w", siteID, err)
-		}
-	}
-	return nil
-}
+// The caller holds the node credential lock, serializing the rolling budget
+// across reconnects and gateway replicas. Outstanding tombstones continue to
+// consume the budget until they finish, even if the agent stops acknowledging.
+const maxOrphanTasksPerMinute = 32
 
-func (g *Gateway) ensureSiteTombstone(ctx context.Context, nodeID, siteID string, reportedVersion uint64) error {
-	version := reportedVersion + 1
-	versionText := strconv.FormatUint(version, 10)
-	idempotencyKey := fmt.Sprintf("%s:site-tombstone:%s:%d", nodeID, siteID, version)
-	rearmed, err := g.db.RawExec(ctx, rearmSiteTombstoneSQL,
-		idempotencyKey, nodeID, edgeprotocol.TaskApplySiteConfig, siteID, versionText)
+const reconcileSiteVersionsSQL = `WITH reported AS (
+	SELECT key AS site_id, (value::bigint + 1) AS version
+	FROM jsonb_each_text($1::jsonb)
+), missing AS (
+	SELECT r.* FROM reported r
+	WHERE NOT EXISTS (SELECT 1 FROM sites s WHERE s.id=r.site_id AND s.cluster_id=$2)
+	AND NOT EXISTS (
+		SELECT 1 FROM agent_tasks t WHERE t.node_id=$3 AND t.kind=$4
+		AND t.status IN ('PENDING','RUNNING','SUCCEEDED')
+		AND t.payload->>'site_id'=r.site_id AND t.payload->>'disabled'='true'
+		AND (t.payload->>'version')::numeric >= r.version
+	)
+	ORDER BY r.site_id
+	LIMIT (SELECT GREATEST(0, $5::bigint - count(*)) FROM agent_tasks
+		WHERE node_id=$3 AND kind=$4 AND (updated_at > NOW() - INTERVAL '1 minute' OR status IN ('PENDING','RUNNING'))
+		AND payload->>'disabled'='true')
+)
+INSERT INTO agent_tasks (id,node_id,kind,payload,status,idempotency_key,created_at,updated_at)
+SELECT gen_random_uuid(), $3, $4,
+	jsonb_build_object('site_id',site_id,'version',version,'disabled',true),
+	'PENDING', ($3::uuid)::text || ':site-tombstone:' || site_id || ':' || version::text, NOW(), NOW()
+FROM missing
+ON CONFLICT (idempotency_key) DO UPDATE SET status='PENDING',attempts=0,
+	next_attempt_at=NOW(),lease_owner=NULL,lease_until=NULL,heartbeat_at=NULL,
+	cancel_requested_at=NULL,result_json=NULL,error=NULL,updated_at=NOW()
+WHERE agent_tasks.status IN ('FAILED','DEAD_LETTER','CANCELLED')`
+
+func reconcileSiteVersions(ctx context.Context, tx *client.Client, nodeID, clusterID string, reported edgeprotocol.SiteVersions) (bool, error) {
+	if len(reported) == 0 {
+		return false, nil
+	}
+	data, err := json.Marshal(reported)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if rearmed > 0 {
-		g.signal(ctx, "wake", nodeID)
-		return nil
-	}
-	payload, err := json.Marshal(edgeprotocol.SiteConfig{SiteID: siteID, Version: version, Disabled: true})
-	if err != nil {
-		return err
-	}
-	inserted, err := g.db.RawExec(ctx, enqueueSiteTombstoneSQL,
-		uuid.NewString(), nodeID, edgeprotocol.TaskApplySiteConfig, payload, idempotencyKey,
-		siteID, versionText)
-	if err != nil {
-		return err
-	}
-	if inserted > 0 {
-		g.signal(ctx, "wake", nodeID)
-	}
-	return nil
+	count, err := tx.RawExec(ctx, reconcileSiteVersionsSQL, data, clusterID, nodeID, edgeprotocol.TaskApplySiteConfig, maxOrphanTasksPerMinute)
+	return count > 0, err
 }

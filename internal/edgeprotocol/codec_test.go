@@ -3,6 +3,8 @@ package edgeprotocol
 import (
 	"bytes"
 	"encoding/json"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -127,4 +129,34 @@ func FuzzLogBatchCodec(f *testing.F) {
 			t.Fatalf("got %s want %s", encoded, want)
 		}
 	})
+}
+
+func TestSiteVersionLimits(t *testing.T) {
+	versions := SiteVersions{}
+	for i := range MaxSiteVersions {
+		versions[strconv.Itoa(i)] = 1
+	}
+	for _, kind := range []string{"hello", "heartbeat"} {
+		check := func(want bool) {
+			t.Helper()
+			encoded, err := json.Marshal(map[string]any{kind: map[string]any{"site_versions": versions}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var message ClientMessage
+			err = json.Unmarshal(encoded, &message)
+			if (err == nil) != want {
+				t.Fatalf("%s count=%d err=%v", kind, len(versions), err)
+			}
+		}
+		check(true)
+		versions["extra"] = 1
+		check(false)
+		delete(versions, "extra")
+	}
+	for _, raw := range []string{`{"a":1,"a":2}`, `{"":1}`, `{"x":18446744073709551615}`, `{"` + strings.Repeat("x", maxSiteIDBytes+1) + `":1}`} {
+		if err := json.Unmarshal([]byte(raw), &versions); err == nil {
+			t.Fatalf("accepted %s", raw)
+		}
+	}
 }

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -46,7 +47,7 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	var targets []target
-	for _, name := range []string{"one", "two"} {
+	for _, name := range []string{"one", "two", "three"} {
 		n, err := db.Node.Create().Set(query.Node.ClusterId.Set(cluster.Id), query.Node.Name.Set(name)).Do(ctx)
 		if err != nil {
 			t.Fatal(err)
@@ -91,6 +92,7 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 	var once sync.Once
 	var mu sync.Mutex
 	versions := map[string]uint64{}
+	rollbackAttempts := map[string]int{}
 	s.gateway = testDispatcher(func(ctx context.Context, nodeID, kind string, payload, result any) error {
 		config := payload.(edgeprotocol.SiteConfig)
 		if config.Version == 1 {
@@ -113,6 +115,12 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 		}
 		mu.Lock()
 		defer mu.Unlock()
+		if config.Version == 3 {
+			rollbackAttempts[nodeID]++
+			if nodeID == targets[2].NodeID && rollbackAttempts[nodeID] == 1 {
+				return errors.New("temporary rollback failure")
+			}
+		}
 		if config.Version < versions[nodeID] {
 			return errors.New("older config delivered after compensation")
 		}
@@ -123,7 +131,7 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 	go func() {
 		var outcome jobqueue.Outcome
 		_, err := jobqueue.New(db).RunOne(ctx, jobqueue.Publish, time.Minute, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-			outcome = s.execute(runCtx, first)
+			outcome = s.execute(runCtx, lease)
 			return outcome
 		})
 		if err != nil {
@@ -144,8 +152,14 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 	if err != nil || claimed {
 		t.Fatalf("second replica claimed queued job: claimed=%t err=%v", claimed, err)
 	}
-	if outcome := contender.execute(ctx, queued); outcome.RequeueAfter == 0 {
-		t.Fatalf("second replica was not serialized: %+v", outcome)
+	if outcome := contender.execute(ctx, jobqueue.Lease{ID: queued.Id}); !errors.Is(outcome.Err, jobqueue.ErrLeaseLost) {
+		t.Fatalf("unleased publish dispatched: %+v", outcome)
+	}
+	idle, err := client.Raw[struct {
+		Count int `db:"count"`
+	}](ctx, db, "SELECT count(*) AS count FROM pg_stat_activity WHERE datname=current_database() AND state='idle in transaction'")
+	if err != nil || len(idle) != 1 || idle[0].Count != 0 {
+		t.Fatalf("open transaction during dispatch: %+v %v", idle, err)
 	}
 	close(release)
 	var outcome jobqueue.Outcome
@@ -154,12 +168,42 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal(ctx.Err())
 	}
-	if outcome.Err == nil || !outcome.Retryable || outcome.Compensation == nil {
+	if outcome.Err == nil || !outcome.Retryable || outcome.Finalize != nil || outcome.Compensation == nil {
 		t.Fatalf("first publish outcome=%+v", outcome)
 	}
 	recovery, err := db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(first.Id))
 	if err != nil || recovery == nil || recovery.Status != model.JobStatusPENDING || recovery.CompensationJson == nil {
 		t.Fatalf("persisted recovery=%+v err=%v", recovery, err)
+	}
+	var partial rollbackPlan
+	if err := json.Unmarshal(*recovery.CompensationJson, &partial); err != nil {
+		t.Fatal(err)
+	}
+	if pending := pendingRollbackTargets(partial); len(pending) != 1 || pending[0] != targets[2] {
+		t.Fatalf("incorrect pending rollback: %+v", pending)
+	}
+	if _, err := db.RawExec(ctx, "UPDATE publish_jobs SET next_attempt_at=NOW() WHERE id=$1", first.Id); err != nil {
+		t.Fatal(err)
+	}
+	// Resume on another worker. This time dispatch completes, but the
+	// database trigger rejects the final snapshot write.
+	claimed, err = jobqueue.New(db).RunOne(ctx, jobqueue.Publish, time.Minute, contender.execute)
+	if err != nil || !claimed {
+		t.Fatalf("partial rollback retry claimed=%v err=%v", claimed, err)
+	}
+	recovery, err = db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(first.Id))
+	if err != nil || recovery.Status != model.JobStatusPENDING || recovery.Error == nil || !strings.Contains(*recovery.Error, "injected rollback persistence failure") {
+		t.Fatalf("finalization failure: %+v err=%v", recovery, err)
+	}
+	beforeRetry, err := db.Site.FindUnique(ctx, query.Site.Id.Equals(site.Id))
+	if err != nil || beforeRetry.Version != 0 {
+		t.Fatalf("partial site update %+v err=%v", beforeRetry, err)
+	}
+	for _, v := range []int64{1, 3} {
+		snapshot, err := db.ConfigVersion.Query().Where(query.ConfigVersion.SiteId.Equals(site.Id), query.ConfigVersion.Version.Equals(v)).First(ctx)
+		if err != nil || snapshot.Status != model.ConfigStatusDRAFT {
+			t.Fatalf("partial snapshot change: %+v err=%v", snapshot, err)
+		}
 	}
 	makeRunnable := func() {
 		t.Helper()
@@ -183,7 +227,7 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 	}
 	makeRunnable()
 	claimed, err = jobqueue.New(db).RunOne(ctx, jobqueue.Publish, time.Minute, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		outcome = contender.execute(runCtx, first)
+		outcome = contender.execute(runCtx, lease)
 		return outcome
 	})
 	if err != nil || !claimed || outcome.Err == nil || outcome.Retryable {
@@ -193,19 +237,30 @@ func TestFirstPublishRollbackAndQueuedVersionIntegration(t *testing.T) {
 	if err != nil || current.Version != 3 {
 		t.Fatalf("compensated site=%+v err=%v", current, err)
 	}
+	rolled, err := db.NodeSiteConfigVersion.Query().Where(query.NodeSiteConfigVersion.SiteId.Equals(site.Id), query.NodeSiteConfigVersion.Version.Equals(3), query.NodeSiteConfigVersion.Status.Equals(model.ConfigStatusROLLED_BACK)).Count(ctx)
+	if err != nil || rolled != 2 {
+		t.Fatalf("expected two rolled back node versions, got %d err=%v", rolled, err)
+	}
 	rebased, err := db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(queued.Id))
 	if err != nil || rebased.Version != 4 {
 		t.Fatalf("queued job=%+v err=%v", rebased, err)
 	}
-	// Crash/retry resumes the committed compensation, never version 1.
-	if replay := s.execute(ctx, first); replay.Err == nil {
-		t.Fatal("business failure changed to success on replay")
+	if replay := s.execute(ctx, jobqueue.Lease{ID: first.Id}); !errors.Is(replay.Err, jobqueue.ErrLeaseLost) {
+		t.Fatal("terminal job replayed without lease")
 	}
-	if outcome := contender.execute(ctx, queued); outcome.Err != nil {
-		t.Fatalf("queued publish: %+v", outcome)
+	claimed, err = jobqueue.New(db).RunOne(ctx, jobqueue.Publish, time.Minute, contender.execute)
+	if err != nil || !claimed {
+		t.Fatalf("queued publish: claimed=%t err=%v", claimed, err)
+	}
+	published, err := db.PublishJob.FindUnique(ctx, query.PublishJob.Id.Equals(queued.Id))
+	if err != nil || published.Status != model.JobStatusSUCCEEDED {
+		t.Fatalf("queued publish: %+v err=%v", published, err)
 	}
 	mu.Lock()
 	defer mu.Unlock()
+	if rollbackAttempts[targets[0].NodeID] != 1 || rollbackAttempts[targets[2].NodeID] != 2 || rollbackAttempts[targets[1].NodeID] != 0 {
+		t.Fatalf("duplicate or missing rollback delivery: %v", rollbackAttempts)
+	}
 	for _, target := range targets {
 		if versions[target.NodeID] != 4 {
 			t.Fatalf("node version=%d", versions[target.NodeID])

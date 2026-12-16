@@ -13,7 +13,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"math"
+	"slices"
+	"sort"
 	"time"
 
 	"google.golang.org/grpc"
@@ -33,6 +36,7 @@ const defaultHeartbeatInterval = 10 * time.Second
 var errCredentialRotated = errors.New("agent credential rotated")
 
 type channelClient struct {
+	siteCursor   string
 	identityPath string
 	identity     Identity
 	configs      *ConfigManager
@@ -63,6 +67,27 @@ func (c *channelClient) Run(ctx context.Context) error {
 	}
 }
 
+// Rotate the reported subset so large installations converge without
+// exceeding the gateway's per-frame limit.
+func (c *channelClient) nextSiteVersions() map[string]uint64 {
+	all := c.configs.SiteVersions()
+	if len(all) <= edgeprotocol.MaxSiteVersions {
+		c.siteCursor = ""
+		return all
+	}
+	ids := slices.Sorted(maps.Keys(all))
+	start := sort.Search(len(ids), func(i int) bool { return ids[i] > c.siteCursor })
+	if start == len(ids) {
+		start = 0
+	}
+	batch := make(map[string]uint64, edgeprotocol.MaxSiteVersions)
+	for _, id := range ids[start:min(start+edgeprotocol.MaxSiteVersions, len(ids))] {
+		batch[id] = all[id]
+		c.siteCursor = id
+	}
+	return batch
+}
+
 func (c *channelClient) runSession(ctx context.Context) error {
 	tlsConfig, err := c.tlsConfig()
 	if err != nil {
@@ -89,7 +114,7 @@ func (c *channelClient) runSession(ctx context.Context) error {
 	}
 	if err := stream.Send(&edgeprotocol.ClientMessage{Hello: &edgeprotocol.AgentHello{
 		NodeID: c.identity.NodeID, AgentVersion: currentAgentVersion(), CacheConfig: c.nodeConfigs.Get(),
-		SiteVersions: c.configs.SiteVersions(), GeoIP: c.geoIPStatus(), Redis: c.redisStatus(ctx),
+		SiteVersions: c.nextSiteVersions(), GeoIP: c.geoIPStatus(), Redis: c.redisStatus(ctx),
 	}}); err != nil {
 		return err
 	}
@@ -172,7 +197,7 @@ func (c *channelClient) runSession(ctx context.Context) error {
 				return statsErr
 			}
 			if err := sendClientMessage(sessionCtx, outbound, &edgeprotocol.ClientMessage{Heartbeat: &edgeprotocol.AgentHeartbeat{
-				CacheConfig: c.nodeConfigs.Get(), SiteVersions: c.configs.SiteVersions(),
+				CacheConfig: c.nodeConfigs.Get(), SiteVersions: c.nextSiteVersions(),
 				QueueBytes: queueStats.Bytes, QueueRecords: queueStats.Records,
 				DroppedLogs: queueStats.DroppedRecords,
 				GeoIP:       c.geoIPStatus(), Redis: c.redisStatus(sessionCtx),

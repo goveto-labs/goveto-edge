@@ -644,16 +644,7 @@ func restorableConfigStatus(status model.ConfigStatus) bool {
 }
 
 func (s *Service) runOne(ctx context.Context) {
-	_, err := s.jobs.RunOne(ctx, jobqueue.Publish, 15*time.Minute, func(runCtx context.Context, lease jobqueue.Lease) jobqueue.Outcome {
-		job, loadErr := optionalRow(s.db.PublishJob.FindUnique(runCtx, query.PublishJob.Id.Equals(lease.ID)))
-		if loadErr != nil || job == nil {
-			if loadErr == nil {
-				loadErr = errors.New("publish job not found")
-			}
-			return jobqueue.Outcome{Err: loadErr, Retryable: true}
-		}
-		return s.execute(runCtx, job)
-	})
+	_, err := s.jobs.RunOne(ctx, jobqueue.Publish, 15*time.Minute, s.execute)
 	if err != nil && !errors.Is(err, context.Canceled) {
 		slog.Warn("publish job worker", "error", err)
 	}
@@ -688,15 +679,7 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 		return publishOutcome(model.JobStatusFAILED, nil, err, false)
 	}
 	if job.Version < site.Version {
-		_, _ = s.db.ConfigVersion.Update().
-			Where(
-				query.ConfigVersion.SiteId.Equals(site.Id),
-				query.ConfigVersion.Version.Equals(job.Version),
-				query.ConfigVersion.Status.Equals(model.ConfigStatusDRAFT),
-			).
-			Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).
-			DoMany(ctx)
-		return publishOutcome(model.JobStatusFAILED, nil, errors.New("publish superseded by a newer site version"), false)
+		return supersededOutcome(job, nil, errors.New("publish superseded by a newer site version"))
 	}
 
 	version, err := optionalRow(s.db.ConfigVersion.Query().
@@ -729,75 +712,21 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 			return publishOutcome(model.JobStatusFAILED, results, reloadErr, true)
 		}
 		if currentSite == nil || currentSite.ClusterId != site.ClusterId {
-			if currentSite != nil {
-				_, _ = s.db.ConfigVersion.Update().
-					Where(
-						query.ConfigVersion.SiteId.Equals(site.Id),
-						query.ConfigVersion.Version.Equals(job.Version),
-					).
-					Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).
-					DoMany(ctx)
-			}
-			return publishOutcome(model.JobStatusFAILED, results, errSiteRemovedFromCluster, false)
+			return supersededOutcome(job, results, errSiteRemovedFromCluster)
 		}
-		if currentSite.Version < job.Version {
-			var affected int64
-			if affected, err = s.db.Site.Update().
-				Where(
-					query.Site.Id.Equals(site.Id),
-					query.Site.ClusterId.Equals(site.ClusterId),
-					query.Site.Version.Lt(job.Version),
-				).
-				Set(query.Site.Version.Set(job.Version)).
-				DoMany(ctx); err != nil {
-				return publishOutcome(model.JobStatusFAILED, results, err, true)
-			}
-			if affected == 0 {
-				rechecked, recheckErr := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(site.Id)))
-				if recheckErr != nil {
-					return publishOutcome(model.JobStatusFAILED, results, recheckErr, true)
-				}
-				if rechecked == nil || rechecked.ClusterId != site.ClusterId {
-					return publishOutcome(model.JobStatusFAILED, results, errSiteRemovedFromCluster, false)
-				}
-			}
+		outcome := publishOutcome(model.JobStatusSUCCEEDED, results, nil, false)
+		outcome.Finalize = func(ctx context.Context, tx *client.Client) error {
+			return finalizePublication(ctx, tx, job, site.ClusterId, job.Version, model.ConfigStatusPUBLISHED, succeeded)
 		}
-
-		if _, err = s.db.ConfigVersion.Update().
-			Where(
-				query.ConfigVersion.SiteId.Equals(site.Id),
-				query.ConfigVersion.Version.Equals(job.Version),
-			).
-			Set(query.ConfigVersion.Status.Set(model.ConfigStatusPUBLISHED)).
-			DoMany(ctx); err != nil {
-			return publishOutcome(model.JobStatusFAILED, results, err, true)
-		}
-
-		for _, item := range succeeded {
-			if err = s.setNodeVersion(
-				ctx, item.NodeID, site.Id, job.Version, model.ConfigStatusPUBLISHED,
-			); err != nil {
-				return publishOutcome(model.JobStatusFAILED, results, err, true)
-			}
-		}
-		return publishOutcome(model.JobStatusSUCCEEDED, results, nil, false)
+		return outcome
 	}
+
 	if len(succeeded) == 0 {
-		if _, err = s.db.ConfigVersion.Update().
-			Where(
-				query.ConfigVersion.SiteId.Equals(site.Id),
-				query.ConfigVersion.Version.Equals(job.Version),
-			).
-			Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).
-			DoMany(ctx); err != nil {
-			return publishOutcome(model.JobStatusFAILED, results, err, true)
+		outcome := publishOutcome(model.JobStatusFAILED, results, allTargetsRejectedError(failed), false)
+		outcome.Finalize = func(ctx context.Context, tx *client.Client) error {
+			return markSnapshot(ctx, tx, job.SiteId, job.Version, model.ConfigStatusFAILED)
 		}
-		return publishOutcome(
-			model.JobStatusFAILED,
-			results,
-			allTargetsRejectedError(failed),
-			false,
-		)
+		return outcome
 	}
 
 	plan, err := s.reserveRollback(ctx, job, site.ClusterId, results, succeeded)
@@ -808,6 +737,19 @@ func (s *Service) executeLocked(ctx context.Context, job *model.PublishJob) jobq
 		return publishOutcome(model.JobStatusFAILED, results, err, true)
 	}
 	return s.finishRollback(ctx, job, plan)
+}
+
+func supersededOutcome(job *model.PublishJob, results []targetResult, reason error) jobqueue.Outcome {
+	outcome := publishOutcome(model.JobStatusFAILED, results, reason, false)
+	outcome.Finalize = func(ctx context.Context, tx *client.Client) error {
+		_, err := tx.ConfigVersion.Update().Where(
+			query.ConfigVersion.SiteId.Equals(job.SiteId),
+			query.ConfigVersion.Version.Equals(job.Version),
+			query.ConfigVersion.Status.Equals(model.ConfigStatusDRAFT),
+		).Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).DoMany(ctx)
+		return err
+	}
+	return outcome
 }
 
 func (s *Service) finishRollback(ctx context.Context, job *model.PublishJob, plan rollbackPlan) (outcome jobqueue.Outcome) {
@@ -825,85 +767,60 @@ func (s *Service) finishRollback(ctx context.Context, job *model.PublishJob, pla
 	if err != nil {
 		return publishOutcome(model.JobStatusFAILED, plan.Results, err, false)
 	}
-	site := &model.Site{Id: job.SiteId}
-	rollbackVersion, results, succeeded := plan.Version, plan.Results, plan.Targets
-	rollbackResults := s.fanout(ctx, rollback, succeeded)
-	for index := range results {
-		for _, rolled := range rollbackResults {
-			if results[index].NodeID == rolled.NodeID {
-				results[index].RolledBack = rolled.Success
-				if !rolled.Success {
-					results[index].Error += "; rollback: " + rolled.Error
-				}
+	site, err := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId)))
+	if err != nil {
+		return rollbackOutcome(plan.Results, err, true)
+	}
+	if site == nil || (plan.ClusterID != "" && site.ClusterId != plan.ClusterID) || site.Version > plan.Version {
+		return rollbackOutcome(plan.Results, errSiteRemovedFromCluster, false)
+	}
+	pending := pendingRollbackTargets(plan)
+	rollbackResults := s.fanout(ctx, rollback, pending)
+	mergeRollbackResults(plan.Results, rollbackResults)
+	if !allSucceeded(rollbackResults) {
+		err := errors.New("rollback incomplete; retrying outstanding nodes")
+		recordRollback(ctx, s.db, job.SiteId, job.Version, plan.Version, plan.Results, rollbackResults, false, err)
+		return rollbackOutcome(plan.Results, err, true)
+	}
+	outcome = rollbackOutcome(plan.Results, errors.New("one or more nodes rejected the configuration; successful nodes were rolled back"), false)
+	outcome.Finalize = func(ctx context.Context, tx *client.Client) error {
+		if err := finalizePublication(ctx, tx, job, site.ClusterId, plan.Version, model.ConfigStatusROLLED_BACK, plan.Targets); err != nil {
+			return err
+		}
+		recordRollback(ctx, tx, job.SiteId, job.Version, plan.Version, plan.Results, rollbackResults, true, nil)
+		return nil
+	}
+	return outcome
+}
+
+func pendingRollbackTargets(plan rollbackPlan) []target {
+	done := make(map[string]bool, len(plan.Results))
+	for _, result := range plan.Results {
+		done[result.NodeID] = result.RolledBack
+	}
+	var pending []target
+	for _, item := range plan.Targets {
+		if !done[item.NodeID] {
+			pending = append(pending, item)
+		}
+	}
+	return pending
+}
+
+func mergeRollbackResults(results, rolled []targetResult) {
+	byNode := make(map[string]targetResult, len(rolled))
+	for _, r := range rolled {
+		byNode[r.NodeID] = r
+	}
+	for i, r := range results {
+		if update, ok := byNode[r.NodeID]; ok {
+			results[i].RolledBack = update.Success
+			results[i].Error = ""
+			if !update.Success {
+				results[i].Error = "rollback: " + update.Error
 			}
 		}
 	}
-
-	rollbackComplete := allSucceeded(rollbackResults)
-	if _, err = s.db.ConfigVersion.Update().
-		Where(
-			query.ConfigVersion.SiteId.Equals(site.Id),
-			query.ConfigVersion.Version.Equals(job.Version),
-		).
-		Set(query.ConfigVersion.Status.Set(model.ConfigStatusFAILED)).
-		DoMany(ctx); err != nil {
-		s.recordRollback(ctx, site.Id, job.Version, rollbackVersion, results, rollbackResults, rollbackComplete, err)
-		return rollbackOutcome(results, err, true)
-	}
-
-	rollbackStatus := model.ConfigStatusFAILED
-	if rollbackComplete {
-		rollbackStatus = model.ConfigStatusROLLED_BACK
-	}
-
-	if _, err = s.db.ConfigVersion.Update().Where(
-		query.ConfigVersion.SiteId.Equals(site.Id), query.ConfigVersion.Version.Equals(rollbackVersion),
-	).Set(query.ConfigVersion.Status.Set(rollbackStatus)).DoMany(ctx); err != nil {
-		return rollbackOutcome(results, err, true)
-	}
-
-	if rollbackComplete {
-		if _, err = s.db.Site.Update().
-			Where(
-				query.Site.Id.Equals(site.Id),
-				query.Site.Version.Lt(rollbackVersion),
-			).
-			Set(query.Site.Version.Set(rollbackVersion)).
-			DoMany(ctx); err != nil {
-			s.recordRollback(ctx, site.Id, job.Version, rollbackVersion, results, rollbackResults, rollbackComplete, err)
-			return rollbackOutcome(results, err, true)
-		}
-	}
-
-	currentSite, findErr := optionalRow(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(site.Id)))
-	if findErr != nil {
-		return rollbackOutcome(results, findErr, true)
-	}
-	if currentSite != nil {
-		for _, rolled := range rollbackResults {
-			if rolled.Success {
-				if err := s.setNodeVersion(
-					ctx, rolled.NodeID, site.Id, rollbackVersion, model.ConfigStatusROLLED_BACK,
-				); err != nil {
-					return rollbackOutcome(results, err, true)
-				}
-			}
-		}
-	}
-
-	message := "one or more nodes rejected the configuration; successful nodes were rolled back"
-	if !rollbackComplete {
-		message = "one or more nodes rejected the configuration; rollback was incomplete"
-	}
-	publishErr := errors.New(message)
-	var rollbackErr error
-	if !rollbackComplete {
-		rollbackErr = publishErr
-	}
-	s.recordRollback(ctx, site.Id, job.Version, rollbackVersion, results, rollbackResults, rollbackComplete, rollbackErr)
-	// An agent rejection is a business failure. Retrying the same immutable
-	// version would repeat side effects and collide with the rollback version.
-	return publishOutcome(model.JobStatusFAILED, results, publishErr, false)
 }
 
 // decodeStoredConfig unseals a persisted snapshot so fan-out never pushes
@@ -981,8 +898,8 @@ func allTargetsRejectedError(results []targetResult) error {
 	return errors.New(message)
 }
 
-func (s *Service) recordRollback(
-	ctx context.Context,
+func recordRollback(
+	ctx context.Context, db *client.Client,
 	siteID string,
 	failedVersion, rollbackVersion int64,
 	publishResults, rollbackResults []targetResult,
@@ -990,7 +907,7 @@ func (s *Service) recordRollback(
 	rollbackErr error,
 ) {
 	audit.RecordSystem(
-		ctx, audit.New(s.db), "site.rollback", "site", siteID,
+		ctx, audit.New(db), "site.rollback", "site", siteID,
 		map[string]any{"failed_version": failedVersion, "publish_results": publishResults},
 		map[string]any{"rollback_version": rollbackVersion, "complete": complete, "rollback_results": rollbackResults},
 		rollbackErr,
@@ -1422,12 +1339,4 @@ func value(value *string) string {
 		return ""
 	}
 	return *value
-}
-
-func (s *Service) setNodeVersion(ctx context.Context, nodeID, siteID string, version int64, status model.ConfigStatus) error {
-	_, err := s.db.RawExec(ctx, `INSERT INTO node_site_config_versions (node_id, site_id, version, status, updated_at)
-		VALUES ($1, $2, $3, $4, NOW())
-		ON CONFLICT (node_id, site_id) DO UPDATE
-		SET version = EXCLUDED.version, status = EXCLUDED.status, updated_at = NOW()`, nodeID, siteID, version, status)
-	return err
 }
