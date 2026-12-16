@@ -58,4 +58,14 @@ func TestInitializationTokenLifecycleIntegration(t *testing.T) {
 	if users[0].Email != "admin@example.test" {
 		t.Fatalf("email=%s", users[0].Email)
 	}
+	clusters, err := db.Cluster.Query().Do(context.Background())
+	if err != nil || len(clusters) != 1 {
+		t.Fatalf("clusters=%d err=%v", len(clusters), err)
+	}
+	if clusters[0].Name != defaultClusterName {
+		t.Fatalf("cluster name=%s", clusters[0].Name)
+	}
+	if clusters[0].CreatorId != users[0].Id {
+		t.Fatalf("cluster creator=%s, want %s", clusters[0].CreatorId, users[0].Id)
+	}
 }
