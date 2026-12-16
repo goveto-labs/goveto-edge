@@ -20,7 +20,8 @@ type Store struct {
 	external     logServer
 	db           *pgxpool.Pool
 	live         *LiveBroker
-	liveRedis    redis.UniversalClient
+	liveRedis    liveStreamClient
+	liveHub      *liveStreamHub
 	queryTimeout time.Duration
 
 	publishQueue   chan []WebRequestLog
@@ -37,18 +38,27 @@ func NewStore(db *pgxpool.Pool, queryTimeout time.Duration, shared ...redis.Univ
 		queryTimeout = 5 * time.Second
 	}
 	store := &Store{db: db, live: NewLiveBroker(), queryTimeout: queryTimeout}
-	if len(shared) > 0 {
-		store.liveRedis = shared[0]
-		store.publishQueue = make(chan []WebRequestLog, livePublishQueueSize)
-		store.publishDone = make(chan struct{})
-		go store.publishWorker()
+	if len(shared) > 0 && shared[0] != nil {
+		store.attachLiveRedis(shared[0])
 	}
 	return store
 }
 
-// Close stops the asynchronous live-log publisher. It is safe to call multiple times.
+func (s *Store) attachLiveRedis(client liveStreamClient) {
+	s.liveRedis = client
+	s.liveHub = newLiveStreamHub(client, s.queryTimeout)
+	s.publishQueue = make(chan []WebRequestLog, livePublishQueueSize)
+	s.publishDone = make(chan struct{})
+	go s.publishWorker()
+}
+
+// Close stops the asynchronous live-log publisher and shared stream reader.
+// It is safe to call multiple times.
 func (s *Store) Close() {
 	s.external.close()
+	if s.liveHub != nil {
+		s.liveHub.close()
+	}
 	if s.publishDone == nil {
 		return
 	}

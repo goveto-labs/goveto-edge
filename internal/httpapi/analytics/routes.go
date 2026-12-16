@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/labstack/echo/v5"
@@ -19,12 +20,94 @@ import (
 	"goveto-edge/internal/storage/gen/client"
 )
 
+const (
+	defaultMaxLiveStreams             = 64
+	defaultMaxLiveStreamsPerPrincipal = 8
+)
+
+type liveStreamLimiter struct {
+	mu              sync.Mutex
+	maxGlobal       int
+	maxPerPrincipal int
+	activeGlobal    int
+	activeByKey     map[string]int
+}
+
+func newLiveStreamLimiter(maxGlobal, maxPerPrincipal int) *liveStreamLimiter {
+	if maxGlobal <= 0 {
+		maxGlobal = defaultMaxLiveStreams
+	}
+	if maxPerPrincipal <= 0 || maxPerPrincipal > maxGlobal {
+		maxPerPrincipal = min(defaultMaxLiveStreamsPerPrincipal, maxGlobal)
+	}
+	return &liveStreamLimiter{
+		maxGlobal:       maxGlobal,
+		maxPerPrincipal: maxPerPrincipal,
+		activeByKey:     map[string]int{},
+	}
+}
+
+func (l *liveStreamLimiter) acquire(principal string) (func(), bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.activeGlobal >= l.maxGlobal {
+		return nil, false
+	}
+	if principal != "" && l.activeByKey[principal] >= l.maxPerPrincipal {
+		return nil, false
+	}
+	l.activeGlobal++
+	if principal != "" {
+		l.activeByKey[principal]++
+	}
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			l.mu.Lock()
+			defer l.mu.Unlock()
+			l.activeGlobal--
+			if principal != "" {
+				if remaining := l.activeByKey[principal] - 1; remaining <= 0 {
+					delete(l.activeByKey, principal)
+				} else {
+					l.activeByKey[principal] = remaining
+				}
+			}
+		})
+	}, true
+}
+
+func (l *liveStreamLimiter) active() int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.activeGlobal
+}
+
+func liveStreamPrincipal(c *echo.Context) string {
+	if uid := auth.CurrentUID(c); uid != "" {
+		return "user:" + uid
+	}
+	if key := auth.CurrentAPIKey(c); key != nil {
+		if key.KeyID != "" {
+			return "api_key:" + key.KeyID
+		}
+		if key.Prefix != "" {
+			return "api_key:" + key.Prefix
+		}
+	}
+	if ip := strings.TrimSpace(c.RealIP()); ip != "" {
+		return "ip:" + ip
+	}
+	return "anonymous"
+}
+
 func Register(e *echo.Echo, db *client.Client, store *analytics.Store) {
 	if store == nil {
 		return
 	}
 
 	require := []echo.MiddlewareFunc{auth.RequireAuth, clusteraccess.Require(db)}
+	streamLimiter := newLiveStreamLimiter(defaultMaxLiveStreams, defaultMaxLiveStreamsPerPrincipal)
 
 	e.GET("/api/v1/clusters/:cluster_id/analytics/summary", summary(store), require...)
 	e.GET("/api/v1/clusters/:cluster_id/analytics/overview", monitoringOverview(store), require...)
@@ -38,12 +121,26 @@ func Register(e *echo.Echo, db *client.Client, store *analytics.Store) {
 	e.GET("/api/v1/clusters/:cluster_id/analytics/nodes/runtime/latest", latestNodeRuntime(store), require...)
 	e.GET("/api/v1/clusters/:cluster_id/analytics/nodes/logs", nodeLogs(store), require...)
 	e.GET("/api/v1/clusters/:cluster_id/analytics/sites/logs", siteLogs(store), require...)
-	e.GET("/api/v1/clusters/:cluster_id/analytics/logs/stream", liveLogs(store), require...)
+	e.GET("/api/v1/clusters/:cluster_id/analytics/logs/stream", liveLogsWithLimiter(store, streamLimiter), require...)
 	e.GET("/api/v1/clusters/:cluster_id/analytics/waf", wafStats(store), require...)
 }
 
 func liveLogs(s *analytics.Store) echo.HandlerFunc {
+	return liveLogsWithLimiter(s, newLiveStreamLimiter(defaultMaxLiveStreams, defaultMaxLiveStreamsPerPrincipal))
+}
+
+func liveLogsWithLimiter(s *analytics.Store, limiter *liveStreamLimiter) echo.HandlerFunc {
+	if limiter == nil {
+		limiter = newLiveStreamLimiter(defaultMaxLiveStreams, defaultMaxLiveStreamsPerPrincipal)
+	}
 	return func(c *echo.Context) error {
+		release, allowed := limiter.acquire(liveStreamPrincipal(c))
+		if !allowed {
+			c.Response().Header().Set("Retry-After", "5")
+			return echo.NewHTTPError(http.StatusTooManyRequests, "too many concurrent live log streams")
+		}
+		defer release()
+
 		ctx, cancel := context.WithCancel(c.Request().Context())
 		defer cancel()
 		filter := analytics.LiveFilter{

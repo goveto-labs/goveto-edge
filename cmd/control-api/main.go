@@ -220,7 +220,15 @@ func main() {
 		os.Exit(1)
 	}
 	slog.Info("analytics schema is up to date", "migrations_applied", migrationCount)
-	analyticsStore := analytics.NewStore(analyticsPool, cfg.AnalyticsQueryTimeout, redisClient)
+	analyticsRedisClient, err := storage.OpenRedisWithOptions(ctx, cfg.RedisURL, storage.RedisOptions{
+		PoolSize: 8,
+	})
+	if err != nil {
+		slog.Error("connect analytics redis", "error", err)
+		os.Exit(1)
+	}
+	defer analyticsRedisClient.Close()
+	analyticsStore := analytics.NewStore(analyticsPool, cfg.AnalyticsQueryTimeout, analyticsRedisClient)
 	defer analyticsStore.Close()
 	if err = analyticsStore.StartLogServer(ctx, settingStore, credentialCipher, int32(cfg.AnalyticsDBMaxConns)); err != nil {
 		slog.Error("configure analytics retention", "error", err)
