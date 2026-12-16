@@ -1,3 +1,7 @@
 allowBuilds:
   '@biomejs/biome': true
   esbuild: true
+minimumReleaseAgeExclude:
+  - lucide-react@1.92.0
+  - tw-animate-css@1.5.0
+  - vite@8.4.4
