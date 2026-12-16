@@ -1217,35 +1217,34 @@ export default function AdminSettings() {
                                     </ContentCard>
                                 )}
 
-                                <div className='sticky bottom-4 flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-lg sm:flex-row sm:items-center sm:justify-between'>
-                                    <div className='flex min-w-0 items-center gap-2 text-xs text-muted'>
-                                        {restartAffected && (
-                                            <AlertTriangle
-                                                aria-hidden='true'
-                                                className='mt-0.5 h-4 w-4 shrink-0 text-warning'
-                                            />
-                                        )}
-                                        {restartAffected
-                                            ? 'Saving changes to Connectivity or Client IP resolution will restart the control plane.'
-                                            : dirty
-                                              ? 'You have unsaved changes.'
-                                              : 'All changes saved.'}
+                                {dirty && (
+                                    <div className='sticky bottom-4 flex flex-col gap-3 rounded-xl border border-border bg-surface px-4 py-3 shadow-lg sm:flex-row sm:items-center sm:justify-between'>
+                                        <div className='flex min-w-0 items-center gap-2 text-xs text-muted'>
+                                            {restartAffected && (
+                                                <AlertTriangle
+                                                    aria-hidden='true'
+                                                    className='mt-0.5 h-4 w-4 shrink-0 text-warning'
+                                                />
+                                            )}
+                                            {restartAffected
+                                                ? 'Saving changes to Connectivity or Client IP resolution will restart the control plane.'
+                                                : 'You have unsaved changes.'}
+                                        </div>
+                                        <Button
+                                            className='shrink-0'
+                                            isDisabled={
+                                                saving ||
+                                                !retentionValid ||
+                                                !form.agent_gateway_public_address.trim()
+                                            }
+                                            type='submit'
+                                            variant='primary'
+                                        >
+                                            <Save aria-hidden='true' className='h-4 w-4' />
+                                            {saving ? 'Saving…' : 'Save changes'}
+                                        </Button>
                                     </div>
-                                    <Button
-                                        className='shrink-0'
-                                        isDisabled={
-                                            saving ||
-                                            !dirty ||
-                                            !retentionValid ||
-                                            !form.agent_gateway_public_address.trim()
-                                        }
-                                        type='submit'
-                                        variant='primary'
-                                    >
-                                        <Save aria-hidden='true' className='h-4 w-4' />
-                                        {saving ? 'Saving…' : 'Save changes'}
-                                    </Button>
-                                </div>
+                                )}
                             </form>
                         ))}
                 </div>
