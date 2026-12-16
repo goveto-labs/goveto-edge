@@ -19,7 +19,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/caddyserver/caddy/v2"
 	"github.com/shirou/gopsutil/v4/process"
 
 	_ "goveto-edge/caddy/cachematch"
@@ -153,7 +152,7 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 	port := freePort(t)
 	cacheDirectory := filepath.Join(t.TempDir(), "cache")
 	t.Cleanup(cachefs.OverrideDiskUsageForTesting(cacheDirectory, 1<<40, 0))
-	manager := NewConfigManager(filepath.Join(t.TempDir(), "sites.json"), ":"+strconv.Itoa(port))
+	manager := newE2EConfigManager(filepath.Join(t.TempDir(), "sites.json"), ":"+strconv.Itoa(port))
 	manager.nodeConfig = NodeConfig{
 		CacheDirectory:      cacheDirectory,
 		MaxSizeBytes:        64 << 20,
@@ -179,20 +178,6 @@ func TestAgentCacheEndToEnd(t *testing.T) {
 		t.Helper()
 		if err := manager.ApplySite(site); err != nil {
 			t.Fatal(err)
-		}
-		// Caddy starts shutting down the old server asynchronously. With
-		// SO_REUSEPORT even a fresh connection can reach the retiring listener.
-		addr := ":" + strconv.Itoa(site.Listener.HTTPPort)
-		deadline := time.Now().Add(2 * time.Second)
-		for {
-			time.Sleep(time.Millisecond)
-			refs := caddy.ListenerUsage("tcp", addr)
-			if refs == 1 {
-				return
-			}
-			if time.Now().After(deadline) {
-				t.Fatalf("after reload, tcp/%s has %d listener references, want 1", addr, refs)
-			}
 		}
 	}
 

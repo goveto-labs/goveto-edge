@@ -13,6 +13,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"encoding/pem"
+	"fmt"
 	"io"
 	"math/big"
 	"net"
@@ -25,10 +26,64 @@ import (
 	"testing"
 	"time"
 
+	"github.com/caddyserver/caddy/v2"
 	"golang.org/x/crypto/scrypt"
 
 	cachefs "goveto-edge/caddy/simplefs"
 )
+
+// newE2EConfigManager waits for Caddy's retiring listeners before a test
+// sends traffic. With SO_REUSEPORT even a fresh connection can reach the
+// old server while its asynchronous shutdown is in progress.
+func newE2EConfigManager(path, defaultListen string) *ConfigManager {
+	manager := NewConfigManager(path, defaultListen)
+	load := manager.loadCaddy
+	manager.loadCaddy = func(data []byte, force bool) error {
+		var config struct {
+			Apps struct {
+				HTTP struct {
+					Servers map[string]struct{ Listen []string }
+				}
+			}
+		}
+		if err := json.Unmarshal(data, &config); err != nil {
+			return err
+		}
+		if err := load(data, force); err != nil {
+			return err
+		}
+		deadline := time.Now().Add(2 * time.Second)
+		for _, server := range config.Apps.HTTP.Servers {
+			for _, listen := range server.Listen {
+				if err := waitForSingleListener(listen, deadline); err != nil {
+					return err
+				}
+			}
+		}
+		// Caddy drops its reference just before closing the underlying socket.
+		time.Sleep(time.Millisecond)
+		return nil
+	}
+	return manager
+}
+
+func waitForSingleListener(listen string, deadline time.Time) error {
+	addr, err := caddy.ParseNetworkAddress(listen)
+	if err != nil {
+		return err
+	}
+	hostPort := addr.JoinHostPort(0)
+	for {
+		refs := caddy.ListenerUsage(addr.Network, hostPort)
+		if refs == 1 {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("after reload, %s has %d listener references, want 1", listen, refs)
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
 
 func newBehaviorManager(t *testing.T, defaultPort int) (*ConfigManager, string) {
 	t.Helper()
@@ -39,7 +94,7 @@ func newBehaviorManager(t *testing.T, defaultPort int) (*ConfigManager, string) 
 		t.Fatal(err)
 	}
 	t.Cleanup(cachefs.OverrideDiskUsageForTesting(cacheDir, 1<<40, 0))
-	manager := NewConfigManager(filepath.Join(root, "sites.json"), ":"+strconv.Itoa(defaultPort))
+	manager := newE2EConfigManager(filepath.Join(root, "sites.json"), ":"+strconv.Itoa(defaultPort))
 	manager.nodeConfig = NodeConfig{
 		CacheDirectory:      cacheDir,
 		AutoMaxSize:         false,

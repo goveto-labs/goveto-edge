@@ -52,7 +52,7 @@ func TestBehaviorObservabilityAccessLogPrivacyMetricsAndCLI(t *testing.T) {
 		port := freePort(t)
 		cacheDir := filepath.Join(root, "cache")
 		t.Cleanup(cachefs.OverrideDiskUsageForTesting(cacheDir, 1<<40, 0))
-		manager := NewConfigManager(filepath.Join(root, "sites.json"), ":"+strconv.Itoa(port))
+		manager := newE2EConfigManager(filepath.Join(root, "sites.json"), ":"+strconv.Itoa(port))
 		manager.nodeConfig = NodeConfig{CacheDirectory: cacheDir, MaxSizeBytes: 32 << 20, MaxDiskUsagePercent: 90}
 		t.Cleanup(func() { _ = manager.Stop() })
 
