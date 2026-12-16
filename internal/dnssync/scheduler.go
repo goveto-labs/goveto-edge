@@ -39,9 +39,9 @@ type SchedulerPolicy struct {
 	// single reconciliation may remove. The cap covers every published node
 	// that is about to leave DNS, whether it was evicted by placement or left
 	// the eligible set entirely (offline beyond the grace period, disabled,
-	// or revoked). Excess removals are deferred to the next pass. The cap
-	// does not apply when no candidate remains, because keeping records that
-	// point at dead nodes is never safer.
+	// or revoked), including when no eligible candidate remains. Excess
+	// removals are deferred to the next pass so a control-plane outage cannot
+	// wipe all DNS records at once.
 	MaxRemovalRatio float64
 }
 

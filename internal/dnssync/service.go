@@ -764,8 +764,10 @@ func (s *Service) scheduledRecords(
 // whether it was evicted by placement or left the eligible set entirely
 // (offline beyond the grace period, disabled, or revoked). Dropped-but-
 // deferred nodes are re-added to the selection for this pass so traffic
-// drains in bounded steps. When no eligible node remains at all, the
-// deferral is skipped: records pointing at dead nodes must always be removed.
+// drains in bounded steps — including when selection is empty (for example,
+// a control-plane outage causing mass heartbeat loss past the offline grace
+// period). Outright deleted nodes have no database row to defer and leave
+// immediately.
 //
 // The boolean result reports whether any removal was deferred. The caller
 // must schedule a follow-up pass in that case: deferred nodes are part of the
@@ -779,7 +781,7 @@ func (s *Service) paceRemovals(
 	policy SchedulerPolicy,
 	supportsLines bool,
 ) ([]NodeCandidate, bool, error) {
-	if len(selected) == 0 || len(published) == 0 {
+	if len(published) == 0 {
 		return selected, false, nil
 	}
 	policy = policy.WithDefaults()
@@ -799,7 +801,7 @@ func (s *Service) paceRemovals(
 	if err != nil {
 		return nil, false, err
 	}
-	deferred := deferredRemovals(dropped, len(dropped)-allowed)
+	deferred := deferredRemovals(dropped, len(droppedIDs)-allowed)
 	if len(deferred) == 0 {
 		return selected, false, nil
 	}
@@ -1339,6 +1341,14 @@ func (s *Service) apply(
 			Do(ctx); updateErr != nil {
 			errs = append(errs, updateErr)
 		}
+	}
+
+	// Never remove existing records if any desired record failed to create,
+	// upsert, or persist. Keeping currently published records intact until all
+	// replacements succeed prevents a transient provider failure or rate limit
+	// from wiping live DNS resolution.
+	if len(errs) > 0 {
+		return deletedKeys, errors.Join(errs...)
 	}
 
 	for index := range existing {
