@@ -164,12 +164,12 @@
 </main>
 
 <script>
-(function () {
+(() => {
   "use strict";
 
   const requestId = "{{.RuleID}}"
   document.getElementById("rid").textContent = requestId
-  
+
   var date = new Date()
   var timeEl = document.getElementById("ts");
   timeEl.setAttribute("datetime", date.toISOString());
@@ -185,7 +185,7 @@
       ? "Request ID copied to clipboard."
       : "Copy failed. Select the ID and copy it manually.";
     if (resetTimer) clearTimeout(resetTimer);
-    resetTimer = setTimeout(function () {
+    resetTimer = setTimeout(() => {
       copyBtn.textContent = "Copy";
       copyStatus.textContent = "";
     }, 2000);
@@ -205,9 +205,9 @@
     announce(ok);
   }
 
-  copyBtn.addEventListener("click", function () {
+  copyBtn.addEventListener("click", () => {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      navigator.clipboard.writeText(requestId).then(function () { announce(true); }, legacyCopy);
+      navigator.clipboard.writeText(requestId).then(() => { announce(true); }, legacyCopy);
     } else {
       legacyCopy();
     }
