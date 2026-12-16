@@ -7,15 +7,45 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"goveto-edge/internal/edgeprotocol"
 )
+
+func TestHeartbeatIntervalUpdates(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ticker := time.NewTicker(defaultHeartbeatInterval)
+		defer ticker.Stop()
+		check := func(want time.Duration) {
+			t.Helper()
+			start := time.Now()
+			if got := (<-ticker.C).Sub(start); got != want {
+				t.Fatalf("heartbeat after %v, want %v", got, want)
+			}
+		}
+		resetHeartbeat(ticker, 0)
+		check(10 * time.Second)
+		resetHeartbeat(ticker, 2)
+		check(2 * time.Second)
+		check(2 * time.Second)
+		resetHeartbeat(ticker, -1)
+		resetHeartbeat(ticker, 0)
+		overflow := int64(math.MaxInt64)/int64(time.Second) + 1
+		if overflow <= math.MaxInt {
+			resetHeartbeat(ticker, int(overflow))
+		}
+		check(2 * time.Second)
+		resetHeartbeat(ticker, 15)
+		check(15 * time.Second)
+	})
+}
 
 func TestExecuteTaskRejectsUnsupportedKind(t *testing.T) {
 	client := &channelClient{}

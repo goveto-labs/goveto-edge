@@ -119,7 +119,7 @@ func (g *mockBehaviorGateway) Connect(stream edgeprotocol.ManagementConnectServe
 			g.mu.Unlock()
 			conn.sendCh <- &edgeprotocol.ServerMessage{
 				Welcome: &edgeprotocol.ServerWelcome{
-					HeartbeatSeconds:   10,
+					HeartbeatSeconds:   2,
 					MaxInflightTasks:   4,
 					RotateBeforeHours:  24,
 					MaxLogBatchRecords: 50,
@@ -481,6 +481,13 @@ func TestBehaviorLifecycleChannelEndToEnd(t *testing.T) {
 			}
 		}
 		return miss && hit
+	})
+
+	// Two beats should arrive well before the old ten-second interval.
+	waitUntil(t, 7*time.Second, "two heartbeats at the negotiated interval", func() bool {
+		gw.mu.Lock()
+		defer gw.mu.Unlock()
+		return len(gw.heartbeats) >= 2
 	})
 
 	// 9. Credential rotation over live mTLS gRPC stream -> persist -> reconnect with new cert.

@@ -28,6 +28,8 @@ func init() {
 	_ = gzip.SetLevel(flate.BestSpeed)
 }
 
+const defaultHeartbeatInterval = 10 * time.Second
+
 var errCredentialRotated = errors.New("agent credential rotated")
 
 type channelClient struct {
@@ -112,7 +114,7 @@ func (c *channelClient) runSession(ctx context.Context) error {
 
 	tasks := make(chan edgeprotocol.AgentTask, 16)
 	go c.runTasks(sessionCtx, tasks, outbound, management)
-	heartbeat := time.NewTicker(10 * time.Second)
+	heartbeat := time.NewTicker(defaultHeartbeatInterval)
 	defer heartbeat.Stop()
 	logsWake := time.NewTicker(2 * time.Second)
 	defer logsWake.Stop()
@@ -186,6 +188,7 @@ func (c *channelClient) runSession(ctx context.Context) error {
 			message := response.message
 			switch {
 			case message.Welcome != nil:
+				resetHeartbeat(heartbeat, message.Welcome.HeartbeatSeconds)
 				if message.Welcome.MaxLogBatchRecords > 0 {
 					maxLogBatchRecords = message.Welcome.MaxLogBatchRecords
 				}
@@ -404,6 +407,14 @@ func sendClientMessage(ctx context.Context, target chan<- *edgeprotocol.ClientMe
 		return nil
 	case <-ctx.Done():
 		return ctx.Err()
+	}
+}
+
+func resetHeartbeat(ticker *time.Ticker, seconds int) {
+	// Keep the current interval when the setting is absent or cannot be
+	// represented as a positive duration.
+	if seconds > 0 && int64(seconds) <= math.MaxInt64/int64(time.Second) {
+		ticker.Reset(time.Duration(seconds) * time.Second)
 	}
 }
 
