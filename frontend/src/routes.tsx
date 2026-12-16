@@ -11,6 +11,7 @@ import { lazy } from 'react';
  */
 
 const loaders = {
+    About: () => import('@/pages/About.tsx'),
     AdminSettings: () => import('@/pages/AdminSettings.tsx'),
     Alerts: () => import('@/pages/Alerts.tsx'),
     Analytics: () => import('@/pages/Analytics.tsx'),
@@ -40,6 +41,7 @@ const loaders = {
 } as const;
 
 export const lazyRoutes = {
+    About: lazy(loaders.About),
     AdminSettings: lazy(loaders.AdminSettings),
     Alerts: lazy(loaders.Alerts),
     Analytics: lazy(loaders.Analytics),
@@ -96,6 +98,7 @@ const routeLoaders: Record<string, () => Promise<unknown>> = {
     '/settings/logpush': loaders.Logpush,
     '/settings/api-keys': loaders.ApiKeys,
     '/settings/admin': loaders.AdminSettings,
+    '/about': loaders.About,
 };
 
 const preloaded = new Set<() => Promise<unknown>>();

@@ -8,6 +8,7 @@ import {
     FileClock,
     Flame,
     Globe,
+    Info,
     KeyRound,
     LayoutDashboard,
     ListTodo,
@@ -91,7 +92,11 @@ function settingsNav(isPlatformAdmin: boolean, canManageAPIKeys: boolean): NavIt
 }
 
 export function navigationFor(isPlatformAdmin = false, canManageAPIKeys = false) {
-    return [...nav, settingsNav(isPlatformAdmin, canManageAPIKeys)];
+    return [
+        ...nav,
+        settingsNav(isPlatformAdmin, canManageAPIKeys),
+        { path: '/about', label: 'About', icon: Info },
+    ];
 }
 
 interface SidebarProps {

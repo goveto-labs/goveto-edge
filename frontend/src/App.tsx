@@ -156,6 +156,10 @@ export default function App() {
                                                         path='/settings/admin/*'
                                                     />
                                                     <Route
+                                                        element={<lazyRoutes.About />}
+                                                        path='/about'
+                                                    />
+                                                    <Route
                                                         element={<lazyRoutes.NotFound />}
                                                         path='*'
                                                     />

@@ -3,7 +3,9 @@ package edgeagent
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -184,9 +186,7 @@ func mergeHeaderOperations(target, additions map[string]any) {
 		if current == nil {
 			current = map[string][]string{}
 		}
-		for name, values := range raw.(map[string][]string) {
-			current[name] = values
-		}
+		maps.Copy(current, raw.(map[string][]string))
 		target[operation] = current
 	}
 }
@@ -375,12 +375,7 @@ func cloneDeliveryMap(source map[string]any) map[string]any {
 }
 
 func containsString(values []string, want string) bool {
-	for _, value := range values {
-		if value == want {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(values, want)
 }
 
 func corsOriginMatcher(origins []string) []string {

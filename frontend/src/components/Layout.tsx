@@ -364,6 +364,7 @@ export function Layout() {
                         {clustersReady &&
                             !clusterId &&
                             location.pathname !== '/' &&
+                            location.pathname !== '/about' &&
                             !location.pathname.startsWith('/settings/') && (
                                 <Alert className='mb-6' status='warning'>
                                     <Alert.Indicator />
