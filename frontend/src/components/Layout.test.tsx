@@ -49,6 +49,13 @@ vi.mock('@/hooks/useUnsavedChanges.tsx', () => ({
     }),
 }));
 
+vi.mock('@/hooks/useApiLoading.tsx', () => ({
+    useApiLoading: () => ({
+        pending: 0,
+        isLoading: false,
+    }),
+}));
+
 vi.mock('@/components/AlertBell.tsx', () => ({
     AlertBell: () => <div data-testid='alert-bell' />,
 }));

@@ -15,6 +15,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertBell } from '@/components/AlertBell.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
 import { FormError, FormField } from '@/components/FormField.tsx';
+import { PageLoadingBar } from '@/components/LoadingSurface.tsx';
 import { PageTransition } from '@/components/PageTransition.tsx';
 import { ClusterPicker, navigationFor, Sidebar } from '@/components/Sidebar.tsx';
 import { useAuth } from '@/hooks/useAuth.ts';
@@ -338,6 +339,7 @@ export function Layout() {
                             onToggleTheme={toggleTheme}
                         />
                     </div>
+                    <PageLoadingBar pathname={location.pathname} />
                 </header>
 
                 <main

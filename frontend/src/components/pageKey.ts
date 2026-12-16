@@ -10,3 +10,13 @@ function pageKey(pathname: string) {
 export function clusterPageKey(clusterId: string, pathname: string) {
     return `${clusterId}:${pageKey(pathname)}`;
 }
+
+export function isLocalLoadingRoute(pathname: string) {
+    return (
+        /^\/nodes\/(?!create(?:\/|$)|ssh-credentials(?:\/|$))[^/]+(?:\/|$)/.test(pathname) ||
+        /^\/sites\/(?!create(?:\/|$)|logs(?:\/|$)|certificates(?:\/|$)|cache(?:\/|$))[^/]+(?:\/|$)/.test(
+            pathname
+        ) ||
+        /^\/settings\/admin(?:\/|$)/.test(pathname)
+    );
+}

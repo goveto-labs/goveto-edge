@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useOutlet } from 'react-router-dom';
 
 import { LoadingSurface } from '@/components/LoadingSurface.tsx';
-import { clusterPageKey } from '@/components/pageKey.ts';
+import { clusterPageKey, isLocalLoadingRoute } from '@/components/pageKey.ts';
 import { useApiLoading } from '@/hooks/useApiLoading.tsx';
 import { useCluster } from '@/hooks/useCluster.ts';
 
@@ -33,9 +33,7 @@ export function PageTransition() {
     const { pending } = useApiLoading();
     const { clusterId } = useCluster();
     const currentPageKey = clusterPageKey(clusterId, location.pathname);
-    const usesLocalLoading =
-        /^\/(?:nodes|sites)\/(?!create(?:\/|$))[^/]+(?:\/|$)/.test(location.pathname) ||
-        /^\/settings\/admin(?:\/|$)/.test(location.pathname);
+    const usesLocalLoading = isLocalLoadingRoute(location.pathname);
     const pendingRef = useRef(pending);
     const pageKeyRef = useRef(currentPageKey);
     pendingRef.current = pending;
@@ -77,6 +75,7 @@ export function PageTransition() {
                 className='min-h-full'
                 isLoading={isUpdating}
                 label='Updating page data'
+                showProgressBar={false}
             >
                 <div
                     key={currentPageKey}
