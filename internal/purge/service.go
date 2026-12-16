@@ -2,6 +2,7 @@ package purge
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -17,17 +18,28 @@ import (
 	"goveto-edge/internal/storage/gen/query"
 )
 
+type taskDispatcher interface {
+	Dispatch(ctx context.Context, nodeID, kind string, payload, result any) error
+}
+
 type Service struct {
 	db          *client.Client
-	gateway     *edgecontrol.Gateway
+	dispatcher  taskDispatcher
 	jobs        *jobqueue.Manager
 	concurrency int
 }
 
-var ErrInvalidRequest = errors.New("invalid purge request")
+var (
+	ErrInvalidRequest   = errors.New("invalid purge request")
+	ErrNoPurgeableNodes = errors.New("cluster has no online purgeable nodes")
+)
 
 func New(db *client.Client, gateway *edgecontrol.Gateway) *Service {
-	return &Service{db: db, gateway: gateway, jobs: jobqueue.New(db), concurrency: 8}
+	var dispatcher taskDispatcher
+	if gateway != nil {
+		dispatcher = gateway
+	}
+	return &Service{db: db, dispatcher: dispatcher, jobs: jobqueue.New(db), concurrency: 8}
 }
 
 func (s *Service) Enqueue(ctx context.Context, siteID string, purgeType model.PurgeType, value *string) (*model.PurgeJob, error) {
@@ -125,18 +137,61 @@ type Result struct {
 	Error   string `json:"error,omitempty"`
 }
 
+type jobResultPayload struct {
+	Results []Result `json:"results"`
+}
+
+func priorSucceededResults(raw *json.RawMessage) ([]string, map[string]Result) {
+	if raw == nil || len(*raw) == 0 {
+		return nil, nil
+	}
+	var payload jobResultPayload
+	if err := json.Unmarshal(*raw, &payload); err != nil {
+		return nil, nil
+	}
+	var order []string
+	succeeded := make(map[string]Result)
+	for _, item := range payload.Results {
+		if !item.Success || item.NodeID == "" {
+			continue
+		}
+		if _, exists := succeeded[item.NodeID]; !exists {
+			order = append(order, item.NodeID)
+		}
+		succeeded[item.NodeID] = item
+	}
+	return order, succeeded
+}
+
+func priorOutcomeResult(order []string, succeeded map[string]Result) any {
+	if len(order) == 0 {
+		return nil
+	}
+	results := make([]Result, 0, len(order))
+	for _, nodeID := range order {
+		results = append(results, succeeded[nodeID])
+	}
+	return map[string]any{"results": results}
+}
+
 func (s *Service) execute(ctx context.Context, job *model.PurgeJob) jobqueue.Outcome {
+	priorOrder, priorSucceeded := priorSucceededResults(job.ResultJson)
+	priorResult := priorOutcomeResult(priorOrder, priorSucceeded)
+
 	site, err := storage.Optional(s.db.Site.FindUnique(ctx, query.Site.Id.Equals(job.SiteId)))
 	if err != nil {
-		return jobqueue.Outcome{Err: err, Retryable: true}
+		return jobqueue.Outcome{Result: priorResult, Err: err, Retryable: true}
 	}
 	if site == nil {
-		return jobqueue.Outcome{Err: errors.New("site not found")}
+		return jobqueue.Outcome{Result: priorResult, Err: errors.New("site not found")}
 	}
 
 	targets, err := s.targets(ctx, site.ClusterId)
 	if err != nil {
-		return jobqueue.Outcome{Err: err, Retryable: true}
+		return jobqueue.Outcome{Result: priorResult, Err: err, Retryable: true}
+	}
+	if len(targets) == 0 {
+		return jobqueue.Outcome{Result: priorResult, Err: ErrNoPurgeableNodes, Retryable: true}
 	}
 
 	request := edgeprotocol.PurgeRequest{SiteID: site.Id, Type: string(job.Type)}
@@ -144,33 +199,66 @@ func (s *Service) execute(ctx context.Context, job *model.PurgeJob) jobqueue.Out
 		request.Values = []string{*job.Value}
 	}
 
-	results := make([]Result, len(targets))
-	semaphore := make(chan struct{}, s.concurrency)
-	var wg sync.WaitGroup
-	for i, item := range targets {
-		i, item := i, item
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			select {
-			case semaphore <- struct{}{}:
-				defer func() { <-semaphore }()
-			case <-ctx.Done():
-				results[i] = Result{NodeID: item.NodeID, Error: ctx.Err().Error()}
-				return
-			}
-
-			dispatchCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
-			defer cancel()
-			var purgeResult edgeprotocol.PurgeResult
-			err := s.gateway.Dispatch(dispatchCtx, item.NodeID, edgeprotocol.TaskPurgeSite, request, &purgeResult)
-			results[i] = Result{NodeID: item.NodeID, Success: err == nil, Objects: purgeResult.Objects}
-			if err != nil {
-				results[i].Error = err.Error()
-			}
-		}()
+	type pendingTarget struct {
+		index  int
+		nodeID string
 	}
-	wg.Wait()
+	results := make([]Result, len(targets))
+	included := make(map[string]struct{}, len(targets))
+	pending := make([]pendingTarget, 0, len(targets))
+	for i, item := range targets {
+		included[item.NodeID] = struct{}{}
+		if previous, ok := priorSucceeded[item.NodeID]; ok {
+			results[i] = previous
+			continue
+		}
+		pending = append(pending, pendingTarget{index: i, nodeID: item.NodeID})
+	}
+	for _, nodeID := range priorOrder {
+		if _, exists := included[nodeID]; !exists {
+			results = append(results, priorSucceeded[nodeID])
+		}
+	}
+
+	if len(pending) > 0 {
+		if s.dispatcher == nil {
+			return jobqueue.Outcome{Result: priorResult, Err: errors.New("edge gateway is unavailable"), Retryable: true}
+		}
+		concurrency := s.concurrency
+		if concurrency <= 0 {
+			concurrency = 1
+		}
+		semaphore := make(chan struct{}, concurrency)
+		var wg sync.WaitGroup
+		for _, item := range pending {
+			item := item
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if err := ctx.Err(); err != nil {
+					results[item.index] = Result{NodeID: item.nodeID, Error: err.Error()}
+					return
+				}
+				select {
+				case semaphore <- struct{}{}:
+					defer func() { <-semaphore }()
+				case <-ctx.Done():
+					results[item.index] = Result{NodeID: item.nodeID, Error: ctx.Err().Error()}
+					return
+				}
+
+				dispatchCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+				defer cancel()
+				var purgeResult edgeprotocol.PurgeResult
+				err := s.dispatcher.Dispatch(dispatchCtx, item.nodeID, edgeprotocol.TaskPurgeSite, request, &purgeResult)
+				results[item.index] = Result{NodeID: item.nodeID, Success: err == nil, Objects: purgeResult.Objects}
+				if err != nil {
+					results[item.index].Error = err.Error()
+				}
+			}()
+		}
+		wg.Wait()
+	}
 
 	for _, result := range results {
 		if !result.Success {
@@ -182,7 +270,10 @@ func (s *Service) execute(ctx context.Context, job *model.PurgeJob) jobqueue.Out
 
 func (s *Service) targets(ctx context.Context, clusterID string) ([]target, error) {
 	nodes, err := s.db.Node.Query().
-		Where(query.Node.ClusterId.Equals(clusterID)).
+		Where(
+			query.Node.ClusterId.Equals(clusterID),
+			query.Node.Status.Equals(model.NodeStatusONLINE),
+		).
 		Do(ctx)
 	if err != nil {
 		return nil, err
@@ -190,7 +281,7 @@ func (s *Service) targets(ctx context.Context, clusterID string) ([]target, erro
 
 	result := make([]target, 0, len(nodes))
 	for _, n := range nodes {
-		if n.Status == model.NodeStatusDISABLED {
+		if n.Status != model.NodeStatusONLINE {
 			continue
 		}
 
@@ -204,8 +295,5 @@ func (s *Service) targets(ctx context.Context, clusterID string) ([]target, erro
 		result = append(result, target{NodeID: n.Id})
 	}
 
-	if len(result) == 0 {
-		return nil, errors.New("cluster has no purgeable nodes")
-	}
 	return result, nil
 }
