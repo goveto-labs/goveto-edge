@@ -9,7 +9,6 @@ import (
 
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/auth"
-	"goveto-edge/internal/certmanager"
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/configseal"
 	"goveto-edge/internal/edgeprotocol"
@@ -199,32 +198,11 @@ func updateDetails(db *client.Client, publishService *publisher.Service, configS
 				return echo.NewHTTPError(http.StatusBadRequest, "remove site certificates before transferring the site")
 			}
 		}
-		seenCertificateIDs := make(map[string]struct{}, len(certificateIDs))
-		for _, certificateID := range certificateIDs {
-			if _, exists := seenCertificateIDs[certificateID]; exists {
-				return echo.NewHTTPError(http.StatusBadRequest, "duplicate certificate")
-			}
-			seenCertificateIDs[certificateID] = struct{}{}
-			certificate, findErr := storage.Optional(db.Certificate.FindUnique(c.Request().Context(), query.Certificate.Id.Equals(certificateID)))
-			if findErr != nil {
-				return findErr
-			}
-			if certificate == nil || certificate.ClusterId != targetCluster {
-				return echo.NewHTTPError(http.StatusBadRequest, "certificate does not belong to cluster")
-			}
-			if certificate.CertPem == nil || certificate.ExpiresAt == nil || !time.Now().UTC().Before(*certificate.ExpiresAt) {
-				return echo.NewHTTPError(http.StatusBadRequest, "certificate is not issued or has expired")
-			}
-			certificateDomains, decodeErr := certmanager.DecodeDomains(certificate.DomainsJson)
-			if decodeErr != nil {
-				return echo.NewHTTPError(http.StatusBadRequest, decodeErr.Error())
-			}
-			if coverErr := certmanager.CoversDomains(certificateDomains, domains); coverErr != nil {
-				return echo.NewHTTPError(http.StatusBadRequest, coverErr.Error())
-			}
+		ctx := c.Request().Context()
+		if err := validateSiteCertificates(ctx, db, targetCluster, certificateIDs, domains); err != nil {
+			return err
 		}
 
-		ctx := c.Request().Context()
 		migrating := targetCluster != current.ClusterID
 		var removal publisher.ClusterRemoval
 		err = db.Tx(ctx, func(tx *client.Client) error {

@@ -1225,7 +1225,8 @@ func resolveSiteCertificates(
 ) (resolvedSiteCertificates, error) {
 	var result resolvedSiteCertificates
 	valid := make([]edgeprotocol.CertificateConfig, 0, len(certificates))
-	var expiredFallback []edgeprotocol.CertificateConfig
+	var expiredFallback []*model.Certificate
+	var sans []string
 
 	for index := range certificates {
 		certificate := &certificates[index]
@@ -1243,21 +1244,14 @@ func resolveSiteCertificates(
 				result.expiredSkipped = true
 				continue
 			}
-			material, ok := loadExpiredFallbackCertificate(siteID, clusterID, siteDomains, certificate, decrypt)
-			if !ok {
-				result.expiredSkipped = true
-				continue
-			}
-			expiredFallback = append(expiredFallback, material)
+			expiredFallback = append(expiredFallback, certificate)
 			continue
 		}
 		certificateDomains, err := certmanager.DecodeDomains(certificate.DomainsJson)
 		if err != nil {
 			return result, err
 		}
-		if err = certmanager.CoversDomains(certificateDomains, siteDomains); err != nil {
-			return result, fmt.Errorf("certificate %s: %w", certificate.Id, err)
-		}
+		sans = append(sans, certificateDomains...)
 		privateKey, err := decrypt(certificate)
 		if err != nil {
 			return result, err
@@ -1268,12 +1262,44 @@ func resolveSiteCertificates(
 		})
 	}
 
-	if len(valid) > 0 {
+	if len(valid) > 0 && certmanager.CoversDomains(sans, siteDomains) == nil {
 		result.certificates = valid
 		return result, nil
 	}
+	// During HTTP-01 renewal retain expired keypairs only for names that
+	// are not already covered by a valid certificate.
+	for _, certificate := range expiredFallback {
+		names, err := certmanager.DecodeDomains(certificate.DomainsJson)
+		if err != nil || !fillsCoverageGap(names, sans, siteDomains) {
+			result.expiredSkipped = true
+			continue
+		}
+		material, ok := loadExpiredFallbackCertificate(siteID, clusterID, certificate, decrypt)
+		if !ok {
+			result.expiredSkipped = true
+			continue
+		}
+		valid = append(valid, material)
+		sans = append(sans, names...)
+	}
+	if len(valid) == 0 {
+		return result, nil
+	}
+	if err := certmanager.CoversDomains(sans, siteDomains); err != nil {
+		// Removing a revoked key must not be blocked by the gap it leaves.
+		if result.revokedAttached {
+			slog.Warn("remaining certificates provide partial coverage after revocation", "site_id", siteID, "error", err)
+			result.certificates = valid
+			return result, nil
+		}
+		if opts.allowExpiredCertificates {
+			result.expiredSkipped = true
+			return result, nil
+		}
+		return result, err
+	}
+	result.certificates = valid
 	if len(expiredFallback) > 0 {
-		result.certificates = expiredFallback
 		result.expiredRetained = true
 		slog.Warn(
 			"retaining expired certificate during ACME challenge publish to preserve HTTPS listener policy",
@@ -1283,23 +1309,20 @@ func resolveSiteCertificates(
 	return result, nil
 }
 
+func fillsCoverageGap(candidate, covered, domains []string) bool {
+	for _, domain := range domains {
+		if !certmanager.CoversDomain(covered, domain) && certmanager.CoversDomain(candidate, domain) {
+			return true
+		}
+	}
+	return false
+}
+
 func loadExpiredFallbackCertificate(
 	siteID, clusterID string,
-	siteDomains []string,
 	certificate *model.Certificate,
 	decrypt func(*model.Certificate) (string, error),
 ) (edgeprotocol.CertificateConfig, bool) {
-	certificateDomains, err := certmanager.DecodeDomains(certificate.DomainsJson)
-	if err != nil {
-		slog.Warn("skipping expired certificate with unreadable domains during ACME challenge publish",
-			"site_id", siteID, "cluster_id", clusterID, "certificate_id", certificate.Id, "error", err)
-		return edgeprotocol.CertificateConfig{}, false
-	}
-	if err = certmanager.CoversDomains(certificateDomains, siteDomains); err != nil {
-		slog.Warn("skipping expired certificate that does not cover site domains during ACME challenge publish",
-			"site_id", siteID, "cluster_id", clusterID, "certificate_id", certificate.Id, "error", err)
-		return edgeprotocol.CertificateConfig{}, false
-	}
 	privateKey, err := decrypt(certificate)
 	if err != nil {
 		slog.Warn("skipping expired certificate whose private key could not be decrypted during ACME challenge publish",

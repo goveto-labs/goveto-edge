@@ -17,6 +17,8 @@ import (
 	"time"
 
 	"golang.org/x/net/idna"
+
+	"goveto-edge/internal/storage/gen/model"
 )
 
 type Material struct {
@@ -161,16 +163,42 @@ func NormalizeDomain(value string, wildcard bool) (string, error) {
 	return prefix + domain, nil
 }
 
+func usableSiteCertificate(cert *model.Certificate, now time.Time) bool {
+	return cert.RevokedAt == nil && cert.Status != model.CertificateStatusREVOKED &&
+		cert.CertPem != nil && strings.TrimSpace(*cert.CertPem) != "" &&
+		cert.ExpiresAt != nil && now.Before(*cert.ExpiresAt)
+}
+
+// ValidateSiteCertificates checks all selected certificates and their combined SAN coverage.
+func ValidateSiteCertificates(certificates []model.Certificate, siteDomains []string, now time.Time) error {
+	var sans []string
+	for i := range certificates {
+		cert := &certificates[i]
+		if !usableSiteCertificate(cert, now) {
+			return fmt.Errorf("certificate %s is not issued, has expired or is revoked", cert.Id)
+		}
+		names, err := DecodeDomains(cert.DomainsJson)
+		if err != nil {
+			return err
+		}
+		sans = append(sans, names...)
+	}
+	return CoversDomains(sans, siteDomains)
+}
+
+// CoversDomain reports whether any SAN matches the site hostname.
+func CoversDomain(sans []string, domain string) bool {
+	for _, pattern := range sans {
+		if matchesDomain(pattern, domain) {
+			return true
+		}
+	}
+	return false
+}
+
 func CoversDomains(certificateDomains, siteDomains []string) error {
 	for _, domain := range siteDomains {
-		covered := false
-		for _, pattern := range certificateDomains {
-			if matchesDomain(pattern, domain) {
-				covered = true
-				break
-			}
-		}
-		if !covered {
+		if !CoversDomain(certificateDomains, domain) {
 			return fmt.Errorf("certificate SANs do not cover site domain %q", domain)
 		}
 	}

@@ -217,3 +217,45 @@ func testCertificate(t *testing.T, now time.Time, domains []string, usages []x50
 	chain := append(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: caDER})...)
 	return string(chain), string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}))
 }
+
+func TestSiteCertificateCoverage(t *testing.T) {
+	now := time.Now()
+	expiry := now.Add(time.Hour)
+	pem := "issued"
+	root := model.Certificate{Id: "root", CertPem: &pem, ExpiresAt: &expiry, DomainsJson: EncodeDomains([]string{"noy.asia"})}
+	multi := model.Certificate{Id: "multi", CertPem: &pem, ExpiresAt: &expiry, DomainsJson: EncodeDomains([]string{"www.noy.asia", "api.noy.asia", "*.cdn.noy.asia"})}
+	domains := []string{"api.noy.asia", "noy.asia", "img.cdn.noy.asia"}
+	for _, certs := range [][]model.Certificate{{root, multi}, {multi, root}} {
+		if err := ValidateSiteCertificates(certs, domains, now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := ValidateSiteCertificates([]model.Certificate{root, multi}, append(domains, "deep.img.cdn.noy.asia"), now); err == nil || !strings.Contains(err.Error(), "deep.img.cdn.noy.asia") {
+		t.Fatalf("missing domain: %v", err)
+	}
+	if err := validateReplacementCoverage([]string{"noy.asia"}, []model.Certificate{multi}, domains, now); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateReplacementCoverage([]string{"www.noy.asia"}, []model.Certificate{multi}, domains, now); err == nil {
+		t.Fatal("replacement dropped the apex")
+	}
+	for _, condition := range []string{"expired", "revoked", "pending"} {
+		t.Run(condition, func(t *testing.T) {
+			other := multi
+			switch condition {
+			case "expired":
+				other.ExpiresAt = &now
+			case "revoked":
+				other.Status = model.CertificateStatusREVOKED
+			case "pending":
+				other.CertPem = nil
+			}
+			if err := ValidateSiteCertificates([]model.Certificate{root, other}, domains, now); err == nil {
+				t.Fatal("accepted unusable certificate")
+			}
+			if err := validateReplacementCoverage([]string{"noy.asia"}, []model.Certificate{other}, domains, now); err == nil {
+				t.Fatal("relied on unusable certificate")
+			}
+		})
+	}
+}

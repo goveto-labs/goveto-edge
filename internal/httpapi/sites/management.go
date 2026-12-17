@@ -13,7 +13,6 @@ import (
 
 	"goveto-edge/internal/audit"
 	"goveto-edge/internal/auth"
-	"goveto-edge/internal/certmanager"
 	"goveto-edge/internal/configseal"
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/httpapi/types"
@@ -494,24 +493,10 @@ func createSiteBundle(ctx context.Context, db *client.Client, configSecrets *con
 				return createErr
 			}
 		}
+		if err := validateSiteCertificates(ctx, tx, clusterID, bundle.CertificateIDs, domains); err != nil {
+			return err
+		}
 		for _, certificateID := range bundle.CertificateIDs {
-			certificate, findErr := storage.Optional(tx.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
-			if findErr != nil {
-				return findErr
-			}
-			if certificate == nil || certificate.ClusterId != clusterID {
-				return fmt.Errorf("certificate %s does not belong to cluster", certificateID)
-			}
-			if certificate.CertPem == nil || certificate.ExpiresAt == nil || !time.Now().UTC().Before(*certificate.ExpiresAt) {
-				return fmt.Errorf("certificate %s is not issued or has expired", certificateID)
-			}
-			certificateDomains, decodeErr := certmanager.DecodeDomains(certificate.DomainsJson)
-			if decodeErr != nil {
-				return decodeErr
-			}
-			if coverErr := certmanager.CoversDomains(certificateDomains, domains); coverErr != nil {
-				return coverErr
-			}
 			if _, createErr := tx.SiteCertificate.Create().Set(query.SiteCertificate.SiteId.Set(siteID), query.SiteCertificate.CertificateId.Set(certificateID)).Do(ctx); createErr != nil {
 				return createErr
 			}

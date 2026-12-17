@@ -530,7 +530,7 @@ func (s *Service) execute(ctx context.Context, job *model.CertificateJob) error 
 	if err != nil {
 		return err
 	}
-	if err = s.validateAttachedDomains(ctx, certificate.Id, material.Domains); err != nil {
+	if err = s.validateAttachedDomains(ctx, certificate, material.Domains); err != nil {
 		return err
 	}
 	if err = s.storeMaterial(ctx, certificate, material, model.CertificateStatusDEPLOYING); err != nil {
@@ -648,7 +648,7 @@ func (s *Service) recordRevocationError(ctx context.Context, certificateID strin
 }
 
 func (s *Service) StoreManual(ctx context.Context, certificate *model.Certificate, material Material) error {
-	if err := s.validateAttachedDomains(ctx, certificate.Id, material.Domains); err != nil {
+	if err := s.validateAttachedDomains(ctx, certificate, material.Domains); err != nil {
 		return err
 	}
 	if err := s.storeMaterial(ctx, certificate, material, model.CertificateStatusDEPLOYING); err != nil {
@@ -661,7 +661,8 @@ func (s *Service) StoreManual(ctx context.Context, certificate *model.Certificat
 	return s.publishCertificate(ctx, updated)
 }
 
-func (s *Service) validateAttachedDomains(ctx context.Context, certificateID string, certificateDomains []string) error {
+func (s *Service) validateAttachedDomains(ctx context.Context, certificate *model.Certificate, certificateDomains []string) error {
+	certificateID := certificate.Id
 	pending, err := s.db.ACMEChallenge.Query().Where(query.ACMEChallenge.CertificateId.Equals(certificateID), query.ACMEChallenge.Type.Equals(model.ACMEChallengeTypeDNS_01)).Count(ctx)
 	if err != nil {
 		return err
@@ -682,11 +683,41 @@ func (s *Service) validateAttachedDomains(ctx context.Context, certificateID str
 		for _, domain := range domains {
 			names = append(names, domain.Hostname)
 		}
-		if coverErr := CoversDomains(certificateDomains, names); coverErr != nil {
+		if CoversDomains(certificateDomains, names) == nil {
+			continue
+		}
+		attached, err := s.db.SiteCertificate.Query().Where(
+			query.SiteCertificate.SiteId.Equals(link.SiteId), query.SiteCertificate.CertificateId.Not(certificateID),
+		).Include(query.SiteCertificate.Certificate.Fetch()).Do(ctx)
+		if err != nil {
+			return err
+		}
+		var siblings []model.Certificate
+		for _, other := range attached {
+			if other.Certificate != nil && other.Certificate.ClusterId == certificate.ClusterId {
+				siblings = append(siblings, *other.Certificate)
+			}
+		}
+		if coverErr := validateReplacementCoverage(certificateDomains, siblings, names, time.Now()); coverErr != nil {
 			return fmt.Errorf("site %s: %w", link.SiteId, coverErr)
 		}
 	}
 	return nil
+}
+
+func validateReplacementCoverage(replacement []string, siblings []model.Certificate, domains []string, now time.Time) error {
+	sans := replacement[:len(replacement):len(replacement)]
+	for i := range siblings {
+		if !usableSiteCertificate(&siblings[i], now) {
+			continue
+		}
+		names, err := DecodeDomains(siblings[i].DomainsJson)
+		if err != nil {
+			return err
+		}
+		sans = append(sans, names...)
+	}
+	return CoversDomains(sans, domains)
 }
 
 func (s *Service) storeMaterial(ctx context.Context, certificate *model.Certificate, material Material, status model.CertificateStatus) error {

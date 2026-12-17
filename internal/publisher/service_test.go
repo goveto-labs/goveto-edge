@@ -1011,3 +1011,38 @@ func TestResolveSiteCertificatesACMEChallengeSkipsUnusableExpiredAndRevoked(t *t
 		}
 	})
 }
+
+func TestPublishCombinedCertificateSANs(t *testing.T) {
+	now := time.Now().UTC()
+	cipher, err := node.NewCredentialCipher("MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, _, _ := testCertificateModel(t, cipher, "root", []string{"noy.asia"}, now.Add(-time.Hour), now.Add(time.Hour), model.CertificateStatusACTIVE)
+	multi, _, _ := testCertificateModel(t, cipher, "multi", []string{"www.noy.asia", "api.noy.asia"}, now.Add(-time.Hour), now.Add(time.Hour), model.CertificateStatusACTIVE)
+	domains := []string{"api.noy.asia", "noy.asia"}
+	resolve := func(certs []model.Certificate, challenge bool) (resolvedSiteCertificates, error) {
+		return resolveSiteCertificates("site", "cluster-1", domains, certs, now, publishBuildOptions{allowExpiredCertificates: challenge}, func(cert *model.Certificate) (string, error) {
+			return certmanager.DecryptPrivateKey(cipher, cert)
+		})
+	}
+	for _, certs := range [][]model.Certificate{{root, multi}, {multi, root}} {
+		got, err := resolve(certs, false)
+		if err != nil || len(got.certificates) != 2 {
+			t.Fatalf("published %d certificates: %v", len(got.certificates), err)
+		}
+	}
+	if _, err := resolve([]model.Certificate{root}, false); err == nil || !strings.Contains(err.Error(), "api.noy.asia") {
+		t.Fatalf("missing domain: %v", err)
+	}
+	expired, _, _ := testCertificateModel(t, cipher, "expired", []string{"api.noy.asia"}, now.Add(-2*time.Hour), now.Add(-time.Hour), model.CertificateStatusEXPIRED)
+	got, err := resolve([]model.Certificate{expired, root}, true)
+	if err != nil || !got.expiredRetained || len(got.certificates) != 2 {
+		t.Fatalf("ACME fallback: retained=%v, count=%d, err=%v", got.expiredRetained, len(got.certificates), err)
+	}
+	multi.Status = model.CertificateStatusREVOKED
+	got, err = resolve([]model.Certificate{multi, root}, false)
+	if err != nil || !got.revokedAttached || len(got.certificates) != 1 || got.certificates[0].CertificatePEM != *root.CertPem {
+		t.Fatalf("revocation: count=%d, err=%v", len(got.certificates), err)
+	}
+}

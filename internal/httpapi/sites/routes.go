@@ -2,6 +2,7 @@
 package sites
 
 import (
+	"context"
 	"fmt"
 	"net"
 	"net/http"
@@ -213,24 +214,8 @@ func create(db *client.Client, publishService *publisher.Service, configSecrets 
 		}
 
 		ctx := c.Request().Context()
-		for _, certificateID := range input.CertificateIDs {
-			certificate, err := storage.Optional(db.Certificate.FindUnique(ctx, query.Certificate.Id.Equals(certificateID)))
-			if err != nil {
-				return err
-			}
-			if certificate == nil || certificate.ClusterId != c.Param("cluster_id") {
-				return echo.NewHTTPError(http.StatusBadRequest, "certificate does not belong to cluster")
-			}
-			if certificate.CertPem == nil || certificate.ExpiresAt == nil || !time.Now().UTC().Before(*certificate.ExpiresAt) {
-				return echo.NewHTTPError(http.StatusBadRequest, "certificate is not issued or has expired")
-			}
-			certificateDomains, decodeErr := certmanager.DecodeDomains(certificate.DomainsJson)
-			if decodeErr != nil {
-				return echo.NewHTTPError(http.StatusBadRequest, decodeErr.Error())
-			}
-			if coverErr := certmanager.CoversDomains(certificateDomains, domains); coverErr != nil {
-				return echo.NewHTTPError(http.StatusBadRequest, coverErr.Error())
-			}
+		if err := validateSiteCertificates(ctx, db, c.Param("cluster_id"), input.CertificateIDs, domains); err != nil {
+			return err
 		}
 
 		err = db.Tx(ctx, func(tx *client.Client) error {
@@ -392,4 +377,30 @@ func normalizeOrigin(protocol model.OriginProtocol, value string) (string, error
 		return "", fmt.Errorf("origin IP address is blocked by policy")
 	}
 	return net.JoinHostPort(host, strconv.Itoa(int(n))), nil
+}
+
+func validateSiteCertificates(ctx context.Context, db *client.Client, clusterID string, ids, domains []string) error {
+	if len(ids) == 0 {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(ids))
+	for _, id := range ids {
+		if _, exists := seen[id]; exists {
+			return echo.NewHTTPError(http.StatusBadRequest, "duplicate certificate")
+		}
+		seen[id] = struct{}{}
+	}
+	certificates, err := db.Certificate.Query().Where(
+		query.Certificate.ClusterId.Equals(clusterID), query.Certificate.Id.In(ids...),
+	).Do(ctx)
+	if err != nil {
+		return err
+	}
+	if len(certificates) != len(ids) {
+		return echo.NewHTTPError(http.StatusBadRequest, "certificate does not belong to cluster")
+	}
+	if err := certmanager.ValidateSiteCertificates(certificates, domains, time.Now()); err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, err.Error())
+	}
+	return nil
 }
