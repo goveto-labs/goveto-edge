@@ -111,7 +111,7 @@ func TestBuiltinsInspectDecodedQueryBodyAndPath(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			h := provisionHandler(t, "builtin-"+test.name, policy.DefaultWAFPolicy())
+			h := provisionHandler(t, "builtin-"+test.name, policy.DefaultClusterWAFPolicy())
 			req := httptest.NewRequest(test.method, test.target, strings.NewReader(test.body))
 			response := httptest.NewRecorder()
 			next := &nextHandler{}
@@ -312,7 +312,7 @@ func TestProvisionResetsBodyInspectionState(t *testing.T) {
 
 func TestSensitiveDirectoryBuiltins(t *testing.T) {
 	for _, path := range []string{"/.git/config", "/.svn/entries", "/.htaccess", "/.idea/workspace.xml", "/.env", "/.vscode/settings.json"} {
-		h := provisionHandler(t, "sensitive-"+path, policy.DefaultWAFPolicy())
+		h := provisionHandler(t, "sensitive-"+path, policy.DefaultClusterWAFPolicy())
 		response := httptest.NewRecorder()
 		if err := h.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil), &nextHandler{}); err != nil {
 			t.Fatal(err)
@@ -433,7 +433,7 @@ func TestTrustedProxyChainClientIP(t *testing.T) {
 }
 
 func TestCCDefaultAllowsEightyThenBlocks(t *testing.T) {
-	waf := policy.DefaultWAFPolicy()
+	waf := policy.DefaultClusterWAFPolicy()
 	waf.RuleSets = waf.RuleSets[4:]
 	h := provisionHandler(t, "cc-default", waf)
 	for index := 1; index <= 81; index++ {

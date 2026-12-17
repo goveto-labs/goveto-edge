@@ -18,7 +18,7 @@ func TestBuiltinsInspectEncodedBodies(t *testing.T) {
 		{"multipart", "multipart/form-data; boundary=boundary", "--boundary\r\nContent-Disposition: form-data; name=\"q\"\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n=3Cscript=3Ealert(1)=3C/script=3E\r\n--boundary--\r\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			h := provisionHandler(t, "encoded-"+test.name, policy.DefaultWAFPolicy())
+			h := provisionHandler(t, "encoded-"+test.name, policy.DefaultClusterWAFPolicy())
 			request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(test.body))
 			request.Header.Set("Content-Type", test.contentType)
 			response, next := httptest.NewRecorder(), &bodyCaptureHandler{}
@@ -33,7 +33,7 @@ func TestBuiltinsInspectEncodedBodies(t *testing.T) {
 }
 
 func TestBodyDecodingPreservesOriginBytes(t *testing.T) {
-	h := provisionHandler(t, "preserve-body", policy.DefaultWAFPolicy())
+	h := provisionHandler(t, "preserve-body", policy.DefaultClusterWAFPolicy())
 	body := `{"q":"hello\u0020world"}`
 	request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
 	request.Header.Set("Content-Type", "application/json")
@@ -47,7 +47,7 @@ func TestBodyDecodingPreservesOriginBytes(t *testing.T) {
 }
 
 func TestUnsupportedContentEncodingBlocked(t *testing.T) {
-	h := provisionHandler(t, "unsupported-encoding", policy.DefaultWAFPolicy())
+	h := provisionHandler(t, "unsupported-encoding", policy.DefaultClusterWAFPolicy())
 	for _, encoding := range []string{"gzip", "br"} {
 		t.Run(encoding, func(t *testing.T) {
 			request := httptest.NewRequest(http.MethodPost, "/submit", strings.NewReader("name=value"))

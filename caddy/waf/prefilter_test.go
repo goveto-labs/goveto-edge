@@ -8,7 +8,7 @@ import (
 )
 
 func TestRegexPrefilterSoundness(t *testing.T) {
-	p := policy.DefaultWAFPolicy()
+	p := policy.DefaultClusterWAFPolicy()
 	if err := p.NormalizeAndValidate(); err != nil {
 		t.Fatal(err)
 	}

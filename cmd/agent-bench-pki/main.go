@@ -128,7 +128,7 @@ func asMap(value any) map[string]any {
 }
 
 func benchmarkWAFPolicy() cachepolicy.WAFPolicy {
-	policy := cachepolicy.DefaultWAFPolicy()
+	policy := cachepolicy.DefaultClusterWAFPolicy()
 	for index := range policy.RuleSets {
 		if policy.RuleSets[index].ID == "builtin-cc" {
 			policy.RuleSets[index].Enabled = false
