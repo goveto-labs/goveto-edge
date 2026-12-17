@@ -34,12 +34,12 @@ type Material struct {
 }
 
 // ValidateMaterial validates manually uploaded server certificates, including
-// self-signed leaves. ACME issuance still requires a verified issuer chain.
+// self-signed leaves and chains ending at an unknown issuer.
 func ValidateMaterial(certificatePEM, privateKeyPEM string, now time.Time) (Material, error) {
 	return validateMaterial(certificatePEM, privateKeyPEM, now, true)
 }
 
-func validateMaterial(certificatePEM, privateKeyPEM string, now time.Time, allowSelfSigned bool) (Material, error) {
+func validateMaterial(certificatePEM, privateKeyPEM string, now time.Time, manualUpload bool) (Material, error) {
 	pair, err := tls.X509KeyPair([]byte(certificatePEM), []byte(privateKeyPEM))
 	if err != nil {
 		return Material{}, errors.New("certificate and private key do not match")
@@ -79,22 +79,28 @@ func validateMaterial(certificatePEM, privateKeyPEM string, now time.Time, allow
 	for _, certificate := range certificates[1:] {
 		intermediates.AddCert(certificate)
 	}
+	last := certificates[len(certificates)-1]
 	var roots *x509.CertPool
-	if allowSelfSigned && len(certificates) == 1 && bytes.Equal(leaf.RawIssuer, leaf.RawSubject) {
-		// Verify does not check the signature of a trust anchor. Check it
-		// explicitly before trusting only this leaf for this verification.
-		if err := leaf.CheckSignature(leaf.SignatureAlgorithm, leaf.RawTBSCertificate, leaf.Signature); err != nil {
-			return Material{}, fmt.Errorf("invalid self-signed certificate signature: %w", err)
+	if manualUpload {
+		// The issuer above the supplied chain may be private or omitted.
+		// Verify only the supplied chain, independent of OS trust settings.
+		if last != leaf && !last.IsCA {
+			return Material{}, errors.New("certificate chain must end with a CA certificate")
+		}
+		// Verify skips an anchor's own signature. Check it when self-signed.
+		if bytes.Equal(last.RawIssuer, last.RawSubject) {
+			if err := last.CheckSignature(last.SignatureAlgorithm, last.RawTBSCertificate, last.Signature); err != nil {
+				return Material{}, fmt.Errorf("invalid self-signed certificate signature: %w", err)
+			}
 		}
 		roots = x509.NewCertPool()
-		roots.AddCert(leaf)
+		roots.AddCert(last)
 	} else {
 		var rootErr error
 		roots, rootErr = x509.SystemCertPool()
 		if rootErr != nil || roots == nil {
 			roots = x509.NewCertPool()
 		}
-		last := certificates[len(certificates)-1]
 		if last.IsCA && last.CheckSignatureFrom(last) == nil {
 			roots.AddCert(last)
 		}

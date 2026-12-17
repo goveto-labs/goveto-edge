@@ -709,7 +709,7 @@ export default function Certificates() {
                         <FormField
                             htmlFor='cert-pem'
                             label='Certificate or chain PEM'
-                            hint='Self-signed server certificates must include a DNS SAN. Clients must explicitly trust them.'
+                            hint='A DNS SAN is required. Self-signed and private CA certificates are accepted. Include intermediates and ensure clients trust the issuer.'
                             required
                         >
                             <TextArea

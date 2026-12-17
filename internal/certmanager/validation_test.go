@@ -103,13 +103,9 @@ func TestSelfSignedServerCertificate(t *testing.T) {
 	if _, err = ValidateMaterial(cert, keyPEM, now.Add(2*time.Hour)); err == nil {
 		t.Fatal("accepted expired leaf")
 	}
-	chain, otherKey := testCertificate(t, now, template.DNSNames, template.ExtKeyUsage)
+	_, otherKey := testCertificate(t, now, template.DNSNames, template.ExtKeyUsage)
 	if _, err = ValidateMaterial(cert, otherKey, now); err == nil {
 		t.Fatal("accepted mismatched key")
-	}
-	leaf, _ := pem.Decode([]byte(chain))
-	if _, err = ValidateMaterial(encode(leaf.Bytes), otherKey, now); err == nil {
-		t.Fatal("accepted unknown issuer without its chain")
 	}
 	der[len(der)-1] ^= 1
 	if _, err = ValidateMaterial(encode(der), keyPEM, now); err == nil {
@@ -118,6 +114,46 @@ func TestSelfSignedServerCertificate(t *testing.T) {
 	template.DNSNames = nil
 	if _, err = ValidateMaterial(encode(sign()), keyPEM, now); err == nil {
 		t.Fatal("accepted self-signed leaf without DNS SAN")
+	}
+}
+
+func TestManualUploadUnknownIssuer(t *testing.T) {
+	now := time.Now().UTC()
+	chain, key := testCertificate(t, now, []string{"api.noy.asia"}, []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth})
+	leaf, root := pem.Decode([]byte(chain))
+	leafPEM := string(pem.EncodeToMemory(leaf))
+	if _, err := ValidateMaterial(leafPEM, key, now); err != nil {
+		t.Fatalf("manual upload without issuer: %v", err)
+	}
+	if _, err := validateMaterial(leafPEM, key, now, false); err == nil {
+		t.Fatal("ACME accepted an unknown issuer")
+	}
+	if _, err := ValidateMaterial(leafPEM, key, now.Add(25*time.Hour)); err == nil {
+		t.Fatal("accepted expired leaf with unknown issuer")
+	}
+	leaf.Bytes[len(leaf.Bytes)-1] ^= 1
+	if _, err := ValidateMaterial(string(pem.EncodeToMemory(leaf))+string(root), key, now); err == nil {
+		t.Fatal("ignored invalid signature despite supplied issuer")
+	}
+}
+
+func TestManualUploadWithoutPrivateRoot(t *testing.T) {
+	now := time.Now().UTC()
+	rootKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := &x509.Certificate{
+		SerialNumber: big.NewInt(101), Subject: pkix.Name{CommonName: "Private Root"},
+		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(72 * time.Hour),
+		IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign,
+	}
+	chain, key := testCertificateWithIssuer(t, now, []string{"api.noy.asia"}, []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, root, rootKey)
+	if _, err := ValidateMaterial(chain, key, now); err != nil {
+		t.Fatalf("manual upload with intermediate but no root: %v", err)
+	}
+	if _, err := validateMaterial(chain, key, now, false); err == nil {
+		t.Fatal("ACME accepted a chain ending at an unknown intermediate")
 	}
 }
 
@@ -179,6 +215,11 @@ func TestRewrapPrivateKeyUpgradesLegacyEnvelope(t *testing.T) {
 
 func testCertificate(t *testing.T, now time.Time, domains []string, usages []x509.ExtKeyUsage) (string, string) {
 	t.Helper()
+	return testCertificateWithIssuer(t, now, domains, usages, nil, nil)
+}
+
+func testCertificateWithIssuer(t *testing.T, now time.Time, domains []string, usages []x509.ExtKeyUsage, parent *x509.Certificate, signer *ecdsa.PrivateKey) (string, string) {
+	t.Helper()
 	caKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		t.Fatal(err)
@@ -188,7 +229,10 @@ func testCertificate(t *testing.T, now time.Time, domains []string, usages []x50
 		NotBefore: now.Add(-time.Hour), NotAfter: now.Add(48 * time.Hour), IsCA: true,
 		BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageCRLSign,
 	}
-	caDER, err := x509.CreateCertificate(rand.Reader, caTemplate, caTemplate, caKey.Public(), caKey)
+	if parent == nil {
+		parent, signer = caTemplate, caKey
+	}
+	caDER, err := x509.CreateCertificate(rand.Reader, caTemplate, parent, caKey.Public(), signer)
 	if err != nil {
 		t.Fatal(err)
 	}
