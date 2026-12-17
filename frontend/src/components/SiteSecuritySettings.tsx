@@ -91,7 +91,6 @@ const fields = [
 
 const operators = [
     ['EQUALS', 'Equals', 'eq', '='],
-    ['NOT_EQUALS', 'Not equals', 'not eq', '!='],
     ['CONTAINS', 'Contains', 'contains', 'contains'],
     ['PREFIX', 'Starts with', 'starts_with', 'starts with'],
     ['SUFFIX', 'Ends with', 'ends_with', 'ends with'],
@@ -272,7 +271,22 @@ function splitListValues(raw: string) {
         .filter(Boolean);
 }
 
-function conditionSummary(condition: WAFCondition) {
+function editableCondition(condition: WAFCondition): WAFCondition {
+    return condition.operator === 'NOT_EQUALS'
+        ? { ...condition, operator: 'EQUALS', negate: !condition.negate }
+        : condition;
+}
+
+function createRuleDraft(rule: WAFRule) {
+    const draft = structuredClone(rule);
+    for (const group of draft.conditions.groups) {
+        group.conditions = group.conditions.map(editableCondition);
+    }
+    return draft;
+}
+
+function conditionSummary(source: WAFCondition) {
+    const condition = editableCondition(source);
     const field = fields.find(([id]) => id === condition.field)?.[1] ?? condition.field;
     const operator = operators.find(([id]) => id === condition.operator)?.[3] ?? condition.operator;
     const target = condition.field_name ? `${field} "${condition.field_name}"` : field;
@@ -991,12 +1005,6 @@ function SortableInlineConditionRow({
                                     onChange({ ...condition, value: event.target.value })
                                 }
                             />
-                        )}
-                        {condition.negate && condition.operator === 'NOT_EQUALS' && (
-                            <p className='mt-1.5 text-xs text-warning'>
-                                NOT combined with Not equals matches when the field equals this
-                                value.
-                            </p>
                         )}
                     </div>
                 )}
@@ -1889,7 +1897,7 @@ function SortableRuleSet({
     };
 
     const openRule = (index: number | null) => {
-        setRuleDraft(index === null ? newRule() : structuredClone(ruleSet.rules[index]));
+        setRuleDraft(index === null ? newRule() : createRuleDraft(ruleSet.rules[index]));
         setRuleIndex(index);
     };
 
@@ -1952,7 +1960,7 @@ function SortableRuleSet({
             },
             onApply: (next) => {
                 const set = next.rule_sets.find((item) => item.id === ruleSet.id);
-                if (set?.rules[position]) setRuleDraft(structuredClone(set.rules[position]));
+                if (set?.rules[position]) setRuleDraft(createRuleDraft(set.rules[position]));
             },
         });
     };
@@ -1976,7 +1984,7 @@ function SortableRuleSet({
             },
             onApply: (next) => {
                 const set = next.rule_sets.find((item) => item.id === ruleSet.id);
-                if (set?.rules[position]) setRuleDraft(structuredClone(set.rules[position]));
+                if (set?.rules[position]) setRuleDraft(createRuleDraft(set.rules[position]));
             },
         });
     };

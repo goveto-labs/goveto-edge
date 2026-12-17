@@ -146,7 +146,7 @@ describe('SiteSecuritySettings', () => {
         expect(screen.getByText('Bot mitigation')).toBeTruthy();
     });
 
-    test('edits rule name and inline NOT_EQUALS condition directly without nested modal drill-down', async () => {
+    test('edits legacy NOT_EQUALS as Equals with the NOT toggle', async () => {
         const user = userEvent.setup();
         let latest = samplePolicy();
         render(
@@ -158,12 +158,18 @@ describe('SiteSecuritySettings', () => {
             />
         );
 
-        expect(screen.getByText(/Method != "GET"/)).toBeTruthy();
+        expect(screen.getByText(/NOT Method = "GET"/)).toBeTruthy();
 
         await user.click(screen.getByRole('button', { name: 'Edit Allow only GET on health' }));
 
         const dialog = screen.getByRole('dialog');
-        expect(within(dialog).getByText('(http.request.method not eq "GET")')).toBeTruthy();
+        expect(within(dialog).getByText('(not http.request.method eq "GET")')).toBeTruthy();
+
+        const negate = within(dialog).getByRole('button', { name: 'Negate condition 1' });
+        expect(negate.getAttribute('aria-pressed')).toBe('true');
+        await user.click(negate);
+        expect(within(dialog).getByText('(http.request.method eq "GET")')).toBeTruthy();
+        await user.click(negate);
 
         const matchTab = within(dialog).getByRole('tab', { name: 'Request match' });
         expect(matchTab.getAttribute('aria-selected')).toBe('true');
@@ -178,17 +184,16 @@ describe('SiteSecuritySettings', () => {
         await user.clear(valueInput);
         await user.type(valueInput, 'POST');
 
-        expect(within(dialog).getByText('(http.request.method not eq "POST")')).toBeTruthy();
+        expect(within(dialog).getByText('(not http.request.method eq "POST")')).toBeTruthy();
 
         await user.click(within(dialog).getByRole('button', { name: 'Save rule' }));
 
         expect(latest.waf.rule_sets[0].rules[0].name).toBe('Block non-POST mutations');
-        expect(latest.waf.rule_sets[0].rules[0].conditions.groups[0].conditions[0].operator).toBe(
-            'NOT_EQUALS'
-        );
-        expect(latest.waf.rule_sets[0].rules[0].conditions.groups[0].conditions[0].value).toBe(
-            'POST'
-        );
+        expect(latest.waf.rule_sets[0].rules[0].conditions.groups[0].conditions[0]).toMatchObject({
+            operator: 'EQUALS',
+            negate: true,
+            value: 'POST',
+        });
     });
 
     test('duplicates a rule with fresh IDs and filters rules by search query', async () => {

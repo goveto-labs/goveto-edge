@@ -134,7 +134,6 @@ const wafLanguage = StreamLanguage.define({
 
 const completionOptions = [
     ...Array.from(keywords).map((label) => ({ label, type: 'keyword' })),
-    { label: 'not eq', type: 'keyword' },
     ...Array.from(actions).map((label) => ({ label, type: 'keyword' })),
     ...fields.map((label) => ({ label, type: 'variable' })),
 ];
