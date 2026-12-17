@@ -124,9 +124,7 @@ export function CopySiteDialog({ site, onClose, onCopy }: CopySiteDialogProps) {
                     </FormField>
                     <div className='flex gap-2 rounded-lg bg-surface-secondary p-3 text-sm'>
                         <Info aria-hidden='true' className='mt-0.5 h-4 w-4 shrink-0' />
-                        <p>
-                            The copy will be queued for publishing with HTTP only.
-                        </p>
+                        <p>The copy will be queued for publishing with HTTP only.</p>
                     </div>
                     {error && <FormError message={error} />}
                 </div>
