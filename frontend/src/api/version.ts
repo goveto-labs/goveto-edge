@@ -22,7 +22,10 @@ function formatStartupStamp(iso: string | undefined): string | null {
 
 async function requestConsoleVersion(): Promise<string> {
     try {
-        const response = await fetch('/health/live', { headers: { Accept: 'application/json' } });
+        const response = await fetch('/health/live', {
+            credentials: 'omit',
+            headers: { Accept: 'application/json' },
+        });
         if (!response.ok) return 'dev';
         const body = (await response.json()) as HealthBody;
         const status: HealthStatus = body.data ?? body;
