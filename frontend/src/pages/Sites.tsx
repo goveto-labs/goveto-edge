@@ -1,6 +1,6 @@
 import type { SiteBundle, SiteSummary, SiteTemplate } from '@/api';
 
-import { Button, Input } from '@heroui/react';
+import { Button, Input, toast } from '@heroui/react';
 import { Copy, Download, Eye, FileStack, Globe2, Plus, Power, Send, Upload } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, sitesApi } from '@/api';
 import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
+import { CopySiteDialog } from '@/components/CopySiteDialog.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
@@ -46,6 +47,7 @@ export default function Sites() {
     );
     const api = useMemo(() => sitesApi(clusterId), [clusterId]);
     const [sites, setSites] = useState<SiteSummary[]>([]);
+    const [copySource, setCopySource] = useState<SiteSummary | null>(null);
     const [templates, setTemplates] = useState<SiteTemplate[]>([]);
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const importRef = useRef<HTMLInputElement>(null);
@@ -171,23 +173,6 @@ export default function Sites() {
             setError(
                 importError instanceof ApiError ? importError.message : 'Import file is invalid'
             );
-        }
-    };
-
-    const cloneSite = async (site: SiteSummary) => {
-        const name = window.prompt('Name for the copied site', `${site.name} copy`)?.trim();
-        if (!name) return;
-        const domains = window
-            .prompt('Domains, separated by commas')
-            ?.split(',')
-            .map((domain) => domain.trim())
-            .filter(Boolean);
-        if (!domains?.length) return;
-        try {
-            const result = await api.clone(site.id, { name, domains });
-            navigate(`/sites/${result.id}/settings/basic`);
-        } catch (cloneError) {
-            setError(cloneError instanceof ApiError ? cloneError.message : 'Copy failed');
         }
     };
 
@@ -463,7 +448,8 @@ export default function Sites() {
                                                 aria-label={`Copy ${site.name}`}
                                                 size='sm'
                                                 variant='ghost'
-                                                onPress={() => void cloneSite(site)}
+                                                aria-haspopup='dialog'
+                                                onPress={() => setCopySource(site)}
                                             >
                                                 <Copy aria-hidden='true' className='h-3.5 w-3.5' />
                                             </Button>
@@ -495,6 +481,21 @@ export default function Sites() {
                     ))}
                 </tbody>
             </DataTable>
+            {canOperate && copySource && (
+                <CopySiteDialog
+                    site={copySource}
+                    onClose={() => setCopySource(null)}
+                    onCopy={async (payload) => {
+                        const result = await api.clone(copySource.id, payload);
+                        if (result.publish_error) {
+                            toast.warning(
+                                `Site copied, but publishing failed: ${result.publish_error}`
+                            );
+                        }
+                        navigate(`/sites/${result.id}/settings/basic`);
+                    }}
+                />
+            )}
         </div>
     );
 }
