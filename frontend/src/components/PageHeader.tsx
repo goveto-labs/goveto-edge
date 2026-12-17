@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { Server } from 'lucide-react';
-
-import { useCluster } from '@/hooks/useCluster.ts';
-
 interface Tab {
     id: string;
     label: string;
@@ -14,7 +10,7 @@ interface PageHeaderProps {
     subtitle?: string;
     /** Render a compact variant for pages embedded inside another page. */
     embedded?: boolean;
-    /** Whether to display the active cluster indicator above the title. */
+    /** @deprecated Cluster indicators are no longer rendered in PageHeader. */
     showCluster?: boolean;
     tabs?: Tab[];
     activeTab?: string;
@@ -28,7 +24,6 @@ export function PageHeader({
     title,
     subtitle,
     embedded,
-    showCluster = true,
     tabs,
     activeTab,
     onTabChange,
@@ -36,8 +31,6 @@ export function PageHeader({
     actions,
     children,
 }: PageHeaderProps) {
-    const { clusterId, clusters } = useCluster();
-    const clusterName = clusters.find((cluster) => cluster.id === clusterId)?.name;
     const rightActions = actions ?? children;
     return (
         <div className='space-y-4'>
@@ -45,12 +38,6 @@ export function PageHeader({
                 className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ${embedded ? '' : 'pt-2'}`}
             >
                 <div>
-                    {clusterName && !embedded && showCluster && (
-                        <div className='mb-1 flex items-center gap-1.5 text-xs font-medium text-muted'>
-                            <Server aria-hidden='true' className='h-3.5 w-3.5' />
-                            Cluster: {clusterName}
-                        </div>
-                    )}
                     {embedded ? (
                         <h2 className='text-lg font-semibold'>{title}</h2>
                     ) : (

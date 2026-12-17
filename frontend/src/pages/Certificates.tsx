@@ -686,7 +686,7 @@ export default function Certificates() {
                 clusterContext={replaceTarget ? 'current' : 'target'}
                 icon={<Upload className='h-5 w-5' />}
                 isOpen={uploadModal.isOpen}
-                size='md'
+                size='lg'
                 subtitle='The private key is encrypted before storage.'
                 title={replaceTarget ? 'Replace certificate' : 'Upload certificate'}
                 onOpenChange={uploadModal.setOpen}
