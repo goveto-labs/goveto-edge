@@ -14,6 +14,7 @@ import {
     createOriginDraft,
     type OriginFormItem,
     OriginServersEditor,
+    serializeOrigins,
 } from '@/components/OriginServersEditor.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SearchableMultiAddField } from '@/components/SearchableMultiAddField.tsx';
@@ -119,7 +120,7 @@ export default function CreateSite() {
                 name: name.trim(),
                 domains,
                 certificate_ids: Array.from(certificateIds),
-                origins: validOrigins.map(({ localId: _, ...origin }) => origin),
+                origins: serializeOrigins(validOrigins),
             });
             navigate(`/sites/${created.id}/overview`);
         } catch (createError) {

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DistributionItem, SecurityPolicy, SiteOrigin } from '@/api';
+import type { DistributionItem, SecurityPolicy } from '@/api';
 import type { DonutSlice } from '@/components/DonutChart.tsx';
 
 import {
@@ -35,7 +35,6 @@ export type SettingsPage =
     | 'cache-rules'
     | 'compression';
 export type Period = '24h' | '30d';
-export type OriginDraft = SiteOrigin & { draft_id: string };
 
 export function withSecurityEditorIDs(policy: SecurityPolicy): SecurityPolicy {
     return {
@@ -79,13 +78,6 @@ export function valuesEqual(left: unknown, right: unknown) {
 
 export function setsEqual(left: Set<string>, right: Set<string>) {
     return left.size === right.size && Array.from(left).every((value) => right.has(value));
-}
-
-export function originsEqual(drafts: OriginDraft[], saved: SiteOrigin[]) {
-    return valuesEqual(
-        drafts.map(({ draft_id: _draftID, ...origin }) => origin),
-        saved
-    );
 }
 
 export const tabs = [

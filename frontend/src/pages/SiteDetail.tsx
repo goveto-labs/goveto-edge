@@ -9,7 +9,6 @@ import type {
     SecurityPolicy,
     SiteDetails,
     SiteListenerConfig,
-    SiteOrigin,
     TrafficPoint,
     WAFDSLRequest,
 } from '@/api';
@@ -20,7 +19,6 @@ import {
     ArrowLeft,
     Cloud,
     Globe2,
-    Plus,
     RadioTower,
     Rocket,
     Save,
@@ -46,6 +44,12 @@ import { DonutChart } from '@/components/DonutChart.tsx';
 import { FormError, FormField } from '@/components/FormField.tsx';
 import { GeoTrafficPanel } from '@/components/GeoTrafficPanel.tsx';
 import { LoadingSurface } from '@/components/LoadingSurface.tsx';
+import {
+    type OriginFormItem,
+    OriginServersEditor,
+    originDrafts,
+    serializeOrigins,
+} from '@/components/OriginServersEditor.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { RankingBars } from '@/components/RankingBars.tsx';
 import { SearchableMultiAddField } from '@/components/SearchableMultiAddField.tsx';
@@ -72,8 +76,6 @@ import {
     formatBytes,
     loadErrorMessage,
     Metric,
-    type OriginDraft,
-    originsEqual,
     type Period,
     RankingTable,
     SectionHeader,
@@ -173,7 +175,7 @@ export default function SiteDetail() {
     const [name, setName] = useState('');
     const [targetCluster, setTargetCluster] = useState('');
     const [domainText, setDomainText] = useState('');
-    const [origins, setOrigins] = useState<OriginDraft[]>([]);
+    const [origins, setOrigins] = useState<OriginFormItem[]>([]);
     const savedListenerRef = useRef(listener);
     const savedCacheRef = useRef(cache);
     const savedCompressionRef = useRef(compression);
@@ -190,12 +192,7 @@ export default function SiteDetail() {
             setName(siteData.name);
             setTargetCluster(siteData.cluster_id);
             setDomainText(siteData.domains.join('\n'));
-            setOrigins(
-                siteData.origins.map((origin, index) => ({
-                    ...origin,
-                    draft_id: `${siteData.id}-${index}`,
-                }))
-            );
+            setOrigins(originDrafts(siteData.origins));
 
             const [
                 listenerResult,
@@ -404,12 +401,7 @@ export default function SiteDetail() {
         setTargetCluster(updated.cluster_id);
         setCertificateIds(new Set(updated.certificate_ids));
         setDomainText(updated.domains.join('\n'));
-        setOrigins(
-            updated.origins.map((origin, index) => ({
-                ...origin,
-                draft_id: `${updated.id}-${index}`,
-            }))
-        );
+        setOrigins(originDrafts(updated.origins));
     };
 
     const saveListener = () =>
@@ -544,7 +536,8 @@ export default function SiteDetail() {
     );
     const basicDirty = Boolean(site && (name !== site.name || targetCluster !== site.cluster_id));
     const domainsDirty = Boolean(site && domainText !== site.domains.join('\n'));
-    const originsDirty = Boolean(site && !originsEqual(origins, site.origins));
+    const originPayload = serializeOrigins(origins);
+    const originsDirty = Boolean(site && !valuesEqual(originPayload, site.origins));
     const listenerDirty = !valuesEqual(listener, savedListenerRef.current);
     const certificateIdsDirty = Boolean(
         site && !setsEqual(certificateIds, new Set(site.certificate_ids))
@@ -596,12 +589,7 @@ export default function SiteDetail() {
             setTargetCluster(site.cluster_id);
             setDomainText(site.domains.join('\n'));
             setCertificateIds(new Set(site.certificate_ids));
-            setOrigins(
-                site.origins.map((origin, index) => ({
-                    ...origin,
-                    draft_id: `${site.id}-${index}`,
-                }))
-            );
+            setOrigins(originDrafts(site.origins));
         }
         setListener(savedListenerRef.current);
         setCache(savedCacheRef.current);
@@ -1569,186 +1557,17 @@ export default function SiteDetail() {
                                         )}
                                         {settingsPage === 'origins' && (
                                             <div className='space-y-4'>
-                                                <ContentCard noPadding>
-                                                    <SectionHeader
-                                                        title='Origin configuration'
-                                                        description='Requests are distributed across active origins based on their weight.'
+                                                <ContentCard title={<h2>Origin configuration</h2>}>
+                                                    <OriginServersEditor
+                                                        origins={origins}
+                                                        onChange={setOrigins}
                                                     />
-                                                    <div className='space-y-4 p-5'>
-                                                        {origins.map((origin, index) => (
-                                                            <div
-                                                                className='grid gap-3 rounded-xl border border-border p-4 md:grid-cols-[110px_1fr_1fr_90px_auto]'
-                                                                key={origin.draft_id}
-                                                            >
-                                                                <SelectField
-                                                                    ariaLabel={`Origin ${index + 1} protocol`}
-                                                                    options={[
-                                                                        {
-                                                                            id: 'HTTP',
-                                                                            label: 'HTTP',
-                                                                        },
-                                                                        {
-                                                                            id: 'HTTPS',
-                                                                            label: 'HTTPS',
-                                                                        },
-                                                                    ]}
-                                                                    value={origin.protocol}
-                                                                    variant='secondary'
-                                                                    onChange={(value) =>
-                                                                        setOrigins(
-                                                                            origins.map(
-                                                                                (
-                                                                                    item,
-                                                                                    itemIndex
-                                                                                ) =>
-                                                                                    itemIndex ===
-                                                                                    index
-                                                                                        ? {
-                                                                                              ...item,
-                                                                                              protocol:
-                                                                                                  value as SiteOrigin['protocol'],
-                                                                                          }
-                                                                                        : item
-                                                                            )
-                                                                        )
-                                                                    }
-                                                                />
-                                                                <Input
-                                                                    aria-label={`Origin ${index + 1} address`}
-                                                                    placeholder='origin.example.com:443'
-                                                                    value={origin.address}
-                                                                    variant='secondary'
-                                                                    onChange={(event) =>
-                                                                        setOrigins(
-                                                                            origins.map(
-                                                                                (
-                                                                                    item,
-                                                                                    itemIndex
-                                                                                ) =>
-                                                                                    itemIndex ===
-                                                                                    index
-                                                                                        ? {
-                                                                                              ...item,
-                                                                                              address:
-                                                                                                  event
-                                                                                                      .target
-                                                                                                      .value,
-                                                                                          }
-                                                                                        : item
-                                                                            )
-                                                                        )
-                                                                    }
-                                                                />
-                                                                <Input
-                                                                    aria-label={`Origin ${index + 1} host header`}
-                                                                    placeholder='Host header'
-                                                                    value={origin.host_header || ''}
-                                                                    variant='secondary'
-                                                                    onChange={(event) =>
-                                                                        setOrigins(
-                                                                            origins.map(
-                                                                                (
-                                                                                    item,
-                                                                                    itemIndex
-                                                                                ) =>
-                                                                                    itemIndex ===
-                                                                                    index
-                                                                                        ? {
-                                                                                              ...item,
-                                                                                              host_header:
-                                                                                                  event
-                                                                                                      .target
-                                                                                                      .value,
-                                                                                          }
-                                                                                        : item
-                                                                            )
-                                                                        )
-                                                                    }
-                                                                />
-                                                                <Input
-                                                                    aria-label={`Origin ${index + 1} weight`}
-                                                                    min={1}
-                                                                    type='number'
-                                                                    value={String(
-                                                                        origin.weight ?? 1
-                                                                    )}
-                                                                    variant='secondary'
-                                                                    onChange={(event) =>
-                                                                        setOrigins(
-                                                                            origins.map(
-                                                                                (
-                                                                                    item,
-                                                                                    itemIndex
-                                                                                ) =>
-                                                                                    itemIndex ===
-                                                                                    index
-                                                                                        ? {
-                                                                                              ...item,
-                                                                                              weight: Number(
-                                                                                                  event
-                                                                                                      .target
-                                                                                                      .value
-                                                                                              ),
-                                                                                          }
-                                                                                        : item
-                                                                            )
-                                                                        )
-                                                                    }
-                                                                />
-                                                                <Button
-                                                                    isIconOnly
-                                                                    aria-label={`Remove origin ${index + 1}`}
-                                                                    variant='ghost'
-                                                                    onPress={() =>
-                                                                        setOrigins(
-                                                                            origins.filter(
-                                                                                (_, itemIndex) =>
-                                                                                    itemIndex !==
-                                                                                    index
-                                                                            )
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    <Trash2
-                                                                        aria-hidden='true'
-                                                                        className='h-4 w-4 text-danger'
-                                                                    />
-                                                                </Button>
-                                                            </div>
-                                                        ))}
-                                                        <Button
-                                                            variant='secondary'
-                                                            onPress={() =>
-                                                                setOrigins([
-                                                                    ...origins,
-                                                                    {
-                                                                        protocol: 'HTTPS',
-                                                                        address: '',
-                                                                        weight: 1,
-                                                                        draft_id:
-                                                                            crypto.randomUUID(),
-                                                                    },
-                                                                ])
-                                                            }
-                                                        >
-                                                            <Plus
-                                                                aria-hidden='true'
-                                                                className='mr-1.5 h-4 w-4'
-                                                            />
-                                                            Add origin
-                                                        </Button>
-                                                    </div>
                                                 </ContentCard>
                                                 <SettingsActionBar
                                                     isDirty={originsDirty}
                                                     isDiscardDisabled={saving}
                                                     onDiscard={() =>
-                                                        setOrigins(
-                                                            site.origins.map((origin, index) => ({
-                                                                ...origin,
-                                                                draft_id: `${site.id}-${index}`,
-                                                            }))
-                                                        )
+                                                        setOrigins(originDrafts(site.origins))
                                                     }
                                                 >
                                                     <Button
@@ -1761,7 +1580,10 @@ export default function SiteDetail() {
                                                         }
                                                         onPress={() =>
                                                             void runSave(
-                                                                () => updateSite({ origins }),
+                                                                () =>
+                                                                    updateSite({
+                                                                        origins: originPayload,
+                                                                    }),
                                                                 'Origins saved.'
                                                             )
                                                         }

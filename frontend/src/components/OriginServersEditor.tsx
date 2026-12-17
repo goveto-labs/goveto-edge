@@ -22,6 +22,14 @@ export function createOriginDraft(): OriginFormItem {
     };
 }
 
+export function originDrafts(origins: SiteOrigin[]): OriginFormItem[] {
+    return origins.map((origin) => ({ ...origin, localId: crypto.randomUUID() }));
+}
+
+export function serializeOrigins(origins: OriginFormItem[]): SiteOrigin[] {
+    return origins.map(({ localId: _, ...origin }) => origin);
+}
+
 function normalizedWeight(weight: number | undefined): number {
     return typeof weight === 'number' && Number.isFinite(weight) && weight >= 1
         ? Math.floor(weight)

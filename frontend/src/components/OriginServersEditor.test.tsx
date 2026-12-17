@@ -9,6 +9,8 @@ import {
     createOriginDraft,
     type OriginFormItem,
     OriginServersEditor,
+    originDrafts,
+    serializeOrigins,
 } from './OriginServersEditor.tsx';
 
 function Harness({ initialOrigins }: { initialOrigins: OriginFormItem[] }) {
@@ -29,6 +31,45 @@ describe('OriginServersEditor', () => {
         expect(screen.getByText('Primary · 100% traffic')).toBeTruthy();
         expect(screen.queryByLabelText(/weight/i)).toBeNull();
         expect(screen.queryByText('Routing role')).toBeNull();
+    });
+
+    test('loads saved roles and keeps local IDs out of edits and discarded changes', async () => {
+        const user = userEvent.setup();
+        const saved = [
+            {
+                protocol: 'HTTPS' as const,
+                address: 'primary.example.com:443',
+                host_header: 'app.example.com',
+                weight: 3,
+                priority: 0,
+            },
+            {
+                protocol: 'HTTP' as const,
+                address: 'backup.example.com:80',
+                host_header: '',
+                weight: 1,
+                priority: 10,
+            },
+        ];
+        const drafts = originDrafts(saved);
+        expect(serializeOrigins(drafts)).toEqual(saved);
+        let edited = drafts;
+        render(
+            <OriginServersEditor
+                origins={drafts}
+                onChange={(next) => {
+                    edited = next;
+                }}
+            />
+        );
+        expect(screen.getByDisplayValue('primary.example.com:443')).toBeTruthy();
+        expect(screen.getByDisplayValue('app.example.com')).toBeTruthy();
+        expect(screen.getByText('Backup · Failover only')).toBeTruthy();
+
+        await user.click(screen.getByRole('button', { name: 'Primary', pressed: false }));
+        expect(serializeOrigins(edited)).toEqual([saved[0], { ...saved[1], priority: 0 }]);
+        expect(serializeOrigins(originDrafts(saved))).toEqual(saved);
+        expect(saved[1].priority).toBe(10);
     });
 
     test('shows traffic distribution, weight stepper, and primary/backup failover when multiple origins exist', async () => {
