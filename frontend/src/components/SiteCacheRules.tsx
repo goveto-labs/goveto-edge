@@ -1,9 +1,43 @@
 import type { ReactNode } from 'react';
 import type { CachePolicy, CacheRule } from '@/api';
 
-import { Button, Input, Table } from '@heroui/react';
-import { ArrowDown, ArrowUp, Clock3, Edit3, HardDrive, Plus, Save, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import {
+    closestCenter,
+    DndContext,
+    type DragEndEvent,
+    KeyboardSensor,
+    PointerSensor,
+    TouchSensor,
+    useSensor,
+    useSensors,
+} from '@dnd-kit/core';
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    useSortable,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { Button, Input, Tooltip } from '@heroui/react';
+import {
+    ChevronDown,
+    ChevronRight,
+    ChevronsDownUp,
+    ChevronsUpDown,
+    Clock3,
+    Copy,
+    Globe2,
+    GripVertical,
+    HardDrive,
+    Pencil,
+    Plus,
+    Save,
+    Search,
+    Trash2,
+    X,
+} from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
@@ -29,15 +63,100 @@ interface SiteCacheRulesProps {
     emptyDescription?: string;
     saveLabel?: string;
     inheritedNotice?: ReactNode;
+    inheritedRules?: CacheRule[];
+    inheritedRulesLabel?: string;
 }
 
 const maxSeconds = 31_536_000;
 const ruleLabels: Record<string, string> = {
-    ALL: 'All requests',
-    EXTENSION: 'File extension',
     PATH_PREFIX: 'Path prefix',
+    EXTENSION: 'File extension',
     PATH_REGEX: 'Path regular expression',
+    ALL: 'All requests',
 };
+const ttlPresets: { label: string; seconds: number }[] = [
+    { label: '1 min', seconds: 60 },
+    { label: '5 min', seconds: 300 },
+    { label: '1 hr', seconds: 3600 },
+    { label: '1 day', seconds: 86_400 },
+    { label: '7 days', seconds: 604_800 },
+];
+const ruleTemplates: { label: string; description: string; build: () => CacheRule }[] = [
+    {
+        label: 'Static assets',
+        description: 'Cache css, js, images & fonts for 7 days',
+        build: () => ({
+            name: 'Static assets',
+            ttl: {
+                default_seconds: 604_800,
+                status: { '200': 604_800, '404': 60 },
+                client_seconds: 604_800,
+            },
+            conditions: {
+                group_operator: 'OR',
+                groups: [
+                    {
+                        operator: 'OR',
+                        rules: [
+                            {
+                                type: 'EXTENSION',
+                                values: ['css', 'js', 'png', 'jpg', 'svg', 'woff2'],
+                            },
+                        ],
+                    },
+                ],
+            },
+        }),
+    },
+    {
+        label: 'Media prefix',
+        description: 'Cache /assets/ and /static/ for 1 day',
+        build: () => ({
+            name: 'Static paths',
+            ttl: { default_seconds: 86_400, status: {}, client_seconds: 86_400 },
+            conditions: {
+                group_operator: 'OR',
+                groups: [
+                    {
+                        operator: 'OR',
+                        rules: [{ type: 'PATH_PREFIX', values: ['/assets/', '/static/'] }],
+                    },
+                ],
+            },
+        }),
+    },
+    {
+        label: 'HTML pages',
+        description: 'Short 5 minute edge cache with status overrides',
+        build: () => ({
+            name: 'HTML pages',
+            ttl: {
+                default_seconds: 300,
+                status: { '200': 300, '301': 3600, '404': 60 },
+                client_seconds: 60,
+                override_client_ttl: true,
+            },
+            conditions: {
+                group_operator: 'OR',
+                groups: [
+                    { operator: 'OR', rules: [{ type: 'EXTENSION', values: ['html', 'htm'] }] },
+                ],
+            },
+        }),
+    },
+    {
+        label: 'Catch-all fallback',
+        description: 'Match remaining cacheable requests (stays last)',
+        build: () => ({
+            name: 'Default cache',
+            ttl: { default_seconds: 300, status: { '200': 300, '404': 60 }, client_seconds: 300 },
+            conditions: {
+                group_operator: 'OR',
+                groups: [{ operator: 'OR', rules: [{ type: 'ALL' }] }],
+            },
+        }),
+    },
+];
 
 function splitValues(value: string) {
     return value
@@ -61,10 +180,29 @@ function cloneRule(rule: CacheRule): CacheRule {
     return JSON.parse(JSON.stringify(rule)) as CacheRule;
 }
 
+function uniqueCopyName(baseName: string, rules: CacheRule[]) {
+    const existing = new Set(rules.map((rule) => (rule.name ?? '').trim().toLowerCase()));
+    const root = baseName.trim() || 'Cache rule';
+    let candidate = `${root} (copy)`.slice(0, 80);
+    let suffix = 2;
+    while (existing.has(candidate.toLowerCase())) {
+        const tag = ` (copy ${suffix})`;
+        candidate = `${root.slice(0, Math.max(1, 80 - tag.length))}${tag}`;
+        suffix++;
+    }
+    return candidate;
+}
+
 function ruleHasAll(rule: CacheRule) {
     return (rule.conditions?.groups ?? []).some((group) =>
         group.rules?.some((condition) => condition.type === 'ALL')
     );
+}
+
+function normalizeRuleOrder(rules: CacheRule[]) {
+    const regular = rules.filter((rule) => !ruleHasAll(rule));
+    const catchAll = rules.filter((rule) => ruleHasAll(rule));
+    return [...regular, ...catchAll];
 }
 
 function conditionsValid(conditions: CacheRule['conditions']) {
@@ -114,11 +252,361 @@ function cacheRuleValid(rule: CacheRule) {
     );
 }
 
-function conditionSummary(rule: CacheRule) {
-    if (ruleHasAll(rule)) return 'All requests';
+function conditionTextSummary(condition: Condition): string {
+    if (condition.type === 'ALL') return 'All remaining requests';
+    if (condition.type === 'PATH_REGEX') return `path matches ${condition.value || '…'}`;
+    if (condition.type === 'EXTENSION') {
+        const list = (condition.values ?? []).map((item) => `.${item.replace(/^\./, '')}`);
+        return `extension in ${list.join(', ') || '…'}`;
+    }
+    return `path starts with ${(condition.values ?? []).join(', ') || '…'}`;
+}
+
+function ruleSearchableText(rule: CacheRule) {
+    const parts = [rule.name ?? ''];
+    for (const group of rule.conditions?.groups ?? []) {
+        for (const condition of group.rules ?? []) {
+            parts.push(condition.type ?? '');
+            parts.push(conditionTextSummary(condition));
+            if (condition.value) parts.push(condition.value);
+            if (condition.values) parts.push(...condition.values);
+        }
+    }
+    for (const [status, seconds] of Object.entries(rule.ttl?.status ?? {})) {
+        parts.push(status, formatDuration(seconds));
+    }
+    return parts.join(' ').toLowerCase();
+}
+
+function keyedBySignature<T>(items: T[], serialize: (item: T) => string) {
+    const counts = new Map<string, number>();
+    return items.map((item) => {
+        const base = serialize(item);
+        const count = (counts.get(base) ?? 0) + 1;
+        counts.set(base, count);
+        return { item, key: `${base}#${count}` };
+    });
+}
+
+function ConditionPill({ condition }: { condition: Condition }) {
+    if (condition.type === 'ALL') {
+        return (
+            <span className='inline-flex items-center gap-1.5 rounded-md border border-accent/25 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent'>
+                All remaining requests
+            </span>
+        );
+    }
+
+    const label =
+        condition.type === 'EXTENSION'
+            ? 'ext in'
+            : condition.type === 'PATH_REGEX'
+              ? 'path ~'
+              : 'path prefix';
+    const tokens =
+        condition.type === 'PATH_REGEX'
+            ? [condition.value?.trim() || '∅']
+            : (condition.values ?? []).length > 0
+              ? (condition.values ?? []).map((item) =>
+                    condition.type === 'EXTENSION' ? `.${item.replace(/^\./, '')}` : item
+                )
+              : ['∅'];
+
+    return (
+        <span className='inline-flex flex-wrap items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-xs'>
+            <span className='font-medium text-muted'>{label}</span>
+            {keyedBySignature(tokens, (token) => token).map(({ item: token, key }) => (
+                <code
+                    className='rounded bg-surface-secondary px-1.5 py-0.5 font-mono text-[11px] text-foreground'
+                    key={key}
+                >
+                    {token}
+                </code>
+            ))}
+        </span>
+    );
+}
+
+function RuleConditionsTree({ rule }: { rule: CacheRule }) {
     const groups = rule.conditions?.groups ?? [];
-    const count = groups.reduce((total, group) => total + (group.rules?.length ?? 0), 0);
-    return `${count} condition${count === 1 ? '' : 's'} in ${groups.length} group${groups.length === 1 ? '' : 's'}`;
+    const groupOperator = rule.conditions?.group_operator ?? 'OR';
+    const statusEntries = Object.entries(rule.ttl?.status ?? {});
+
+    return (
+        <div className='space-y-2.5 px-4 py-3'>
+            <div className='space-y-2'>
+                <div className='flex items-center justify-between gap-2 text-[11px] text-muted'>
+                    <span className='font-medium uppercase tracking-wide'>
+                        When{' '}
+                        {groups.length > 1 ? `${groupOperator} groups match` : 'request matches'}
+                    </span>
+                    {groups.length > 1 && (
+                        <span className='rounded-full border border-border bg-surface-secondary px-2 py-0.5 font-mono text-[10px] font-medium'>
+                            Match {groupOperator === 'AND' ? 'ALL' : 'ANY'} group ({groupOperator})
+                        </span>
+                    )}
+                </div>
+                <div className='space-y-2'>
+                    {keyedBySignature(groups, (group) => JSON.stringify(group)).map(
+                        ({ item: group, key: groupKey }, groupIndex) => {
+                            const groupRules = group.rules ?? [];
+                            const op = group.operator ?? 'OR';
+                            return (
+                                <div key={groupKey}>
+                                    {groupIndex > 0 && (
+                                        <div className='my-1.5 flex items-center gap-2'>
+                                            <span className='h-px flex-1 bg-border' />
+                                            <span className='rounded border border-border bg-surface-secondary px-1.5 py-0.5 font-mono text-[10px] font-semibold text-muted'>
+                                                {groupOperator}
+                                            </span>
+                                            <span className='h-px flex-1 bg-border' />
+                                        </div>
+                                    )}
+                                    <div className='flex flex-wrap items-center gap-1.5 rounded-lg border border-border/80 bg-surface-secondary/25 px-3 py-2'>
+                                        {groupRules.length > 1 && (
+                                            <span className='mr-1 rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted'>
+                                                {op}
+                                            </span>
+                                        )}
+                                        {keyedBySignature(groupRules, (cond) =>
+                                            JSON.stringify(cond)
+                                        ).map(({ item: condition, key: condKey }, condIndex) => (
+                                            <div
+                                                className='flex flex-wrap items-center gap-1.5'
+                                                key={condKey}
+                                            >
+                                                {condIndex > 0 && (
+                                                    <span className='font-mono text-[10px] font-semibold text-muted'>
+                                                        {op.toLowerCase()}
+                                                    </span>
+                                                )}
+                                                <ConditionPill condition={condition} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        }
+                    )}
+                </div>
+            </div>
+
+            {statusEntries.length > 0 && (
+                <div className='flex flex-wrap items-center gap-1.5 border-t border-border/60 pt-2.5 text-xs'>
+                    <span className='font-medium text-muted'>Status TTL overrides:</span>
+                    {statusEntries.map(([status, seconds]) => (
+                        <span
+                            className='inline-flex items-center gap-1 rounded-md border border-border bg-surface-secondary/40 px-2 py-0.5 font-mono text-[11px]'
+                            key={status}
+                        >
+                            <span className='font-semibold text-foreground'>{status}</span>
+                            <span className='text-muted'>→</span>
+                            <span>{formatDuration(seconds)}</span>
+                        </span>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function CacheRuleCard({
+    rule,
+    orderIndex,
+    sortableId,
+    canReorder,
+    expanded,
+    readOnly,
+    onToggleExpanded,
+    onEdit,
+    onDuplicate,
+    onRemove,
+}: {
+    rule: CacheRule;
+    orderIndex: number;
+    sortableId: string;
+    canReorder: boolean;
+    expanded: boolean;
+    readOnly?: boolean;
+    onToggleExpanded: () => void;
+    onEdit?: () => void;
+    onDuplicate?: () => void;
+    onRemove?: () => void;
+}) {
+    const isCatchAll = ruleHasAll(rule);
+    const dragEnabled = canReorder && !isCatchAll && !readOnly;
+    const sortable = useSortable({ id: sortableId, disabled: !dragEnabled });
+    const style = {
+        transform: CSS.Transform.toString(sortable.transform),
+        transition: sortable.transition,
+    };
+    const invalid = !cacheRuleValid(rule);
+    const edgeSeconds = rule.ttl?.default_seconds ?? 300;
+    const browserOverride = rule.ttl?.override_client_ttl;
+    const browserSeconds = rule.ttl?.client_seconds ?? 0;
+    const statusCount = Object.keys(rule.ttl?.status ?? {}).length;
+
+    return (
+        <div
+            ref={sortable.setNodeRef}
+            style={style}
+            className={`overflow-hidden rounded-xl border bg-surface transition-colors ${
+                invalid
+                    ? 'border-danger/50'
+                    : readOnly
+                      ? 'border-border/80 bg-surface-secondary/15'
+                      : 'border-border'
+            }`}
+        >
+            <div className='flex flex-wrap items-center gap-2 border-b border-border/80 bg-surface-secondary/20 px-3 py-2.5'>
+                {!readOnly && (
+                    <Tooltip>
+                        <Tooltip.Trigger>
+                            <button
+                                {...sortable.attributes}
+                                {...sortable.listeners}
+                                aria-label={`Reorder ${rule.name || `rule ${orderIndex + 1}`}`}
+                                className={`rounded-md p-1.5 text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                                    dragEnabled
+                                        ? 'cursor-grab hover:bg-surface-secondary hover:text-foreground'
+                                        : 'cursor-not-allowed opacity-35'
+                                }`}
+                                disabled={!dragEnabled}
+                                type='button'
+                            >
+                                <GripVertical className='h-4 w-4' />
+                            </button>
+                        </Tooltip.Trigger>
+                        <Tooltip.Content>
+                            {isCatchAll
+                                ? 'All requests rule stays last'
+                                : canReorder
+                                  ? 'Drag to reorder priority'
+                                  : 'Clear filter to reorder'}
+                        </Tooltip.Content>
+                    </Tooltip>
+                )}
+
+                <button
+                    aria-expanded={expanded}
+                    aria-label={`${expanded ? 'Collapse' : 'Expand'} ${rule.name || 'rule'}`}
+                    className='rounded-md p-1 text-muted hover:bg-surface-secondary hover:text-foreground'
+                    type='button'
+                    onClick={onToggleExpanded}
+                >
+                    {expanded ? (
+                        <ChevronDown className='h-4 w-4' />
+                    ) : (
+                        <ChevronRight className='h-4 w-4' />
+                    )}
+                </button>
+
+                <button
+                    className={`flex min-w-0 flex-1 flex-wrap items-center gap-2 text-left ${
+                        readOnly ? 'cursor-default' : 'cursor-pointer'
+                    }`}
+                    type='button'
+                    onClick={() => {
+                        if (!readOnly) onEdit?.();
+                    }}
+                >
+                    <span className='rounded-md bg-surface-secondary px-1.5 py-0.5 font-mono text-[11px] tabular text-muted'>
+                        #{String(orderIndex + 1).padStart(2, '0')}
+                    </span>
+                    <span className='truncate text-sm font-semibold text-foreground'>
+                        {rule.name || 'Untitled cache rule'}
+                    </span>
+                    {readOnly && (
+                        <span className='inline-flex items-center gap-1 rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-muted'>
+                            <Globe2 className='h-3 w-3' />
+                            Cluster
+                        </span>
+                    )}
+                    {isCatchAll && (
+                        <span className='rounded-full border border-accent/25 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent'>
+                            Catch-all · Pinned last
+                        </span>
+                    )}
+                    <span className='rounded-full border border-success/25 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success'>
+                        Edge {formatDuration(edgeSeconds)}
+                    </span>
+                    {browserOverride && (
+                        <span className='rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-muted'>
+                            Browser{' '}
+                            {browserSeconds === 0 ? 'no-cache' : formatDuration(browserSeconds)}
+                        </span>
+                    )}
+                    {statusCount > 0 && (
+                        <span className='rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-muted'>
+                            {statusCount} status {statusCount === 1 ? 'override' : 'overrides'}
+                        </span>
+                    )}
+                </button>
+
+                {!readOnly && (
+                    <div className='flex items-center gap-1'>
+                        <Tooltip>
+                            <Tooltip.Trigger>
+                                <Button
+                                    isIconOnly
+                                    aria-label={`Edit ${rule.name}`}
+                                    size='sm'
+                                    variant='ghost'
+                                    onPress={onEdit}
+                                >
+                                    <Pencil className='h-4 w-4' />
+                                </Button>
+                            </Tooltip.Trigger>
+                            <Tooltip.Content>Edit rule</Tooltip.Content>
+                        </Tooltip>
+                        <Tooltip>
+                            <Tooltip.Trigger>
+                                <Button
+                                    isIconOnly
+                                    aria-label={`Duplicate ${rule.name}`}
+                                    size='sm'
+                                    variant='ghost'
+                                    onPress={onDuplicate}
+                                >
+                                    <Copy className='h-4 w-4' />
+                                </Button>
+                            </Tooltip.Trigger>
+                            <Tooltip.Content>Duplicate rule</Tooltip.Content>
+                        </Tooltip>
+                        <Tooltip>
+                            <Tooltip.Trigger>
+                                <Button
+                                    isIconOnly
+                                    aria-label={`Delete ${rule.name}`}
+                                    size='sm'
+                                    variant='ghost'
+                                    onPress={onRemove}
+                                >
+                                    <Trash2 className='h-4 w-4 text-danger' />
+                                </Button>
+                            </Tooltip.Trigger>
+                            <Tooltip.Content>Delete rule</Tooltip.Content>
+                        </Tooltip>
+                    </div>
+                )}
+            </div>
+
+            {expanded &&
+                (readOnly ? (
+                    <div>
+                        <RuleConditionsTree rule={rule} />
+                    </div>
+                ) : (
+                    <button
+                        className='block w-full cursor-pointer text-left transition-colors hover:bg-surface-secondary/10'
+                        type='button'
+                        onClick={onEdit}
+                    >
+                        <RuleConditionsTree rule={rule} />
+                    </button>
+                ))}
+        </div>
+    );
 }
 
 function RuleDialog({
@@ -140,6 +628,7 @@ function RuleDialog({
     const conditionKeys = useRef<string[][]>([]);
     const statusKeys = useRef<string[]>([]);
     const [valueDrafts, setValueDrafts] = useState<Record<string, string>>({});
+    const [ttlResetVersion, setTtlResetVersion] = useState(0);
     if (!draft) return null;
 
     const groups = draft.conditions?.groups ?? [];
@@ -199,6 +688,46 @@ function RuleDialog({
             },
         });
 
+    const addStatusRow = () => {
+        const currentStatuses = draft.ttl?.status ?? {};
+        const candidate =
+            ['200', '301', '302', '304', '404', '410', '500', '502', '503'].find(
+                (code) => !(code in currentStatuses)
+            ) ?? String(200 + statusEntries.length);
+        onChange({
+            ...draft,
+            ttl: {
+                ...draft.ttl,
+                default_seconds: draft.ttl?.default_seconds ?? 300,
+                status: {
+                    ...currentStatuses,
+                    [candidate]: draft.ttl?.default_seconds ?? 300,
+                },
+            },
+        });
+    };
+
+    const applyTemplate = (template: (typeof ruleTemplates)[number]) => {
+        const built = template.build();
+        setValueDrafts({});
+        groupKeys.current = [];
+        conditionKeys.current = [];
+        statusKeys.current = [];
+        setTtlResetVersion((v) => v + 1);
+        onChange({
+            ...built,
+            name:
+                editingIndex === null
+                    ? existingRules.some(
+                          (rule) =>
+                              rule.name?.trim().toLowerCase() === built.name?.trim().toLowerCase()
+                      )
+                        ? uniqueCopyName(built.name ?? 'Cache rule', existingRules)
+                        : built.name
+                    : draft.name,
+        });
+    };
+
     return (
         <DialogShell
             icon={<Clock3 className='h-4 w-4' />}
@@ -211,15 +740,49 @@ function RuleDialog({
             }}
         >
             <div className='max-h-[72vh] space-y-6 overflow-y-auto px-6 py-5'>
+                {editingIndex === null && (
+                    <div className='rounded-xl border border-border bg-surface-secondary/25 p-3.5'>
+                        <div className='text-xs font-semibold text-foreground'>
+                            Quick starter templates
+                        </div>
+                        <div className='mt-2 grid gap-2 sm:grid-cols-2'>
+                            {ruleTemplates.map((template) => {
+                                const isAllTemplate = template.label === 'Catch-all fallback';
+                                const disabled =
+                                    isAllTemplate && existingRules.some((rule) => ruleHasAll(rule));
+                                return (
+                                    <button
+                                        className='rounded-lg border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-accent/50 hover:bg-surface-secondary/40 disabled:cursor-not-allowed disabled:opacity-45'
+                                        disabled={disabled}
+                                        key={template.label}
+                                        type='button'
+                                        onClick={() => applyTemplate(template)}
+                                    >
+                                        <div className='text-xs font-semibold text-foreground'>
+                                            {template.label}
+                                        </div>
+                                        <div className='mt-0.5 text-[11px] text-muted'>
+                                            {disabled
+                                                ? 'A catch-all rule is already configured'
+                                                : template.description}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 <FormField
+                    error={duplicateName ? 'Rule names must be unique.' : undefined}
                     htmlFor='cache-rule-name'
                     label='Rule name'
-                    error={duplicateName ? 'Rule names must be unique.' : undefined}
                 >
                     <Input
                         autoFocus
                         id='cache-rule-name'
                         maxLength={80}
+                        placeholder='e.g. Static assets, Blog pages, Catch-all'
                         value={draft.name ?? ''}
                         variant='secondary'
                         onChange={(event) => onChange({ ...draft, name: event.target.value })}
@@ -235,27 +798,60 @@ function RuleDialog({
                     </div>
                     <div className='grid gap-4'>
                         <FormField htmlFor='rule-edge-ttl' label='Default edge TTL'>
-                            <DurationInput
-                                id='rule-edge-ttl'
-                                seconds={draft.ttl?.default_seconds ?? 300}
-                                minimumSeconds={1}
-                                maximumSeconds={maxSeconds}
-                                onChange={(default_seconds) =>
-                                    onChange({
-                                        ...draft,
-                                        ttl: {
-                                            ...draft.ttl,
-                                            default_seconds,
-                                            status: draft.ttl?.status ?? {},
-                                        },
-                                    })
-                                }
-                            />
+                            <div className='space-y-2'>
+                                <DurationInput
+                                    id='rule-edge-ttl'
+                                    key={`edge-${ttlResetVersion}`}
+                                    maximumSeconds={maxSeconds}
+                                    minimumSeconds={1}
+                                    seconds={draft.ttl?.default_seconds ?? 300}
+                                    onChange={(default_seconds) =>
+                                        onChange({
+                                            ...draft,
+                                            ttl: {
+                                                ...draft.ttl,
+                                                default_seconds,
+                                                status: draft.ttl?.status ?? {},
+                                            },
+                                        })
+                                    }
+                                />
+                                <div className='flex flex-wrap items-center gap-1.5'>
+                                    {ttlPresets.map((preset) => {
+                                        const active =
+                                            (draft.ttl?.default_seconds ?? 300) === preset.seconds;
+                                        return (
+                                            <button
+                                                className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                                                    active
+                                                        ? 'border-accent bg-accent/15 text-accent'
+                                                        : 'border-border bg-surface-secondary/40 text-muted hover:text-foreground'
+                                                }`}
+                                                key={preset.seconds}
+                                                type='button'
+                                                onClick={() => {
+                                                    setTtlResetVersion((v) => v + 1);
+                                                    onChange({
+                                                        ...draft,
+                                                        ttl: {
+                                                            ...draft.ttl,
+                                                            default_seconds: preset.seconds,
+                                                            status: draft.ttl?.status ?? {},
+                                                        },
+                                                    });
+                                                }}
+                                            >
+                                                {preset.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
                         </FormField>
                         <div className='space-y-3'>
                             <SettingToggle
-                                label='Override browser TTL'
                                 description="Set a separate cache duration for visitors' browsers."
+                                label='Override browser TTL'
                                 selected={draft.ttl?.override_client_ttl ?? false}
                                 onChange={(override_client_ttl) =>
                                     onChange({
@@ -271,12 +867,17 @@ function RuleDialog({
                                 }
                             />
                             {draft.ttl?.override_client_ttl && (
-                                <FormField htmlFor='rule-client-ttl' label='Browser TTL'>
+                                <FormField
+                                    hint='Set 0 seconds to emit Cache-Control: no-cache to browsers.'
+                                    htmlFor='rule-client-ttl'
+                                    label='Browser TTL'
+                                >
                                     <DurationInput
                                         id='rule-client-ttl'
-                                        seconds={draft.ttl.client_seconds ?? 300}
-                                        minimumSeconds={0}
+                                        key={`browser-${ttlResetVersion}`}
                                         maximumSeconds={maxSeconds}
+                                        minimumSeconds={0}
+                                        seconds={draft.ttl.client_seconds ?? 300}
                                         onChange={(client_seconds) =>
                                             onChange({
                                                 ...draft,
@@ -297,79 +898,70 @@ function RuleDialog({
                     </div>
                     <div className='mt-4'>
                         <div className='mb-2 flex items-center justify-between gap-3'>
-                            <div className='text-sm font-medium'>Status TTL overrides</div>
-                            <Button
-                                size='sm'
-                                variant='ghost'
-                                onPress={() => {
-                                    const status = ['200', '301', '302', '404', '500'].find(
-                                        (candidate) => !draft.ttl?.status?.[candidate]
-                                    );
-                                    if (!status) return;
-                                    onChange({
-                                        ...draft,
-                                        ttl: {
-                                            ...draft.ttl,
-                                            default_seconds: draft.ttl?.default_seconds ?? 300,
-                                            status: {
-                                                ...draft.ttl?.status,
-                                                [status]: draft.ttl?.default_seconds ?? 300,
-                                            },
-                                        },
-                                    });
-                                }}
-                            >
+                            <div>
+                                <div className='text-sm font-medium'>Status TTL overrides</div>
+                                <div className='text-xs text-muted'>
+                                    Override edge cache duration for specific HTTP status codes.
+                                </div>
+                            </div>
+                            <Button size='sm' variant='ghost' onPress={addStatusRow}>
                                 <Plus className='mr-1.5 h-3.5 w-3.5' /> Add status
                             </Button>
                         </div>
                         <div className='space-y-2'>
                             {statusEntries.map(([status, seconds], index) => {
                                 statusKeys.current[index] ??= crypto.randomUUID();
+                                const statusValid = /^[1-5][0-9]{2}$/.test(status);
                                 return (
-                                    <div
-                                        className='grid grid-cols-[minmax(0,1fr)_36px] gap-2 sm:grid-cols-[110px_minmax(0,1fr)_36px]'
-                                        key={statusKeys.current[index]}
-                                    >
-                                        <Input
-                                            aria-label={`Status rule ${index + 1}`}
-                                            className='col-span-2 sm:col-span-1'
-                                            maxLength={3}
-                                            value={status}
-                                            variant='secondary'
-                                            onChange={(event) =>
-                                                updateStatus(index, event.target.value, seconds)
-                                            }
-                                        />
-                                        <DurationInput
-                                            id={`status-${statusKeys.current[index]}-ttl`}
-                                            seconds={seconds}
-                                            minimumSeconds={1}
-                                            maximumSeconds={maxSeconds}
-                                            onChange={(nextSeconds) =>
-                                                updateStatus(index, status, nextSeconds)
-                                            }
-                                        />
-                                        <Button
-                                            isIconOnly
-                                            aria-label={`Remove status ${status}`}
-                                            size='sm'
-                                            variant='ghost'
-                                            onPress={() => {
-                                                const next = { ...draft.ttl?.status };
-                                                delete next[status];
-                                                onChange({
-                                                    ...draft,
-                                                    ttl: {
-                                                        ...draft.ttl,
-                                                        default_seconds:
-                                                            draft.ttl?.default_seconds ?? 300,
-                                                        status: next,
-                                                    },
-                                                });
-                                            }}
-                                        >
-                                            <Trash2 className='h-4 w-4 text-danger' />
-                                        </Button>
+                                    <div key={statusKeys.current[index]}>
+                                        <div className='grid grid-cols-[minmax(0,1fr)_36px] gap-2 sm:grid-cols-[110px_minmax(0,1fr)_36px]'>
+                                            <Input
+                                                aria-label={`Status rule ${index + 1}`}
+                                                className='col-span-2 sm:col-span-1'
+                                                maxLength={3}
+                                                placeholder='200'
+                                                value={status}
+                                                variant='secondary'
+                                                onChange={(event) =>
+                                                    updateStatus(index, event.target.value, seconds)
+                                                }
+                                            />
+                                            <DurationInput
+                                                id={`status-${statusKeys.current[index]}-ttl`}
+                                                maximumSeconds={maxSeconds}
+                                                minimumSeconds={1}
+                                                seconds={seconds}
+                                                onChange={(nextSeconds) =>
+                                                    updateStatus(index, status, nextSeconds)
+                                                }
+                                            />
+                                            <Button
+                                                isIconOnly
+                                                aria-label={`Remove status ${status}`}
+                                                size='sm'
+                                                variant='ghost'
+                                                onPress={() => {
+                                                    const next = { ...draft.ttl?.status };
+                                                    delete next[status];
+                                                    onChange({
+                                                        ...draft,
+                                                        ttl: {
+                                                            ...draft.ttl,
+                                                            default_seconds:
+                                                                draft.ttl?.default_seconds ?? 300,
+                                                            status: next,
+                                                        },
+                                                    });
+                                                }}
+                                            >
+                                                <Trash2 className='h-4 w-4 text-danger' />
+                                            </Button>
+                                        </div>
+                                        {!statusValid && (
+                                            <p className='mt-1 text-xs text-danger'>
+                                                Enter a 3-digit HTTP status code (100–599).
+                                            </p>
+                                        )}
                                     </div>
                                 );
                             })}
@@ -408,7 +1000,7 @@ function RuleDialog({
                             conditionKeys.current[groupIndex] ??= [];
                             return (
                                 <div
-                                    className='border border-border'
+                                    className='overflow-hidden rounded-xl border border-border'
                                     key={groupKeys.current[groupIndex]}
                                 >
                                     <div className='flex items-center justify-between gap-3 border-b border-border bg-surface-secondary/30 px-3 py-2'>
@@ -453,120 +1045,143 @@ function RuleDialog({
                                                 crypto.randomUUID();
                                             const key =
                                                 conditionKeys.current[groupIndex][conditionIndex];
+                                            const prefixError =
+                                                condition.type === 'PATH_PREFIX' &&
+                                                (condition.values?.length === 0 ||
+                                                    condition.values?.some(
+                                                        (value) => !value.startsWith('/')
+                                                    ));
                                             return (
-                                                <div
-                                                    className='grid gap-2 px-3 py-3 md:grid-cols-[170px_minmax(0,1fr)_36px]'
-                                                    key={key}
-                                                >
-                                                    <SelectField
-                                                        ariaLabel={`Condition ${conditionIndex + 1}`}
-                                                        options={Object.entries(ruleLabels).map(
-                                                            ([id, label]) => ({ id, label })
-                                                        )}
-                                                        value={condition.type ?? 'PATH_PREFIX'}
-                                                        variant='secondary'
-                                                        onChange={(type) => {
-                                                            if (type === 'ALL') {
-                                                                updateGroups([
-                                                                    {
-                                                                        operator: 'OR',
-                                                                        rules: [{ type: 'ALL' }],
-                                                                    },
-                                                                ]);
-                                                                return;
-                                                            }
-                                                            updateCondition(
-                                                                groupIndex,
-                                                                conditionIndex,
-                                                                { type, value: '', values: [] }
-                                                            );
-                                                        }}
-                                                    />
-                                                    {condition.type === 'ALL' ? (
-                                                        <div className='flex items-center rounded-lg bg-surface-secondary/50 px-3 text-sm text-muted'>
-                                                            Matches every request
-                                                        </div>
-                                                    ) : condition.type === 'PATH_REGEX' ? (
-                                                        <Input
-                                                            aria-label='Path regular expression'
-                                                            placeholder='^/assets/'
-                                                            value={condition.value ?? ''}
+                                                <div className='px-3 py-3' key={key}>
+                                                    <div className='grid gap-2 md:grid-cols-[175px_minmax(0,1fr)_36px]'>
+                                                        <SelectField
+                                                            ariaLabel={`Condition ${conditionIndex + 1}`}
+                                                            options={Object.entries(ruleLabels).map(
+                                                                ([id, label]) => ({ id, label })
+                                                            )}
+                                                            value={condition.type ?? 'PATH_PREFIX'}
                                                             variant='secondary'
-                                                            onChange={(event) =>
+                                                            onChange={(type) => {
+                                                                if (type === 'ALL') {
+                                                                    updateGroups([
+                                                                        {
+                                                                            operator: 'OR',
+                                                                            rules: [
+                                                                                { type: 'ALL' },
+                                                                            ],
+                                                                        },
+                                                                    ]);
+                                                                    return;
+                                                                }
                                                                 updateCondition(
                                                                     groupIndex,
                                                                     conditionIndex,
-                                                                    { value: event.target.value }
-                                                                )
-                                                            }
-                                                        />
-                                                    ) : (
-                                                        <Input
-                                                            aria-label='Condition values'
-                                                            placeholder={
-                                                                condition.type === 'EXTENSION'
-                                                                    ? 'css, js, png'
-                                                                    : '/assets/, /images/'
-                                                            }
-                                                            value={
-                                                                valueDrafts[key] ??
-                                                                (condition.values ?? []).join(', ')
-                                                            }
-                                                            variant='secondary'
-                                                            onBlur={() =>
-                                                                setValueDrafts((drafts) => ({
-                                                                    ...drafts,
-                                                                    [key]: (
-                                                                        condition.values ?? []
-                                                                    ).join(', '),
-                                                                }))
-                                                            }
-                                                            onChange={(event) => {
-                                                                setValueDrafts((drafts) => ({
-                                                                    ...drafts,
-                                                                    [key]: event.target.value,
-                                                                }));
-                                                                updateCondition(
-                                                                    groupIndex,
-                                                                    conditionIndex,
-                                                                    {
-                                                                        values: splitValues(
-                                                                            event.target.value
-                                                                        ),
-                                                                    }
+                                                                    { type, value: '', values: [] }
                                                                 );
                                                             }}
                                                         />
-                                                    )}
-                                                    <Button
-                                                        isIconOnly
-                                                        aria-label={`Remove condition ${conditionIndex + 1}`}
-                                                        isDisabled={
-                                                            (group.rules?.length ?? 0) === 1
-                                                        }
-                                                        size='sm'
-                                                        variant='ghost'
-                                                        onPress={() =>
-                                                            updateGroups(
-                                                                groups.map((item, index) =>
-                                                                    index === groupIndex
-                                                                        ? {
-                                                                              ...item,
-                                                                              rules: (
-                                                                                  item.rules ?? []
-                                                                              ).filter(
-                                                                                  (_, current) =>
-                                                                                      current !==
-                                                                                      conditionIndex
-                                                                              ),
-                                                                          }
-                                                                        : item
+                                                        {condition.type === 'ALL' ? (
+                                                            <div className='flex items-center rounded-lg bg-surface-secondary/50 px-3 text-sm text-muted'>
+                                                                Matches all remaining requests
+                                                                (evaluated last)
+                                                            </div>
+                                                        ) : condition.type === 'PATH_REGEX' ? (
+                                                            <Input
+                                                                aria-label='Path regular expression'
+                                                                placeholder='^/assets/'
+                                                                value={condition.value ?? ''}
+                                                                variant='secondary'
+                                                                onChange={(event) =>
+                                                                    updateCondition(
+                                                                        groupIndex,
+                                                                        conditionIndex,
+                                                                        {
+                                                                            value: event.target
+                                                                                .value,
+                                                                        }
+                                                                    )
+                                                                }
+                                                            />
+                                                        ) : (
+                                                            <Input
+                                                                aria-label='Condition values'
+                                                                placeholder={
+                                                                    condition.type === 'EXTENSION'
+                                                                        ? 'css, js, png, woff2'
+                                                                        : '/assets/, /images/'
+                                                                }
+                                                                value={
+                                                                    valueDrafts[key] ??
+                                                                    (condition.values ?? []).join(
+                                                                        ', '
+                                                                    )
+                                                                }
+                                                                variant='secondary'
+                                                                onBlur={() =>
+                                                                    setValueDrafts((drafts) => ({
+                                                                        ...drafts,
+                                                                        [key]: (
+                                                                            condition.values ?? []
+                                                                        ).join(', '),
+                                                                    }))
+                                                                }
+                                                                onChange={(event) => {
+                                                                    setValueDrafts((drafts) => ({
+                                                                        ...drafts,
+                                                                        [key]: event.target.value,
+                                                                    }));
+                                                                    updateCondition(
+                                                                        groupIndex,
+                                                                        conditionIndex,
+                                                                        {
+                                                                            values: splitValues(
+                                                                                event.target.value
+                                                                            ),
+                                                                        }
+                                                                    );
+                                                                }}
+                                                            />
+                                                        )}
+                                                        <Button
+                                                            isIconOnly
+                                                            aria-label={`Remove condition ${conditionIndex + 1}`}
+                                                            isDisabled={
+                                                                (group.rules?.length ?? 0) === 1
+                                                            }
+                                                            size='sm'
+                                                            variant='ghost'
+                                                            onPress={() =>
+                                                                updateGroups(
+                                                                    groups.map((item, index) =>
+                                                                        index === groupIndex
+                                                                            ? {
+                                                                                  ...item,
+                                                                                  rules: (
+                                                                                      item.rules ??
+                                                                                      []
+                                                                                  ).filter(
+                                                                                      (
+                                                                                          _,
+                                                                                          current
+                                                                                      ) =>
+                                                                                          current !==
+                                                                                          conditionIndex
+                                                                                  ),
+                                                                              }
+                                                                            : item
+                                                                    )
                                                                 )
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className='h-4 w-4 text-danger' />
-                                                    </Button>
+                                                            }
+                                                        >
+                                                            <Trash2 className='h-4 w-4 text-danger' />
+                                                        </Button>
+                                                    </div>
+                                                    {prefixError && (
+                                                        <p className='mt-1.5 text-xs text-danger'>
+                                                            Enter comma-separated path prefixes
+                                                            starting with /.
+                                                        </p>
+                                                    )}
                                                 </div>
                                             );
                                         })}
@@ -624,8 +1239,8 @@ function RuleDialog({
                     </Button>
                     {(!conditionsValid(draft.conditions) || allMustBeLast || duplicateAll) && (
                         <div className='mt-3 rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
-                            Complete all conditions. "All requests" cannot be combined with other
-                            conditions, and its rule must be last.
+                            Complete all conditions. &ldquo;All requests&rdquo; cannot be combined
+                            with other conditions, and its rule must stay last.
                         </div>
                     )}
                 </div>
@@ -650,211 +1265,316 @@ export function SiteCacheRules({
     onDiscard,
     onSave,
     title = 'Cache rules',
-    emptyTitle = 'No cache rules',
-    emptyDescription = 'Requests bypass cache until you add a rule.',
+    emptyTitle = 'No cache rules yet',
+    emptyDescription = 'Requests bypass cache unless a rule or cluster global rule matches.',
     saveLabel = 'Save cache rules',
     inheritedNotice,
+    inheritedRules,
+    inheritedRulesLabel = 'Inherited cluster cache rules (evaluated after site rules)',
 }: SiteCacheRulesProps) {
     const rules = cache.rules ?? [];
+    const ruleIdsRef = useRef<string[]>([]);
+    while (ruleIdsRef.current.length < rules.length) {
+        ruleIdsRef.current.push(crypto.randomUUID());
+    }
+    if (ruleIdsRef.current.length > rules.length) {
+        ruleIdsRef.current.length = rules.length;
+    }
+
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
     const [ruleDraft, setRuleDraft] = useState<CacheRule | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [collapsedKeys, setCollapsedKeys] = useState<Record<string, boolean>>({});
+    const [showInherited, setShowInherited] = useState(true);
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+        useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 5 } }),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
+
     const rulesValid =
         rules.length <= 32 &&
         rules.every(cacheRuleValid) &&
         rules.every((rule, index) => !ruleHasAll(rule) || index === rules.length - 1) &&
         new Set(rules.map((rule) => rule.name?.trim().toLowerCase())).size === rules.length;
 
-    const moveRule = (index: number, offset: number) => {
-        const target = index + offset;
-        if (target < 0 || target >= rules.length) return;
-        const next = [...rules];
-        [next[index], next[target]] = [next[target], next[index]];
-        onChange({ ...cache, rules: next });
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const isFiltering = normalizedQuery.length > 0;
+
+    const visibleRules = useMemo(() => {
+        return rules
+            .map((rule, index) => ({ rule, index, id: ruleIdsRef.current[index] }))
+            .filter(
+                ({ rule }) => !isFiltering || ruleSearchableText(rule).includes(normalizedQuery)
+            );
+    }, [isFiltering, normalizedQuery, rules]);
+
+    const allCollapsed =
+        rules.length > 0 && visibleRules.every(({ id }) => Boolean(collapsedKeys[id]));
+
+    const toggleExpandAll = () => {
+        if (allCollapsed) {
+            setCollapsedKeys({});
+        } else {
+            const next: Record<string, boolean> = {};
+            for (const { id } of visibleRules) next[id] = true;
+            setCollapsedKeys(next);
+        }
     };
-    const openNewRule = () => {
+
+    const handleDragEnd = ({ active, over }: DragEndEvent) => {
+        if (!over || active.id === over.id) return;
+        const from = ruleIdsRef.current.indexOf(String(active.id));
+        const to = ruleIdsRef.current.indexOf(String(over.id));
+        if (from < 0 || to < 0) return;
+        if (ruleHasAll(rules[from]) || ruleHasAll(rules[to])) return;
+        ruleIdsRef.current = arrayMove(ruleIdsRef.current, from, to);
+        onChange({ ...cache, rules: normalizeRuleOrder(arrayMove(rules, from, to)) });
+    };
+
+    const openNewRule = (template?: (typeof ruleTemplates)[number]) => {
         setEditingIndex(null);
-        setRuleDraft(newCacheRule(rules.length));
+        setRuleDraft(template ? template.build() : newCacheRule(rules.length));
     };
+
     const openRule = (index: number) => {
         setEditingIndex(index);
         setRuleDraft(cloneRule(rules[index]));
     };
+
+    const duplicateRule = (index: number) => {
+        const source = rules[index];
+        if (ruleHasAll(source)) return;
+        const copy = cloneRule(source);
+        copy.name = uniqueCopyName(copy.name ?? 'Cache rule', rules);
+        const nextIds = [...ruleIdsRef.current];
+        nextIds.splice(index + 1, 0, crypto.randomUUID());
+        ruleIdsRef.current = nextIds;
+        const nextRules = [...rules];
+        nextRules.splice(index + 1, 0, copy);
+        onChange({ ...cache, rules: normalizeRuleOrder(nextRules) });
+    };
+
+    const removeRule = (index: number) => {
+        ruleIdsRef.current = ruleIdsRef.current.filter((_, current) => current !== index);
+        onChange({ ...cache, rules: rules.filter((_, current) => current !== index) });
+    };
+
     const commitRule = () => {
         if (!ruleDraft) return;
         let next: CacheRule[];
         if (editingIndex !== null) {
             next = rules.map((rule, index) => (index === editingIndex ? ruleDraft : rule));
         } else if (rules.length > 0 && ruleHasAll(rules[rules.length - 1])) {
+            const nextIds = [...ruleIdsRef.current];
+            nextIds.splice(nextIds.length - 1, 0, crypto.randomUUID());
+            ruleIdsRef.current = nextIds;
             next = [...rules.slice(0, -1), ruleDraft, rules[rules.length - 1]];
         } else {
+            ruleIdsRef.current = [...ruleIdsRef.current, crypto.randomUUID()];
             next = [...rules, ruleDraft];
         }
-        onChange({ ...cache, rules: next });
+        onChange({ ...cache, rules: normalizeRuleOrder(next) });
         setRuleDraft(null);
     };
 
     return (
         <>
             <div className='space-y-4'>
-                <ContentCard className='overflow-hidden' noPadding>
-                    <div className='flex flex-col gap-5 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-6'>
-                        <div className='flex items-center gap-3 w-full'>
-                            <span className='flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground'>
-                                <HardDrive className='h-5 w-5' />
+                <ContentCard noPadding>
+                    <div className='flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
+                        <div className='flex min-w-0 items-center gap-3'>
+                            <span className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground'>
+                                <HardDrive className='h-4 w-4' />
                             </span>
-                            <div>
-                                <h2 className='text-base font-semibold'>{title}</h2>
-                                <p className='mt-0.5 text-xs text-muted'>
-                                    {`${rules.length} ordered cache rule${rules.length === 1 ? '' : 's'}`}
+                            <div className='min-w-0'>
+                                <h2 className='text-sm font-semibold'>{title}</h2>
+                                <p className='mt-0.5 text-xs tabular text-muted'>
+                                    {`${rules.length} ordered ${rules.length === 1 ? 'rule' : 'rules'} · Evaluated top to bottom (first match wins)`}
                                 </p>
                             </div>
-                            <div className='flex-1' />
-                            <Button onPress={openNewRule}>
-                                <Plus className='mr-1.5 h-4 w-4' /> Add rule
-                            </Button>
                         </div>
+                        <Button size='sm' variant='secondary' onPress={() => openNewRule()}>
+                            <Plus className='h-4 w-4' />
+                            Add rule
+                        </Button>
                     </div>
+
                     {inheritedNotice}
-                    <div className='space-y-3 m-5'>
-                        <Table variant='secondary'>
-                            <Table.ScrollContainer>
-                                <Table.Content aria-label='Ordered cache rules'>
-                                    <Table.Header>
-                                        <Table.Column className='w-24'>Order</Table.Column>
-                                        <Table.Column isRowHeader>Rule</Table.Column>
-                                        <Table.Column>Match</Table.Column>
-                                        <Table.Column>TTL</Table.Column>
-                                        <Table.Column className='w-24 text-right'>
-                                            Actions
-                                        </Table.Column>
-                                    </Table.Header>
-                                    <Table.Body>
-                                        {rules.length === 0 ? (
-                                            <Table.Row id='empty-cache-rules'>
-                                                <Table.Cell colSpan={5}>
-                                                    <div className='py-8 text-center'>
-                                                        <div className='text-sm font-medium'>
-                                                            {emptyTitle}
-                                                        </div>
-                                                        <div className='mt-1 text-xs text-muted'>
-                                                            {emptyDescription}
-                                                        </div>
-                                                    </div>
-                                                </Table.Cell>
-                                            </Table.Row>
-                                        ) : (
-                                            rules.map((rule, index) => (
-                                                <Table.Row
-                                                    id={`${rule.name}-${index}`}
-                                                    key={rule.name}
+
+                    <div className='space-y-4 p-5'>
+                        {rules.length > 0 && (
+                            <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+                                <div className='relative min-w-0 flex-1 sm:max-w-sm'>
+                                    <Search
+                                        aria-hidden='true'
+                                        className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted'
+                                    />
+                                    <Input
+                                        fullWidth
+                                        aria-label='Filter cache rules'
+                                        className='pl-9 pr-8'
+                                        placeholder='Filter rules by name, path, extension, status…'
+                                        value={searchQuery}
+                                        variant='secondary'
+                                        onChange={(event) => setSearchQuery(event.target.value)}
+                                    />
+                                    {searchQuery && (
+                                        <button
+                                            aria-label='Clear search'
+                                            className='absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted hover:text-foreground'
+                                            type='button'
+                                            onClick={() => setSearchQuery('')}
+                                        >
+                                            <X className='h-3.5 w-3.5' />
+                                        </button>
+                                    )}
+                                </div>
+                                <Button size='sm' variant='ghost' onPress={toggleExpandAll}>
+                                    {allCollapsed ? (
+                                        <>
+                                            <ChevronsUpDown className='h-4 w-4' />
+                                            Expand all
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ChevronsDownUp className='h-4 w-4' />
+                                            Collapse all
+                                        </>
+                                    )}
+                                </Button>
+                            </div>
+                        )}
+
+                        <DndContext
+                            collisionDetection={closestCenter}
+                            sensors={sensors}
+                            onDragEnd={handleDragEnd}
+                        >
+                            <SortableContext
+                                items={visibleRules.map((item) => item.id)}
+                                strategy={verticalListSortingStrategy}
+                            >
+                                <div className='space-y-3'>
+                                    {rules.length === 0 ? (
+                                        <div className='flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-5 py-9 text-center'>
+                                            <div>
+                                                <div className='text-sm font-medium'>
+                                                    {emptyTitle}
+                                                </div>
+                                                <div className='mt-1 text-xs text-muted'>
+                                                    {emptyDescription}
+                                                </div>
+                                            </div>
+                                            <div className='flex flex-wrap justify-center gap-2'>
+                                                <Button
+                                                    size='sm'
+                                                    variant='secondary'
+                                                    onPress={() => openNewRule()}
                                                 >
-                                                    <Table.Cell>
-                                                        <div className='flex items-center gap-1'>
-                                                            <span className='w-6 font-mono text-xs text-muted'>
-                                                                {String(index + 1).padStart(2, '0')}
-                                                            </span>
-                                                            <Button
-                                                                isIconOnly
-                                                                aria-label={`Move ${rule.name} up`}
-                                                                isDisabled={
-                                                                    index === 0 || ruleHasAll(rule)
-                                                                }
-                                                                size='sm'
-                                                                variant='ghost'
-                                                                onPress={() => moveRule(index, -1)}
-                                                            >
-                                                                <ArrowUp className='h-3.5 w-3.5' />
-                                                            </Button>
-                                                            <Button
-                                                                isIconOnly
-                                                                aria-label={`Move ${rule.name} down`}
-                                                                isDisabled={
-                                                                    index === rules.length - 1 ||
-                                                                    ruleHasAll(rule) ||
-                                                                    ruleHasAll(rules[index + 1])
-                                                                }
-                                                                size='sm'
-                                                                variant='ghost'
-                                                                onPress={() => moveRule(index, 1)}
-                                                            >
-                                                                <ArrowDown className='h-3.5 w-3.5' />
-                                                            </Button>
-                                                        </div>
-                                                    </Table.Cell>
-                                                    <Table.Cell>
-                                                        <span className='font-semibold'>
-                                                            {rule.name}
-                                                        </span>
-                                                    </Table.Cell>
-                                                    <Table.Cell>
-                                                        <span className='whitespace-nowrap text-xs text-muted'>
-                                                            {conditionSummary(rule)}
-                                                        </span>
-                                                    </Table.Cell>
-                                                    <Table.Cell>
-                                                        <div className='flex items-center gap-2 whitespace-nowrap text-xs'>
-                                                            <Clock3 className='h-3.5 w-3.5 text-muted' />
-                                                            <span className='font-medium'>
-                                                                {formatDuration(
-                                                                    rule.ttl?.default_seconds ?? 0
-                                                                )}{' '}
-                                                                edge
-                                                            </span>
-                                                            {rule.ttl?.override_client_ttl && (
-                                                                <span className='text-muted'>
-                                                                    /{' '}
-                                                                    {formatDuration(
-                                                                        rule.ttl.client_seconds ?? 0
-                                                                    )}{' '}
-                                                                    browser
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </Table.Cell>
-                                                    <Table.Cell>
-                                                        <div className='flex items-center justify-end gap-1'>
-                                                            <Button
-                                                                isIconOnly
-                                                                aria-label={`Edit ${rule.name}`}
-                                                                size='sm'
-                                                                variant='ghost'
-                                                                onPress={() => openRule(index)}
-                                                            >
-                                                                <Edit3 className='h-4 w-4' />
-                                                            </Button>
-                                                            <Button
-                                                                isIconOnly
-                                                                aria-label={`Delete ${rule.name}`}
-                                                                size='sm'
-                                                                variant='ghost'
-                                                                onPress={() =>
-                                                                    onChange({
-                                                                        ...cache,
-                                                                        rules: rules.filter(
-                                                                            (_, current) =>
-                                                                                current !== index
-                                                                        ),
-                                                                    })
-                                                                }
-                                                            >
-                                                                <Trash2 className='h-4 w-4 text-danger' />
-                                                            </Button>
-                                                        </div>
-                                                    </Table.Cell>
-                                                </Table.Row>
-                                            ))
-                                        )}
-                                    </Table.Body>
-                                </Table.Content>
-                            </Table.ScrollContainer>
-                        </Table>
+                                                    <Plus className='h-4 w-4' />
+                                                    Create first rule
+                                                </Button>
+                                                <Button
+                                                    size='sm'
+                                                    variant='ghost'
+                                                    onPress={() => openNewRule(ruleTemplates[0])}
+                                                >
+                                                    Start with Static assets
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ) : visibleRules.length === 0 ? (
+                                        <div className='flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-5 py-8 text-center'>
+                                            <p className='text-sm text-muted'>
+                                                No cache rules match &ldquo;{searchQuery}&rdquo;.
+                                            </p>
+                                            <Button
+                                                size='sm'
+                                                variant='ghost'
+                                                onPress={() => setSearchQuery('')}
+                                            >
+                                                Clear filter
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        visibleRules.map(({ rule, index, id }) => (
+                                            <CacheRuleCard
+                                                canReorder={!isFiltering}
+                                                expanded={isFiltering || !collapsedKeys[id]}
+                                                key={id}
+                                                orderIndex={index}
+                                                rule={rule}
+                                                sortableId={id}
+                                                onDuplicate={() => duplicateRule(index)}
+                                                onEdit={() => openRule(index)}
+                                                onRemove={() => removeRule(index)}
+                                                onToggleExpanded={() =>
+                                                    setCollapsedKeys((current) => ({
+                                                        ...current,
+                                                        [id]: !current[id],
+                                                    }))
+                                                }
+                                            />
+                                        ))
+                                    )}
+                                </div>
+                            </SortableContext>
+                        </DndContext>
+
                         {!rulesValid && (
                             <div className='rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
-                                Fix invalid or duplicate rules before saving. An "All requests" rule
-                                must stay at the bottom of the list.
+                                Fix invalid or duplicate rules before saving. An &ldquo;All
+                                requests&rdquo; rule must stay at the bottom of the list.
                             </div>
                         )}
                     </div>
+
+                    {inheritedRules && inheritedRules.length > 0 && (
+                        <div className='border-t border-border bg-surface-secondary/15 px-5 py-4'>
+                            <button
+                                aria-expanded={showInherited}
+                                className='flex w-full items-center justify-between gap-2 text-left'
+                                type='button'
+                                onClick={() => setShowInherited((open) => !open)}
+                            >
+                                <span className='flex items-center gap-2 text-xs font-semibold text-muted'>
+                                    <Globe2 className='h-3.5 w-3.5' />
+                                    {inheritedRulesLabel} ({inheritedRules.length})
+                                </span>
+                                {showInherited ? (
+                                    <ChevronDown className='h-4 w-4 text-muted' />
+                                ) : (
+                                    <ChevronRight className='h-4 w-4 text-muted' />
+                                )}
+                            </button>
+                            {showInherited && (
+                                <div className='mt-3 space-y-2.5'>
+                                    {keyedBySignature(
+                                        inheritedRules,
+                                        (rule) => rule.name ?? JSON.stringify(rule)
+                                    ).map(({ item: rule, key }, index) => (
+                                        <CacheRuleCard
+                                            canReorder={false}
+                                            expanded={!collapsedKeys[key]}
+                                            key={key}
+                                            orderIndex={index}
+                                            readOnly
+                                            rule={rule}
+                                            sortableId={key}
+                                            onToggleExpanded={() =>
+                                                setCollapsedKeys((current) => ({
+                                                    ...current,
+                                                    [key]: !current[key],
+                                                }))
+                                            }
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </ContentCard>
 
                 <SettingsActionBar
@@ -863,7 +1583,7 @@ export function SiteCacheRules({
                     onDiscard={onDiscard}
                 >
                     <Button isDisabled={saving || !rulesValid} onPress={onSave}>
-                        <Save className='mr-1.5 h-4 w-4' />
+                        <Save className='h-4 w-4' />
                         {saving ? 'Saving…' : saveLabel}
                     </Button>
                 </SettingsActionBar>

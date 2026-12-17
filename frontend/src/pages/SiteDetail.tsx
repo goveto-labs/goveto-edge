@@ -1,5 +1,6 @@
 import type {
     CachePolicy,
+    CacheRule,
     Certificate,
     ClusterChoice,
     CompressionPolicy,
@@ -152,7 +153,7 @@ export default function SiteDetail() {
         ruleSets: number;
         activeRules: number;
     } | null>(null);
-    const [clusterCacheRuleCount, setClusterCacheRuleCount] = useState<number | null>(null);
+    const [clusterCacheRules, setClusterCacheRules] = useState<CacheRule[] | null>(null);
     const [clusters, setClusters] = useState<ClusterChoice[]>([]);
     const [certificates, setCertificates] = useState<Certificate[]>([]);
     const [certificateIds, setCertificateIds] = useState<Set<string>>(new Set());
@@ -271,7 +272,7 @@ export default function SiteDetail() {
                 });
             }
             if (clusterCacheResult.status === 'fulfilled') {
-                setClusterCacheRuleCount(clusterCacheResult.value.rules?.length ?? 0);
+                setClusterCacheRules(clusterCacheResult.value.rules ?? []);
             }
 
             setError(
@@ -1626,11 +1627,11 @@ export default function SiteDetail() {
                                             <SiteCacheRules
                                                 cache={cache}
                                                 inheritedNotice={
-                                                    clusterCacheRuleCount !== null ? (
+                                                    clusterCacheRules !== null ? (
                                                         <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-secondary/35 px-5 py-2.5 text-xs text-muted'>
                                                             <span>
-                                                                {clusterCacheRuleCount > 0
-                                                                    ? `${clusterCacheRuleCount} cluster global cache ${clusterCacheRuleCount === 1 ? 'rule' : 'rules'} also apply after site-specific rules.`
+                                                                {clusterCacheRules.length > 0
+                                                                    ? `${clusterCacheRules.length} cluster global cache ${clusterCacheRules.length === 1 ? 'rule' : 'rules'} also apply after site-specific rules.`
                                                                     : 'No cluster global cache rules are configured yet. Global rules run after site-specific rules.'}
                                                             </span>
                                                             <GuardedLink
@@ -1642,6 +1643,7 @@ export default function SiteDetail() {
                                                         </div>
                                                     ) : undefined
                                                 }
+                                                inheritedRules={clusterCacheRules ?? undefined}
                                                 isDirty={cacheDirty}
                                                 saving={saving}
                                                 onChange={setCache}
