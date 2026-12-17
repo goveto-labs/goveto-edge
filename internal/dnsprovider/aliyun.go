@@ -6,6 +6,7 @@ import (
 	"crypto/sha1"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -360,23 +361,48 @@ func (a *aliyun) call(ctx context.Context, action string, params url.Values, out
 	}
 	res, err := a.client.Do(req)
 	if err != nil {
-		return err
+		// url.Error includes the entire signed query in its Error string.
+		var requestErr *url.Error
+		if errors.As(err, &requestErr) {
+			err = requestErr.Err
+		}
+		return fmt.Errorf("Aliyun %s: %w", action, err)
 	}
 	defer res.Body.Close()
 	data, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
 	if err != nil {
-		return err
+		return fmt.Errorf("Aliyun %s: %w", action, err)
 	}
-	var apiError struct{ Code, Message string }
-	_ = json.Unmarshal(data, &apiError)
+	var apiError struct{ Code, Message, RequestID string }
+	decodeErr := json.Unmarshal(data, &apiError)
 	if res.StatusCode >= 300 || apiError.Code != "" {
-		if apiError.Message == "" {
-			apiError.Message = string(data)
+		if apiError.RequestID == "" {
+			apiError.RequestID = res.Header.Get("X-Acs-Request-Id")
 		}
-		return classifyAliyunError(res, apiError.Code, apiError.Message)
+		if apiError.RequestID != "" {
+			action += " (Aliyun request ID: " + apiError.RequestID + ")"
+		}
+		// Signature errors may echo the canonical query, including AccessKeyId.
+		if apiError.Code == "SignatureDoesNotMatch" || apiError.Code == "IncompleteSignature" {
+			apiError.Message = "Check the AccessKey ID and secret."
+		} else if apiError.Message == "" && (apiError.Code != "" || res.Status == "") {
+			apiError.Message = fmt.Sprintf("HTTP %d %s", res.StatusCode, http.StatusText(res.StatusCode))
+		}
+		for _, value := range []string{a.credentials.AccessKeyID, a.credentials.AccessKeySecret, params.Get("Signature")} {
+			if value != "" {
+				apiError.Message = strings.ReplaceAll(apiError.Message, url.QueryEscape(value), "[redacted]")
+				apiError.Message = strings.ReplaceAll(apiError.Message, value, "[redacted]")
+			}
+		}
+		return fmt.Errorf("%s: %w", action, classifyAliyunError(res, apiError.Code, apiError.Message))
+	}
+	if decodeErr != nil {
+		return fmt.Errorf("Aliyun %s: invalid JSON response (HTTP %d)", action, res.StatusCode)
 	}
 	if output != nil {
-		return json.Unmarshal(data, output)
+		if err := json.Unmarshal(data, output); err != nil {
+			return fmt.Errorf("Aliyun %s: %w", action, err)
+		}
 	}
 	return nil
 }

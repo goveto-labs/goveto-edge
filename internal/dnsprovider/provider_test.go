@@ -2,6 +2,7 @@ package dnsprovider
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"strings"
@@ -267,5 +268,44 @@ func TestCloudflareDiscovery(t *testing.T) {
 	lines, err := ListLines(context.Background(), model.DNSProviderTypeCLOUDFLARE, domains[0].Name, domains[0].ID, []byte(`{"api_token":"secret"}`), client)
 	if err != nil || len(lines) != 1 || lines[0].Code != "default" {
 		t.Fatalf("lines=%#v err=%v", lines, err)
+	}
+}
+
+func TestAliyunDiscoveryFailure(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"permission", `{"Code":"Forbidden.RAM","Message":"Denied alidns:DescribeDomains for sample-key","RequestId":"cloud-123"}`, []string{"Forbidden.RAM", "Denied alidns:DescribeDomains", "cloud-123"}},
+		{"signature", `{"Code":"SignatureDoesNotMatch","Message":"StringToSign: sensitive-query"}`, []string{"SignatureDoesNotMatch", "Check the AccessKey"}},
+		{"gateway", "<html>sensitive-query</html>", []string{"502 Bad Gateway"}},
+		{"transport", "", []string{"connection refused"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if tc.body == "" {
+					return nil, errors.New("connection refused")
+				}
+				return &http.Response{StatusCode: 502, Status: "502 Bad Gateway", Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+			})}
+			a := &aliyun{client: client, credentials: Credentials{AccessKeyID: "sample-key", AccessKeySecret: "sample-secret"}}
+			_, err := a.ListDomains(t.Context())
+			if err == nil || !strings.Contains(err.Error(), "DescribeDomains") {
+				t.Fatalf("missing action: %v", err)
+			}
+			for _, want := range tc.want {
+				if !strings.Contains(err.Error(), want) {
+					t.Errorf("missing %q in %v", want, err)
+				}
+			}
+			for _, hidden := range []string{"sample-key", "sample-secret", "Signature=", "sensitive-query"} {
+				if strings.Contains(err.Error(), hidden) {
+					t.Errorf("sensitive content: %v", err)
+				}
+			}
+			if tc.name == "signature" && !IsInvalidCredentials(err) {
+				t.Errorf("lost credential classification: %v", err)
+			}
+		})
 	}
 }

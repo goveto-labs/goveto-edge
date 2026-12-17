@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ApiError, dnsApi } from '@/api';
+import { dnsApi, dnsErrorMessage } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
@@ -30,10 +30,6 @@ import { SelectField } from '@/components/SelectField.tsx';
 import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
-
-function errorMessage(error: unknown, fallback: string) {
-    return error instanceof ApiError || error instanceof Error ? error.message : fallback;
-}
 
 export default function DNS() {
     const { clusterId, clusters } = useCluster();
@@ -160,7 +156,7 @@ export default function DNS() {
                     activeClusterRef.current === requestedClusterId &&
                     loadGenerationRef.current === generation
                 ) {
-                    setError(errorMessage(loadError, 'Failed to load DNS configuration'));
+                    setError(dnsErrorMessage(loadError, 'Failed to load DNS configuration'));
                 }
             } finally {
                 if (
@@ -192,7 +188,7 @@ export default function DNS() {
                 activeClusterRef.current === requestedClusterId &&
                 statusGenerationRef.current === generation
             ) {
-                setError(errorMessage(statusError, 'Failed to refresh DNS sync status'));
+                setError(dnsErrorMessage(statusError, 'Failed to refresh DNS sync status'));
             }
         }
     }, [api, clusterId]);
@@ -233,7 +229,7 @@ export default function DNS() {
             await refresh();
         } catch (mutationError) {
             if (activeClusterRef.current === requestedClusterId) {
-                setError(errorMessage(mutationError, fallback));
+                setError(dnsErrorMessage(mutationError, fallback));
             }
         } finally {
             if (activeClusterRef.current === requestedClusterId) setBusy(false);
@@ -343,7 +339,7 @@ export default function DNS() {
             }
         } catch (discoverError) {
             setProviderDomains([]);
-            setError(errorMessage(discoverError, 'Failed to load provider domains'));
+            setError(dnsErrorMessage(discoverError, 'Failed to load provider domains'));
         } finally {
             setDiscoveringDomains(false);
         }

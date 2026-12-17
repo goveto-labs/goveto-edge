@@ -29,7 +29,7 @@ export { authApi } from './auth.ts';
 export { certificatesApi } from './certificates.ts';
 export { ApiError, apiClient, buildQuery, cancelPendingReads } from './client.ts';
 export { clusterApi, clustersApi } from './clusters.ts';
-export { dnsApi } from './dns.ts';
+export { dnsApi, dnsErrorMessage } from './dns.ts';
 export { initializationApi } from './initialization.ts';
 export { jobsApi } from './jobs.ts';
 export {

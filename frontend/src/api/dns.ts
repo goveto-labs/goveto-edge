@@ -9,7 +9,53 @@ import type {
     DNSZone,
 } from './types.ts';
 
-import { del, get, post, put } from './client.ts';
+import { ApiError, del, get, post, put } from './client.ts';
+
+function responseDetail(data: unknown): string {
+    const body = data as {
+        msg?: unknown;
+        message?: unknown;
+        Message?: unknown;
+        detail?: unknown;
+        error?: unknown;
+    } | null;
+    const nested = body?.error as { message?: unknown; msg?: unknown } | null;
+    for (const value of [
+        data,
+        body?.msg,
+        body?.message,
+        body?.Message,
+        body?.detail,
+        body?.error,
+        nested?.message,
+        nested?.msg,
+    ]) {
+        if (typeof value !== 'string') continue;
+        const text = value.trim();
+        if (
+            !text ||
+            text.startsWith('<') ||
+            /(?:accesskeyid|accesskeysecret|signature)(?:=|%3D)|stringtosign/i.test(text)
+        )
+            continue;
+        return text.slice(0, 1024);
+    }
+    return '';
+}
+
+export function dnsErrorMessage(error: unknown, fallback: string): string {
+    if (!(error instanceof ApiError) || error.status < 400) {
+        return error instanceof Error ? error.message : fallback;
+    }
+    const detail = responseDetail(error.data);
+    const id = error.requestId ? `, request ID: ${error.requestId}` : '';
+    const reason =
+        detail ||
+        (error.status >= 500
+            ? `${fallback}. No error details returned. Check the control API and reverse proxy logs.`
+            : fallback);
+    return `${reason} (HTTP ${error.status}${id})`;
+}
 
 export interface UpdateDNSConfig {
     primary_hostname: string;

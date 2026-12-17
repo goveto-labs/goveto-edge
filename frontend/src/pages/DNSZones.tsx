@@ -4,7 +4,7 @@ import { Button, Input, Label, Spinner } from '@heroui/react';
 import { Plus, RefreshCw, Save, Shield, Trash2 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 
-import { ApiError, dnsApi } from '@/api';
+import { dnsApi, dnsErrorMessage } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
@@ -15,10 +15,6 @@ import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
-
-function errorMessage(error: unknown, fallback: string) {
-    return error instanceof ApiError || error instanceof Error ? error.message : fallback;
-}
 
 function providerLabel(provider: DNSProviderType) {
     return provider === 'ALIYUN' ? 'Aliyun DNS' : 'Cloudflare';
@@ -55,7 +51,7 @@ export default function DNSZones() {
             setZones(await api.zones());
             setError('');
         } catch (loadError) {
-            setError(errorMessage(loadError, 'Failed to load DNS zones'));
+            setError(dnsErrorMessage(loadError, 'Failed to load DNS zones'));
         } finally {
             setLoading(false);
         }
@@ -109,7 +105,7 @@ export default function DNSZones() {
             if (available.length === 0) setError('No zones are available for this credential.');
         } catch (discoverError) {
             setProviderDomains([]);
-            setError(errorMessage(discoverError, 'Failed to load provider zones'));
+            setError(dnsErrorMessage(discoverError, 'Failed to load provider zones'));
         } finally {
             setDiscovering(false);
         }
@@ -144,7 +140,7 @@ export default function DNSZones() {
             resetDialog();
             await load();
         } catch (saveError) {
-            setError(errorMessage(saveError, 'Failed to add DNS zone'));
+            setError(dnsErrorMessage(saveError, 'Failed to add DNS zone'));
         } finally {
             setBusy(false);
         }
@@ -157,7 +153,7 @@ export default function DNSZones() {
             await api.deleteZone(zone.id);
             await load();
         } catch (deleteError) {
-            setError(errorMessage(deleteError, 'Failed to delete DNS zone'));
+            setError(dnsErrorMessage(deleteError, 'Failed to delete DNS zone'));
         } finally {
             setBusy(false);
         }

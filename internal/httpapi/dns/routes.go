@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"github.com/labstack/echo/v5"
 
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/httpsecurity"
 
 	"golang.org/x/net/idna"
 
@@ -99,6 +101,17 @@ func Register(
 	group.DELETE("/lines/:line_id", deleteLine(db), nodeManage)
 }
 
+func providerFailure(c *echo.Context, provider model.DNSProviderType, operation string, err error) error {
+	if provider == model.DNSProviderTypeALIYUN {
+		slog.Warn(operation, "provider", provider, "request_id", c.Request().Header.Get(httpsecurity.RequestIDHeader), "error", err)
+	}
+	message := operation + ": " + err.Error()
+	if provider == model.DNSProviderTypeALIYUN && dnsprovider.IsInvalidCredentials(err) {
+		return types.Error(http.StatusUnprocessableEntity, "dns_credentials_rejected", message)
+	}
+	return echo.NewHTTPError(http.StatusBadGateway, message)
+}
+
 // @summary Discover provider domains
 // @description Validate DNS provider credentials and return domains available to the account.
 // @Tags dns
@@ -114,7 +127,7 @@ func discoverDomains(db *client.Client, cipher *node.CredentialCipher) echo.Hand
 		}
 		result, err := dnsprovider.Probe(c.Request().Context(), input.Provider, raw, nil)
 		if err != nil {
-			return echo.NewHTTPError(http.StatusBadGateway, "failed to list provider domains: "+err.Error())
+			return providerFailure(c, input.Provider, "failed to list provider domains", err)
 		}
 		return types.JSON(c, http.StatusOK, result.Zones)
 	}
@@ -300,10 +313,7 @@ func updateConfig(
 			nil,
 		)
 		if err != nil {
-			return echo.NewHTTPError(
-				http.StatusBadGateway,
-				"failed to list provider DNS lines: "+err.Error(),
-			)
+			return providerFailure(c, input.Provider, "failed to list provider DNS lines", err)
 		}
 
 		enabled := true
@@ -507,7 +517,7 @@ func refreshConfig(db *client.Client, cipher *node.CredentialCipher) echo.Handle
 		raw := []byte(plain)
 		result, err := dnsprovider.Probe(ctx, config.Provider, raw, nil)
 		if err != nil {
-			return echo.NewHTTPError(http.StatusBadGateway, "failed to list provider domains: "+err.Error())
+			return providerFailure(c, config.Provider, "failed to list provider domains", err)
 		}
 		domains := result.Zones
 		var domain *dnsprovider.Domain
@@ -533,7 +543,7 @@ func refreshConfig(db *client.Client, cipher *node.CredentialCipher) echo.Handle
 			nil,
 		)
 		if err != nil {
-			return echo.NewHTTPError(http.StatusBadGateway, "failed to list provider DNS lines: "+err.Error())
+			return providerFailure(c, config.Provider, "failed to list provider DNS lines", err)
 		}
 		err = db.Tx(ctx, func(tx *client.Client) error {
 			if err := dnssync.LockClusterTx(ctx, tx, clusterID); err != nil {
@@ -856,7 +866,7 @@ func createZone(db *client.Client, cipher *node.CredentialCipher) echo.HandlerFu
 		if err != nil {
 			return err
 		}
-		if err = validateZoneCredentials(c.Request().Context(), input.Provider, zone, zoneID, raw); err != nil {
+		if err = validateZoneCredentials(c, input.Provider, zone, zoneID, raw); err != nil {
 			return err
 		}
 		encrypted, err := cipher.Encrypt(string(raw))
@@ -1000,7 +1010,7 @@ func updateZone(db *client.Client, cipher *node.CredentialCipher) echo.HandlerFu
 			}
 		}
 		if requiresValidation {
-			if err = validateZoneCredentials(ctx, provider, zone, zoneID, credentialsRaw); err != nil {
+			if err = validateZoneCredentials(c, provider, zone, zoneID, credentialsRaw); err != nil {
 				return err
 			}
 		}
@@ -1117,10 +1127,10 @@ func encodeProviderCredentials(provider model.DNSProviderType, credentials map[s
 	return json.Marshal(parsed)
 }
 
-func validateZoneCredentials(ctx context.Context, provider model.DNSProviderType, zone, zoneID string, raw []byte) error {
-	result, err := dnsprovider.Probe(ctx, provider, raw, nil)
+func validateZoneCredentials(c *echo.Context, provider model.DNSProviderType, zone, zoneID string, raw []byte) error {
+	result, err := dnsprovider.Probe(c.Request().Context(), provider, raw, nil)
 	if err != nil {
-		return echo.NewHTTPError(http.StatusBadGateway, "failed to validate DNS credentials: "+err.Error())
+		return providerFailure(c, provider, "failed to validate DNS credentials", err)
 	}
 	descriptor, err := dnsprovider.DescriptorFor(provider)
 	if err != nil {
