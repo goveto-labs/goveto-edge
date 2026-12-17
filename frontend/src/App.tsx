@@ -22,7 +22,7 @@ import { lazyRoutes } from '@/routes.tsx';
  */
 function BootFallback() {
     return (
-        <div className='flex min-h-[100dvh] items-center justify-center bg-background'>
+        <div className='flex min-h-dvh items-center justify-center bg-background'>
             <div className='flex flex-col items-center gap-3 text-muted'>
                 <div className='h-7 w-7 animate-spin rounded-full border-2 border-current border-t-transparent' />
                 <span className='text-sm'>Loading…</span>

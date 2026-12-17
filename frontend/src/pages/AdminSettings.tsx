@@ -382,7 +382,7 @@ export default function AdminSettings() {
     };
 
     return (
-        <div className='mx-auto max-w-[1400px] space-y-5'>
+        <div className='mx-auto max-w-350 space-y-5'>
             <PageHeader
                 showCluster={false}
                 subtitle='Instance-wide configuration, access, and audit controls.'
