@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/shirou/gopsutil/v4/disk"
@@ -973,6 +974,12 @@ func TestLongCacheKeyUsesBoundedBodyFileName(t *testing.T) {
 }
 
 func TestConcurrentPreparedWritesShareOneIndexCommit(t *testing.T) {
+	// Let the batch timer advance only after all concurrent writers block.
+	// Wall-clock scheduling under -race can otherwise split this single batch.
+	synctest.Test(t, testConcurrentPreparedWrites)
+}
+
+func testConcurrentPreparedWrites(t *testing.T) {
 	provider := newTestProvider(t, t.TempDir(), 0)
 	const count = 32
 	writes := make([]*pendingWrite, count)

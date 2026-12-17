@@ -138,8 +138,22 @@ func TestBehaviorCompressionAlgorithmsRecompressBoundsAndETag(t *testing.T) {
 		Origins:     []OriginConfig{{Protocol: "http", Address: strings.TrimPrefix(origin.URL, "http://")}},
 		Compression: toMap(t, cp),
 	}
-	if err := manager.ApplySite(site); err != nil {
-		t.Fatalf("apply compression site: %v", err)
+	// Load both policies together. A request immediately after a reload may
+	// reach a retiring SO_REUSEPORT listener before its socket closes.
+	const passthroughHost = "passthrough.example.test"
+	passthrough := site
+	passthrough.SiteID = "site-comp-passthrough"
+	passthrough.Domains = []string{passthroughHost}
+	cp.Recompress = false
+	passthrough.Compression = toMap(t, cp)
+	sites := map[string]SiteConfig{site.SiteID: site, passthrough.SiteID: passthrough}
+	for id, config := range sites {
+		if err := config.Validate(); err != nil {
+			t.Fatalf("validate %s: %v", id, err)
+		}
+	}
+	if err := manager.load(sites); err != nil {
+		t.Fatalf("load compression sites: %v", err)
 	}
 
 	t.Run("negotiate_br_gzip_zstd_deflate_qvalue_and_identity", func(t *testing.T) {
@@ -234,15 +248,12 @@ func TestBehaviorCompressionAlgorithmsRecompressBoundsAndETag(t *testing.T) {
 		}
 
 		// Recompress=false: origin gzip passed through untouched
-		cp.Recompress = false
-		site.Version = 2
-		site.Compression = toMap(t, cp)
-		if err := manager.ApplySite(site); err != nil {
-			t.Fatal(err)
-		}
-		r2 := requestEdgeRaw(t, port, "comp.example.test", http.MethodGet, "/precompressed.json", http.Header{"Accept-Encoding": {"br"}}, nil)
+		r2 := requestEdgeRaw(t, port, passthroughHost, http.MethodGet, "/precompressed.json", http.Header{"Accept-Encoding": {"br"}}, nil)
 		if r2.status != 200 || r2.header.Get("Content-Encoding") != "gzip" {
 			t.Fatalf("recompress disabled: status=%d enc=%q want gzip", r2.status, r2.header.Get("Content-Encoding"))
+		}
+		if !bytes.Equal(r2.body, preGzipped.Bytes()) {
+			t.Fatal("passthrough changed the original gzip stream")
 		}
 	})
 }
