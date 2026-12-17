@@ -650,6 +650,90 @@ func TestCompoundConditionsAndOr(t *testing.T) {
 	}
 }
 
+func TestNotEqualsConditionMatching(t *testing.T) {
+	t.Run("single value case-insensitive and case-sensitive", func(t *testing.T) {
+		rule := policy.WAFRule{
+			ID: "non-get", Enabled: true, Type: policy.WAFRuleTypeMatch,
+			Conditions: policy.WAFConditions{Operator: "AND", Groups: []policy.WAFConditionGroup{{
+				Operator: "AND",
+				Conditions: []policy.WAFCondition{
+					{Field: "METHOD", Operator: "NOT_EQUALS", Value: "get"},
+					{Field: "PATH", Operator: "NOT_EQUALS", Value: "/Health", CaseSensitive: true},
+				},
+			}}},
+			Action: policy.WAFAction{Type: policy.WAFActionBlock, StatusCode: http.StatusForbidden},
+		}
+		h := provisionHandler(t, "not-eq-single", singleRulePolicy(rule))
+		for _, tc := range []struct {
+			method, path string
+			blocked      bool
+		}{
+			{http.MethodGet, "/api", false},
+			{http.MethodPost, "/Health", false},
+			{http.MethodPost, "/health", true},
+			{http.MethodPost, "/api", true},
+		} {
+			response := httptest.NewRecorder()
+			if err := h.ServeHTTP(response, httptest.NewRequest(tc.method, tc.path, nil), &nextHandler{}); err != nil {
+				t.Fatal(err)
+			}
+			if (response.Code == http.StatusForbidden) != tc.blocked {
+				t.Fatalf("%s %s status=%d want blocked=%v", tc.method, tc.path, response.Code, tc.blocked)
+			}
+		}
+	})
+
+	t.Run("multi-value query values", func(t *testing.T) {
+		rule := policy.WAFRule{
+			ID: "missing-safe-query", Enabled: true, Type: policy.WAFRuleTypeMatch,
+			Conditions: testConditions(policy.WAFCondition{Field: "QUERY_VALUES", Operator: "NOT_EQUALS", Value: "safe"}),
+			Action:     policy.WAFAction{Type: policy.WAFActionBlock, StatusCode: http.StatusForbidden},
+		}
+		h := provisionHandler(t, "not-eq-query-values", singleRulePolicy(rule))
+		for _, tc := range []struct {
+			target  string
+			blocked bool
+		}{
+			{"/?a=safe&b=other", false},
+			{"/?a=SAFE", false},
+			{"/?a=other&b=bar", true},
+			{"/", true},
+		} {
+			response := httptest.NewRecorder()
+			if err := h.ServeHTTP(response, httptest.NewRequest(http.MethodGet, tc.target, nil), &nextHandler{}); err != nil {
+				t.Fatal(err)
+			}
+			if (response.Code == http.StatusForbidden) != tc.blocked {
+				t.Fatalf("%s status=%d want blocked=%v", tc.target, response.Code, tc.blocked)
+			}
+		}
+	})
+
+	t.Run("negated not equals behaves as double negation", func(t *testing.T) {
+		rule := policy.WAFRule{
+			ID: "negated-not-eq", Enabled: true, Type: policy.WAFRuleTypeMatch,
+			Conditions: testConditions(policy.WAFCondition{Field: "PATH", Operator: "NOT_EQUALS", Value: "/only", Negate: true}),
+			Action:     policy.WAFAction{Type: policy.WAFActionBlock, StatusCode: http.StatusForbidden},
+		}
+		h := provisionHandler(t, "not-eq-negated", singleRulePolicy(rule))
+		for _, tc := range []struct {
+			path    string
+			blocked bool
+		}{
+			{"/only", true},
+			{"/other", false},
+		} {
+			response := httptest.NewRecorder()
+			if err := h.ServeHTTP(response, httptest.NewRequest(http.MethodGet, tc.path, nil), &nextHandler{}); err != nil {
+				t.Fatal(err)
+			}
+			if (response.Code == http.StatusForbidden) != tc.blocked {
+				t.Fatalf("%s status=%d want blocked=%v", tc.path, response.Code, tc.blocked)
+			}
+		}
+	})
+}
+
 func TestRateLimitConditionsFilterTraffic(t *testing.T) {
 	rule := policy.WAFRule{ID: "login-rate", Enabled: true, Type: policy.WAFRuleTypeRateLimit, Key: "GLOBAL", Requests: 1, WindowSeconds: 60,
 		Conditions: testConditions(policy.WAFCondition{Field: "PATH", Operator: "EQUALS", Value: "/login"}),

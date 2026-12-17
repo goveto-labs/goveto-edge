@@ -108,6 +108,7 @@ const (
 	opUnknown wafOpID = iota
 	opExists
 	opEquals
+	opNotEquals
 	opContains
 	opPrefix
 	opSuffix
@@ -879,6 +880,8 @@ func parseOpID(op string) wafOpID {
 		return opExists
 	case "EQUALS":
 		return opEquals
+	case "NOT_EQUALS":
+		return opNotEquals
 	case "CONTAINS":
 		return opContains
 	case "PREFIX":
@@ -1009,7 +1012,11 @@ func (r *compiledCondition) formatMatch(name, value string, sensitive bool) stri
 }
 
 func (r *compiledCondition) matchSingle(name, value string) (bool, string) {
-	if r.matchValue(value) {
+	matched := r.matchValue(value)
+	if r.opID == opNotEquals {
+		matched = !matched
+	}
+	if matched {
 		if r.Negate {
 			return false, ""
 		}
@@ -1023,6 +1030,7 @@ func (r *compiledCondition) matchSingle(name, value string) (bool, string) {
 
 func (r *compiledCondition) match(data *requestData) (bool, string) {
 	req := data.request
+	invert := r.Negate != (r.opID == opNotEquals)
 	switch r.fieldID {
 	case fieldMethod:
 		return r.matchSingle("METHOD", req.Method)
@@ -1038,7 +1046,7 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 		if req.URL.RawQuery != "" {
 			for _, entry := range data.queryEntries {
 				if r.matchValue(entry.value) {
-					if r.Negate {
+					if invert {
 						return false, ""
 					}
 					return true, r.formatMatch("QUERY:"+entry.key, entry.value, sensitiveMatchKey(entry.key))
@@ -1048,13 +1056,13 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 	case fieldRequestTarget:
 		target := data.requestURI()
 		if r.matchValue(target) {
-			if r.Negate {
+			if invert {
 				return false, ""
 			}
 			return true, r.formatMatch("REQUEST_TARGET", target, false)
 		}
 		if r.matchValue(req.URL.Path) {
-			if r.Negate {
+			if invert {
 				return false, ""
 			}
 			return true, r.formatMatch("PATH", req.URL.Path, false)
@@ -1062,7 +1070,7 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 		if req.URL.RawQuery != "" {
 			for _, entry := range data.queryEntries {
 				if r.matchValue(entry.value) {
-					if r.Negate {
+					if invert {
 						return false, ""
 					}
 					return true, r.formatMatch("QUERY:"+entry.key, entry.value, sensitiveMatchKey(entry.key))
@@ -1084,14 +1092,14 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 	case fieldBody:
 		if r.FieldName == "" {
 			if r.matchValue(data.body) {
-				if r.Negate {
+				if invert {
 					return false, ""
 				}
 				return true, r.formatMatch("BODY", data.body, false)
 			}
 			for _, candidate := range data.bodyValues {
 				if r.matchValue(candidate.value) {
-					if r.Negate {
+					if invert {
 						return false, ""
 					}
 					return true, r.formatMatch(candidate.name, candidate.value, candidate.sensitive)
@@ -1100,7 +1108,7 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 		} else {
 			for _, candidate := range data.bodyValues {
 				if candidate.name == r.bodyFieldKey && r.matchValue(candidate.value) {
-					if r.Negate {
+					if invert {
 						return false, ""
 					}
 					return true, r.formatMatch(candidate.name, candidate.value, candidate.sensitive)
@@ -1120,8 +1128,11 @@ func (r *compiledCondition) match(data *requestData) (bool, string) {
 	case fieldRegion:
 		return r.matchSingle("REGION", data.region)
 	}
-	if r.Negate {
-		return true, "negated=" + r.Field
+	if invert {
+		if r.Negate {
+			return true, "negated=" + r.Field
+		}
+		return true, "not_equals=" + r.Field
 	}
 	return false, ""
 }
@@ -1141,7 +1152,7 @@ func (r *compiledCondition) matchValue(actual string) bool {
 			return false
 		}
 		return r.regex.MatchString(actual)
-	case opEquals:
+	case opEquals, opNotEquals:
 		if r.CaseSensitive {
 			return actual == r.Value
 		}

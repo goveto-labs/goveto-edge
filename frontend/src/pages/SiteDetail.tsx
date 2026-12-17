@@ -1643,6 +1643,12 @@ export default function SiteDetail() {
                                                             enabled:
                                                                 savedSecurityRef.current.waf
                                                                     .enabled,
+                                                            body_inspect_limit_bytes:
+                                                                savedSecurityRef.current.waf
+                                                                    .body_inspect_limit_bytes,
+                                                            body_over_limit_action:
+                                                                savedSecurityRef.current.waf
+                                                                    .body_over_limit_action,
                                                             rule_sets:
                                                                 savedSecurityRef.current.waf
                                                                     .rule_sets,

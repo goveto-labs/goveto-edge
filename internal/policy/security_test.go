@@ -170,3 +170,30 @@ func TestWAFPolicySupportsGeoConditionsAndRejectsPublicDatabasePath(t *testing.T
 		t.Fatalf("unexpected normalized GeoIP policy: %#v", policy)
 	}
 }
+
+func TestWAFPolicyNotEqualsConditionValidation(t *testing.T) {
+	valid := WAFPolicy{Enabled: true, RuleSets: []WAFRuleSet{{
+		ID: "not-eq", Enabled: true, Rules: []WAFRule{{
+			ID: "non-get", Enabled: true, Type: WAFRuleTypeMatch,
+			Conditions: singleWAFCondition(WAFCondition{Field: "method", Operator: "not_equals", Value: "GET"}),
+			Action:     WAFAction{Type: WAFActionBlock},
+		}},
+	}}}
+	if err := valid.NormalizeAndValidatePublic(); err != nil {
+		t.Fatal(err)
+	}
+	if op := valid.RuleSets[0].Rules[0].Conditions.Groups[0].Conditions[0].Operator; op != "NOT_EQUALS" {
+		t.Fatalf("operator = %q, want NOT_EQUALS", op)
+	}
+
+	missingValue := WAFPolicy{Enabled: true, RuleSets: []WAFRuleSet{{
+		ID: "not-eq-empty", Enabled: true, Rules: []WAFRule{{
+			ID: "non-get", Enabled: true, Type: WAFRuleTypeMatch,
+			Conditions: singleWAFCondition(WAFCondition{Field: "METHOD", Operator: "NOT_EQUALS", Value: "   "}),
+			Action:     WAFAction{Type: WAFActionBlock},
+		}},
+	}}}
+	if err := missingValue.NormalizeAndValidatePublic(); err == nil {
+		t.Fatal("NOT_EQUALS without value unexpectedly validated")
+	}
+}

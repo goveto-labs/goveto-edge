@@ -110,10 +110,10 @@ func formatCondition(value policy.WAFCondition) string {
 		out.WriteString("not ")
 	}
 	out.WriteString(fieldName(value))
-	operators := map[string]string{"EXISTS": "exists", "EQUALS": "eq", "CONTAINS": "contains", "PREFIX": "starts_with", "SUFFIX": "ends_with", "REGEX": "matches", "IN": "in", "CIDR": "in"}
+	operators := map[string]string{"EXISTS": "exists", "EQUALS": "eq", "NOT_EQUALS": "not eq", "CONTAINS": "contains", "PREFIX": "starts_with", "SUFFIX": "ends_with", "REGEX": "matches", "IN": "in", "CIDR": "in"}
 	out.WriteString(" " + operators[value.Operator])
 	switch value.Operator {
-	case "EQUALS", "CONTAINS", "PREFIX", "SUFFIX", "REGEX":
+	case "EQUALS", "NOT_EQUALS", "CONTAINS", "PREFIX", "SUFFIX", "REGEX":
 		out.WriteString(" " + strconv.Quote(value.Value))
 	case "IN":
 		out.WriteString(" " + formatSet(value.Values, false))

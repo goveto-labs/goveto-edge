@@ -442,7 +442,7 @@ func normalizeWAFCondition(condition *WAFCondition, location string) error {
 	switch condition.Operator {
 	case "EXISTS":
 		condition.Value, condition.Values = "", nil
-	case "EQUALS", "CONTAINS", "PREFIX", "SUFFIX", "REGEX":
+	case "EQUALS", "NOT_EQUALS", "CONTAINS", "PREFIX", "SUFFIX", "REGEX":
 		if condition.Value == "" {
 			return fmt.Errorf("%s.value is required", location)
 		}

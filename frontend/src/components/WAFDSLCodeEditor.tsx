@@ -36,12 +36,15 @@ const keywords = new Set([
     'disabled',
     'trusted_proxy_chain',
     'trusted_proxies',
+    'body_inspect_limit',
+    'body_over_limit',
     'when',
     'and',
     'or',
     'not',
     'exists',
     'eq',
+    'ne',
     'contains',
     'starts_with',
     'ends_with',
@@ -75,6 +78,7 @@ const actions = new Set([
     'redis',
     'open',
     'closed',
+    'partial',
 ]);
 
 const fields = [
@@ -130,6 +134,7 @@ const wafLanguage = StreamLanguage.define({
 
 const completionOptions = [
     ...Array.from(keywords).map((label) => ({ label, type: 'keyword' })),
+    { label: 'not eq', type: 'keyword' },
     ...Array.from(actions).map((label) => ({ label, type: 'keyword' })),
     ...fields.map((label) => ({ label, type: 'variable' })),
 ];

@@ -454,8 +454,18 @@ func (p *parser) parseCondition() (policy.WAFCondition, error) {
 	switch operator {
 	case "exists":
 		result.Operator = "EXISTS"
-	case "eq", "contains", "starts_with", "ends_with", "matches":
-		mapping := map[string]string{"eq": "EQUALS", "contains": "CONTAINS", "starts_with": "PREFIX", "ends_with": "SUFFIX", "matches": "REGEX"}
+	case "not":
+		if !p.accept("eq") {
+			return result, p.errorHere(`expected "eq" after "not"`)
+		}
+		result.Operator = "NOT_EQUALS"
+		value, err := p.parseString()
+		if err != nil {
+			return result, err
+		}
+		result.Value = value
+	case "eq", "ne", "contains", "starts_with", "ends_with", "matches":
+		mapping := map[string]string{"eq": "EQUALS", "ne": "NOT_EQUALS", "contains": "CONTAINS", "starts_with": "PREFIX", "ends_with": "SUFFIX", "matches": "REGEX"}
 		result.Operator = mapping[operator]
 		value, err := p.parseString()
 		if err != nil {

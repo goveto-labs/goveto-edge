@@ -145,3 +145,56 @@ func TestLexerDiagnosticPosition(t *testing.T) {
 		t.Fatalf("unexpected diagnostics: %#v", diagnostics)
 	}
 }
+
+func TestNotEqualsOperatorRoundTrip(t *testing.T) {
+	source := `rule "non-get" "Block non-GET" enabled {
+  when (
+    (http.request.method not eq "GET" and http.request.uri.path not eq "/health" case_sensitive)
+  )
+  then block status 403
+}`
+	parsed, diagnostics := Parse(source, ScopeRule)
+	if len(diagnostics) != 0 {
+		t.Fatalf("diagnostics: %#v", diagnostics)
+	}
+	rule := parsed.(policy.WAFRule)
+	conds := rule.Conditions.Groups[0].Conditions
+	if len(conds) != 2 || conds[0].Operator != "NOT_EQUALS" || conds[0].Value != "GET" || conds[0].Negate {
+		t.Fatalf("unexpected first condition: %#v", conds)
+	}
+	if conds[1].Operator != "NOT_EQUALS" || conds[1].Value != "/health" || !conds[1].CaseSensitive {
+		t.Fatalf("unexpected second condition: %#v", conds)
+	}
+
+	current := policy.WAFPolicy{
+		Enabled: true,
+		RuleSets: []policy.WAFRuleSet{{
+			ID: "custom", Name: "Custom", Enabled: true, Rules: []policy.WAFRule{rule},
+		}},
+	}
+	if err := current.NormalizeAndValidatePublic(); err != nil {
+		t.Fatal(err)
+	}
+	rendered, err := Render(current, ScopeRule, Target{RuleSetID: "custom", RuleID: "non-get"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rendered, `http.request.method not eq "GET"`) || !strings.Contains(rendered, `http.request.uri.path not eq "/health" case_sensitive`) {
+		t.Fatalf("unexpected rendered DSL:\n%s", rendered)
+	}
+
+	// Alias `ne` also parses to NOT_EQUALS and formats canonically as `not eq`.
+	aliasResult := ParseAndApply(current, ScopeRule, Target{RuleSetID: "custom", RuleID: "non-get"}, `rule "non-get" "Block non-GET" enabled {
+  when ((http.request.method ne "GET"))
+  then block status 403
+}`)
+	if !aliasResult.Valid || !strings.Contains(aliasResult.Source, `http.request.method not eq "GET"`) {
+		t.Fatalf("alias ne did not round-trip: %#v", aliasResult)
+	}
+
+	// Invalid keyword after `not` in operator position returns a clear diagnostic.
+	_, badDiag := Parse(`group (http.request.method not contains "GET")`, ScopeGroup)
+	if len(badDiag) != 1 || !strings.Contains(badDiag[0].Message, `expected "eq" after "not"`) {
+		t.Fatalf("unexpected diagnostics for invalid not operator: %#v", badDiag)
+	}
+}

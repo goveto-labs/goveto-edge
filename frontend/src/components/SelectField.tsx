@@ -15,6 +15,7 @@ interface SelectFieldProps {
     label?: string;
     ariaLabel?: string;
     className?: string;
+    fullWidth?: boolean;
     id?: string;
     placeholder?: string;
     isDisabled?: boolean;
@@ -29,6 +30,7 @@ export function SelectField({
     label,
     ariaLabel,
     className,
+    fullWidth,
     id,
     placeholder,
     isDisabled,
@@ -42,6 +44,7 @@ export function SelectField({
         <Select
             aria-label={ariaLabel ?? label}
             className={className}
+            fullWidth={fullWidth}
             id={id}
             isDisabled={isDisabled}
             isRequired={isRequired}
