@@ -60,6 +60,67 @@ func TestValidateMaterialAndWildcardCoverage(t *testing.T) {
 	}
 }
 
+func TestSelfSignedServerCertificate(t *testing.T) {
+	now := time.Now().UTC()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyPEM := string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}))
+	template := &x509.Certificate{
+		SerialNumber: big.NewInt(15), Subject: pkix.Name{CommonName: "edge.example.test"},
+		DNSNames: []string{"edge.example.test"}, NotBefore: now.Add(-time.Hour), NotAfter: now.Add(time.Hour),
+		KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		BasicConstraintsValid: true,
+	}
+	sign := func() []byte {
+		t.Helper()
+		der, err := x509.CreateCertificate(rand.Reader, template, template, key.Public(), key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return der
+	}
+	encode := func(der []byte) string {
+		return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}))
+	}
+	der := sign()
+	cert := encode(der)
+	material, err := ValidateMaterial(cert, keyPEM, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = CoversDomains(material.Domains, template.DNSNames); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = validateMaterial(cert, keyPEM, now, false); err == nil {
+		t.Fatal("ACME accepted a self-signed leaf")
+	}
+	if _, err = ValidateMaterial(cert, keyPEM, now.Add(2*time.Hour)); err == nil {
+		t.Fatal("accepted expired leaf")
+	}
+	chain, otherKey := testCertificate(t, now, template.DNSNames, template.ExtKeyUsage)
+	if _, err = ValidateMaterial(cert, otherKey, now); err == nil {
+		t.Fatal("accepted mismatched key")
+	}
+	leaf, _ := pem.Decode([]byte(chain))
+	if _, err = ValidateMaterial(encode(leaf.Bytes), otherKey, now); err == nil {
+		t.Fatal("accepted unknown issuer without its chain")
+	}
+	der[len(der)-1] ^= 1
+	if _, err = ValidateMaterial(encode(der), keyPEM, now); err == nil {
+		t.Fatal("accepted a corrupted self-signature")
+	}
+	template.DNSNames = nil
+	if _, err = ValidateMaterial(encode(sign()), keyPEM, now); err == nil {
+		t.Fatal("accepted self-signed leaf without DNS SAN")
+	}
+}
+
 func TestValidateMaterialRejectsClientOnlyCertificate(t *testing.T) {
 	now := time.Now().UTC()
 	certificatePEM, privateKeyPEM := testCertificate(t, now, []string{"example.com"}, []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth})

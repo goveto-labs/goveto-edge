@@ -883,7 +883,7 @@ func (s *Service) obtainACME(ctx context.Context, certificate *model.Certificate
 		return Material{}, err
 	}
 	privateKey := string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}))
-	return ValidateMaterial(string(chains[0].ChainPEM), privateKey, time.Now().UTC())
+	return validateMaterial(string(chains[0].ChainPEM), privateKey, time.Now().UTC(), false)
 }
 
 func (s *Service) loadOrCreateAccount(ctx context.Context, acmeClient *acme.Client, clusterID, directory, email string) (acme.Account, error) {

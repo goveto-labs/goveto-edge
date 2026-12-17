@@ -4073,7 +4073,7 @@ paths:
         post:
             operationId: upload
             summary: Upload certificate
-            description: Validate and envelope-encrypt a manually managed certificate and private key.
+            description: Upload a server certificate chain or a self-signed server certificate with a DNS SAN. The matching private key is encrypted before storage.
             tags:
                 - certificates
             security:

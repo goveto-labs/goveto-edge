@@ -706,7 +706,12 @@ export default function Certificates() {
                                 onChange={(event) => setName(event.target.value)}
                             />
                         </FormField>
-                        <FormField htmlFor='cert-pem' label='Certificate chain PEM' required>
+                        <FormField
+                            htmlFor='cert-pem'
+                            label='Certificate or chain PEM'
+                            hint='Self-signed server certificates must include a DNS SAN. Clients must explicitly trust them.'
+                            required
+                        >
                             <TextArea
                                 id='cert-pem'
                                 required

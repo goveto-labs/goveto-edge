@@ -95,7 +95,7 @@ func get(db *client.Client) echo.HandlerFunc {
 }
 
 // @summary Upload certificate
-// @description Validate and envelope-encrypt a manually managed certificate and private key.
+// @description Upload a server certificate chain or a self-signed server certificate with a DNS SAN. The matching private key is encrypted before storage.
 // @Tags certificates
 func upload(db *client.Client, service *certmanager.Service) echo.HandlerFunc {
 	return func(c *echo.Context) error {

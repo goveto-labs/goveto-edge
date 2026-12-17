@@ -1,6 +1,7 @@
 package certmanager
 
 import (
+	"bytes"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/rsa"
@@ -30,7 +31,13 @@ type Material struct {
 	KeyAlgorithm   string
 }
 
+// ValidateMaterial validates manually uploaded server certificates, including
+// self-signed leaves. ACME issuance still requires a verified issuer chain.
 func ValidateMaterial(certificatePEM, privateKeyPEM string, now time.Time) (Material, error) {
+	return validateMaterial(certificatePEM, privateKeyPEM, now, true)
+}
+
+func validateMaterial(certificatePEM, privateKeyPEM string, now time.Time, allowSelfSigned bool) (Material, error) {
 	pair, err := tls.X509KeyPair([]byte(certificatePEM), []byte(privateKeyPEM))
 	if err != nil {
 		return Material{}, errors.New("certificate and private key do not match")
@@ -70,13 +77,25 @@ func ValidateMaterial(certificatePEM, privateKeyPEM string, now time.Time) (Mate
 	for _, certificate := range certificates[1:] {
 		intermediates.AddCert(certificate)
 	}
-	roots, rootErr := x509.SystemCertPool()
-	if rootErr != nil || roots == nil {
+	var roots *x509.CertPool
+	if allowSelfSigned && len(certificates) == 1 && bytes.Equal(leaf.RawIssuer, leaf.RawSubject) {
+		// Verify does not check the signature of a trust anchor. Check it
+		// explicitly before trusting only this leaf for this verification.
+		if err := leaf.CheckSignature(leaf.SignatureAlgorithm, leaf.RawTBSCertificate, leaf.Signature); err != nil {
+			return Material{}, fmt.Errorf("invalid self-signed certificate signature: %w", err)
+		}
 		roots = x509.NewCertPool()
-	}
-	last := certificates[len(certificates)-1]
-	if last.IsCA && last.CheckSignatureFrom(last) == nil {
-		roots.AddCert(last)
+		roots.AddCert(leaf)
+	} else {
+		var rootErr error
+		roots, rootErr = x509.SystemCertPool()
+		if rootErr != nil || roots == nil {
+			roots = x509.NewCertPool()
+		}
+		last := certificates[len(certificates)-1]
+		if last.IsCA && last.CheckSignatureFrom(last) == nil {
+			roots.AddCert(last)
+		}
 	}
 	if _, err = leaf.Verify(x509.VerifyOptions{
 		Roots: roots, Intermediates: intermediates, CurrentTime: now,
