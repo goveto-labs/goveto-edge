@@ -97,7 +97,7 @@ export function Section({
     children: React.ReactNode;
 }) {
     return (
-        <section className='grid gap-5 border-t border-border px-5 py-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-6'>
+        <section className='grid grid-cols-1 gap-5 border-t border-border px-5 py-6 lg:px-6'>
             <div>
                 <div className='flex items-center gap-2.5'>
                     <span className='flex h-8 w-8 items-center justify-center rounded-lg bg-surface-secondary text-muted'>
@@ -105,7 +105,7 @@ export function Section({
                     </span>
                     <h3 className='text-sm font-semibold'>{title}</h3>
                 </div>
-                <p className='mt-2 max-w-[34ch] text-xs leading-5 text-muted'>{description}</p>
+                <p className='mt-2 text-xs leading-5 text-muted'>{description}</p>
             </div>
             <div className='min-w-0'>{children}</div>
         </section>

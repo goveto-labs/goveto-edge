@@ -697,7 +697,7 @@ export function SiteCacheRules({
             <div className='space-y-4'>
                 <ContentCard className='overflow-hidden' noPadding>
                     <div className='flex flex-col gap-5 border-b border-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-6'>
-                        <div className='flex items-center gap-3'>
+                        <div className='flex items-center gap-3 w-full'>
                             <span className='flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground'>
                                 <HardDrive className='h-5 w-5' />
                             </span>
@@ -707,173 +707,165 @@ export function SiteCacheRules({
                                     {`${rules.length} ordered cache rule${rules.length === 1 ? '' : 's'}`}
                                 </p>
                             </div>
+                            <div className='flex-1' />
+                            <Button onPress={openNewRule}>
+                                <Plus className='mr-1.5 h-4 w-4' /> Add rule
+                            </Button>
                         </div>
                     </div>
-
-                    <Section
-                        icon={FileCode2}
-                        title='Cache rules'
-                        description='Rules are checked in order from top to bottom. The first matching rule sets how long the response is cached.'
-                    >
-                        <div className='space-y-3'>
-                            <div className='flex justify-end'>
-                                <Button onPress={openNewRule}>
-                                    <Plus className='mr-1.5 h-4 w-4' /> Add rule
-                                </Button>
-                            </div>
-                            <Table variant='secondary'>
-                                <Table.ScrollContainer>
-                                    <Table.Content aria-label='Ordered cache rules'>
-                                        <Table.Header>
-                                            <Table.Column className='w-24'>Order</Table.Column>
-                                            <Table.Column isRowHeader>Rule</Table.Column>
-                                            <Table.Column>Match</Table.Column>
-                                            <Table.Column>TTL</Table.Column>
-                                            <Table.Column className='w-24 text-right'>
-                                                Actions
-                                            </Table.Column>
-                                        </Table.Header>
-                                        <Table.Body>
-                                            {rules.length === 0 ? (
-                                                <Table.Row id='empty-cache-rules'>
-                                                    <Table.Cell colSpan={5}>
-                                                        <div className='py-8 text-center'>
-                                                            <div className='text-sm font-medium'>
-                                                                No cache rules
-                                                            </div>
-                                                            <div className='mt-1 text-xs text-muted'>
-                                                                Requests bypass cache until you add
-                                                                a rule.
-                                                            </div>
+                    <div className='space-y-3 m-5'>
+                        <Table variant='secondary'>
+                            <Table.ScrollContainer>
+                                <Table.Content aria-label='Ordered cache rules'>
+                                    <Table.Header>
+                                        <Table.Column className='w-24'>Order</Table.Column>
+                                        <Table.Column isRowHeader>Rule</Table.Column>
+                                        <Table.Column>Match</Table.Column>
+                                        <Table.Column>TTL</Table.Column>
+                                        <Table.Column className='w-24 text-right'>
+                                            Actions
+                                        </Table.Column>
+                                    </Table.Header>
+                                    <Table.Body>
+                                        {rules.length === 0 ? (
+                                            <Table.Row id='empty-cache-rules'>
+                                                <Table.Cell colSpan={5}>
+                                                    <div className='py-8 text-center'>
+                                                        <div className='text-sm font-medium'>
+                                                            No cache rules
+                                                        </div>
+                                                        <div className='mt-1 text-xs text-muted'>
+                                                            Requests bypass cache until you add
+                                                            a rule.
+                                                        </div>
+                                                    </div>
+                                                </Table.Cell>
+                                            </Table.Row>
+                                        ) : (
+                                            rules.map((rule, index) => (
+                                                <Table.Row
+                                                    id={`${rule.name}-${index}`}
+                                                    key={rule.name}
+                                                >
+                                                    <Table.Cell>
+                                                        <div className='flex items-center gap-1'>
+                                                            <span className='w-6 font-mono text-xs text-muted'>
+                                                                {String(index + 1).padStart(
+                                                                    2,
+                                                                    '0'
+                                                                )}
+                                                            </span>
+                                                            <Button
+                                                                isIconOnly
+                                                                aria-label={`Move ${rule.name} up`}
+                                                                isDisabled={
+                                                                    index === 0 ||
+                                                                    ruleHasAll(rule)
+                                                                }
+                                                                size='sm'
+                                                                variant='ghost'
+                                                                onPress={() =>
+                                                                    moveRule(index, -1)
+                                                                }
+                                                            >
+                                                                <ArrowUp className='h-3.5 w-3.5' />
+                                                            </Button>
+                                                            <Button
+                                                                isIconOnly
+                                                                aria-label={`Move ${rule.name} down`}
+                                                                isDisabled={
+                                                                    index ===
+                                                                        rules.length - 1 ||
+                                                                    ruleHasAll(rule) ||
+                                                                    ruleHasAll(rules[index + 1])
+                                                                }
+                                                                size='sm'
+                                                                variant='ghost'
+                                                                onPress={() =>
+                                                                    moveRule(index, 1)
+                                                                }
+                                                            >
+                                                                <ArrowDown className='h-3.5 w-3.5' />
+                                                            </Button>
+                                                        </div>
+                                                    </Table.Cell>
+                                                    <Table.Cell>
+                                                        <span className='font-semibold'>
+                                                            {rule.name}
+                                                        </span>
+                                                    </Table.Cell>
+                                                    <Table.Cell>
+                                                        <span className='whitespace-nowrap text-xs text-muted'>
+                                                            {conditionSummary(rule)}
+                                                        </span>
+                                                    </Table.Cell>
+                                                    <Table.Cell>
+                                                        <div className='flex items-center gap-2 whitespace-nowrap text-xs'>
+                                                            <Clock3 className='h-3.5 w-3.5 text-muted' />
+                                                            <span className='font-medium'>
+                                                                {formatDuration(
+                                                                    rule.ttl?.default_seconds ??
+                                                                        0
+                                                                )}{' '}
+                                                                edge
+                                                            </span>
+                                                            {rule.ttl?.override_client_ttl && (
+                                                                <span className='text-muted'>
+                                                                    /{' '}
+                                                                    {formatDuration(
+                                                                        rule.ttl
+                                                                            .client_seconds ?? 0
+                                                                    )}{' '}
+                                                                    browser
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    </Table.Cell>
+                                                    <Table.Cell>
+                                                        <div className='flex items-center justify-end gap-1'>
+                                                            <Button
+                                                                isIconOnly
+                                                                aria-label={`Edit ${rule.name}`}
+                                                                size='sm'
+                                                                variant='ghost'
+                                                                onPress={() => openRule(index)}
+                                                            >
+                                                                <Edit3 className='h-4 w-4' />
+                                                            </Button>
+                                                            <Button
+                                                                isIconOnly
+                                                                aria-label={`Delete ${rule.name}`}
+                                                                size='sm'
+                                                                variant='ghost'
+                                                                onPress={() =>
+                                                                    onChange({
+                                                                        ...cache,
+                                                                        rules: rules.filter(
+                                                                            (_, current) =>
+                                                                                current !==
+                                                                                index
+                                                                        ),
+                                                                    })
+                                                                }
+                                                            >
+                                                                <Trash2 className='h-4 w-4 text-danger' />
+                                                            </Button>
                                                         </div>
                                                     </Table.Cell>
                                                 </Table.Row>
-                                            ) : (
-                                                rules.map((rule, index) => (
-                                                    <Table.Row
-                                                        id={`${rule.name}-${index}`}
-                                                        key={rule.name}
-                                                    >
-                                                        <Table.Cell>
-                                                            <div className='flex items-center gap-1'>
-                                                                <span className='w-6 font-mono text-xs text-muted'>
-                                                                    {String(index + 1).padStart(
-                                                                        2,
-                                                                        '0'
-                                                                    )}
-                                                                </span>
-                                                                <Button
-                                                                    isIconOnly
-                                                                    aria-label={`Move ${rule.name} up`}
-                                                                    isDisabled={
-                                                                        index === 0 ||
-                                                                        ruleHasAll(rule)
-                                                                    }
-                                                                    size='sm'
-                                                                    variant='ghost'
-                                                                    onPress={() =>
-                                                                        moveRule(index, -1)
-                                                                    }
-                                                                >
-                                                                    <ArrowUp className='h-3.5 w-3.5' />
-                                                                </Button>
-                                                                <Button
-                                                                    isIconOnly
-                                                                    aria-label={`Move ${rule.name} down`}
-                                                                    isDisabled={
-                                                                        index ===
-                                                                            rules.length - 1 ||
-                                                                        ruleHasAll(rule) ||
-                                                                        ruleHasAll(rules[index + 1])
-                                                                    }
-                                                                    size='sm'
-                                                                    variant='ghost'
-                                                                    onPress={() =>
-                                                                        moveRule(index, 1)
-                                                                    }
-                                                                >
-                                                                    <ArrowDown className='h-3.5 w-3.5' />
-                                                                </Button>
-                                                            </div>
-                                                        </Table.Cell>
-                                                        <Table.Cell>
-                                                            <span className='font-semibold'>
-                                                                {rule.name}
-                                                            </span>
-                                                        </Table.Cell>
-                                                        <Table.Cell>
-                                                            <span className='whitespace-nowrap text-xs text-muted'>
-                                                                {conditionSummary(rule)}
-                                                            </span>
-                                                        </Table.Cell>
-                                                        <Table.Cell>
-                                                            <div className='flex items-center gap-2 whitespace-nowrap text-xs'>
-                                                                <Clock3 className='h-3.5 w-3.5 text-muted' />
-                                                                <span className='font-medium'>
-                                                                    {formatDuration(
-                                                                        rule.ttl?.default_seconds ??
-                                                                            0
-                                                                    )}{' '}
-                                                                    edge
-                                                                </span>
-                                                                {rule.ttl?.override_client_ttl && (
-                                                                    <span className='text-muted'>
-                                                                        /{' '}
-                                                                        {formatDuration(
-                                                                            rule.ttl
-                                                                                .client_seconds ?? 0
-                                                                        )}{' '}
-                                                                        browser
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                        </Table.Cell>
-                                                        <Table.Cell>
-                                                            <div className='flex items-center justify-end gap-1'>
-                                                                <Button
-                                                                    isIconOnly
-                                                                    aria-label={`Edit ${rule.name}`}
-                                                                    size='sm'
-                                                                    variant='ghost'
-                                                                    onPress={() => openRule(index)}
-                                                                >
-                                                                    <Edit3 className='h-4 w-4' />
-                                                                </Button>
-                                                                <Button
-                                                                    isIconOnly
-                                                                    aria-label={`Delete ${rule.name}`}
-                                                                    size='sm'
-                                                                    variant='ghost'
-                                                                    onPress={() =>
-                                                                        onChange({
-                                                                            ...cache,
-                                                                            rules: rules.filter(
-                                                                                (_, current) =>
-                                                                                    current !==
-                                                                                    index
-                                                                            ),
-                                                                        })
-                                                                    }
-                                                                >
-                                                                    <Trash2 className='h-4 w-4 text-danger' />
-                                                                </Button>
-                                                            </div>
-                                                        </Table.Cell>
-                                                    </Table.Row>
-                                                ))
-                                            )}
-                                        </Table.Body>
-                                    </Table.Content>
-                                </Table.ScrollContainer>
-                            </Table>
-                            {!rulesValid && (
-                                <div className='rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
-                                    Fix invalid or duplicate rules before saving. An "All requests"
-                                    rule must stay at the bottom of the list.
-                                </div>
-                            )}
-                        </div>
-                    </Section>
+                                            ))
+                                        )}
+                                    </Table.Body>
+                                </Table.Content>
+                            </Table.ScrollContainer>
+                        </Table>
+                        {!rulesValid && (
+                            <div className='rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
+                                Fix invalid or duplicate rules before saving. An "All requests"
+                                rule must stay at the bottom of the list.
+                            </div>
+                        )}
+                    </div>
                 </ContentCard>
 
                 <SettingsActionBar
