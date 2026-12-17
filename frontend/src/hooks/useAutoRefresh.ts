@@ -5,7 +5,7 @@ import { RequestGeneration } from '@/hooks/requestGeneration.ts';
 export const AUTO_REFRESH_INTERVAL = 60_000;
 
 export function useAutoRefresh(
-    refresh: (signal: AbortSignal) => unknown | Promise<unknown>,
+    refresh: (signal: AbortSignal, background: boolean) => unknown | Promise<unknown>,
     enabled = true,
     interval = AUTO_REFRESH_INTERVAL,
     runImmediately = true
@@ -19,7 +19,7 @@ export function useAutoRefresh(
     const controllerRef = useRef<AbortController | null>(null);
     if (!generationRef.current) generationRef.current = new RequestGeneration();
 
-    const retry = useCallback(async () => {
+    const execute = useCallback(async (background: boolean) => {
         const generation = generationRef.current!;
         const request = generation.next();
         controllerRef.current?.abort();
@@ -27,7 +27,7 @@ export function useAutoRefresh(
         controllerRef.current = controller;
         setIsRefreshing(true);
         try {
-            await refreshRef.current(controller.signal);
+            await refreshRef.current(controller.signal, background);
             if (!generation.isCurrent(request, controller.signal)) return;
             setLastSuccessfulAt(new Date());
             setError(null);
@@ -42,6 +42,8 @@ export function useAutoRefresh(
         }
     }, []);
 
+    const retry = useCallback(() => execute(false), [execute]);
+
     useEffect(() => {
         if (!enabled) {
             generationRef.current?.invalidate();
@@ -53,25 +55,25 @@ export function useAutoRefresh(
         refreshRef.current = refresh;
 
         let inFlight = false;
-        const run = async () => {
+        const run = async (background: boolean) => {
             if (inFlight) return;
             inFlight = true;
             try {
-                await retry();
+                await execute(background);
             } finally {
                 inFlight = false;
             }
         };
 
-        if (runImmediately) void run();
-        const timer = window.setInterval(() => void run(), interval);
+        if (runImmediately) void run(false);
+        const timer = window.setInterval(() => void run(true), interval);
         return () => {
             window.clearInterval(timer);
             generationRef.current?.invalidate();
             controllerRef.current?.abort();
             controllerRef.current = null;
         };
-    }, [enabled, interval, refresh, retry, runImmediately]);
+    }, [enabled, execute, interval, refresh, runImmediately]);
 
     return {
         error,

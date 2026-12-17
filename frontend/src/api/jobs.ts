@@ -1,3 +1,4 @@
+import type { AxiosRequestConfig } from 'axios';
 import type {
     JobExecution,
     JobMutationResponse,
@@ -20,12 +21,13 @@ export const jobsApi = (clusterId: string) => ({
             query?: string;
             page?: number;
             page_size?: number;
-        } = {}
-    ) => get<ManagedJobPage>(clusterPath(clusterId, `/jobs${buildQuery(filters)}`)),
-    detail: (kind: ManagedJobKind, jobId: string) =>
-        get<ManagedJob>(clusterPath(clusterId, `/jobs/${kind}/${jobId}`)),
-    executions: (kind: ManagedJobKind, jobId: string) =>
-        get<JobExecution[]>(clusterPath(clusterId, `/jobs/${kind}/${jobId}/executions`)),
+        } = {},
+        config?: AxiosRequestConfig
+    ) => get<ManagedJobPage>(clusterPath(clusterId, `/jobs${buildQuery(filters)}`), config),
+    detail: (kind: ManagedJobKind, jobId: string, config?: AxiosRequestConfig) =>
+        get<ManagedJob>(clusterPath(clusterId, `/jobs/${kind}/${jobId}`), config),
+    executions: (kind: ManagedJobKind, jobId: string, config?: AxiosRequestConfig) =>
+        get<JobExecution[]>(clusterPath(clusterId, `/jobs/${kind}/${jobId}/executions`), config),
     cancel: (kind: ManagedJobKind, jobId: string) =>
         post<JobMutationResponse>(clusterPath(clusterId, `/jobs/${kind}/${jobId}/cancel`)),
     replay: (kind: ManagedJobKind, jobId: string) =>

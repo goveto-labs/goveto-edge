@@ -2,7 +2,7 @@ import type { PrewarmResult, PurgeJob, SiteSummary } from '@/api';
 
 import { Button, TextArea } from '@heroui/react';
 import { Flame, RefreshCw } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ApiError, purgeApi, sitesApi } from '@/api';
 import { ContentCard } from '@/components/ContentCard.tsx';
@@ -10,7 +10,6 @@ import { DataTable } from '@/components/DataTable.tsx';
 import { FormField } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canOperateCluster } from '@/utils/rbac.ts';
 
@@ -170,37 +169,56 @@ export function CacheOperations({
         }
     }, [clusterId, fixedSite, sites]);
 
-    useAutoRefresh(loadSites, Boolean(clusterId && !fixedSite));
+    useEffect(() => {
+        if (!clusterId || fixedSite) return;
+        void loadSites();
+    }, [clusterId, fixedSite, loadSites]);
 
-    const loadJobs = useCallback(async () => {
-        if (!clusterId || availableSites.length === 0) {
-            setJobs([]);
-            return;
-        }
-        setLoading(true);
-        try {
-            const results = await Promise.allSettled(
-                availableSites.map((site) => api.list(site.id))
-            );
-            const loaded = results
-                .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
-                .sort(
-                    (left, right) =>
-                        new Date(right.created_at).getTime() - new Date(left.created_at).getTime()
+    const loadJobs = useCallback(
+        async (background = false) => {
+            if (!clusterId || availableSites.length === 0) {
+                setJobs([]);
+                return;
+            }
+            if (!background) setLoading(true);
+            try {
+                const results = await Promise.allSettled(
+                    availableSites.map((site) =>
+                        api.list(site.id, background ? { skipGlobalLoading: true } : undefined)
+                    )
                 );
-            setJobs(loaded);
-            const failedCount = results.filter((result) => result.status === 'rejected').length;
-            setError(
-                failedCount > 0
-                    ? `Refresh history is unavailable for ${failedCount} ${failedCount === 1 ? 'site' : 'sites'}.`
-                    : ''
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, [api, availableSites, clusterId]);
+                const loaded = results
+                    .flatMap((result) => (result.status === 'fulfilled' ? result.value : []))
+                    .sort(
+                        (left, right) =>
+                            new Date(right.created_at).getTime() -
+                            new Date(left.created_at).getTime()
+                    );
+                setJobs(loaded);
+                const failedCount = results.filter((result) => result.status === 'rejected').length;
+                setError(
+                    failedCount > 0
+                        ? `Refresh history is unavailable for ${failedCount} ${failedCount === 1 ? 'site' : 'sites'}.`
+                        : ''
+                );
+            } finally {
+                if (!background) setLoading(false);
+            }
+        },
+        [api, availableSites, clusterId]
+    );
 
-    useAutoRefresh(loadJobs, Boolean(clusterId && availableSites.length > 0));
+    useEffect(() => {
+        if (!clusterId || availableSites.length === 0) return;
+        void loadJobs(false);
+    }, [availableSites.length, clusterId, loadJobs]);
+
+    const hasActiveJobs = jobs.some((job) => job.status === 'PENDING' || job.status === 'RUNNING');
+    useEffect(() => {
+        if (!clusterId || availableSites.length === 0 || !hasActiveJobs) return;
+        const timer = window.setInterval(() => void loadJobs(true), 5000);
+        return () => window.clearInterval(timer);
+    }, [availableSites.length, clusterId, hasActiveJobs, loadJobs]);
 
     const submitRefresh = async (targets: MatchedURL[]) => {
         const results = await Promise.allSettled(
@@ -441,7 +459,12 @@ export function CacheOperations({
             <DataTable
                 aria-label='Cache refresh jobs'
                 action={
-                    <Button isDisabled={loading} size='sm' variant='secondary' onPress={loadJobs}>
+                    <Button
+                        isDisabled={loading}
+                        size='sm'
+                        variant='secondary'
+                        onPress={() => void loadJobs()}
+                    >
                         <RefreshCw aria-hidden='true' className='h-3.5 w-3.5' />
                         Reload
                     </Button>

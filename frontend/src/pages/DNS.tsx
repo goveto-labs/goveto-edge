@@ -27,7 +27,6 @@ import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
 import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
 
@@ -170,28 +169,34 @@ export default function DNS() {
         [api, clusterId]
     );
 
-    const refreshStatus = useCallback(async () => {
-        const requestedClusterId = clusterId;
-        if (!requestedClusterId || activeClusterRef.current !== requestedClusterId) return;
-        const generation = ++statusGenerationRef.current;
-        try {
-            const [recordData, jobData] = await Promise.all([api.records(), api.jobs()]);
-            if (
-                activeClusterRef.current === requestedClusterId &&
-                statusGenerationRef.current === generation
-            ) {
-                setRecords(recordData);
-                setJobs(jobData);
+    const refreshStatus = useCallback(
+        async (skipGlobalLoading = false) => {
+            const requestedClusterId = clusterId;
+            if (!requestedClusterId || activeClusterRef.current !== requestedClusterId) return;
+            const generation = ++statusGenerationRef.current;
+            try {
+                const [recordData, jobData] = await Promise.all([
+                    api.records(skipGlobalLoading ? { skipGlobalLoading: true } : undefined),
+                    api.jobs(skipGlobalLoading ? { skipGlobalLoading: true } : undefined),
+                ]);
+                if (
+                    activeClusterRef.current === requestedClusterId &&
+                    statusGenerationRef.current === generation
+                ) {
+                    setRecords(recordData);
+                    setJobs(jobData);
+                }
+            } catch (statusError) {
+                if (
+                    activeClusterRef.current === requestedClusterId &&
+                    statusGenerationRef.current === generation
+                ) {
+                    setError(dnsErrorMessage(statusError, 'Failed to refresh DNS sync status'));
+                }
             }
-        } catch (statusError) {
-            if (
-                activeClusterRef.current === requestedClusterId &&
-                statusGenerationRef.current === generation
-            ) {
-                setError(dnsErrorMessage(statusError, 'Failed to refresh DNS sync status'));
-            }
-        }
-    }, [api, clusterId]);
+        },
+        [api, clusterId]
+    );
 
     useEffect(() => {
         loadGenerationRef.current += 1;
@@ -205,12 +210,10 @@ export default function DNS() {
     useEffect(() => {
         if (!ready || !hasActiveJobs) return;
         const timer = window.setInterval(() => {
-            void refreshStatus();
+            void refreshStatus(true);
         }, 2000);
         return () => window.clearInterval(timer);
     }, [hasActiveJobs, ready, refreshStatus]);
-
-    useAutoRefresh(refreshStatus, ready && !hasActiveJobs);
 
     const mutate = async (
         operation: () => Promise<unknown>,

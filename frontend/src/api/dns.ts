@@ -105,8 +105,9 @@ export const dnsApi = (clusterId: string) => {
         updateZone: (zoneConfigId: string, payload: UpdateDNSZoneRequest) =>
             put<DNSZone>(`${base}/zones/${zoneConfigId}`, payload),
         deleteZone: (zoneConfigId: string) => del(`${base}/zones/${zoneConfigId}`),
-        records: () => get<DNSManagedRecord[]>(`${base}/records`),
-        jobs: () => get<DNSSyncJob[]>(`${base}/jobs`),
+        records: (config?: AxiosRequestConfig) =>
+            get<DNSManagedRecord[]>(`${base}/records`, config),
+        jobs: (config?: AxiosRequestConfig) => get<DNSSyncJob[]>(`${base}/jobs`, config),
         sync: () => post<DNSSyncJob | null>(`${base}/sync`),
         rollback: () => post<DNSSyncJob>(`${base}/rollback`),
         discoverDomains: (payload: DNSDiscoveryRequest) =>

@@ -15,7 +15,6 @@ import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { TablePagination } from '@/components/TablePagination.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { useListQuery } from '@/hooks/useListQuery.ts';
 import { enumField, integerField, stringField } from '@/utils/listQuery.ts';
@@ -98,7 +97,12 @@ export default function Sites() {
         [api, clusterId]
     );
 
-    useAutoRefresh(loadSites, Boolean(clusterId));
+    useEffect(() => {
+        if (!clusterId) return;
+        const controller = new AbortController();
+        void loadSites(controller.signal);
+        return () => controller.abort();
+    }, [clusterId, loadSites]);
 
     const filteredSites = useMemo(
         () =>

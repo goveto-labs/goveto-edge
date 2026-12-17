@@ -289,107 +289,159 @@ export default function SiteDetail() {
         }
     }, [api, certificateApi, clusterId, clusterPolicy, dns, siteId]);
 
-    const loadOverview = useCallback(async () => {
-        if (!clusterId || !siteId) return;
-        setMonitoringLoading(true);
-        const params = { site_id: siteId, period, limit: 10 } as const;
-        try {
-            const [
-                overviewData,
-                h24,
-                d30,
-                domainData,
-                extensionData,
-                hostnameData,
-                statusData,
-                methodData,
-                pathData,
-                ipRequestData,
-                ipTrafficData,
-                countryData,
-            ] = await Promise.all([
-                analytics.overview({ site_id: siteId }),
-                analytics.traffic({ site_id: siteId, period: '24h' }),
-                analytics.traffic({ site_id: siteId, period: '30d' }),
-                analytics.rankings('domain', { ...params, sort: 'requests' }),
-                analytics.distributions('extension', { ...params, sort: 'requests' }),
-                analytics.distributions('hostname', { ...params, sort: 'requests' }),
-                analytics.distributions('status', { ...params, sort: 'requests' }),
-                analytics.distributions('method', { ...params, sort: 'requests' }),
-                analytics.rankings('path', { ...params, sort: 'requests' }),
-                analytics.rankings('ip', { ...params, sort: 'requests' }),
-                analytics.rankings('ip', { ...params, sort: 'traffic' }),
-                analytics.rankings('country', {
-                    site_id: siteId,
-                    period,
-                    sort: 'traffic',
-                    limit: 100,
-                }),
-            ]);
-            setOverview(overviewData);
-            setTraffic24h(h24.series);
-            setTraffic30d(d30.series);
-            setDomains(domainData);
-            setExtensions(extensionData);
-            setHostnames(hostnameData);
-            setStatuses(statusData);
-            setMethods(methodData);
-            setPaths(pathData);
-            setIpsRequests(ipRequestData);
-            setIpsTraffic(ipTrafficData);
-            setCountries(countryData);
-            setError('');
-        } catch (loadError) {
-            setError(
-                loadError instanceof ApiError ? loadError.message : 'Failed to load analytics'
-            );
-        } finally {
-            setMonitoringLoading(false);
-        }
-    }, [analytics, clusterId, period, siteId]);
-
-    const loadAudience = useCallback(async () => {
-        if (!clusterId || !siteId) return;
-        setAudienceLoading(true);
-        const params = { site_id: siteId, period, limit: 500 } as const;
-        try {
-            const [countryRequestData, countryTrafficData, ispRequestData, ispTrafficData] =
-                await Promise.all([
-                    analytics.rankings('country', { ...params, sort: 'requests' }),
-                    analytics.rankings('country', { ...params, sort: 'traffic' }),
-                    analytics.rankings('isp', { ...params, sort: 'requests' }),
-                    analytics.rankings('isp', { ...params, sort: 'traffic' }),
+    const loadOverview = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            if (!clusterId || !siteId) return;
+            if (!background) {
+                setMonitoringLoading(true);
+            }
+            const params = { site_id: siteId, period, limit: 10 } as const;
+            const requestConfig = { signal, skipGlobalLoading: background };
+            try {
+                const [
+                    overviewData,
+                    h24,
+                    d30,
+                    domainData,
+                    extensionData,
+                    hostnameData,
+                    statusData,
+                    methodData,
+                    pathData,
+                    ipRequestData,
+                    ipTrafficData,
+                    countryData,
+                ] = await Promise.all([
+                    analytics.overview({ site_id: siteId }, requestConfig),
+                    analytics.traffic({ site_id: siteId, period: '24h' }, requestConfig),
+                    analytics.traffic({ site_id: siteId, period: '30d' }, requestConfig),
+                    analytics.rankings('domain', { ...params, sort: 'requests' }, requestConfig),
+                    analytics.distributions(
+                        'extension',
+                        { ...params, sort: 'requests' },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'hostname',
+                        { ...params, sort: 'requests' },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'status',
+                        { ...params, sort: 'requests' },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'method',
+                        { ...params, sort: 'requests' },
+                        requestConfig
+                    ),
+                    analytics.rankings('path', { ...params, sort: 'requests' }, requestConfig),
+                    analytics.rankings('ip', { ...params, sort: 'requests' }, requestConfig),
+                    analytics.rankings('ip', { ...params, sort: 'traffic' }, requestConfig),
+                    analytics.rankings(
+                        'country',
+                        {
+                            site_id: siteId,
+                            period,
+                            sort: 'traffic',
+                            limit: 100,
+                        },
+                        requestConfig
+                    ),
                 ]);
-            setCountryRequests(countryRequestData.filter((item) => item.value));
-            setCountryTraffic(countryTrafficData.filter((item) => item.value));
-            setISPRequests(ispRequestData.filter((item) => item.value));
-            setISPTraffic(ispTrafficData.filter((item) => item.value));
-            setError('');
-        } catch (loadError) {
-            setError(
-                loadError instanceof ApiError ? loadError.message : 'Failed to load audience data'
-            );
-        } finally {
-            setAudienceLoading(false);
-        }
-    }, [analytics, clusterId, period, siteId]);
+                setOverview(overviewData);
+                setTraffic24h(h24.series);
+                setTraffic30d(d30.series);
+                setDomains(domainData);
+                setExtensions(extensionData);
+                setHostnames(hostnameData);
+                setStatuses(statusData);
+                setMethods(methodData);
+                setPaths(pathData);
+                setIpsRequests(ipRequestData);
+                setIpsTraffic(ipTrafficData);
+                setCountries(countryData);
+                setError('');
+            } catch (loadError) {
+                setError(
+                    loadError instanceof ApiError ? loadError.message : 'Failed to load analytics'
+                );
+            } finally {
+                if (!background) {
+                    setMonitoringLoading(false);
+                }
+            }
+        },
+        [analytics, clusterId, period, siteId]
+    );
+
+    const loadAudience = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            if (!clusterId || !siteId) return;
+            if (!background) {
+                setAudienceLoading(true);
+            }
+            const params = { site_id: siteId, period, limit: 500 } as const;
+            const requestConfig = { signal, skipGlobalLoading: background };
+            try {
+                const [countryRequestData, countryTrafficData, ispRequestData, ispTrafficData] =
+                    await Promise.all([
+                        analytics.rankings(
+                            'country',
+                            { ...params, sort: 'requests' },
+                            requestConfig
+                        ),
+                        analytics.rankings(
+                            'country',
+                            { ...params, sort: 'traffic' },
+                            requestConfig
+                        ),
+                        analytics.rankings('isp', { ...params, sort: 'requests' }, requestConfig),
+                        analytics.rankings('isp', { ...params, sort: 'traffic' }, requestConfig),
+                    ]);
+                setCountryRequests(countryRequestData.filter((item) => item.value));
+                setCountryTraffic(countryTrafficData.filter((item) => item.value));
+                setISPRequests(ispRequestData.filter((item) => item.value));
+                setISPTraffic(ispTrafficData.filter((item) => item.value));
+                setError('');
+            } catch (loadError) {
+                setError(
+                    loadError instanceof ApiError
+                        ? loadError.message
+                        : 'Failed to load audience data'
+                );
+            } finally {
+                if (!background) {
+                    setAudienceLoading(false);
+                }
+            }
+        },
+        [analytics, clusterId, period, siteId]
+    );
 
     useEffect(() => {
         void loadBase();
     }, [loadBase]);
-    const loadSiteOverview = useCallback(async () => {
-        if (!siteId) return;
-        try {
-            const [siteData] = await Promise.all([api.get(siteId), loadOverview()]);
-            setSite(siteData);
-        } catch (overviewError) {
-            setError(
-                overviewError instanceof ApiError
-                    ? overviewError.message
-                    : 'Failed to refresh site overview'
-            );
-        }
-    }, [api, loadOverview, siteId]);
+    const loadSiteOverview = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            if (!siteId) return;
+            try {
+                const [siteData] = await Promise.all([
+                    api.get(siteId, { signal, skipGlobalLoading: background }),
+                    loadOverview(signal, background),
+                ]);
+                setSite(siteData);
+            } catch (overviewError) {
+                setError(
+                    overviewError instanceof ApiError
+                        ? overviewError.message
+                        : 'Failed to refresh site overview'
+                );
+            }
+        },
+        [api, loadOverview, siteId]
+    );
 
     useAutoRefresh(loadSiteOverview, tab === 'overview' && Boolean(clusterId && siteId));
     useAutoRefresh(loadAudience, tab === 'audience' && Boolean(clusterId && siteId));

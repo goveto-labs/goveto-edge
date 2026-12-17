@@ -42,8 +42,8 @@ export const nodesApi = (clusterId: string) => ({
         post<NodeSSHHostKey>(clusterPath(clusterId, `/nodes/${nodeId}/ssh-host-key/trust`), {
             expected_fingerprint,
         }),
-    installation: (nodeId: string) =>
-        get<NodeInstallationInfo>(clusterPath(clusterId, `/nodes/${nodeId}/installation`)),
+    installation: (nodeId: string, config?: AxiosRequestConfig) =>
+        get<NodeInstallationInfo>(clusterPath(clusterId, `/nodes/${nodeId}/installation`), config),
     initializeInstallation: (nodeId: string) =>
         post<NodeStatusResponse>(
             clusterPath(clusterId, `/nodes/${nodeId}/installation/initialize`),

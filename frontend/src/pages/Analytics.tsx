@@ -217,9 +217,10 @@ export default function Analytics() {
     const [error, setError] = useState('');
 
     const load = useCallback(
-        async (signal?: AbortSignal) => {
+        async (signal?: AbortSignal, background = false) => {
             if (!clusterId) return;
-            setLoading(true);
+            if (!background) setLoading(true);
+            const requestConfig = { signal, skipGlobalLoading: background };
             const params = { site_id: siteId, period, limit: 10 } as const;
             try {
                 const [
@@ -239,21 +240,29 @@ export default function Analytics() {
                     clusterRegionData,
                     dnsLineData,
                 ] = await Promise.all([
-                    api.overview({ site_id: siteId }, { signal }),
-                    api.traffic({ site_id: siteId, period }, { signal }),
-                    nodeApi.list({ signal }),
-                    api.rankings('domain', { ...params, sort: 'requests' }, { signal }),
-                    api.distributions('extension', { ...params, sort: 'requests' }, { signal }),
-                    api.distributions('status', { ...params, sort: 'requests' }, { signal }),
-                    api.distributions('method', { ...params, sort: 'requests' }, { signal }),
-                    api.rankings('path', { ...params, sort: 'requests' }, { signal }),
-                    api.rankings('ip', { ...params, sort: 'requests' }, { signal }),
-                    api.rankings('ip', { ...params, sort: 'traffic' }, { signal }),
-                    api.rankings('country', { ...params, sort: 'traffic', limit: 100 }, { signal }),
-                    api.rankings('region', { ...params, sort: 'traffic', limit: 100 }, { signal }),
-                    api.rankings('node', { ...params, sort: 'traffic', limit: 100 }, { signal }),
-                    cluster.regions({ signal }),
-                    cluster.dnsLines({ signal }),
+                    api.overview({ site_id: siteId }, requestConfig),
+                    api.traffic({ site_id: siteId, period }, requestConfig),
+                    nodeApi.list(requestConfig),
+                    api.rankings('domain', { ...params, sort: 'requests' }, requestConfig),
+                    api.distributions('extension', { ...params, sort: 'requests' }, requestConfig),
+                    api.distributions('status', { ...params, sort: 'requests' }, requestConfig),
+                    api.distributions('method', { ...params, sort: 'requests' }, requestConfig),
+                    api.rankings('path', { ...params, sort: 'requests' }, requestConfig),
+                    api.rankings('ip', { ...params, sort: 'requests' }, requestConfig),
+                    api.rankings('ip', { ...params, sort: 'traffic' }, requestConfig),
+                    api.rankings(
+                        'country',
+                        { ...params, sort: 'traffic', limit: 100 },
+                        requestConfig
+                    ),
+                    api.rankings(
+                        'region',
+                        { ...params, sort: 'traffic', limit: 100 },
+                        requestConfig
+                    ),
+                    api.rankings('node', { ...params, sort: 'traffic', limit: 100 }, requestConfig),
+                    cluster.regions(requestConfig),
+                    cluster.dnsLines(requestConfig),
                 ]);
                 if (signal?.aborted) return;
                 setOverview(overviewData);
@@ -292,7 +301,7 @@ export default function Analytics() {
     useAutoRefresh(load, Boolean(clusterId));
 
     const loadRuntime = useCallback(
-        async (signal?: AbortSignal) => {
+        async (signal?: AbortSignal, background = false) => {
             if (!clusterId || !selectedNode) {
                 setRuntime([]);
                 return;
@@ -300,7 +309,7 @@ export default function Analytics() {
             try {
                 const result = await api.nodeRuntime(
                     { node_id: selectedNode, period: '12h' },
-                    { signal }
+                    { signal, skipGlobalLoading: background }
                 );
                 if (signal?.aborted) return;
                 setRuntime(result.series);

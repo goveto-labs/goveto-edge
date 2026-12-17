@@ -168,77 +168,81 @@ export default function Dashboard() {
     const [waf, setWaf] = useState<WAFPoint[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const load = useCallback(async () => {
-        if (!clusterId) return;
-        setLoading(true);
-        try {
-            const [
-                nodeData,
-                siteData,
-                runtimeData,
-                overviewData,
-                trafficData,
-                domainData,
-                extensionData,
-                hostnameData,
-                statusData,
-                methodData,
-                countryData,
-                wafData,
-            ] = await Promise.all([
-                nodeApi.list(),
-                siteApi.list(),
-                analytics.nodeRuntime({ period: '12h' }),
-                analytics.overview(),
-                analytics.traffic({ period }),
-                analytics.rankings('domain', {
-                    period: '24h',
-                    sort: 'requests',
-                    limit: 10,
-                }),
-                analytics.distributions('extension', {
-                    period: '24h',
-                    sort: 'requests',
-                    limit: 10,
-                }),
-                analytics.distributions('hostname', {
-                    period: '24h',
-                    sort: 'requests',
-                    limit: 10,
-                }),
-                analytics.distributions('status', {
-                    period: '24h',
-                    sort: 'requests',
-                    limit: 10,
-                }),
-                analytics.distributions('method', {
-                    period: '24h',
-                    sort: 'requests',
-                    limit: 10,
-                }),
-                analytics.rankings('country', {
-                    period,
-                    sort: 'traffic',
-                    limit: 100,
-                }),
-                analytics.wafTraffic({ period }),
-            ]);
-            setNodes(nodeData);
-            setSites(siteData);
-            setRuntime(runtimeData.series);
-            setOverview(overviewData);
-            setTraffic(trafficData.series);
-            setDomains(domainData);
-            setExtensions(extensionData);
-            setHostnames(hostnameData);
-            setStatuses(statusData);
-            setMethods(methodData);
-            setCountries(countryData);
-            setWaf(wafData.series);
-        } finally {
-            setLoading(false);
-        }
-    }, [analytics, clusterId, nodeApi, period, siteApi]);
+    const load = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            if (!clusterId) return;
+            if (!background) setLoading(true);
+            const requestConfig = { signal, skipGlobalLoading: background };
+            try {
+                const [
+                    nodeData,
+                    siteData,
+                    runtimeData,
+                    overviewData,
+                    trafficData,
+                    domainData,
+                    extensionData,
+                    hostnameData,
+                    statusData,
+                    methodData,
+                    countryData,
+                    wafData,
+                ] = await Promise.all([
+                    nodeApi.list(requestConfig),
+                    siteApi.list(requestConfig),
+                    analytics.nodeRuntime({ period: '12h' }, requestConfig),
+                    analytics.overview({}, requestConfig),
+                    analytics.traffic({ period }, requestConfig),
+                    analytics.rankings(
+                        'domain',
+                        { period: '24h', sort: 'requests', limit: 10 },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'extension',
+                        { period: '24h', sort: 'requests', limit: 10 },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'hostname',
+                        { period: '24h', sort: 'requests', limit: 10 },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'status',
+                        { period: '24h', sort: 'requests', limit: 10 },
+                        requestConfig
+                    ),
+                    analytics.distributions(
+                        'method',
+                        { period: '24h', sort: 'requests', limit: 10 },
+                        requestConfig
+                    ),
+                    analytics.rankings(
+                        'country',
+                        { period, sort: 'traffic', limit: 100 },
+                        requestConfig
+                    ),
+                    analytics.wafTraffic({ period }, requestConfig),
+                ]);
+                setNodes(nodeData);
+                setSites(siteData);
+                setRuntime(runtimeData.series);
+                setOverview(overviewData);
+                setTraffic(trafficData.series);
+                setDomains(domainData);
+                setExtensions(extensionData);
+                setHostnames(hostnameData);
+                setStatuses(statusData);
+                setMethods(methodData);
+                setCountries(countryData);
+                setWaf(wafData.series);
+            } finally {
+                if (!background) setLoading(false);
+            }
+        },
+        [analytics, clusterId, nodeApi, period, siteApi]
+    );
 
     const refreshState = useAutoRefresh(load, Boolean(clusterId));
 

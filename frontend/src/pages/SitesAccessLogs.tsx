@@ -3,7 +3,7 @@ import type { NodeRequestLog, SiteSummary } from '@/api';
 
 import { Button, Input, Tooltip } from '@heroui/react';
 import { Eye, FileSearch, RefreshCw } from 'lucide-react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ApiError, analyticsApi, sitesApi } from '@/api';
 import { ContentCard } from '@/components/ContentCard.tsx';
@@ -224,41 +224,54 @@ export function SiteAccessLogsView({ embeddedSiteId }: SitesAccessLogsProps) {
         }
     }, [clusterId, embeddedSiteId, replace, siteId, sites]);
 
-    const loadLogs = useCallback(async () => {
-        const sequence = ++requestSequence.current;
-        if (!clusterId || (embeddedSiteId && !activeSiteId)) {
-            setLogs([]);
-            setTotal(0);
-            return;
-        }
-        setLoading(true);
-        try {
-            const result = await analytics.siteLogs({
-                site_id: activeSiteId || undefined,
-                page,
-                page_size: pageSize,
-                query: search || undefined,
-            });
-            if (sequence !== requestSequence.current) return;
-            const lastPage = Math.max(1, Math.ceil(result.total / result.page_size) || 1);
-            if (page > lastPage) {
-                replace({ page: lastPage });
+    const loadLogs = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            const sequence = ++requestSequence.current;
+            if (!clusterId || (embeddedSiteId && !activeSiteId)) {
+                setLogs([]);
+                setTotal(0);
                 return;
             }
-            setLogs(result.items);
-            setTotal(result.total);
-            setError('');
-        } catch (loadError) {
-            if (sequence !== requestSequence.current) return;
-            setError(
-                loadError instanceof ApiError ? loadError.message : 'Failed to load access logs'
-            );
-        } finally {
-            if (sequence === requestSequence.current) setLoading(false);
-        }
-    }, [activeSiteId, analytics, clusterId, embeddedSiteId, page, pageSize, replace, search]);
+            if (!background) {
+                setLoading(true);
+            }
+            try {
+                const result = await analytics.siteLogs(
+                    {
+                        site_id: activeSiteId || undefined,
+                        page,
+                        page_size: pageSize,
+                        query: search || undefined,
+                    },
+                    { signal, skipGlobalLoading: background }
+                );
+                if (sequence !== requestSequence.current) return;
+                const lastPage = Math.max(1, Math.ceil(result.total / result.page_size) || 1);
+                if (page > lastPage) {
+                    replace({ page: lastPage });
+                    return;
+                }
+                setLogs(result.items);
+                setTotal(result.total);
+                setError('');
+            } catch (loadError) {
+                if (sequence !== requestSequence.current) return;
+                setError(
+                    loadError instanceof ApiError ? loadError.message : 'Failed to load access logs'
+                );
+            } finally {
+                if (sequence === requestSequence.current && !background) {
+                    setLoading(false);
+                }
+            }
+        },
+        [activeSiteId, analytics, clusterId, embeddedSiteId, page, pageSize, replace, search]
+    );
 
-    useAutoRefresh(loadSites, Boolean(clusterId && !embeddedSiteId));
+    useEffect(() => {
+        void loadSites();
+    }, [loadSites]);
+
     useAutoRefresh(loadLogs, Boolean(clusterId && (!embeddedSiteId || activeSiteId)));
 
     const siteLabel = useCallback(

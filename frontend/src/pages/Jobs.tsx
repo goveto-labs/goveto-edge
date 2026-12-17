@@ -12,7 +12,6 @@ import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { TablePagination } from '@/components/TablePagination.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { useListQuery } from '@/hooks/useListQuery.ts';
 import { JobDetails, kindLabel, kinds, statuses } from '@/pages/jobs/JobDetails.tsx';
@@ -81,47 +80,56 @@ export default function Jobs() {
     const previousClusterID = useRef(clusterId);
     activeClusterID.current = clusterId;
 
-    const load = useCallback(async () => {
-        if (!clusterId) return;
-        const version = ++listRequestVersion.current;
-        const requestedClusterID = clusterId;
-        setLoading(true);
-        try {
-            const result = await api.list({
-                kind,
-                status,
-                query: search || undefined,
-                page,
-                page_size: pageSize,
-            });
-            if (
-                version !== listRequestVersion.current ||
-                requestedClusterID !== activeClusterID.current
-            )
-                return;
-            const lastPage = Math.max(1, Math.ceil(result.total / result.page_size));
-            if (page > lastPage) {
-                replace({ page: lastPage });
-                return;
+    const load = useCallback(
+        async (background = false) => {
+            if (!clusterId) return;
+            const version = ++listRequestVersion.current;
+            const requestedClusterID = clusterId;
+            if (!background) setLoading(true);
+            try {
+                const result = await api.list(
+                    {
+                        kind,
+                        status,
+                        query: search || undefined,
+                        page,
+                        page_size: pageSize,
+                    },
+                    background ? { skipGlobalLoading: true } : undefined
+                );
+                if (
+                    version !== listRequestVersion.current ||
+                    requestedClusterID !== activeClusterID.current
+                )
+                    return;
+                const lastPage = Math.max(1, Math.ceil(result.total / result.page_size));
+                if (page > lastPage) {
+                    replace({ page: lastPage });
+                    return;
+                }
+                setJobs(result.items ?? []);
+                setTotal(result.total);
+                setLoadError('');
+            } catch (loadError) {
+                if (
+                    version !== listRequestVersion.current ||
+                    requestedClusterID !== activeClusterID.current
+                )
+                    return;
+                setLoadError(
+                    loadError instanceof ApiError ? loadError.message : 'Failed to load jobs'
+                );
+            } finally {
+                if (
+                    !background &&
+                    version === listRequestVersion.current &&
+                    requestedClusterID === activeClusterID.current
+                )
+                    setLoading(false);
             }
-            setJobs(result.items ?? []);
-            setTotal(result.total);
-            setLoadError('');
-        } catch (loadError) {
-            if (
-                version !== listRequestVersion.current ||
-                requestedClusterID !== activeClusterID.current
-            )
-                return;
-            setLoadError(loadError instanceof ApiError ? loadError.message : 'Failed to load jobs');
-        } finally {
-            if (
-                version === listRequestVersion.current &&
-                requestedClusterID === activeClusterID.current
-            )
-                setLoading(false);
-        }
-    }, [api, clusterId, kind, page, pageSize, replace, search, status]);
+        },
+        [api, clusterId, kind, page, pageSize, replace, search, status]
+    );
 
     useEffect(() => {
         if (previousClusterID.current === clusterId) return;
@@ -144,7 +152,17 @@ export default function Jobs() {
         setActionError('');
     }, [clusterId, replace]);
 
-    useAutoRefresh(load, Boolean(clusterId));
+    useEffect(() => {
+        if (!clusterId) return;
+        void load(false);
+    }, [clusterId, load]);
+
+    const hasActiveJobs = jobs.some((job) => job.status === 'PENDING' || job.status === 'RUNNING');
+    useEffect(() => {
+        if (!clusterId || !hasActiveJobs) return;
+        const timer = window.setInterval(() => void load(true), 5000);
+        return () => window.clearInterval(timer);
+    }, [clusterId, hasActiveJobs, load]);
 
     const loadDetails = useCallback(
         async (job: ManagedJob, refresh = false) => {
@@ -163,7 +181,7 @@ export default function Jobs() {
                 version === detailRequestVersion.current &&
                 requestedClusterID === activeClusterID.current;
             const detailRequest = api
-                .detail(job.kind, job.id)
+                .detail(job.kind, job.id, refresh ? { skipGlobalLoading: true } : undefined)
                 .then((detail) => {
                     if (!current()) return;
                     setSelectedDetail(detail);
@@ -181,7 +199,7 @@ export default function Jobs() {
                     if (current()) setDetailLoading(false);
                 });
             const historyRequest = api
-                .executions(job.kind, job.id)
+                .executions(job.kind, job.id, refresh ? { skipGlobalLoading: true } : undefined)
                 .then((history) => {
                     if (!current()) return;
                     setExecutions(history ?? []);
@@ -276,7 +294,12 @@ export default function Jobs() {
         <div className='space-y-6'>
             <PageHeader
                 actions={
-                    <Button isIconOnly aria-label='Refresh jobs' variant='ghost' onPress={load}>
+                    <Button
+                        isIconOnly
+                        aria-label='Refresh jobs'
+                        variant='ghost'
+                        onPress={() => void load()}
+                    >
                         <RefreshCw
                             aria-hidden='true'
                             className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}

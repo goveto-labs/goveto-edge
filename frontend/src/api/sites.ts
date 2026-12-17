@@ -32,7 +32,8 @@ function clusterPath(clusterId: string, path: string) {
 export const sitesApi = (clusterId: string) => ({
     list: (config?: AxiosRequestConfig) =>
         get<SiteSummary[]>(clusterPath(clusterId, '/sites'), config),
-    get: (siteId: string) => get<SiteDetails>(clusterPath(clusterId, `/sites/${siteId}`)),
+    get: (siteId: string, config?: AxiosRequestConfig) =>
+        get<SiteDetails>(clusterPath(clusterId, `/sites/${siteId}`), config),
     update: (siteId: string, payload: UpdateSiteRequest) =>
         patch<SiteDetails>(clusterPath(clusterId, `/sites/${siteId}`), payload),
     delete: (siteId: string) => del(clusterPath(clusterId, `/sites/${siteId}`)),

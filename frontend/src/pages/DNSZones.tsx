@@ -2,7 +2,7 @@ import type { CreateDNSZoneRequest, DNSProviderDomain, DNSProviderType, DNSZone 
 
 import { Button, Input, Label, Spinner } from '@heroui/react';
 import { Plus, RefreshCw, Save, Shield, Trash2 } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { dnsApi, dnsErrorMessage } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
@@ -12,7 +12,6 @@ import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
 
@@ -57,7 +56,9 @@ export default function DNSZones() {
         }
     }, [api, clusterId]);
 
-    useAutoRefresh(load, Boolean(clusterId));
+    useEffect(() => {
+        void load();
+    }, [load]);
 
     const resetDialog = () => {
         setProvider('ALIYUN');

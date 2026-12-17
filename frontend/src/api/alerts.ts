@@ -175,5 +175,5 @@ export const alertsApi = (clusterId: string) => ({
 
 export const alertOverviewApi = {
     overview: (config?: Parameters<typeof get<AlertOverview>>[1]) =>
-        get<AlertOverview>('/alerts/overview', config),
+        get<AlertOverview>('/alerts/overview', { skipGlobalLoading: true, ...config }),
 };

@@ -30,7 +30,6 @@ import { StatCard } from '@/components/StatCard.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { TablePagination } from '@/components/TablePagination.tsx';
 import { ToggleSwitch } from '@/components/ToggleSwitch.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { useListQuery } from '@/hooks/useListQuery.ts';
 import { enumField, integerField, stringField } from '@/utils/listQuery.ts';
@@ -233,7 +232,12 @@ export default function Certificates() {
         [api, clusterId, dns]
     );
 
-    useAutoRefresh(load, Boolean(clusterId));
+    useEffect(() => {
+        if (!clusterId) return;
+        const controller = new AbortController();
+        void load(controller.signal);
+        return () => controller.abort();
+    }, [clusterId, load]);
 
     useEffect(() => {
         if (!nameTouched) setName(suggestName(domains));

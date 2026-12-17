@@ -16,7 +16,6 @@ import { PageHeader } from '@/components/PageHeader.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { TablePagination } from '@/components/TablePagination.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { useListQuery } from '@/hooks/useListQuery.ts';
 import { enumField, integerField, stringField } from '@/utils/listQuery.ts';
@@ -108,7 +107,10 @@ export default function Nodes() {
         }
     }, [analytics, cluster, clusterId, nodeApi]);
 
-    useAutoRefresh(load, Boolean(clusterId));
+    useEffect(() => {
+        if (!clusterId) return;
+        void load();
+    }, [clusterId, load]);
 
     const filteredNodes = useMemo(
         () =>

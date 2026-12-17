@@ -214,9 +214,9 @@ export default function NodeDetail() {
     }, [api, applyNode, cluster, clusterId, credentialApi, isOwner, nodeId]);
 
     const refreshNode = useCallback(
-        async (signal?: AbortSignal) => {
+        async (signal?: AbortSignal, background = false) => {
             if (!nodeId) return;
-            const value = await api.get(nodeId, signal ? { signal } : undefined);
+            const value = await api.get(nodeId, { signal, skipGlobalLoading: background });
             setNode(value);
         },
         [api, nodeId]
@@ -262,9 +262,10 @@ export default function NodeDetail() {
                 setManualInitializationError('');
             }
             try {
+                const requestConfig = showLoading ? undefined : { skipGlobalLoading: true };
                 const [installationValue, nodeValue] = await Promise.all([
-                    api.installation(nodeId),
-                    api.get(nodeId),
+                    api.installation(nodeId, requestConfig),
+                    api.get(nodeId, requestConfig),
                 ]);
                 setInstallation(installationValue);
                 applyNode(nodeValue);
@@ -305,20 +306,34 @@ export default function NodeDetail() {
         return () => window.clearInterval(timer);
     }, [installation?.status, loadInstallation, node?.status, tab, trackInstallation]);
 
-    const loadLogs = useCallback(async () => {
-        if (!nodeId) return;
-        setLogsLoading(true);
-        setLogsError('');
-        try {
-            setLogs(await analytics.nodeLogs(nodeId, 200));
-        } catch (loadError) {
-            setLogsError(
-                loadError instanceof ApiError ? loadError.message : 'Failed to load runtime logs'
-            );
-        } finally {
-            setLogsLoading(false);
-        }
-    }, [analytics, nodeId]);
+    const loadLogs = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            if (!nodeId) return;
+            if (!background) {
+                setLogsLoading(true);
+                setLogsError('');
+            }
+            try {
+                setLogs(
+                    await analytics.nodeLogs(nodeId, 200, { signal, skipGlobalLoading: background })
+                );
+                if (background) {
+                    setLogsError('');
+                }
+            } catch (loadError) {
+                setLogsError(
+                    loadError instanceof ApiError
+                        ? loadError.message
+                        : 'Failed to load runtime logs'
+                );
+            } finally {
+                if (!background) {
+                    setLogsLoading(false);
+                }
+            }
+        },
+        [analytics, nodeId]
+    );
 
     useAutoRefresh(loadLogs, tab === 'logs' && Boolean(nodeId));
 
@@ -333,62 +348,76 @@ export default function NodeDetail() {
         previousDetailPathRef.current = detailPath;
     }, [detailPath]);
 
-    const loadMonitoring = useCallback(async () => {
-        if (!clusterId || !nodeId) return;
-        setMonitoringLoading(true);
-        const distributionParams = {
-            node_id: nodeId,
-            period: '24h' as const,
-            sort: 'requests' as const,
-            limit: 10,
-        };
-        try {
-            const [
-                snapshotData,
-                runtimeData,
-                trafficData,
-                domainData,
-                extensionData,
-                statusData,
-                methodData,
-            ] = await Promise.all([
-                analytics.latestNodeRuntime(nodeId),
-                analytics.nodeRuntime({ node_id: nodeId, period: '12h' }),
-                analytics.traffic({ node_id: nodeId, period: monitoringPeriod }),
-                analytics.rankings('domain', distributionParams),
-                analytics.distributions('extension', distributionParams),
-                analytics.distributions('status', distributionParams),
-                analytics.distributions('method', distributionParams),
-            ]);
-            setSnapshot(snapshotData[0] ?? null);
-            setRuntime(runtimeData.series);
-            setTraffic(trafficData.series);
-            setDomains(domainData);
-            setExtensions(extensionData);
-            setStatuses(statusData);
-            setMethods(methodData);
-        } catch (monitoringError) {
-            setError(
-                monitoringError instanceof ApiError
-                    ? monitoringError.message
-                    : 'Failed to load node monitoring'
-            );
-        } finally {
-            setMonitoringLoading(false);
-        }
-    }, [analytics, clusterId, monitoringPeriod, nodeId]);
+    const loadMonitoring = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            if (!clusterId || !nodeId) return;
+            if (!background) {
+                setMonitoringLoading(true);
+            }
+            const distributionParams = {
+                node_id: nodeId,
+                period: '24h' as const,
+                sort: 'requests' as const,
+                limit: 10,
+            };
+            const requestConfig = { signal, skipGlobalLoading: background };
+            try {
+                const [
+                    snapshotData,
+                    runtimeData,
+                    trafficData,
+                    domainData,
+                    extensionData,
+                    statusData,
+                    methodData,
+                ] = await Promise.all([
+                    analytics.latestNodeRuntime(nodeId, requestConfig),
+                    analytics.nodeRuntime({ node_id: nodeId, period: '12h' }, requestConfig),
+                    analytics.traffic({ node_id: nodeId, period: monitoringPeriod }, requestConfig),
+                    analytics.rankings('domain', distributionParams, requestConfig),
+                    analytics.distributions('extension', distributionParams, requestConfig),
+                    analytics.distributions('status', distributionParams, requestConfig),
+                    analytics.distributions('method', distributionParams, requestConfig),
+                ]);
+                setSnapshot(snapshotData[0] ?? null);
+                setRuntime(runtimeData.series);
+                setTraffic(trafficData.series);
+                setDomains(domainData);
+                setExtensions(extensionData);
+                setStatuses(statusData);
+                setMethods(methodData);
+            } catch (monitoringError) {
+                setError(
+                    monitoringError instanceof ApiError
+                        ? monitoringError.message
+                        : 'Failed to load node monitoring'
+                );
+            } finally {
+                if (!background) {
+                    setMonitoringLoading(false);
+                }
+            }
+        },
+        [analytics, clusterId, monitoringPeriod, nodeId]
+    );
 
-    const loadNodeOverview = useCallback(async () => {
-        try {
-            await Promise.all([refreshNode(), loadMonitoring()]);
-        } catch (overviewError) {
-            setError(
-                overviewError instanceof ApiError
-                    ? overviewError.message
-                    : 'Failed to refresh node status'
-            );
-        }
-    }, [loadMonitoring, refreshNode]);
+    const loadNodeOverview = useCallback(
+        async (signal?: AbortSignal, background = false) => {
+            try {
+                await Promise.all([
+                    refreshNode(signal, background),
+                    loadMonitoring(signal, background),
+                ]);
+            } catch (overviewError) {
+                setError(
+                    overviewError instanceof ApiError
+                        ? overviewError.message
+                        : 'Failed to refresh node status'
+                );
+            }
+        },
+        [loadMonitoring, refreshNode]
+    );
 
     useAutoRefresh(loadNodeOverview, tab === 'overview' && Boolean(clusterId && nodeId));
 

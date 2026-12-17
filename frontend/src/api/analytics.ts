@@ -58,12 +58,16 @@ export const analyticsApi = (clusterId: string) => ({
             ),
             config
         ),
-    wafTraffic: (params: Pick<AnalyticsParams, 'site_id'> & { period: '24h' | '30d' }) =>
+    wafTraffic: (
+        params: Pick<AnalyticsParams, 'site_id'> & { period: '24h' | '30d' },
+        config?: AxiosRequestConfig
+    ) =>
         get<WAFTrafficResponse>(
             clusterPath(
                 clusterId,
                 `/analytics/waf/traffic${buildQuery(params as unknown as Record<string, string | number | boolean | undefined>)}`
-            )
+            ),
+            config
         ),
     rankings: (
         dimension: string,
@@ -108,20 +112,30 @@ export const analyticsApi = (clusterId: string) => ({
             ),
             config
         ),
-    latestNodeRuntime: (nodeId?: string) =>
+    latestNodeRuntime: (nodeId?: string, config?: AxiosRequestConfig) =>
         get<NodeSnapshot[]>(
             clusterPath(
                 clusterId,
                 `/analytics/nodes/runtime/latest${buildQuery({ node_id: nodeId })}`
-            )
+            ),
+            config
         ),
-    nodeLogs: (nodeId: string, limit = 100) =>
+    nodeLogs: (nodeId: string, limit = 100, config?: AxiosRequestConfig) =>
         get<NodeRequestLog[]>(
-            clusterPath(clusterId, `/analytics/nodes/logs${buildQuery({ node_id: nodeId, limit })}`)
+            clusterPath(
+                clusterId,
+                `/analytics/nodes/logs${buildQuery({ node_id: nodeId, limit })}`
+            ),
+            config
         ),
     siteLogs: (
-        params: { site_id?: string; page?: number; page_size?: number; query?: string } = {}
-    ) => get<RequestLogPage>(clusterPath(clusterId, `/analytics/sites/logs${buildQuery(params)}`)),
+        params: { site_id?: string; page?: number; page_size?: number; query?: string } = {},
+        config?: AxiosRequestConfig
+    ) =>
+        get<RequestLogPage>(
+            clusterPath(clusterId, `/analytics/sites/logs${buildQuery(params)}`),
+            config
+        ),
     wafStats: (siteId: string, from: string, to: string, limit = 100) =>
         get<WAFRuleStat[]>(
             clusterPath(

@@ -2,7 +2,7 @@ import type { SSHCredential, SSHCredentialNode, SSHCredentialWriteRequest } from
 
 import { Button } from '@heroui/react';
 import { Eye, KeyRound, Pencil, Plus, Server, Trash2 } from 'lucide-react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { ApiError, sshCredentialsApi } from '@/api';
@@ -13,7 +13,6 @@ import { FormError } from '@/components/FormField.tsx';
 import { PageHeader } from '@/components/PageHeader.tsx';
 import { SSHCredentialDialog } from '@/components/SSHCredentialDialog.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
-import { useAutoRefresh } from '@/hooks/useAutoRefresh.ts';
 import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
 
@@ -50,7 +49,9 @@ export default function SSHCredentials() {
         }
     }, [api, clusterId, isOwner]);
 
-    useAutoRefresh(load, Boolean(clusterId && isOwner));
+    useEffect(() => {
+        void load();
+    }, [load]);
 
     const openNodes = async (credential: SSHCredential) => {
         setViewing(credential);
