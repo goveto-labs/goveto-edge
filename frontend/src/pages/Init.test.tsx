@@ -56,11 +56,11 @@ describe('Init', () => {
 
         expect(screen.getByRole('heading', { name: title })).toBeTruthy();
         expect(screen.getByText('Why is this required?')).toBeTruthy();
-        expect(
-            screen.getByText(
-                'docker compose exec control-api cat /var/lib/goveto-edge/secrets/initialization.token'
-            )
-        ).toBeTruthy();
+        const command =
+            'docker compose cp control-api:/var/lib/goveto-edge/secrets/initialization.token - | tar -xO -f -';
+        expect(screen.getByText(command)).toBeTruthy();
+        await user.click(screen.getByRole('button', { name: 'Copy Docker command' }));
+        expect(await navigator.clipboard.readText()).toBe(command);
 
         await user.click(screen.getByRole('button', { name: 'Got it' }));
         expect(screen.queryByRole('heading', { name: title })).toBeNull();

@@ -20,7 +20,7 @@ deployment below; do not expose evaluation HTTP to the public network.
 Retrieve the one-time setup token locally, then enter it in the wizard:
 
 ```bash
-docker compose exec control-api cat /var/lib/goveto-edge/secrets/initialization.token
+docker compose cp control-api:/var/lib/goveto-edge/secrets/initialization.token - | tar -xO -f -
 ```
 
 The token is stored with mode `0600`, is never returned by the public API,

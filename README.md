@@ -100,9 +100,14 @@ docker compose up -d
 ```
 
 The default Compose stack is for local HTTP evaluation and binds its API to
-loopback. Retrieve the setup token with
-`docker compose exec control-api cat /var/lib/goveto-edge/secrets/initialization.token`,
-then open `http://localhost:8080` and follow the instance initialization wizard.
+loopback. From the Compose directory, print the generated setup token using Docker Compose and the host’s `tar` command.
+
+```bash
+docker compose cp control-api:/var/lib/goveto-edge/secrets/initialization.token - | tar -xO -f -
+```
+
+If you supplied `INIT_TOKEN` or `INIT_TOKEN_FILE`, use that token instead.
+Open `http://localhost:8080` and follow the instance initialization wizard.
 Create an admin account, then add a cluster, install a node and publish your
 first site.
 

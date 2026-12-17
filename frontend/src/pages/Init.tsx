@@ -10,7 +10,7 @@ import { useInitialization } from '@/hooks/useInitialization.tsx';
 import { useSystemTheme } from '@/hooks/useSystemTheme.ts';
 
 const dockerTokenCommand =
-    'docker compose exec control-api cat /var/lib/goveto-edge/secrets/initialization.token';
+    'docker compose cp control-api:/var/lib/goveto-edge/secrets/initialization.token - | tar -xO -f -';
 
 export default function Init() {
     useSystemTheme();
@@ -227,8 +227,8 @@ export default function Init() {
                     <div className='space-y-2'>
                         <h3 className='font-semibold'>Standard Docker Compose deployment</h3>
                         <p className='text-muted'>
-                            Run the following command on your server inside the Compose directory to
-                            print the token:
+                            Run this command from the Compose directory on the host. It uses the
+                            host’s tar command to print the generated token.
                         </p>
                         <div className='flex items-center gap-2 rounded-lg border border-border bg-surface-secondary/50 px-3 py-2'>
                             <code className='min-w-0 flex-1 overflow-x-auto font-mono text-xs text-foreground'>
