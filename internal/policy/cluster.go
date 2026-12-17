@@ -2,22 +2,62 @@ package policy
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 )
 
-// ClusterCachePolicy stores global cache rules inherited by every site in a cluster.
+// ClusterCachePolicy stores cluster-wide cache behavior defaults and global
+// ordered cache rules inherited by every site in a cluster.
 type ClusterCachePolicy struct {
-	Rules []CacheRule `json:"rules"`
+	ResponseHeaders    CacheHeaders `json:"response_headers"`
+	MaxBodyBytes       uint64       `json:"max_body_bytes"`
+	Methods            []string     `json:"methods"`
+	BypassCacheControl []string     `json:"bypass_cache_control"`
+	SurrogateKeyHeader string       `json:"surrogate_key_header,omitempty"`
+	Rules              []CacheRule  `json:"rules"`
 }
 
-// DefaultClusterCachePolicy returns an empty list of cluster-wide cache rules.
+// DefaultClusterCachePolicy returns cluster-wide cache behavior defaults and empty global rules.
 func DefaultClusterCachePolicy() ClusterCachePolicy {
-	return ClusterCachePolicy{Rules: []CacheRule{}}
+	return ClusterCachePolicy{
+		ResponseHeaders:    CacheHeaders{XCache: true, Age: true},
+		MaxBodyBytes:       64 << 20,
+		Methods:            []string{http.MethodGet, http.MethodHead},
+		BypassCacheControl: []string{"no-store", "private"},
+		SurrogateKeyHeader: "Surrogate-Key",
+		Rules:              []CacheRule{},
+	}
 }
 
-// NormalizeAndValidate normalizes and validates cluster cache rules.
+// NormalizeAndValidate normalizes and validates cluster cache behavior and rules.
 func (p *ClusterCachePolicy) NormalizeAndValidate() error {
+	if p.MaxBodyBytes == 0 {
+		p.MaxBodyBytes = 64 << 20
+	}
+	if p.MaxBodyBytes > 4<<30 {
+		return errors.New("max_body_bytes must be between 1 and 4294967296")
+	}
+	if len(p.Methods) == 0 {
+		p.Methods = []string{http.MethodGet, http.MethodHead}
+	}
+	if err := normalizeAndValidateCacheMethods(&p.Methods, "methods"); err != nil {
+		return err
+	}
+	if p.BypassCacheControl == nil {
+		p.BypassCacheControl = []string{"no-store", "private"}
+	}
+	if err := normalizeAndValidateBypassDirectives(&p.BypassCacheControl, "bypass_cache_control"); err != nil {
+		return err
+	}
+	p.SurrogateKeyHeader = http.CanonicalHeaderKey(strings.TrimSpace(p.SurrogateKeyHeader))
+	if p.SurrogateKeyHeader == "" {
+		p.SurrogateKeyHeader = "Surrogate-Key"
+	}
+	if p.SurrogateKeyHeader != "Surrogate-Key" {
+		return errors.New("surrogate_key_header must be Surrogate-Key")
+	}
 	return NormalizeAndValidateCacheRules(&p.Rules, 32)
 }
 
@@ -101,9 +141,11 @@ func MergeWAFPolicies(cluster WAFPolicy, site WAFPolicy, siteCustomized bool) (W
 	return merged, nil
 }
 
-// MergeCachePolicies appends cluster global cache rules after site-specific
-// rules. A site catch-all ALL rule wins over a cluster ALL rule because
-// NormalizeAndValidate requires at most one ALL rule at the end.
+// MergeCachePolicies applies cluster-wide cache behavior (response headers,
+// max body bytes, default methods, default bypass directives) and appends cluster
+// global cache rules after site-specific rules. A site catch-all ALL rule wins
+// over a cluster ALL rule because NormalizeAndValidate requires at most one ALL
+// rule at the end.
 func MergeCachePolicies(cluster ClusterCachePolicy, site CachePolicy) (CachePolicy, error) {
 	if err := cluster.NormalizeAndValidate(); err != nil {
 		return CachePolicy{}, fmt.Errorf("cluster cache policy: %w", err)
@@ -111,7 +153,17 @@ func MergeCachePolicies(cluster ClusterCachePolicy, site CachePolicy) (CachePoli
 	if err := site.NormalizeAndValidatePublic(); err != nil {
 		return CachePolicy{}, fmt.Errorf("site cache policy: %w", err)
 	}
+
+	site.ResponseHeaders = cluster.ResponseHeaders
+	site.MaxBodyBytes = cluster.MaxBodyBytes
+	site.SurrogateKeyHeader = cluster.SurrogateKeyHeader
+	site.Methods = append([]string(nil), cluster.Methods...)
+	site.BypassCacheControl = append([]string(nil), cluster.BypassCacheControl...)
+
 	if len(cluster.Rules) == 0 {
+		if err := site.NormalizeAndValidate(); err != nil {
+			return CachePolicy{}, err
+		}
 		return site, nil
 	}
 
@@ -264,6 +316,39 @@ func cloneCacheRule(rule CacheRule) CacheRule {
 		for k, v := range rule.TTL.Status {
 			out.TTL.Status[k] = v
 		}
+	}
+	if rule.CacheKey != nil {
+		keyCopy := *rule.CacheKey
+		keyCopy.Parts = append([]string(nil), rule.CacheKey.Parts...)
+		keyCopy.Headers = append([]string(nil), rule.CacheKey.Headers...)
+		keyCopy.Cookies = append([]string(nil), rule.CacheKey.Cookies...)
+		if rule.CacheKey.Query.Normalize != nil {
+			keyCopy.Query.Normalize = boolPtr(*rule.CacheKey.Query.Normalize)
+		}
+		if rule.CacheKey.Query.Include != nil {
+			keyCopy.Query.Include = append([]string(nil), rule.CacheKey.Query.Include...)
+		}
+		if rule.CacheKey.Query.Exclude != nil {
+			keyCopy.Query.Exclude = append([]string(nil), rule.CacheKey.Query.Exclude...)
+		}
+		out.CacheKey = &keyCopy
+	}
+	if rule.Methods != nil {
+		out.Methods = append([]string(nil), rule.Methods...)
+	}
+	if rule.BypassCacheControl != nil {
+		copied := append([]string(nil), *rule.BypassCacheControl...)
+		out.BypassCacheControl = &copied
+	}
+	if rule.RequestCoalescing != nil {
+		out.RequestCoalescing = boolPtr(*rule.RequestCoalescing)
+	}
+	if rule.CacheRangeRequests != nil {
+		out.CacheRangeRequests = boolPtr(*rule.CacheRangeRequests)
+	}
+	if rule.Stale != nil {
+		staleCopy := *rule.Stale
+		out.Stale = &staleCopy
 	}
 	out.Conditions.Groups = make([]CacheConditionGroup, len(rule.Conditions.Groups))
 	for gi, group := range rule.Conditions.Groups {

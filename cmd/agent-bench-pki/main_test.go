@@ -30,7 +30,7 @@ func TestBenchmarkCachePolicies(t *testing.T) {
 	if complex.Rules[31].Conditions.Groups[0].Rules[0].Type != "ALL" {
 		t.Fatalf("complex cache fallback is not last: %#v", complex.Rules[31])
 	}
-	if !complex.CacheKey.Hash || !complex.CacheKey.Hide || len(complex.CacheKey.Headers) != 2 ||
+	if len(complex.CacheKey.Headers) != 2 ||
 		len(complex.CacheKey.Parts) != 5 || complex.CacheKey.Parts[1] != cachepolicy.CacheKeyPartScheme {
 		t.Fatalf("complex cache key does not exercise advanced settings: %#v", complex.CacheKey)
 	}

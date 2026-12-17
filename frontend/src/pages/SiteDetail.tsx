@@ -1,7 +1,7 @@
 import type {
     CachePolicy,
-    CacheRule,
     Certificate,
+    ClusterCachePolicy,
     ClusterChoice,
     CompressionPolicy,
     DeliveryPolicy,
@@ -60,7 +60,6 @@ import { SelectField } from '@/components/SelectField.tsx';
 import { SettingsActionBar } from '@/components/SettingsActionBar.tsx';
 import { SiteCachePurge } from '@/components/SiteCachePurge.tsx';
 import { SiteCacheRules } from '@/components/SiteCacheRules.tsx';
-import { SiteCacheSettings } from '@/components/SiteCacheSettings.tsx';
 import { SiteClientIPSettings } from '@/components/SiteClientIPSettings.tsx';
 import { SiteCompressionSettings } from '@/components/SiteCompressionSettings.tsx';
 import { SiteDeliverySettings } from '@/components/SiteDeliverySettings.tsx';
@@ -125,7 +124,7 @@ export default function SiteDetail() {
         (requestedTab !== 'settings' || !ready || canOperate)
             ? (requestedTab as DetailTab)
             : 'overview';
-    const requestedSettings = parts[1] || 'basic';
+    const requestedSettings = parts[1] === 'cache-rules' ? 'cache' : parts[1] || 'basic';
     const settingsPage: SettingsPage = settingsPages.some((item) => item.id === requestedSettings)
         ? (requestedSettings as SettingsPage)
         : 'basic';
@@ -153,7 +152,7 @@ export default function SiteDetail() {
         ruleSets: number;
         activeRules: number;
     } | null>(null);
-    const [clusterCacheRules, setClusterCacheRules] = useState<CacheRule[] | null>(null);
+    const [clusterCachePolicy, setClusterCachePolicy] = useState<ClusterCachePolicy | null>(null);
     const [clusters, setClusters] = useState<ClusterChoice[]>([]);
     const [certificates, setCertificates] = useState<Certificate[]>([]);
     const [certificateIds, setCertificateIds] = useState<Set<string>>(new Set());
@@ -272,7 +271,10 @@ export default function SiteDetail() {
                 });
             }
             if (clusterCacheResult.status === 'fulfilled') {
-                setClusterCacheRules(clusterCacheResult.value.rules ?? []);
+                setClusterCachePolicy({
+                    ...clusterCacheResult.value,
+                    rules: clusterCacheResult.value.rules ?? [],
+                });
             }
 
             setError(
@@ -1611,8 +1613,37 @@ export default function SiteDetail() {
                                                     enabled={cache.dev_mode ?? false}
                                                     onToggle={() => void toggleDevMode()}
                                                 />
-                                                <SiteCacheSettings
+                                                <SiteCacheRules
                                                     cache={cache}
+                                                    clusterDefaults={
+                                                        clusterCachePolicy
+                                                            ? {
+                                                                  methods:
+                                                                      clusterCachePolicy.methods,
+                                                                  bypass_cache_control:
+                                                                      clusterCachePolicy.bypass_cache_control,
+                                                              }
+                                                            : undefined
+                                                    }
+                                                    inheritedNotice={
+                                                        clusterCachePolicy !== null ? (
+                                                            <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-secondary/35 px-5 py-2.5 text-xs text-muted'>
+                                                                <span>
+                                                                    {clusterCachePolicy.rules
+                                                                        .length > 0
+                                                                        ? `${clusterCachePolicy.rules.length} cluster global cache ${clusterCachePolicy.rules.length === 1 ? 'rule' : 'rules'} also apply after site-specific rules.`
+                                                                        : 'Cluster defaults (object size, response headers, default methods/bypass) apply automatically.'}
+                                                                </span>
+                                                                <GuardedLink
+                                                                    className='font-medium text-accent hover:underline'
+                                                                    to='/cache'
+                                                                >
+                                                                    Manage cluster cache
+                                                                </GuardedLink>
+                                                            </div>
+                                                        ) : undefined
+                                                    }
+                                                    inheritedRules={clusterCachePolicy?.rules}
                                                     isDirty={cacheDirty}
                                                     saving={saving}
                                                     onChange={setCache}
@@ -1622,34 +1653,6 @@ export default function SiteDetail() {
                                                     onSave={() => void saveCache()}
                                                 />
                                             </div>
-                                        )}
-                                        {settingsPage === 'cache-rules' && (
-                                            <SiteCacheRules
-                                                cache={cache}
-                                                inheritedNotice={
-                                                    clusterCacheRules !== null ? (
-                                                        <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-secondary/35 px-5 py-2.5 text-xs text-muted'>
-                                                            <span>
-                                                                {clusterCacheRules.length > 0
-                                                                    ? `${clusterCacheRules.length} cluster global cache ${clusterCacheRules.length === 1 ? 'rule' : 'rules'} also apply after site-specific rules.`
-                                                                    : 'No cluster global cache rules are configured yet. Global rules run after site-specific rules.'}
-                                                            </span>
-                                                            <GuardedLink
-                                                                className='font-medium text-accent hover:underline'
-                                                                to='/cache'
-                                                            >
-                                                                Manage cluster cache rules
-                                                            </GuardedLink>
-                                                        </div>
-                                                    ) : undefined
-                                                }
-                                                inheritedRules={clusterCacheRules ?? undefined}
-                                                isDirty={cacheDirty}
-                                                saving={saving}
-                                                onChange={setCache}
-                                                onDiscard={() => setCache(savedCacheRef.current)}
-                                                onSave={() => void saveCache()}
-                                            />
                                         )}
                                         {settingsPage === 'compression' && (
                                             <SiteCompressionSettings

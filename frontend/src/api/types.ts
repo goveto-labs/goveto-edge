@@ -849,6 +849,14 @@ export interface ClusterSecurityUpdateResponse extends SecurityPolicy {
 }
 
 export interface ClusterCachePolicy {
+    response_headers?: {
+        x_cache?: boolean;
+        age?: boolean;
+    };
+    max_body_bytes?: number;
+    methods?: string[];
+    bypass_cache_control?: string[];
+    surrogate_key_header?: string;
     rules: CacheRule[];
 }
 
@@ -914,6 +922,27 @@ export interface SiteListenerConfig {
     ocsp_stapling_enabled?: boolean;
 }
 
+export type CacheKeyPart = 'METHOD' | 'SCHEME' | 'HOST' | 'PATH' | 'QUERY';
+
+export interface CacheKeyConfig {
+    parts?: CacheKeyPart[];
+    headers?: string[];
+    /** Omitted defaults to true server-side; only explicit false disables sorting. */
+    query?: {
+        normalize?: boolean;
+        include?: string[];
+        exclude?: string[];
+    };
+    /** Cookie names in the key. Avoid session cookies — one object per value. */
+    cookies?: string[];
+}
+
+export interface CacheStaleConfig {
+    enabled?: boolean;
+    if_error_seconds?: number;
+    while_revalidate_seconds?: number;
+}
+
 export interface CachePolicy {
     response_headers?: {
         x_cache?: boolean;
@@ -923,27 +952,10 @@ export interface CachePolicy {
     request_coalescing?: boolean;
     cache_range_requests?: boolean;
     max_body_bytes?: number;
-    stale?: {
-        enabled?: boolean;
-        if_error_seconds?: number;
-        while_revalidate_seconds?: number;
-    };
+    stale?: CacheStaleConfig;
     rules?: CacheRule[];
     methods?: string[];
-    cache_key?: {
-        parts?: Array<'METHOD' | 'SCHEME' | 'HOST' | 'PATH' | 'QUERY'>;
-        headers?: string[];
-        /** Omitted defaults to true server-side; only explicit false disables sorting. */
-        query?: {
-            normalize?: boolean;
-            include?: string[];
-            exclude?: string[];
-        };
-        /** Cookie names in the key. Avoid session cookies — one object per value. */
-        cookies?: string[];
-        hash?: boolean;
-        hide?: boolean;
-    };
+    cache_key?: CacheKeyConfig;
     bypass_cache_control?: string[];
     surrogate_key_header?: string;
 }
@@ -967,6 +979,12 @@ export interface CacheRule {
             }>;
         }>;
     };
+    cache_key?: CacheKeyConfig;
+    methods?: string[];
+    bypass_cache_control?: string[];
+    request_coalescing?: boolean;
+    cache_range_requests?: boolean;
+    stale?: CacheStaleConfig;
 }
 
 export interface CompressionPolicy {

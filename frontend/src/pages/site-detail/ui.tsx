@@ -95,7 +95,6 @@ export const settingsPages = [
     { id: 'delivery' as const, label: 'Delivery', icon: Route },
     { id: 'security' as const, label: 'Security', icon: ShieldCheck },
     { id: 'cache' as const, label: 'Cache', icon: HardDrive },
-    { id: 'cache-rules' as const, label: 'Rules', icon: HardDrive },
     { id: 'compression' as const, label: 'Compression', icon: FileArchive },
 ];
 export type SettingsNavEntry =
@@ -111,14 +110,7 @@ export const settingsNav: SettingsNavEntry[] = [
     { kind: 'divider' },
     { kind: 'page', id: 'delivery' },
     { kind: 'page', id: 'security' },
-    {
-        kind: 'group',
-        id: 'cache',
-        children: [
-            { id: 'cache', label: 'Settings' },
-            { id: 'cache-rules', label: 'Rules' },
-        ],
-    },
+    { kind: 'page', id: 'cache' },
     { kind: 'page', id: 'compression' },
 ];
 export const palette = [

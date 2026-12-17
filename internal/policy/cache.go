@@ -39,9 +39,15 @@ type CacheTTL struct {
 	ClientSeconds     int            `json:"client_seconds"`
 }
 type CacheRule struct {
-	Name       string          `json:"name"`
-	TTL        CacheTTL        `json:"ttl"`
-	Conditions CacheConditions `json:"conditions"`
+	Name               string          `json:"name"`
+	TTL                CacheTTL        `json:"ttl"`
+	Conditions         CacheConditions `json:"conditions"`
+	CacheKey           *CacheKey       `json:"cache_key,omitempty"`
+	Methods            []string        `json:"methods,omitempty"`
+	BypassCacheControl *[]string       `json:"bypass_cache_control,omitempty"`
+	RequestCoalescing  *bool           `json:"request_coalescing,omitempty"`
+	CacheRangeRequests *bool           `json:"cache_range_requests,omitempty"`
+	Stale              *CacheStale     `json:"stale,omitempty"`
 }
 
 const (
@@ -57,8 +63,6 @@ type CacheKey struct {
 	Headers []string `json:"headers"`
 	Query   QueryKey `json:"query"`
 	Cookies []string `json:"cookies"`
-	Hash    bool     `json:"hash"`
-	Hide    bool     `json:"hide"`
 }
 
 // QueryKey controls how the query component of a cache key is canonicalized.
@@ -101,6 +105,21 @@ type CacheConditionRule struct {
 	Values []string `json:"values,omitempty"`
 }
 
+// DefaultCacheKey returns the default key template used when a rule does not override it.
+func DefaultCacheKey() CacheKey {
+	return CacheKey{
+		Parts: []string{
+			CacheKeyPartMethod,
+			CacheKeyPartHost,
+			CacheKeyPartPath,
+			CacheKeyPartQuery,
+		},
+		Headers: []string{},
+		Query:   QueryKey{Normalize: boolPtr(true)},
+		Cookies: []string{},
+	}
+}
+
 func DefaultCachePolicy() CachePolicy {
 	return CachePolicy{
 		ResponseHeaders:    CacheHeaders{XCache: true, Age: true},
@@ -110,18 +129,9 @@ func DefaultCachePolicy() CachePolicy {
 		Stale: CacheStale{
 			Enabled: true, IfErrorSeconds: 86400, WhileRevalidateSeconds: 30,
 		},
-		Rules:   []CacheRule{},
-		Methods: []string{http.MethodGet, http.MethodHead},
-		CacheKey: CacheKey{
-			Parts: []string{
-				CacheKeyPartMethod,
-				CacheKeyPartHost,
-				CacheKeyPartPath,
-				CacheKeyPartQuery,
-			},
-			Headers: []string{},
-			Query:   QueryKey{Normalize: boolPtr(true)},
-		},
+		Rules:              []CacheRule{},
+		Methods:            []string{http.MethodGet, http.MethodHead},
+		CacheKey:           DefaultCacheKey(),
 		BypassCacheControl: []string{"no-store", "private"},
 		SurrogateKeyHeader: "Surrogate-Key",
 	}
@@ -136,25 +146,58 @@ func (p *CachePolicy) NormalizeAndValidatePublic() error {
 }
 
 func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
-	if p.Stale.Enabled && (p.Stale.IfErrorSeconds < 1 || p.Stale.IfErrorSeconds > 31536000) {
-		return errors.New("stale.if_error_seconds must be between 1 and 31536000")
-	}
-	if p.Stale.Enabled && (p.Stale.WhileRevalidateSeconds < 0 || p.Stale.WhileRevalidateSeconds > 31536000) {
-		return errors.New("stale.while_revalidate_seconds must be between 0 and 31536000")
+	if err := normalizeAndValidateCacheStale(&p.Stale, "stale"); err != nil {
+		return err
 	}
 	if p.MaxBodyBytes < 1 || p.MaxBodyBytes > 4<<30 {
 		return errors.New("max_body_bytes must be between 1 and 4294967296")
 	}
 
-	if len(p.Methods) == 0 || len(p.Methods) > 8 {
-		return errors.New("methods must contain between 1 and 8 values")
+	if err := normalizeAndValidateCacheMethods(&p.Methods, "methods"); err != nil {
+		return err
+	}
+	if !methodsAllowCoalescing(p.Methods) {
+		p.RequestCoalescing = false
+	}
+
+	if err := normalizeAndValidateCacheKey(&p.CacheKey, "cache_key"); err != nil {
+		return err
+	}
+	if err := normalizeAndValidateBypassDirectives(&p.BypassCacheControl, "bypass_cache_control"); err != nil {
+		return err
+	}
+
+	p.SurrogateKeyHeader = http.CanonicalHeaderKey(strings.TrimSpace(p.SurrogateKeyHeader))
+	if p.SurrogateKeyHeader == "" {
+		p.SurrogateKeyHeader = "Surrogate-Key"
+	}
+	if p.SurrogateKeyHeader != "Surrogate-Key" {
+		return errors.New("surrogate_key_header must be Surrogate-Key")
+	}
+
+	return NormalizeAndValidateCacheRules(&p.Rules, maxRules)
+}
+
+func normalizeAndValidateCacheStale(stale *CacheStale, prefix string) error {
+	if stale.Enabled && (stale.IfErrorSeconds < 1 || stale.IfErrorSeconds > 31536000) {
+		return fmt.Errorf("%s.if_error_seconds must be between 1 and 31536000", prefix)
+	}
+	if stale.Enabled && (stale.WhileRevalidateSeconds < 0 || stale.WhileRevalidateSeconds > 31536000) {
+		return fmt.Errorf("%s.while_revalidate_seconds must be between 0 and 31536000", prefix)
+	}
+	return nil
+}
+
+func normalizeAndValidateCacheMethods(methods *[]string, prefix string) error {
+	if len(*methods) == 0 || len(*methods) > 8 {
+		return fmt.Errorf("%s must contain between 1 and 8 values", prefix)
 	}
 	allowedMethods := map[string]struct{}{
 		http.MethodGet: {}, http.MethodHead: {}, http.MethodPost: {}, http.MethodPut: {},
 		http.MethodPatch: {}, http.MethodDelete: {}, http.MethodOptions: {},
 	}
 	seenMethods := map[string]struct{}{}
-	for i, method := range p.Methods {
+	for i, method := range *methods {
 		method = strings.ToUpper(strings.TrimSpace(method))
 		if _, ok := allowedMethods[method]; !ok {
 			return fmt.Errorf("unsupported cache method %q", method)
@@ -163,16 +206,22 @@ func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
 			return fmt.Errorf("duplicate cache method %q", method)
 		}
 		seenMethods[method] = struct{}{}
-		p.Methods[i] = method
+		(*methods)[i] = method
 	}
-	sort.Strings(p.Methods)
-	for _, method := range p.Methods {
+	sort.Strings(*methods)
+	return nil
+}
+
+func methodsAllowCoalescing(methods []string) bool {
+	for _, method := range methods {
 		if method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions {
-			p.RequestCoalescing = false
-			break
+			return false
 		}
 	}
+	return true
+}
 
+func normalizeAndValidateCacheKey(key *CacheKey, prefix string) error {
 	allowedKeyParts := map[string]struct{}{
 		CacheKeyPartMethod: {},
 		CacheKeyPartScheme: {},
@@ -188,7 +237,7 @@ func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
 		CacheKeyPartQuery:  4,
 	}
 	seenKeyParts := map[string]struct{}{}
-	for i, part := range p.CacheKey.Parts {
+	for i, part := range key.Parts {
 		part = strings.ToUpper(strings.TrimSpace(part))
 		if _, ok := allowedKeyParts[part]; !ok {
 			return fmt.Errorf("unsupported cache key part %q", part)
@@ -197,19 +246,19 @@ func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
 			return fmt.Errorf("duplicate cache key part %q", part)
 		}
 		seenKeyParts[part] = struct{}{}
-		p.CacheKey.Parts[i] = part
+		key.Parts[i] = part
 	}
 	if _, ok := seenKeyParts[CacheKeyPartPath]; !ok {
-		return errors.New("cache_key.parts must include PATH")
+		return fmt.Errorf("%s.parts must include PATH", prefix)
 	}
-	sort.Slice(p.CacheKey.Parts, func(i, j int) bool {
-		return keyPartOrder[p.CacheKey.Parts[i]] < keyPartOrder[p.CacheKey.Parts[j]]
+	sort.Slice(key.Parts, func(i, j int) bool {
+		return keyPartOrder[key.Parts[i]] < keyPartOrder[key.Parts[j]]
 	})
 
 	seenHeaders := map[string]struct{}{}
-	normalizedHeaders := make([]string, 0, len(p.CacheKey.Headers))
+	normalizedHeaders := make([]string, 0, len(key.Headers))
 	headerNamePattern := regexp.MustCompile("^[!#$%&'*+.^_`|~0-9A-Za-z-]+$")
-	for _, header := range p.CacheKey.Headers {
+	for _, header := range key.Headers {
 		header = http.CanonicalHeaderKey(strings.TrimSpace(header))
 		if !headerNamePattern.MatchString(header) {
 			return fmt.Errorf("invalid cache key header %q", header)
@@ -225,18 +274,25 @@ func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
 		normalizedHeaders = append(normalizedHeaders, header)
 	}
 	sort.Strings(normalizedHeaders)
-	p.CacheKey.Headers = normalizedHeaders
+	key.Headers = normalizedHeaders
 
-	if err := normalizeAndValidateQueryKey(&p.CacheKey.Query); err != nil {
+	if err := normalizeAndValidateQueryKey(&key.Query); err != nil {
 		return err
 	}
-	if err := normalizeAndValidateCookieNames(&p.CacheKey.Cookies); err != nil {
+	if err := normalizeAndValidateCookieNames(&key.Cookies); err != nil {
 		return err
 	}
+	return nil
+}
 
+func normalizeAndValidateBypassDirectives(directives *[]string, _ string) error {
+	if *directives == nil {
+		*directives = []string{}
+		return nil
+	}
 	seenDirectives := map[string]struct{}{}
 	directivePattern := regexp.MustCompile(`^[a-z][a-z0-9_-]*(?:=[a-z0-9._-]+)?$`)
-	for i, directive := range p.BypassCacheControl {
+	for i, directive := range *directives {
 		directive = strings.ToLower(strings.TrimSpace(directive))
 		if strings.ContainsAny(directive, " \t\r\n") {
 			return fmt.Errorf("invalid bypass Cache-Control value %q", directive)
@@ -248,19 +304,10 @@ func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
 			return fmt.Errorf("duplicate bypass Cache-Control value %q", directive)
 		}
 		seenDirectives[directive] = struct{}{}
-		p.BypassCacheControl[i] = directive
+		(*directives)[i] = directive
 	}
-	sort.Strings(p.BypassCacheControl)
-
-	p.SurrogateKeyHeader = http.CanonicalHeaderKey(strings.TrimSpace(p.SurrogateKeyHeader))
-	if p.SurrogateKeyHeader == "" {
-		p.SurrogateKeyHeader = "Surrogate-Key"
-	}
-	if p.SurrogateKeyHeader != "Surrogate-Key" {
-		return errors.New("surrogate_key_header must be Surrogate-Key")
-	}
-
-	return NormalizeAndValidateCacheRules(&p.Rules, maxRules)
+	sort.Strings(*directives)
+	return nil
 }
 
 // NormalizeAndValidateCacheRules normalizes and validates an ordered slice of cache rules.
@@ -292,6 +339,30 @@ func NormalizeAndValidateCacheRules(rules *[]CacheRule, maxRules int) error {
 		}
 		if hasAll && index != len(*rules)-1 {
 			return fmt.Errorf("rules[%d] matches all requests and must be last", index)
+		}
+		if rule.CacheKey != nil {
+			if err := normalizeAndValidateCacheKey(rule.CacheKey, fmt.Sprintf("rules[%d].cache_key", index)); err != nil {
+				return err
+			}
+		}
+		if len(rule.Methods) > 0 {
+			if err := normalizeAndValidateCacheMethods(&rule.Methods, fmt.Sprintf("rules[%d].methods", index)); err != nil {
+				return err
+			}
+			if rule.RequestCoalescing != nil && *rule.RequestCoalescing && !methodsAllowCoalescing(rule.Methods) {
+				v := false
+				rule.RequestCoalescing = &v
+			}
+		}
+		if rule.BypassCacheControl != nil {
+			if err := normalizeAndValidateBypassDirectives(rule.BypassCacheControl, fmt.Sprintf("rules[%d].bypass_cache_control", index)); err != nil {
+				return err
+			}
+		}
+		if rule.Stale != nil {
+			if err := normalizeAndValidateCacheStale(rule.Stale, fmt.Sprintf("rules[%d].stale", index)); err != nil {
+				return err
+			}
 		}
 	}
 	return nil

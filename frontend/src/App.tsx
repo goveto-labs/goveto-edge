@@ -140,6 +140,12 @@ export default function App() {
                                                         path='/cache'
                                                     />
                                                     <Route
+                                                        element={
+                                                            <lazyRoutes.ClusterCacheSettings />
+                                                        }
+                                                        path='/cache/settings'
+                                                    />
+                                                    <Route
                                                         element={<lazyRoutes.Settings />}
                                                         path='/settings'
                                                     />

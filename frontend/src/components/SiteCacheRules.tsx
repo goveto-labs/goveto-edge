@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { CachePolicy, CacheRule } from '@/api';
+import type { CacheKeyConfig, CacheKeyPart, CachePolicy, CacheRule } from '@/api';
 
 import {
     closestCenter,
@@ -19,7 +19,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Button, Input, Tooltip } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Input, Tooltip } from '@heroui/react';
 import {
     ChevronDown,
     ChevronRight,
@@ -30,22 +30,44 @@ import {
     Globe2,
     GripVertical,
     HardDrive,
+    KeyRound,
+    LockKeyhole,
     Pencil,
     Plus,
     Save,
     Search,
+    SlidersHorizontal,
     Trash2,
     X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 
 import { ContentCard } from '@/components/ContentCard.tsx';
+import {
+    BYPASS_DIRECTIVE_PATTERN,
+    BypassDirectivesEditor,
+    bypassDirectivesValid,
+    CACHE_KEY_PART_DETAILS,
+    CACHE_KEY_PART_ORDER,
+    CacheMethodsPicker,
+    COOKIE_NAME_PATTERN,
+    cacheKeyValid,
+    canonicalHeaderName,
+    DEFAULT_BYPASS_DIRECTIVES,
+    DEFAULT_CACHE_METHODS,
+    defaultCacheKey,
+    defaultCacheStale,
+    HEADER_NAME_PATTERN,
+    MAX_CACHE_SECONDS,
+    SettingToggle,
+    splitCommaValues,
+    staleConfigValid,
+} from '@/components/cacheShared.tsx';
 import { DialogFooter, DialogShell } from '@/components/DialogShell.tsx';
 import { DurationInput, formatDuration } from '@/components/DurationInput.tsx';
 import { FormField } from '@/components/FormField.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { SettingsActionBar } from '@/components/SettingsActionBar.tsx';
-import { SettingToggle } from '@/components/SiteCacheSettings.tsx';
 
 type Conditions = NonNullable<CacheRule['conditions']>;
 type ConditionGroup = NonNullable<Conditions['groups']>[number];
@@ -65,9 +87,14 @@ interface SiteCacheRulesProps {
     inheritedNotice?: ReactNode;
     inheritedRules?: CacheRule[];
     inheritedRulesLabel?: string;
+    saveDisabled?: boolean;
+    validationError?: string;
+    clusterDefaults?: {
+        methods?: string[];
+        bypass_cache_control?: string[];
+    };
 }
 
-const maxSeconds = 31_536_000;
 const ruleLabels: Record<string, string> = {
     PATH_PREFIX: 'Path prefix',
     EXTENSION: 'File extension',
@@ -84,7 +111,7 @@ const ttlPresets: { label: string; seconds: number }[] = [
 const ruleTemplates: { label: string; description: string; build: () => CacheRule }[] = [
     {
         label: 'Static assets',
-        description: 'Cache css, js, images & fonts for 7 days',
+        description: 'Cache css, js, images & fonts for 7 days (ignore query strings)',
         build: () => ({
             name: 'Static assets',
             ttl: {
@@ -106,11 +133,17 @@ const ruleTemplates: { label: string; description: string; build: () => CacheRul
                     },
                 ],
             },
+            cache_key: {
+                parts: ['METHOD', 'HOST', 'PATH'],
+                headers: [],
+                query: { normalize: true },
+                cookies: [],
+            },
         }),
     },
     {
         label: 'Media prefix',
-        description: 'Cache /assets/ and /static/ for 1 day',
+        description: 'Cache /assets/ and /static/ with byte-range support for 1 day',
         build: () => ({
             name: 'Static paths',
             ttl: { default_seconds: 86_400, status: {}, client_seconds: 86_400 },
@@ -123,11 +156,12 @@ const ruleTemplates: { label: string; description: string; build: () => CacheRul
                     },
                 ],
             },
+            cache_range_requests: true,
         }),
     },
     {
         label: 'HTML pages',
-        description: 'Short 5 minute edge cache with status overrides',
+        description: 'Short 5 minute edge cache with status & SWR overrides',
         build: () => ({
             name: 'HTML pages',
             ttl: {
@@ -142,6 +176,8 @@ const ruleTemplates: { label: string; description: string; build: () => CacheRul
                     { operator: 'OR', rules: [{ type: 'EXTENSION', values: ['html', 'htm'] }] },
                 ],
             },
+            cache_range_requests: false,
+            stale: { enabled: true, if_error_seconds: 86_400, while_revalidate_seconds: 30 },
         }),
     },
     {
@@ -157,13 +193,6 @@ const ruleTemplates: { label: string; description: string; build: () => CacheRul
         }),
     },
 ];
-
-function splitValues(value: string) {
-    return value
-        .split(/[\n,]/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-}
 
 function newCacheRule(index: number): CacheRule {
     return {
@@ -235,20 +264,23 @@ function conditionsValid(conditions: CacheRule['conditions']) {
     );
 }
 
-function cacheRuleValid(rule: CacheRule) {
+export function cacheRuleValid(rule: CacheRule) {
     const ttl = rule.ttl;
     return (
         Boolean(rule.name?.trim()) &&
         (rule.name?.trim().length ?? 0) <= 80 &&
         (ttl?.default_seconds ?? 0) >= 1 &&
-        (ttl?.default_seconds ?? 0) <= maxSeconds &&
+        (ttl?.default_seconds ?? 0) <= MAX_CACHE_SECONDS &&
         (!ttl?.override_client_ttl ||
-            ((ttl.client_seconds ?? -1) >= 0 && (ttl.client_seconds ?? -1) <= maxSeconds)) &&
+            ((ttl.client_seconds ?? -1) >= 0 && (ttl.client_seconds ?? -1) <= MAX_CACHE_SECONDS)) &&
         Object.entries(ttl?.status ?? {}).every(
             ([status, seconds]) =>
-                /^[1-5][0-9]{2}$/.test(status) && seconds >= 1 && seconds <= maxSeconds
+                /^[1-5][0-9]{2}$/.test(status) && seconds >= 1 && seconds <= MAX_CACHE_SECONDS
         ) &&
-        conditionsValid(rule.conditions)
+        conditionsValid(rule.conditions) &&
+        (!rule.cache_key || cacheKeyValid(rule.cache_key)) &&
+        (!rule.bypass_cache_control || bypassDirectivesValid(rule.bypass_cache_control)) &&
+        (!rule.stale || staleConfigValid(rule.stale))
     );
 }
 
@@ -275,7 +307,25 @@ function ruleSearchableText(rule: CacheRule) {
     for (const [status, seconds] of Object.entries(rule.ttl?.status ?? {})) {
         parts.push(status, formatDuration(seconds));
     }
+    if (rule.cache_key) {
+        parts.push(...(rule.cache_key.parts ?? []));
+        parts.push(...(rule.cache_key.headers ?? []));
+        parts.push(...(rule.cache_key.cookies ?? []));
+        parts.push(...(rule.cache_key.query?.include ?? []));
+        parts.push(...(rule.cache_key.query?.exclude ?? []));
+    }
+    if (rule.methods) parts.push(...rule.methods);
+    if (rule.bypass_cache_control) parts.push(...rule.bypass_cache_control);
     return parts.join(' ').toLowerCase();
+}
+
+function cacheKeyPreviewTokens(key: CacheKeyConfig) {
+    const tokens = [
+        ...(key.parts ?? []).map((part) => CACHE_KEY_PART_DETAILS[part].token),
+        ...(key.headers ?? []).map((header) => `{header.${header.toLowerCase()}}`),
+        ...(key.cookies ?? []).map((cookie) => `{cookie.${cookie}}`),
+    ];
+    return tokens.join(' + ');
 }
 
 function keyedBySignature<T>(items: T[], serialize: (item: T) => string) {
@@ -327,10 +377,35 @@ function ConditionPill({ condition }: { condition: Condition }) {
     );
 }
 
-function RuleConditionsTree({ rule }: { rule: CacheRule }) {
+function RuleDetailsTree({ rule }: { rule: CacheRule }) {
     const groups = rule.conditions?.groups ?? [];
     const groupOperator = rule.conditions?.group_operator ?? 'OR';
     const statusEntries = Object.entries(rule.ttl?.status ?? {});
+    const behaviorItems: string[] = [];
+
+    if (rule.methods && rule.methods.length > 0) {
+        behaviorItems.push(`Methods: ${rule.methods.join(', ')}`);
+    }
+    if (rule.bypass_cache_control !== undefined) {
+        behaviorItems.push(
+            rule.bypass_cache_control.length > 0
+                ? `Bypass: ${rule.bypass_cache_control.join(', ')}`
+                : 'Bypass: none'
+        );
+    }
+    if (rule.request_coalescing === false) {
+        behaviorItems.push('Coalescing: off');
+    }
+    if (rule.cache_range_requests === false) {
+        behaviorItems.push('Range: off');
+    }
+    if (rule.stale) {
+        behaviorItems.push(
+            rule.stale.enabled
+                ? `Stale: error ${formatDuration(rule.stale.if_error_seconds ?? 86_400)}, SWR ${formatDuration(rule.stale.while_revalidate_seconds ?? 30)}`
+                : 'Stale: off'
+        );
+    }
 
     return (
         <div className='space-y-2.5 px-4 py-3'>
@@ -402,6 +477,37 @@ function RuleConditionsTree({ rule }: { rule: CacheRule }) {
                             <span className='font-semibold text-foreground'>{status}</span>
                             <span className='text-muted'>→</span>
                             <span>{formatDuration(seconds)}</span>
+                        </span>
+                    ))}
+                </div>
+            )}
+
+            {(rule.cache_key || behaviorItems.length > 0) && (
+                <div className='flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/60 pt-2.5 text-xs text-muted'>
+                    {rule.cache_key && (
+                        <span className='inline-flex flex-wrap items-center gap-1.5'>
+                            <span className='font-medium'>Key:</span>
+                            <code className='rounded bg-surface-secondary px-1.5 py-0.5 font-mono text-[11px] text-foreground'>
+                                {cacheKeyPreviewTokens(rule.cache_key)}
+                            </code>
+                            {(rule.cache_key.query?.include?.length ?? 0) > 0 && (
+                                <span className='font-mono text-[11px]'>
+                                    (include: {rule.cache_key.query?.include?.join(', ')})
+                                </span>
+                            )}
+                            {(rule.cache_key.query?.exclude?.length ?? 0) > 0 && (
+                                <span className='font-mono text-[11px]'>
+                                    (exclude: {rule.cache_key.query?.exclude?.join(', ')})
+                                </span>
+                            )}
+                        </span>
+                    )}
+                    {behaviorItems.map((item) => (
+                        <span
+                            className='inline-flex items-center rounded-md border border-border/80 bg-surface-secondary/35 px-2 py-0.5 font-mono text-[11px] text-foreground'
+                            key={item}
+                        >
+                            {item}
                         </span>
                     ))}
                 </div>
@@ -541,6 +647,11 @@ function CacheRuleCard({
                             {statusCount} status {statusCount === 1 ? 'override' : 'overrides'}
                         </span>
                     )}
+                    {rule.cache_key && (
+                        <span className='rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-muted'>
+                            Custom key
+                        </span>
+                    )}
                 </button>
 
                 {!readOnly && (
@@ -594,7 +705,7 @@ function CacheRuleCard({
             {expanded &&
                 (readOnly ? (
                     <div>
-                        <RuleConditionsTree rule={rule} />
+                        <RuleDetailsTree rule={rule} />
                     </div>
                 ) : (
                     <button
@@ -602,9 +713,480 @@ function CacheRuleCard({
                         type='button'
                         onClick={onEdit}
                     >
-                        <RuleConditionsTree rule={rule} />
+                        <RuleDetailsTree rule={rule} />
                     </button>
                 ))}
+        </div>
+    );
+}
+
+function RuleKeySection({
+    cacheKey,
+    onChange,
+}: {
+    cacheKey: CacheKeyConfig | undefined;
+    onChange: (next: CacheKeyConfig | undefined) => void;
+}) {
+    const [headerDraft, setHeaderDraft] = useState('');
+    const [cookieDraft, setCookieDraft] = useState('');
+    const activeKey = cacheKey ?? defaultCacheKey();
+    const [includeDraft, setIncludeDraft] = useState(() =>
+        (activeKey.query?.include ?? []).join(', ')
+    );
+    const [excludeDraft, setExcludeDraft] = useState(() =>
+        (activeKey.query?.exclude ?? []).join(', ')
+    );
+
+    const enabled = cacheKey !== undefined;
+    const parts = activeKey.parts ?? ['METHOD', 'HOST', 'PATH', 'QUERY'];
+    const headers = activeKey.headers ?? [];
+    const cookies = activeKey.cookies ?? [];
+    const queryNormalize = activeKey.query?.normalize !== false;
+
+    const normalizedHeader = canonicalHeaderName(headerDraft);
+    const headerManaged = normalizedHeader.toLowerCase() === 'accept-encoding';
+    const headerValid =
+        HEADER_NAME_PATTERN.test(headerDraft.trim()) &&
+        !headerManaged &&
+        !headers.some((h) => h.toLowerCase() === normalizedHeader.toLowerCase());
+    const cookieName = cookieDraft.trim();
+    const cookieValid = COOKIE_NAME_PATTERN.test(cookieName) && !cookies.includes(cookieName);
+
+    const updateKey = (patch: Partial<CacheKeyConfig>) => {
+        onChange({ ...activeKey, ...patch });
+    };
+
+    const addHeader = () => {
+        if (!headerValid) return;
+        updateKey({ headers: [...headers, normalizedHeader].sort((a, b) => a.localeCompare(b)) });
+        setHeaderDraft('');
+    };
+
+    const addCookie = () => {
+        if (!cookieValid) return;
+        updateKey({ cookies: [...cookies, cookieName].sort((a, b) => a.localeCompare(b)) });
+        setCookieDraft('');
+    };
+
+    return (
+        <div className='space-y-4'>
+            <SettingToggle
+                description='Default key uses Method + Host + Path + Sorted Query. Enable to customize per-rule key parts, query filtering, headers, or cookies.'
+                label='Customize cache key template'
+                selected={enabled}
+                onChange={(next) => onChange(next ? defaultCacheKey() : undefined)}
+            />
+            {enabled && (
+                <div className='space-y-4 rounded-xl border border-border bg-surface-secondary/20 p-4'>
+                    <div>
+                        <div className='mb-2 text-xs font-semibold text-muted'>
+                            Request components
+                        </div>
+                        <CheckboxGroup
+                            aria-label='Rule cache key parts'
+                            className='grid gap-2 sm:grid-cols-2'
+                            value={parts}
+                            onChange={(values) =>
+                                updateKey({
+                                    parts: CACHE_KEY_PART_ORDER.filter(
+                                        (part) => part === 'PATH' || values.includes(part)
+                                    ),
+                                })
+                            }
+                        >
+                            {CACHE_KEY_PART_ORDER.map((part: CacheKeyPart) => {
+                                const detail = CACHE_KEY_PART_DETAILS[part];
+                                return (
+                                    <Checkbox
+                                        className='mt-0 rounded-lg border border-border/70 bg-surface px-3 py-2.5'
+                                        isDisabled={part === 'PATH'}
+                                        key={part}
+                                        value={part}
+                                    >
+                                        <Checkbox.Content className='flex w-full items-center gap-2.5'>
+                                            <Checkbox.Control>
+                                                <Checkbox.Indicator />
+                                            </Checkbox.Control>
+                                            <span className='min-w-0 flex-1'>
+                                                <span className='flex items-center gap-1.5 text-xs font-medium'>
+                                                    {detail.label}
+                                                    {part === 'PATH' && (
+                                                        <LockKeyhole className='h-3 w-3 text-muted' />
+                                                    )}
+                                                </span>
+                                                <code className='text-[11px] text-muted'>
+                                                    {detail.token}
+                                                </code>
+                                            </span>
+                                        </Checkbox.Content>
+                                    </Checkbox>
+                                );
+                            })}
+                        </CheckboxGroup>
+                    </div>
+
+                    {parts.includes('QUERY') && (
+                        <div className='space-y-3 border-t border-border/70 pt-3'>
+                            <SettingToggle
+                                description='Sort query parameters alphabetically so ?b=2&a=1 and ?a=1&b=2 share one cached copy.'
+                                label='Normalize query string'
+                                selected={queryNormalize}
+                                onChange={(normalize) =>
+                                    updateKey({ query: { ...activeKey.query, normalize } })
+                                }
+                            />
+                            <div className='grid gap-3 sm:grid-cols-2'>
+                                <FormField
+                                    hint='Whitelist query params in key (mutually exclusive with exclude).'
+                                    htmlFor='rule-key-query-include'
+                                    label='Include query params'
+                                >
+                                    <Input
+                                        id='rule-key-query-include'
+                                        placeholder='page, sort'
+                                        value={includeDraft}
+                                        variant='secondary'
+                                        onChange={(event) => {
+                                            setIncludeDraft(event.target.value);
+                                            const include = splitCommaValues(event.target.value);
+                                            updateKey({
+                                                query: {
+                                                    ...activeKey.query,
+                                                    include,
+                                                    exclude:
+                                                        include.length > 0
+                                                            ? []
+                                                            : activeKey.query?.exclude,
+                                                },
+                                            });
+                                            if (include.length > 0) setExcludeDraft('');
+                                        }}
+                                    />
+                                </FormField>
+                                <FormField
+                                    hint='Drop tracking params from key (supports * prefix, e.g. utm_*).'
+                                    htmlFor='rule-key-query-exclude'
+                                    label='Exclude query params'
+                                >
+                                    <Input
+                                        id='rule-key-query-exclude'
+                                        placeholder='utm_*, fbclid'
+                                        value={excludeDraft}
+                                        variant='secondary'
+                                        onChange={(event) => {
+                                            setExcludeDraft(event.target.value);
+                                            const exclude = splitCommaValues(event.target.value);
+                                            updateKey({
+                                                query: {
+                                                    ...activeKey.query,
+                                                    exclude,
+                                                    include:
+                                                        exclude.length > 0
+                                                            ? []
+                                                            : activeKey.query?.include,
+                                                },
+                                            });
+                                            if (exclude.length > 0) setIncludeDraft('');
+                                        }}
+                                    />
+                                </FormField>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className='grid gap-4 border-t border-border/70 pt-3 sm:grid-cols-2'>
+                        <FormField
+                            error={
+                                headerDraft && !headerValid
+                                    ? headerManaged
+                                        ? 'Accept-Encoding is handled automatically.'
+                                        : 'Enter a unique valid header name.'
+                                    : undefined
+                            }
+                            htmlFor='rule-key-header'
+                            label='Vary by request header'
+                        >
+                            <div className='space-y-2'>
+                                <div className='flex gap-2'>
+                                    <Input
+                                        id='rule-key-header'
+                                        placeholder='Accept-Language'
+                                        value={headerDraft}
+                                        variant='secondary'
+                                        onChange={(event) => setHeaderDraft(event.target.value)}
+                                        onKeyDown={(event) => {
+                                            if (event.key === 'Enter') {
+                                                event.preventDefault();
+                                                addHeader();
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        isDisabled={!headerValid}
+                                        size='sm'
+                                        variant='secondary'
+                                        onPress={addHeader}
+                                    >
+                                        Add
+                                    </Button>
+                                </div>
+                                {headers.length > 0 && (
+                                    <div className='flex flex-wrap gap-1.5'>
+                                        {headers.map((header) => (
+                                            <span
+                                                className='inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs'
+                                                key={header}
+                                            >
+                                                {header}
+                                                <button
+                                                    aria-label={`Remove header ${header}`}
+                                                    className='text-muted hover:text-foreground'
+                                                    type='button'
+                                                    onClick={() =>
+                                                        updateKey({
+                                                            headers: headers.filter(
+                                                                (item) => item !== header
+                                                            ),
+                                                        })
+                                                    }
+                                                >
+                                                    <X className='h-3 w-3' />
+                                                </button>
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </FormField>
+
+                        <FormField
+                            error={
+                                cookieDraft && !cookieValid
+                                    ? 'Enter a unique valid cookie name.'
+                                    : undefined
+                            }
+                            htmlFor='rule-key-cookie'
+                            label='Vary by cookie (low-cardinality only)'
+                        >
+                            <div className='space-y-2'>
+                                <div className='flex gap-2'>
+                                    <Input
+                                        id='rule-key-cookie'
+                                        placeholder='locale'
+                                        value={cookieDraft}
+                                        variant='secondary'
+                                        onChange={(event) => setCookieDraft(event.target.value)}
+                                        onKeyDown={(event) => {
+                                            if (event.key === 'Enter') {
+                                                event.preventDefault();
+                                                addCookie();
+                                            }
+                                        }}
+                                    />
+                                    <Button
+                                        isDisabled={!cookieValid}
+                                        size='sm'
+                                        variant='secondary'
+                                        onPress={addCookie}
+                                    >
+                                        Add
+                                    </Button>
+                                </div>
+                                {cookies.length > 0 && (
+                                    <div className='flex flex-wrap gap-1.5'>
+                                        {cookies.map((cookie) => (
+                                            <span
+                                                className='inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 font-mono text-xs'
+                                                key={cookie}
+                                            >
+                                                {cookie}
+                                                <button
+                                                    aria-label={`Remove cookie ${cookie}`}
+                                                    className='text-muted hover:text-foreground'
+                                                    type='button'
+                                                    onClick={() =>
+                                                        updateKey({
+                                                            cookies: cookies.filter(
+                                                                (item) => item !== cookie
+                                                            ),
+                                                        })
+                                                    }
+                                                >
+                                                    <X className='h-3 w-3' />
+                                                </button>
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </FormField>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function RuleBehaviorSection({
+    draft,
+    clusterDefaults,
+    onChange,
+}: {
+    draft: CacheRule;
+    clusterDefaults?: SiteCacheRulesProps['clusterDefaults'];
+    onChange: (next: CacheRule) => void;
+}) {
+    const defaultMethods = clusterDefaults?.methods ?? DEFAULT_CACHE_METHODS;
+    const defaultBypass = clusterDefaults?.bypass_cache_control ?? DEFAULT_BYPASS_DIRECTIVES;
+    const coalescing = draft.request_coalescing ?? true;
+    const rangeRequests = draft.cache_range_requests ?? true;
+    const stale = draft.stale ?? defaultCacheStale();
+    const customMethods = draft.methods !== undefined && draft.methods.length > 0;
+    const customBypass = draft.bypass_cache_control !== undefined;
+    const effectiveMethods = customMethods ? (draft.methods ?? defaultMethods) : defaultMethods;
+    const coalescingAllowed = effectiveMethods.every((m) => ['GET', 'HEAD', 'OPTIONS'].includes(m));
+
+    return (
+        <div className='space-y-4'>
+            <div className='grid gap-3 sm:grid-cols-2'>
+                <SettingToggle
+                    description={
+                        coalescingAllowed
+                            ? 'Collapse concurrent cache misses into one origin fetch.'
+                            : 'Disabled automatically when non-idempotent methods are cached.'
+                    }
+                    label='Request coalescing'
+                    selected={coalescingAllowed && coalescing}
+                    onChange={(next) => onChange({ ...draft, request_coalescing: next })}
+                />
+                <SettingToggle
+                    description='Cache valid single byte-range responses for media/downloads.'
+                    label='Cache range requests'
+                    selected={rangeRequests}
+                    onChange={(next) => onChange({ ...draft, cache_range_requests: next })}
+                />
+            </div>
+
+            <div className='space-y-3 rounded-xl border border-border/80 bg-surface-secondary/20 p-3.5'>
+                <SettingToggle
+                    description='Serve expired entries during origin errors or background revalidation.'
+                    label='Serve stale responses'
+                    selected={stale.enabled ?? true}
+                    onChange={(enabled) =>
+                        onChange({
+                            ...draft,
+                            stale: {
+                                enabled,
+                                if_error_seconds: stale.if_error_seconds ?? 86_400,
+                                while_revalidate_seconds: stale.while_revalidate_seconds ?? 30,
+                            },
+                        })
+                    }
+                />
+                {(stale.enabled ?? true) && (
+                    <div className='grid gap-3 sm:grid-cols-2'>
+                        <FormField htmlFor='rule-stale-error' label='Stale on error TTL'>
+                            <DurationInput
+                                id='rule-stale-error'
+                                maximumSeconds={MAX_CACHE_SECONDS}
+                                minimumSeconds={1}
+                                seconds={stale.if_error_seconds ?? 86_400}
+                                onChange={(if_error_seconds) =>
+                                    onChange({
+                                        ...draft,
+                                        stale: {
+                                            ...stale,
+                                            enabled: true,
+                                            if_error_seconds,
+                                        },
+                                    })
+                                }
+                            />
+                        </FormField>
+                        <FormField htmlFor='rule-stale-swr' label='Stale while revalidate TTL'>
+                            <DurationInput
+                                id='rule-stale-swr'
+                                maximumSeconds={MAX_CACHE_SECONDS}
+                                minimumSeconds={0}
+                                seconds={stale.while_revalidate_seconds ?? 30}
+                                onChange={(while_revalidate_seconds) =>
+                                    onChange({
+                                        ...draft,
+                                        stale: {
+                                            ...stale,
+                                            enabled: true,
+                                            while_revalidate_seconds,
+                                        },
+                                    })
+                                }
+                            />
+                        </FormField>
+                    </div>
+                )}
+            </div>
+
+            <div className='space-y-3 rounded-xl border border-border/80 bg-surface-secondary/20 p-3.5'>
+                <SettingToggle
+                    description={`Default from cluster: ${defaultMethods.join(', ')}`}
+                    label='Override cacheable methods'
+                    selected={customMethods}
+                    onChange={(override) => {
+                        if (!override) {
+                            const { methods: _, ...rest } = draft;
+                            onChange(rest);
+                            return;
+                        }
+                        onChange({ ...draft, methods: [...defaultMethods] });
+                    }}
+                />
+                {customMethods && (
+                    <CacheMethodsPicker
+                        ariaLabel='Rule cacheable methods'
+                        methods={draft.methods ?? defaultMethods}
+                        onChange={(methods) =>
+                            onChange({
+                                ...draft,
+                                methods,
+                                request_coalescing: methods.every((m) =>
+                                    ['GET', 'HEAD', 'OPTIONS'].includes(m)
+                                )
+                                    ? draft.request_coalescing
+                                    : false,
+                            })
+                        }
+                    />
+                )}
+            </div>
+
+            <div className='space-y-3 rounded-xl border border-border/80 bg-surface-secondary/20 p-3.5'>
+                <SettingToggle
+                    description={`Default from cluster: ${defaultBypass.length > 0 ? defaultBypass.join(', ') : 'none'}`}
+                    label='Override bypass Cache-Control'
+                    selected={customBypass}
+                    onChange={(override) => {
+                        if (!override) {
+                            const { bypass_cache_control: _, ...rest } = draft;
+                            onChange(rest);
+                            return;
+                        }
+                        onChange({
+                            ...draft,
+                            bypass_cache_control: defaultBypass.filter((d) =>
+                                BYPASS_DIRECTIVE_PATTERN.test(d)
+                            ),
+                        });
+                    }}
+                />
+                {customBypass && (
+                    <BypassDirectivesEditor
+                        directives={draft.bypass_cache_control ?? []}
+                        inputId='rule-bypass-custom'
+                        onChange={(bypass_cache_control) =>
+                            onChange({ ...draft, bypass_cache_control })
+                        }
+                    />
+                )}
+            </div>
         </div>
     );
 }
@@ -613,6 +1195,7 @@ function RuleDialog({
     draft,
     editingIndex,
     existingRules,
+    clusterDefaults,
     onChange,
     onClose,
     onCommit,
@@ -620,6 +1203,7 @@ function RuleDialog({
     draft: CacheRule | null;
     editingIndex: number | null;
     existingRules: CacheRule[];
+    clusterDefaults?: SiteCacheRulesProps['clusterDefaults'];
     onChange: (rule: CacheRule) => void;
     onClose: () => void;
     onCommit: () => void;
@@ -629,6 +1213,8 @@ function RuleDialog({
     const statusKeys = useRef<string[]>([]);
     const [valueDrafts, setValueDrafts] = useState<Record<string, string>>({});
     const [ttlResetVersion, setTtlResetVersion] = useState(0);
+    const [showKeySection, setShowKeySection] = useState(false);
+    const [showBehaviorSection, setShowBehaviorSection] = useState(false);
     if (!draft) return null;
 
     const groups = draft.conditions?.groups ?? [];
@@ -645,6 +1231,15 @@ function RuleDialog({
         editingIndex === null &&
         existingRules.some((rule) => ruleHasAll(rule));
     const valid = cacheRuleValid(draft) && !duplicateName && !allMustBeLast && !duplicateAll;
+
+    const keySectionExpanded = showKeySection || draft.cache_key !== undefined;
+    const behaviorSectionExpanded =
+        showBehaviorSection ||
+        draft.methods !== undefined ||
+        draft.bypass_cache_control !== undefined ||
+        draft.request_coalescing !== undefined ||
+        draft.cache_range_requests !== undefined ||
+        draft.stale !== undefined;
 
     const updateGroups = (next: ConditionGroup[]) =>
         onChange({
@@ -733,13 +1328,13 @@ function RuleDialog({
             icon={<Clock3 className='h-4 w-4' />}
             isOpen
             size='xl'
-            subtitle='Define which requests this rule matches and how long responses stay cached.'
+            subtitle='Define matching conditions, TTLs, and optional per-rule key template and behavior.'
             title={editingIndex === null ? 'Add cache rule' : 'Edit cache rule'}
             onOpenChange={(open) => {
                 if (!open) onClose();
             }}
         >
-            <div className='max-h-[72vh] space-y-6 overflow-y-auto px-6 py-5'>
+            <div className='max-h-[75vh] space-y-6 overflow-y-auto px-6 py-5'>
                 {editingIndex === null && (
                     <div className='rounded-xl border border-border bg-surface-secondary/25 p-3.5'>
                         <div className='text-xs font-semibold text-foreground'>
@@ -802,7 +1397,7 @@ function RuleDialog({
                                 <DurationInput
                                     id='rule-edge-ttl'
                                     key={`edge-${ttlResetVersion}`}
-                                    maximumSeconds={maxSeconds}
+                                    maximumSeconds={MAX_CACHE_SECONDS}
                                     minimumSeconds={1}
                                     seconds={draft.ttl?.default_seconds ?? 300}
                                     onChange={(default_seconds) =>
@@ -875,7 +1470,7 @@ function RuleDialog({
                                     <DurationInput
                                         id='rule-client-ttl'
                                         key={`browser-${ttlResetVersion}`}
-                                        maximumSeconds={maxSeconds}
+                                        maximumSeconds={MAX_CACHE_SECONDS}
                                         minimumSeconds={0}
                                         seconds={draft.ttl.client_seconds ?? 300}
                                         onChange={(client_seconds) =>
@@ -928,7 +1523,7 @@ function RuleDialog({
                                             />
                                             <DurationInput
                                                 id={`status-${statusKeys.current[index]}-ttl`}
-                                                maximumSeconds={maxSeconds}
+                                                maximumSeconds={MAX_CACHE_SECONDS}
                                                 minimumSeconds={1}
                                                 seconds={seconds}
                                                 onChange={(nextSeconds) =>
@@ -1134,7 +1729,7 @@ function RuleDialog({
                                                                         groupIndex,
                                                                         conditionIndex,
                                                                         {
-                                                                            values: splitValues(
+                                                                            values: splitCommaValues(
                                                                                 event.target.value
                                                                             ),
                                                                         }
@@ -1244,6 +1839,73 @@ function RuleDialog({
                         </div>
                     )}
                 </div>
+
+                <div className='border-t border-border pt-4'>
+                    <button
+                        aria-expanded={keySectionExpanded}
+                        className='flex w-full items-center justify-between gap-2 py-1 text-left'
+                        type='button'
+                        onClick={() => setShowKeySection((open) => !open)}
+                    >
+                        <span className='flex items-center gap-2 text-sm font-semibold'>
+                            <KeyRound className='h-4 w-4 text-muted' />
+                            Key template
+                            {draft.cache_key && (
+                                <span className='rounded-full border border-border bg-surface-secondary px-2 py-0.5 text-[11px] font-medium text-muted'>
+                                    Custom
+                                </span>
+                            )}
+                        </span>
+                        {keySectionExpanded ? (
+                            <ChevronDown className='h-4 w-4 text-muted' />
+                        ) : (
+                            <ChevronRight className='h-4 w-4 text-muted' />
+                        )}
+                    </button>
+                    {keySectionExpanded && (
+                        <div className='mt-3'>
+                            <RuleKeySection
+                                cacheKey={draft.cache_key}
+                                onChange={(cache_key) => {
+                                    if (!cache_key) {
+                                        const { cache_key: _, ...rest } = draft;
+                                        onChange(rest);
+                                        return;
+                                    }
+                                    onChange({ ...draft, cache_key });
+                                }}
+                            />
+                        </div>
+                    )}
+                </div>
+
+                <div className='border-t border-border pt-4'>
+                    <button
+                        aria-expanded={behaviorSectionExpanded}
+                        className='flex w-full items-center justify-between gap-2 py-1 text-left'
+                        type='button'
+                        onClick={() => setShowBehaviorSection((open) => !open)}
+                    >
+                        <span className='flex items-center gap-2 text-sm font-semibold'>
+                            <SlidersHorizontal className='h-4 w-4 text-muted' />
+                            Rule cache behavior
+                        </span>
+                        {behaviorSectionExpanded ? (
+                            <ChevronDown className='h-4 w-4 text-muted' />
+                        ) : (
+                            <ChevronRight className='h-4 w-4 text-muted' />
+                        )}
+                    </button>
+                    {behaviorSectionExpanded && (
+                        <div className='mt-3'>
+                            <RuleBehaviorSection
+                                clusterDefaults={clusterDefaults}
+                                draft={draft}
+                                onChange={onChange}
+                            />
+                        </div>
+                    )}
+                </div>
             </div>
             <DialogFooter>
                 <Button variant='ghost' onPress={onClose}>
@@ -1271,6 +1933,9 @@ export function SiteCacheRules({
     inheritedNotice,
     inheritedRules,
     inheritedRulesLabel = 'Inherited cluster cache rules (evaluated after site rules)',
+    saveDisabled = false,
+    validationError,
+    clusterDefaults,
 }: SiteCacheRulesProps) {
     const rules = cache.rules ?? [];
     const ruleIdsRef = useRef<string[]>([]);
@@ -1415,7 +2080,7 @@ export function SiteCacheRules({
                                         fullWidth
                                         aria-label='Filter cache rules'
                                         className='pl-9 pr-8'
-                                        placeholder='Filter rules by name, path, extension, status…'
+                                        placeholder='Filter rules by name, path, extension, key…'
                                         value={searchQuery}
                                         variant='secondary'
                                         onChange={(event) => setSearchQuery(event.target.value)}
@@ -1578,11 +2243,12 @@ export function SiteCacheRules({
                 </ContentCard>
 
                 <SettingsActionBar
+                    error={validationError}
                     isDirty={isDirty}
                     isDiscardDisabled={saving}
                     onDiscard={onDiscard}
                 >
-                    <Button isDisabled={saving || !rulesValid} onPress={onSave}>
+                    <Button isDisabled={saving || !rulesValid || saveDisabled} onPress={onSave}>
                         <Save className='h-4 w-4' />
                         {saving ? 'Saving…' : saveLabel}
                     </Button>
@@ -1590,6 +2256,7 @@ export function SiteCacheRules({
             </div>
 
             <RuleDialog
+                clusterDefaults={clusterDefaults}
                 draft={ruleDraft}
                 editingIndex={editingIndex}
                 existingRules={rules}

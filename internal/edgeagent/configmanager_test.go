@@ -1003,7 +1003,6 @@ func TestCacheConfigRendersAdvancedPolicy(t *testing.T) {
 		cachepolicy.CacheKeyPartPath,
 	}
 	policy.CacheKey.Headers = []string{"Accept-Language"}
-	policy.CacheKey.Hash = true
 	normalizeQuery := true
 	policy.CacheKey.Query.Normalize = &normalizeQuery
 	policy.CacheKey.Query.Exclude = []string{"utm_source"}
@@ -1022,7 +1021,8 @@ func TestCacheConfigRendersAdvancedPolicy(t *testing.T) {
 		`"method":["GET","POST"]`,
 		`"key_parts":["METHOD","HOST","PATH"]`,
 		`"key_headers":["Accept-Language"]`,
-		`"hash_key":true`,
+		`"hash_key":false`,
+		`"hide_key":false`,
 		`"key_query_normalize":true`,
 		`"key_query_exclude":["utm_source"]`,
 		`"key_cookies":["ab_test","session"]`,
@@ -1033,6 +1033,56 @@ func TestCacheConfigRendersAdvancedPolicy(t *testing.T) {
 	} {
 		if !strings.Contains(text, expected) {
 			t.Fatalf("missing advanced cache policy %s: %s", expected, text)
+		}
+	}
+}
+
+func TestCacheConfigRendersPerRuleKeyAndBehaviorOverrides(t *testing.T) {
+	config := validHTTPConfig(t)
+	policy := cachepolicy.DefaultCachePolicy()
+	disable := false
+	normalizeFalse := false
+	customBypass := []string{"s-maxage=0"}
+	policy.Rules = []cachepolicy.CacheRule{{
+		Name: "API Override",
+		TTL:  cachepolicy.CacheTTL{DefaultSeconds: 120},
+		Conditions: cachepolicy.CacheConditions{GroupOperator: "OR", Groups: []cachepolicy.CacheConditionGroup{{
+			Operator: "OR", Rules: []cachepolicy.CacheConditionRule{{Type: "PATH_PREFIX", Values: []string{"/api/"}}},
+		}}},
+		CacheKey: &cachepolicy.CacheKey{
+			Parts:   []string{cachepolicy.CacheKeyPartPath, cachepolicy.CacheKeyPartQuery},
+			Headers: []string{"X-Locale"},
+			Cookies: []string{"region"},
+			Query:   cachepolicy.QueryKey{Normalize: &normalizeFalse, Include: []string{"page"}},
+		},
+		Methods:            []string{http.MethodGet, http.MethodPost},
+		BypassCacheControl: &customBypass,
+		RequestCoalescing:  &disable,
+		CacheRangeRequests: &disable,
+		Stale:              &cachepolicy.CacheStale{Enabled: true, IfErrorSeconds: 60, WhileRevalidateSeconds: 15},
+	}}
+	config.Cache = toMap(t, policy)
+
+	encoded, err := renderCaddyConfig(map[string]SiteConfig{config.SiteID: config}, ":80", "node-host")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(encoded)
+	for _, expected := range []string{
+		`"method":["GET","POST"]`,
+		`"key_parts":["PATH","QUERY"]`,
+		`"key_headers":["X-Locale"]`,
+		`"key_cookies":["region"]`,
+		`"key_query_normalize":false`,
+		`"key_query_include":["page"]`,
+		`"bypass_cache_control":["s-maxage=0"]`,
+		`"cache_range_requests":false`,
+		`"coalesce":false`,
+		`"stale_if_error_ttl":60`,
+		`"stale_while_revalidate_ttl":15`,
+	} {
+		if !strings.Contains(text, expected) {
+			t.Fatalf("missing per-rule override %s: %s", expected, text)
 		}
 	}
 }

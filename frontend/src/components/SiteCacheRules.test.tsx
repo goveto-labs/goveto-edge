@@ -150,4 +150,64 @@ describe('SiteCacheRules', () => {
         await user.click(screen.getByRole('button', { name: 'Clear filter' }));
         expect(screen.getByText('Static assets (copy)')).toBeTruthy();
     });
+
+    test('renders and edits per-rule key template and behavior overrides without stored key format', async () => {
+        const user = userEvent.setup();
+        let latest: CachePolicy = { rules: [] };
+        render(
+            <Harness
+                initialCache={{
+                    rules: [
+                        {
+                            name: 'API cache',
+                            ttl: { default_seconds: 120, status: {} },
+                            conditions: {
+                                group_operator: 'OR',
+                                groups: [
+                                    {
+                                        operator: 'OR',
+                                        rules: [{ type: 'PATH_PREFIX', values: ['/api/'] }],
+                                    },
+                                ],
+                            },
+                            cache_key: {
+                                parts: ['METHOD', 'HOST', 'PATH', 'QUERY'],
+                                headers: ['Accept-Language'],
+                                cookies: ['region'],
+                                query: { normalize: true, exclude: ['utm_*'] },
+                            },
+                            methods: ['GET', 'POST'],
+                            bypass_cache_control: ['s-maxage=0'],
+                            request_coalescing: false,
+                            cache_range_requests: false,
+                            stale: {
+                                enabled: true,
+                                if_error_seconds: 600,
+                                while_revalidate_seconds: 10,
+                            },
+                        },
+                    ],
+                }}
+                onCacheChange={(next) => {
+                    latest = next;
+                }}
+            />
+        );
+
+        expect(screen.getByText('Custom key')).toBeTruthy();
+        expect(screen.getByText('Methods: GET, POST')).toBeTruthy();
+        expect(screen.getByText('Bypass: s-maxage=0')).toBeTruthy();
+        expect(screen.getByText('Coalescing: off')).toBeTruthy();
+        expect(screen.getByText('Range: off')).toBeTruthy();
+
+        await user.click(screen.getByRole('button', { name: 'Edit API cache' }));
+        const dialog = screen.getByRole('dialog');
+        expect(within(dialog).queryByText('Stored key format')).toBeNull();
+        expect(within(dialog).getByText('Key template')).toBeTruthy();
+        expect(within(dialog).getByText('Rule cache behavior')).toBeTruthy();
+
+        await user.click(within(dialog).getByRole('button', { name: 'OPTIONS' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save rule' }));
+        expect(latest.rules?.[0].methods).toEqual(['GET', 'OPTIONS', 'POST']);
+    });
 });

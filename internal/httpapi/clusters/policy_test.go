@@ -90,4 +90,12 @@ func TestUpdateClusterPoliciesRejectsInvalidPayloadsBeforeDBAccess(t *testing.T)
 	if cacheRec.Code != http.StatusBadRequest {
 		t.Fatalf("invalid cluster cache rules status = %d, want 400: %s", cacheRec.Code, cacheRec.Body.String())
 	}
+
+	invalidBehaviorReq := httptest.NewRequest(http.MethodPut, "/policy/cache", strings.NewReader(`{"methods":["TRACE"],"rules":[]}`))
+	invalidBehaviorReq.Header.Set(echo.HeaderContentType, echo.MIMEApplicationJSON)
+	invalidBehaviorRec := httptest.NewRecorder()
+	e.ServeHTTP(invalidBehaviorRec, invalidBehaviorReq)
+	if invalidBehaviorRec.Code != http.StatusBadRequest {
+		t.Fatalf("invalid cluster cache method status = %d, want 400: %s", invalidBehaviorRec.Code, invalidBehaviorRec.Body.String())
+	}
 }

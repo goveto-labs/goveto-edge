@@ -9761,8 +9761,8 @@ paths:
     /api/v1/clusters/{cluster_id}/policy/cache:
         get:
             operationId: getClusterCache
-            summary: Get cluster cache rules
-            description: Get the global ordered cache rules inherited by all sites in the cluster.
+            summary: Get cluster cache policy
+            description: Get cluster-wide cache behavior defaults and global ordered cache rules inherited by all sites in the cluster.
             tags:
                 - clusters-policy
             security:
@@ -9797,16 +9797,30 @@ paths:
                                     data:
                                         type: object
                                         properties:
+                                            bypass_cache_control:
+                                                type: array
+                                                items:
+                                                    type: string
+                                            max_body_bytes:
+                                                type: integer
+                                            methods:
+                                                type: array
+                                                items:
+                                                    type: string
                                             publish_error:
                                                 type: string
+                                            response_headers:
+                                                $ref: '#/components/schemas/policy_CacheHeaders'
                                             rules:
                                                 type: array
                                                 items:
                                                     $ref: '#/components/schemas/policy_CacheRule'
+                                            surrogate_key_header:
+                                                type: string
         put:
             operationId: updateClusterCache
-            summary: Update cluster cache rules
-            description: Update the global ordered cache rules for the cluster and enqueue republish for cluster sites.
+            summary: Update cluster cache policy
+            description: Update cluster-wide cache defaults and global ordered cache rules and enqueue republish for cluster sites.
             tags:
                 - clusters-policy
             security:
@@ -9836,10 +9850,24 @@ paths:
                         schema:
                             type: object
                             properties:
+                                bypass_cache_control:
+                                    type: array
+                                    items:
+                                        type: string
+                                max_body_bytes:
+                                    type: integer
+                                methods:
+                                    type: array
+                                    items:
+                                        type: string
+                                response_headers:
+                                    $ref: '#/components/schemas/policy_CacheHeaders'
                                 rules:
                                     type: array
                                     items:
                                         $ref: '#/components/schemas/policy_CacheRule'
+                                surrogate_key_header:
+                                    type: string
             responses:
                 "200":
                     description: OK
@@ -9853,12 +9881,26 @@ paths:
                                     data:
                                         type: object
                                         properties:
+                                            bypass_cache_control:
+                                                type: array
+                                                items:
+                                                    type: string
+                                            max_body_bytes:
+                                                type: integer
+                                            methods:
+                                                type: array
+                                                items:
+                                                    type: string
                                             publish_error:
                                                 type: string
+                                            response_headers:
+                                                $ref: '#/components/schemas/policy_CacheHeaders'
                                             rules:
                                                 type: array
                                                 items:
                                                     $ref: '#/components/schemas/policy_CacheRule'
+                                            surrogate_key_header:
+                                                type: string
                 "400":
                     description: Client Error
                     content:

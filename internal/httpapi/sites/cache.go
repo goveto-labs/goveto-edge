@@ -47,7 +47,7 @@ func getCache(db *client.Client) echo.HandlerFunc {
 				return findErr
 			}
 			if raw := strings.TrimSpace(string(stored.CacheJson)); raw != "" && raw != "{}" && raw != "null" {
-				var configured cachepolicy.CachePolicy
+				configured := cachepolicy.DefaultCachePolicy()
 				if err = json.Unmarshal(stored.CacheJson, &configured); err != nil {
 					return err
 				}
@@ -70,7 +70,7 @@ func updateCache(db *client.Client, publishService *publisher.Service) echo.Hand
 			return err
 		}
 
-		var input cachepolicy.CachePolicy
+		input := cachepolicy.DefaultCachePolicy()
 		if err := c.Bind(&input); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}

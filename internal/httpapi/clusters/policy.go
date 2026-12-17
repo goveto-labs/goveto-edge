@@ -26,8 +26,8 @@ type clusterSecurityResponse struct {
 }
 
 type clusterCacheResponse struct {
-	Rules        []policy.CacheRule `json:"rules"`
-	PublishError string             `json:"publish_error,omitempty"`
+	policy.ClusterCachePolicy
+	PublishError string `json:"publish_error,omitempty"`
 }
 
 type clusterWAFDSLRequest struct {
@@ -152,16 +152,16 @@ func getClusterCache(db *client.Client) echo.HandlerFunc {
 		if err = cache.NormalizeAndValidate(); err != nil {
 			return err
 		}
-		return types.JSON(c, http.StatusOK, clusterCacheResponse{Rules: cache.Rules})
+		return types.JSON(c, http.StatusOK, clusterCacheResponse{ClusterCachePolicy: cache})
 	}
 }
 
-// @summary Update cluster cache rules
-// @description Update the global ordered cache rules for the cluster and enqueue republish for cluster sites.
+// @summary Update cluster cache policy
+// @description Update the cluster-wide cache defaults and global ordered cache rules and enqueue republish for cluster sites.
 // @Tags clusters-policy
 func updateClusterCache(db *client.Client, publishService *publisher.Service) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		var input policy.ClusterCachePolicy
+		input := policy.DefaultClusterCachePolicy()
 		if err := c.Bind(&input); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
@@ -179,13 +179,13 @@ func updateClusterCache(db *client.Client, publishService *publisher.Service) ec
 		if err != nil {
 			return err
 		}
-		before := clusterCacheResponse{Rules: beforeCache.Rules}
+		before := clusterCacheResponse{ClusterCachePolicy: beforeCache}
 
 		if err = upsertClusterPolicyCache(ctx, db, clusterID, cacheJSON); err != nil {
 			return err
 		}
 
-		response := clusterCacheResponse{Rules: input.Rules}
+		response := clusterCacheResponse{ClusterCachePolicy: input}
 		if publishService != nil {
 			if publishErr := publishService.EnqueueCluster(ctx, clusterID); publishErr != nil {
 				response.PublishError = publishErr.Error()
@@ -211,7 +211,7 @@ func loadClusterPolicyState(ctx context.Context, db *client.Client, clusterID st
 		}
 	}
 	if !isEmptyPolicyJSON(stored.CacheJson) {
-		cache = policy.ClusterCachePolicy{}
+		cache = policy.DefaultClusterCachePolicy()
 		if err = json.Unmarshal(stored.CacheJson, &cache); err != nil {
 			return waf, cache, err
 		}

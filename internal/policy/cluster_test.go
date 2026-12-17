@@ -144,4 +144,23 @@ func TestMergeCachePoliciesPrecedenceAndAllRuleResolution(t *testing.T) {
 	if len(mergedOverride.Rules) != 3 || mergedOverride.Rules[2].Name != "Site fallback" {
 		t.Fatalf("expected site ALL rule to replace cluster ALL rule: %#v", mergedOverride.Rules)
 	}
+
+	// Cluster big items (max_body_bytes, response_headers, default methods & bypass) always propagate even with no cluster rules.
+	clusterBehavior := ClusterCachePolicy{
+		ResponseHeaders:    CacheHeaders{XCache: false, Age: true},
+		MaxBodyBytes:       16 << 20,
+		Methods:            []string{"GET", "HEAD", "OPTIONS"},
+		BypassCacheControl: []string{"no-store"},
+		Rules:              []CacheRule{},
+	}
+	mergedBehavior, err := MergeCachePolicies(clusterBehavior, site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mergedBehavior.ResponseHeaders.XCache || !mergedBehavior.ResponseHeaders.Age || mergedBehavior.MaxBodyBytes != 16<<20 {
+		t.Fatalf("expected cluster behavior settings to propagate: %#v", mergedBehavior)
+	}
+	if len(mergedBehavior.Methods) != 3 || len(mergedBehavior.BypassCacheControl) != 1 || mergedBehavior.BypassCacheControl[0] != "no-store" {
+		t.Fatalf("expected cluster methods/bypass defaults to propagate: %#v", mergedBehavior)
+	}
 }

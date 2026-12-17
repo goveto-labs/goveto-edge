@@ -58,7 +58,7 @@ func TestBehaviorCacheKeysDevModeRulesTTLAndCrossNamespacePurge(t *testing.T) {
 		}
 	}
 
-	t.Run("query_normalize_exclude_cookie_header_hash_hide_and_multi_rule_ttl", func(t *testing.T) {
+	t.Run("query_normalize_exclude_cookie_header_and_multi_rule_ttl", func(t *testing.T) {
 		normTrue := true
 		cp := policy.DefaultCachePolicy()
 		cp.CacheKey = policy.CacheKey{
@@ -66,8 +66,6 @@ func TestBehaviorCacheKeysDevModeRulesTTLAndCrossNamespacePurge(t *testing.T) {
 			Headers: []string{"X-Tier"},
 			Cookies: []string{"locale"},
 			Query:   policy.QueryKey{Normalize: &normTrue, Exclude: []string{"utm_*", "fbclid"}},
-			Hash:    true,
-			Hide:    true,
 		}
 		cp.Rules = []policy.CacheRule{
 			{
@@ -120,10 +118,10 @@ func TestBehaviorCacheKeysDevModeRulesTTLAndCrossNamespacePurge(t *testing.T) {
 		if !strings.Contains(cc, "s-maxage=600") || !strings.Contains(cc, "max-age=60") {
 			t.Fatalf("expected s-maxage=600 and overridden max-age=60, got %q", cc)
 		}
-		// DebugMode + HideKey: Cache-Status present but must NOT expose raw key.
+		// DebugMode with fast readable key exposes key in Cache-Status without hashing overhead.
 		cs := r1.header.Get("Cache-Status")
-		if cs == "" || strings.Contains(cs, "/static/app.js") {
-			t.Fatalf("expected Cache-Status without exposed raw key, got %q", cs)
+		if cs == "" || !strings.Contains(cs, "/static/app.js") {
+			t.Fatalf("expected Cache-Status with readable key, got %q", cs)
 		}
 
 		// 2. Reordered query + different excluded utm_* params -> MUST HIT same entry!

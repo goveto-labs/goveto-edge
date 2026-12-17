@@ -1027,11 +1027,11 @@ func decodeWAFPolicy(raw map[string]any, geoIPPath string, validateGeoIP func() 
 
 func govetoCacheMatcher(hosts []string, cachePolicy cachepolicy.CachePolicy, rule cachepolicy.CacheRule) map[string]any {
 	matcher := map[string]any{
-		"method": cachePolicy.Methods,
+		"method": effectiveRuleMethods(cachePolicy, rule),
 		"goveto_cache": map[string]any{
 			"conditions":           rule.Conditions,
-			"cache_range_requests": cachePolicy.CacheRangeRequests,
-			"bypass_cache_control": cachePolicy.BypassCacheControl,
+			"cache_range_requests": effectiveRuleCacheRange(cachePolicy, rule),
+			"bypass_cache_control": effectiveRuleBypass(cachePolicy, rule),
 		},
 	}
 	if len(hosts) > 0 {
@@ -1041,6 +1041,9 @@ func govetoCacheMatcher(hosts []string, cachePolicy cachepolicy.CachePolicy, rul
 }
 
 func govetoCacheHandler(siteID string, cachePolicy cachepolicy.CachePolicy, rule cachepolicy.CacheRule, nodeConfig NodeConfig) map[string]any {
+	key := effectiveRuleKey(cachePolicy, rule)
+	stale := effectiveRuleStale(cachePolicy, rule)
+	methods := effectiveRuleMethods(cachePolicy, rule)
 	return map[string]any{
 		"handler":                    "goveto_cache",
 		"site_id":                    siteID,
@@ -1048,42 +1051,93 @@ func govetoCacheHandler(siteID string, cachePolicy cachepolicy.CachePolicy, rule
 		"auto_max_size":              nodeConfig.AutoMaxSize,
 		"max_size_bytes":             nodeConfig.MaxSizeBytes,
 		"max_disk_usage_percent":     nodeConfig.MaxDiskUsagePercent,
-		"key_parts":                  cachePolicy.CacheKey.Parts,
-		"key_headers":                cacheKeyHeaders(cachePolicy),
-		"key_query_normalize":        cachePolicy.CacheKey.Query.NormalizeEnabled(),
-		"key_query_include":          cachePolicy.CacheKey.Query.Include,
-		"key_query_exclude":          cachePolicy.CacheKey.Query.Exclude,
-		"key_cookies":                cachePolicy.CacheKey.Cookies,
-		"hash_key":                   cachePolicy.CacheKey.Hash,
-		"hide_key":                   cachePolicy.CacheKey.Hide,
+		"key_parts":                  key.Parts,
+		"key_headers":                append([]string(nil), key.Headers...),
+		"key_query_normalize":        key.Query.NormalizeEnabled(),
+		"key_query_include":          key.Query.Include,
+		"key_query_exclude":          key.Query.Exclude,
+		"key_cookies":                append([]string(nil), key.Cookies...),
+		"hash_key":                   false,
+		"hide_key":                   false,
 		"default_ttl":                rule.TTL.DefaultSeconds,
 		"status_ttl":                 rule.TTL.Status,
-		"stale_if_error_ttl":         staleIfErrorTTL(cachePolicy),
-		"stale_while_revalidate_ttl": staleWhileRevalidateTTL(cachePolicy),
+		"stale_if_error_ttl":         staleIfErrorTTL(stale),
+		"stale_while_revalidate_ttl": staleWhileRevalidateTTL(stale),
 		"max_body_bytes":             cachePolicy.MaxBodyBytes,
-		"coalesce":                   cacheRequestCoalescing(cachePolicy),
+		"coalesce":                   effectiveRuleCoalescing(cachePolicy, rule, methods),
 		"x_cache":                    cachePolicy.ResponseHeaders.XCache,
 		"age":                        cachePolicy.ResponseHeaders.Age,
 		"debug":                      nodeConfig.DebugMode,
 		"override_client_ttl":        rule.TTL.OverrideClientTTL,
 		"client_ttl":                 rule.TTL.ClientSeconds,
-		"bypass_cache_control":       cachePolicy.BypassCacheControl,
+		"bypass_cache_control":       effectiveRuleBypass(cachePolicy, rule),
 		"surrogate_key_header":       cachePolicy.SurrogateKeyHeader,
 	}
 }
 
-func staleIfErrorTTL(policy cachepolicy.CachePolicy) int {
-	if !policy.Stale.Enabled {
-		return 0
+func effectiveRuleMethods(policy cachepolicy.CachePolicy, rule cachepolicy.CacheRule) []string {
+	if len(rule.Methods) > 0 {
+		return rule.Methods
 	}
-	return policy.Stale.IfErrorSeconds
+	return policy.Methods
 }
 
-func staleWhileRevalidateTTL(policy cachepolicy.CachePolicy) int {
-	if !policy.Stale.Enabled {
+func effectiveRuleBypass(policy cachepolicy.CachePolicy, rule cachepolicy.CacheRule) []string {
+	if rule.BypassCacheControl != nil {
+		return *rule.BypassCacheControl
+	}
+	return policy.BypassCacheControl
+}
+
+func effectiveRuleCacheRange(policy cachepolicy.CachePolicy, rule cachepolicy.CacheRule) bool {
+	if rule.CacheRangeRequests != nil {
+		return *rule.CacheRangeRequests
+	}
+	return policy.CacheRangeRequests
+}
+
+func effectiveRuleKey(policy cachepolicy.CachePolicy, rule cachepolicy.CacheRule) cachepolicy.CacheKey {
+	if rule.CacheKey != nil {
+		return *rule.CacheKey
+	}
+	return policy.CacheKey
+}
+
+func effectiveRuleStale(policy cachepolicy.CachePolicy, rule cachepolicy.CacheRule) cachepolicy.CacheStale {
+	if rule.Stale != nil {
+		return *rule.Stale
+	}
+	return policy.Stale
+}
+
+func effectiveRuleCoalescing(policy cachepolicy.CachePolicy, rule cachepolicy.CacheRule, methods []string) bool {
+	enabled := policy.RequestCoalescing
+	if rule.RequestCoalescing != nil {
+		enabled = *rule.RequestCoalescing
+	}
+	if !enabled {
+		return false
+	}
+	for _, method := range methods {
+		if method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions {
+			return false
+		}
+	}
+	return true
+}
+
+func staleIfErrorTTL(stale cachepolicy.CacheStale) int {
+	if !stale.Enabled {
 		return 0
 	}
-	return policy.Stale.WhileRevalidateSeconds
+	return stale.IfErrorSeconds
+}
+
+func staleWhileRevalidateTTL(stale cachepolicy.CacheStale) int {
+	if !stale.Enabled {
+		return 0
+	}
+	return stale.WhileRevalidateSeconds
 }
 
 func containsFold(values []string, target string) bool {
@@ -1095,10 +1149,6 @@ func containsFold(values []string, target string) bool {
 	return false
 }
 
-func cacheKeyHeaders(policy cachepolicy.CachePolicy) []string {
-	return append([]string(nil), policy.CacheKey.Headers...)
-}
-
 func cacheKeyHasPart(key cachepolicy.CacheKey, target string) bool {
 	for _, part := range key.Parts {
 		if part == target {
@@ -1106,18 +1156,6 @@ func cacheKeyHasPart(key cachepolicy.CacheKey, target string) bool {
 		}
 	}
 	return false
-}
-
-func cacheRequestCoalescing(policy cachepolicy.CachePolicy) bool {
-	if !policy.RequestCoalescing {
-		return false
-	}
-	for _, method := range policy.Methods {
-		if method != http.MethodGet && method != http.MethodHead && method != http.MethodOptions {
-			return false
-		}
-	}
-	return true
 }
 
 func durationMS(value int) time.Duration {

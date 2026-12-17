@@ -1421,7 +1421,7 @@ func loadClusterPolicies(ctx context.Context, db *client.Client, clusterID strin
 		}
 	}
 	if !isEmptyJSONPolicy(stored.CacheJson) {
-		cache = sitepolicy.ClusterCachePolicy{}
+		cache = sitepolicy.DefaultClusterCachePolicy()
 		if err = json.Unmarshal(stored.CacheJson, &cache); err != nil {
 			return waf, cache, fmt.Errorf("decode cluster cache policy: %w", err)
 		}

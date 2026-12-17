@@ -161,8 +161,6 @@ func benchmarkCachePolicies() (cachepolicy.CachePolicy, cachepolicy.CachePolicy,
 		cachepolicy.CacheKeyPartQuery,
 	}
 	complex.CacheKey.Headers = []string{"X-Cache-Variant", "Accept-Language"}
-	complex.CacheKey.Hash = true
-	complex.CacheKey.Hide = true
 	complex.Rules = []cachepolicy.CacheRule{benchmarkCacheRule("Early extension", cachepolicy.CacheConditions{
 		GroupOperator: "OR",
 		Groups: []cachepolicy.CacheConditionGroup{{
