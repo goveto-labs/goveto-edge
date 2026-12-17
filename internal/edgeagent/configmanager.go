@@ -840,6 +840,9 @@ func renderManagedCaddyConfig(sites map[string]SiteConfig, defaultListen, geoIPP
 		originMetrics := map[string]any{
 			"handler": "goveto_origin_metrics", "site_id": id, "timeout": durationMS(originPolicy.TimeoutMS),
 		}
+		if wafPolicy.TrustedProxyChain {
+			originMetrics["trusted_proxies"] = wafPolicy.TrustedProxies
+		}
 		if deliveryConfigured && deliveryPolicy.CORS.Enabled {
 			routes = append(routes, deliveryCORSRoute(site, deliveryPolicy))
 		}

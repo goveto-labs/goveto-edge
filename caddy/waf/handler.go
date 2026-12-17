@@ -24,6 +24,7 @@ import (
 	"github.com/oschwald/geoip2-golang"
 	"go.uber.org/zap"
 
+	"goveto-edge/internal/clientip"
 	"goveto-edge/internal/policy"
 )
 
@@ -241,6 +242,7 @@ func (h *Handler) Provision(ctx caddy.Context) error {
 	if err := h.WAF.NormalizeAndValidate(); err != nil {
 		return fmt.Errorf("invalid WAF policy: %w", err)
 	}
+	h.trustedProxies = nil
 	if h.WAF.TrustedProxyChain {
 		h.trustedProxies = make([]netip.Prefix, 0, len(h.WAF.TrustedProxies))
 		for _, value := range h.WAF.TrustedProxies {
@@ -359,7 +361,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddyht
 	}
 	if h.geo != nil {
 		ipStr := data.clientIP()
-		if ip, err := parseAddress(ipStr); err == nil {
+		if ip, err := clientip.ParseAddress(ipStr); err == nil {
 			if record, lookupErr := h.geo.City(net.IP(ip.AsSlice())); lookupErr == nil {
 				data.country = strings.ToUpper(record.Country.IsoCode)
 				if len(record.Subdivisions) > 0 {
@@ -771,52 +773,12 @@ func equalFoldASCIILower(s, lowerTarget string) bool {
 	return true
 }
 
-func remoteHost(address string) string {
-	host, _, err := net.SplitHostPort(address)
-	if err == nil {
-		return host
-	}
-	return strings.Trim(strings.TrimSpace(address), "[]")
-}
-
-func parseAddress(value string) (netip.Addr, error) {
-	address, err := netip.ParseAddr(strings.TrimSpace(remoteHost(value)))
-	if err != nil {
-		return netip.Addr{}, err
-	}
-	return address.Unmap(), nil
-}
-
 func (h *Handler) clientIP(request *http.Request) string {
-	direct, err := parseAddress(request.RemoteAddr)
-	if err != nil {
-		return remoteHost(request.RemoteAddr)
+	ip := clientip.Resolve(request, h.trustedProxies)
+	if !ip.IsValid() {
+		return ""
 	}
-	if !h.WAF.TrustedProxyChain || !containsPrefix(h.trustedProxies, direct) {
-		return direct.String()
-	}
-	chain := strings.Split(strings.Join(request.Header.Values("X-Forwarded-For"), ","), ",")
-	current := direct
-	for index := len(chain) - 1; index >= 0; index-- {
-		candidate, parseErr := parseAddress(chain[index])
-		if parseErr != nil {
-			return direct.String()
-		}
-		current = candidate
-		if !containsPrefix(h.trustedProxies, candidate) {
-			return candidate.String()
-		}
-	}
-	return current.String()
-}
-
-func containsPrefix(prefixes []netip.Prefix, address netip.Addr) bool {
-	for _, prefix := range prefixes {
-		if prefix.Contains(address) {
-			return true
-		}
-	}
-	return false
+	return ip.String()
 }
 
 func writeWAFResponse(w http.ResponseWriter, status int, ruleID string, response policy.WAFResponse) error {

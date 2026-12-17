@@ -8,6 +8,7 @@ import (
 
 	"github.com/caddyserver/caddy/v2"
 
+	"goveto-edge/internal/clientip"
 	"goveto-edge/internal/policy"
 )
 
@@ -48,7 +49,7 @@ func TestWAFGeoRuleRequiresManagedDatabase(t *testing.T) {
 }
 
 func TestParseAddressUnmapsIPv4MappedAddress(t *testing.T) {
-	address, err := parseAddress("::ffff:192.168.4.23")
+	address, err := clientip.ParseAddress("::ffff:192.168.4.23")
 	if err != nil {
 		t.Fatal(err)
 	}

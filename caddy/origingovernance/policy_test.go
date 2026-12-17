@@ -224,3 +224,19 @@ func TestOriginTransportRejectsUnregisteredLocalDestinations(t *testing.T) {
 		}
 	}
 }
+
+func TestOriginRequestKeepsRetriesIndependent(t *testing.T) {
+	req := httptest.NewRequest(http.MethodGet, "http://example.test", nil)
+	req.RemoteAddr = "[::ffff:192.0.2.5]:1234"
+	req.Header.Set("X-Forwarded-For", "192.0.2.1")
+	req.Trailer = http.Header{"Forwarded": {"untrusted"}, "X-Checksum": {"abc"}}
+	for range 2 {
+		attempt := originRequest(req)
+		if attempt.Header.Get("X-Real-IP") != "192.0.2.5" || attempt.Header.Get("X-Forwarded-For") != "192.0.2.5" || attempt.Trailer.Get("Forwarded") != "" || attempt.Trailer.Get("X-Checksum") != "abc" {
+			t.Fatalf("headers=%v trailers=%v", attempt.Header, attempt.Trailer)
+		}
+		if req.Header.Get("X-Forwarded-For") != "192.0.2.1" || req.Trailer.Get("Forwarded") != "untrusted" {
+			t.Fatal("modified original request")
+		}
+	}
+}

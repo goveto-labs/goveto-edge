@@ -3,6 +3,7 @@ package origingovernance
 import (
 	"context"
 	"net/http"
+	"net/netip"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -10,11 +11,16 @@ import (
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp/reverseproxy"
+
+	"goveto-edge/internal/clientip"
 )
 
+type clientAddressKey struct{}
+
 type MetricsHandler struct {
-	SiteID  string         `json:"site_id"`
-	Timeout caddy.Duration `json:"timeout,omitempty"`
+	TrustedProxies []netip.Prefix `json:"trusted_proxies,omitempty"`
+	SiteID         string         `json:"site_id"`
+	Timeout        caddy.Duration `json:"timeout,omitempty"`
 }
 
 type Metric struct {
@@ -66,10 +72,16 @@ func (MetricsHandler) CaddyModule() caddy.ModuleInfo {
 
 func (h MetricsHandler) ServeHTTP(w http.ResponseWriter, request *http.Request, next caddyhttp.Handler) error {
 	ctx := request.Context()
+	// Resolve before reverse_proxy replaces the incoming forwarding chain.
+	if len(h.TrustedProxies) > 0 {
+		ctx = context.WithValue(ctx, clientAddressKey{}, clientip.Resolve(request, h.TrustedProxies))
+	}
 	var cancel context.CancelFunc
 	if h.Timeout > 0 {
 		ctx, cancel = context.WithTimeout(ctx, time.Duration(h.Timeout))
 		defer cancel()
+	}
+	if h.Timeout > 0 || len(h.TrustedProxies) > 0 {
 		request = request.Clone(ctx)
 	}
 	return next.ServeHTTP(w, request)

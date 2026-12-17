@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"path/filepath"
 	"slices"
@@ -17,6 +18,7 @@ import (
 	"github.com/caddyserver/caddy/v2"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp/reverseproxy"
 
+	"goveto-edge/internal/clientip"
 	"goveto-edge/internal/outboundhttp"
 )
 
@@ -140,7 +142,40 @@ func (c *originConn) Write(b []byte) (int, error) {
 	return c.Conn.Write(b)
 }
 
+// Set the client identity at the final hop, after Caddy header operations
+// and on every retry. Alternate proxy headers must not carry client input.
+func originRequest(request *http.Request) *http.Request {
+	// The reverse proxy can reuse the original request for another attempt.
+	request = request.Clone(request.Context())
+	ip, ok := request.Context().Value(clientAddressKey{}).(netip.Addr)
+	if !ok {
+		ip = clientip.Resolve(request, nil)
+	}
+	stripClientHeaders(request.Header)
+	stripClientHeaders(request.Trailer)
+	if ip.IsValid() {
+		value := ip.String()
+		request.Header.Set("X-Forwarded-For", value)
+		request.Header.Set("X-Real-IP", value)
+	}
+	return request
+}
+
+func stripClientHeaders(headers http.Header) {
+	for name := range headers {
+		// Some origin servers map underscores and hyphens to the same variable.
+		switch http.CanonicalHeaderKey(strings.ReplaceAll(name, "_", "-")) {
+		case "X-Forwarded-For", "X-Real-Ip", "Forwarded", "True-Client-Ip", "Cf-Connecting-Ip",
+			"Cf-Connecting-Ipv6", "Cf-Pseudo-Ipv4", "X-Client-Ip", "Client-Ip", "X-Cluster-Client-Ip",
+			"X-Original-Forwarded-For", "X-Forwarded", "Forwarded-For", "X-Proxyuser-Ip",
+			"Fastly-Client-Ip", "X-Envoy-External-Address", "X-Azure-Clientip", "X-Appengine-User-Ip":
+			delete(headers, name)
+		}
+	}
+}
+
 func (t *HTTPTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	request = originRequest(request)
 	enabled := benchmarkObservabilityEnabled.Load()
 	var start time.Time
 	if enabled {

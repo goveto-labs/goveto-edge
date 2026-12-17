@@ -480,3 +480,83 @@ func TestDeliverySharedSplitPoolFallsBackToDefaultOrigin(t *testing.T) {
 		}
 	}
 }
+
+func TestBehaviorOriginClientHeaders(t *testing.T) {
+	origin := testorigin.NewServer(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(r.Header)
+	}))
+	defer origin.Close()
+	port := freePort(t)
+	manager, _ := newBehaviorManager(t, port)
+	address := strings.TrimPrefix(origin.URL, "http://")
+	const host = "client-ip.example.test"
+	site := SiteConfig{SiteID: "client-ip", Version: 1, Domains: []string{host}, Listener: ListenerConfig{HTTPEnabled: true, HTTPPort: port}, Origins: []OriginConfig{{Protocol: "http", Address: address}}}
+	alternate := []string{"Forwarded", "True-Client-IP", "CF-Connecting-IP", "X-Client-IP", "Client-IP", "Fastly-Client-IP", "X-Original-Forwarded-For", "X_Real_IP", "X_Forwarded_For"}
+	check := func(path, want string, chain ...string) {
+		t.Helper()
+		hdr := http.Header{"X-Forwarded-For": chain, "X-Real-IP": {"192.0.2.1", "192.0.2.2"}, "X-Forwarded-Proto": {"https"}, "X-Forwarded-Host": {"invalid.example"}, "X-Example": {"preserved"}}
+		for _, key := range alternate {
+			hdr.Set(key, "192.0.2.1")
+		}
+		got := requestEdgeRaw(t, port, host, http.MethodGet, path, hdr, nil)
+		var headers http.Header
+		if got.status != 200 || json.Unmarshal(got.body, &headers) != nil {
+			t.Fatalf("status=%d body=%s", got.status, got.body)
+		}
+		for key, value := range map[string]string{"X-Forwarded-For": want, "X-Real-IP": want, "X-Forwarded-Proto": "http", "X-Forwarded-Host": host, "X-Example": "preserved"} {
+			if len(headers.Values(key)) != 1 || headers.Get(key) != value {
+				t.Errorf("%s=%q, want %q", key, headers.Values(key), value)
+			}
+		}
+		for _, key := range alternate {
+			if headers.Values(key) != nil {
+				t.Errorf("unexpected %s=%q", key, headers.Values(key))
+			}
+		}
+	}
+	if err := manager.ApplySite(site); err != nil {
+		t.Fatal(err)
+	}
+	check("/direct", "127.0.0.1", "192.0.2.1")
+	waf := policy.WAFPolicy{Enabled: true, TrustedProxyChain: true, TrustedProxies: []string{"10.0.0.0/8"}}
+	site.Version++
+	site.WAF = toMap(t, waf)
+	if err := manager.ApplySite(site); err != nil {
+		t.Fatal(err)
+	}
+	check("/untrusted", "127.0.0.1", "198.51.100.10, 10.1.1.1")
+	waf.TrustedProxies = append(waf.TrustedProxies, "127.0.0.1/32")
+	site.Version++
+	site.WAF = toMap(t, waf)
+	delivery := policy.DefaultDeliveryPolicy()
+	delivery.OriginPools = []policy.PathOriginPool{{Name: "alternate", Paths: []string{"/pool/*"}, Origins: []policy.DeliveryOrigin{{Protocol: "http", Address: address}}}}
+	delivery.RequestHeaders = []policy.HeaderRule{
+		{Operation: "ADD", Name: "X-Forwarded-For", Value: "192.0.2.3"},
+		{Operation: "SET", Name: "X-Real-IP", Value: "192.0.2.4"},
+	}
+	cache := policy.DefaultCachePolicy()
+	cache.Rules = []policy.CacheRule{{
+		Name: "static", TTL: policy.CacheTTL{DefaultSeconds: 60},
+		Conditions: policy.CacheConditions{GroupOperator: "AND", Groups: []policy.CacheConditionGroup{
+			{Operator: "AND", Rules: []policy.CacheConditionRule{{Type: "PATH_PREFIX", Values: []string{"/static/"}}}},
+		}},
+	}}
+	site.Cache = toMap(t, cache)
+	site.Delivery = toMap(t, delivery)
+	if err := manager.ApplySite(site); err != nil {
+		t.Fatal(err)
+	}
+	check("/trusted", "198.51.100.10", "192.0.2.1, 198.51.100.10", "10.1.1.1, 10.1.1.2")
+	check("/static/miss.js", "198.51.100.12", "198.51.100.12, 10.1.1.1")
+	check("/pool/ipv6", "2001:db8::1", "[2001:db8::1]:443, 10.1.1.1")
+	check("/invalid", "127.0.0.1", "198.51.100.10, invalid, 10.1.1.1")
+	check("/missing", "127.0.0.1")
+	waf.Enabled = false
+	site.Version++
+	site.WAF = toMap(t, waf)
+	if err := manager.ApplySite(site); err != nil {
+		t.Fatal(err)
+	}
+	check("/disabled-rules", "198.51.100.11", "198.51.100.11")
+}
