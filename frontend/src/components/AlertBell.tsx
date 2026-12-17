@@ -1,11 +1,10 @@
 import { Tooltip } from '@heroui/react';
 import { Bell, LoaderCircle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { useAlertOverview } from '@/hooks/useAlertOverview.tsx';
 
 export function AlertBell() {
-    const navigate = useNavigate();
     const { overview, loading, error, updatedAt } = useAlertOverview();
     const firing = overview?.firingTotal ?? 0;
     const label =
@@ -21,11 +20,10 @@ export function AlertBell() {
     return (
         <Tooltip>
             <Tooltip.Trigger>
-                <button
+                <Link
                     aria-label={status}
                     className='relative inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-                    type='button'
-                    onClick={() => navigate('/alerts')}
+                    to='/alerts'
                 >
                     {loading && !overview ? (
                         <LoaderCircle aria-hidden='true' className='h-4 w-4 animate-spin' />
@@ -40,7 +38,7 @@ export function AlertBell() {
                     {error && firing === 0 && (
                         <span className='pointer-events-none absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-danger' />
                     )}
-                </button>
+                </Link>
             </Tooltip.Trigger>
             <Tooltip.Content>{status}</Tooltip.Content>
         </Tooltip>

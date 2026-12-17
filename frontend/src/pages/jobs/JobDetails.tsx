@@ -5,6 +5,7 @@ import { Button, Tabs, Tooltip } from '@heroui/react';
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { JsonDiff } from '@/components/JsonDiff.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
 
@@ -176,7 +177,7 @@ function RawJSON({ title, value }: { title: string; value: unknown }) {
     );
 }
 
-function SummaryTab({ job, onNavigate }: { job: ManagedJob; onNavigate: () => void }) {
+function SummaryTab({ job }: { job: ManagedJob }) {
     const hasScheduling =
         ['PENDING', 'RUNNING'].includes(job.status) ||
         Boolean(job.lease_owner || job.lease_until || job.heartbeat_at || job.cancel_requested_at);
@@ -217,15 +218,15 @@ function SummaryTab({ job, onNavigate }: { job: ManagedJob; onNavigate: () => vo
                         <code className='min-w-0 flex-1 truncate text-xs'>{job.resource_id}</code>
                         <CopyButton label='resource ID' value={job.resource_id} />
                         {['SITE', 'NODE'].includes(job.resource_type) && (
-                            <Button
+                            <ButtonLink
                                 isIconOnly
                                 aria-label='Open resource'
                                 size='sm'
                                 variant='ghost'
-                                onPress={onNavigate}
+                                to={`/${job.resource_type === 'SITE' ? 'sites' : 'nodes'}/${job.resource_id}/overview`}
                             >
                                 <ExternalLink aria-hidden='true' className='h-3.5 w-3.5' />
-                            </Button>
+                            </ButtonLink>
                         )}
                     </div>
                 </div>
@@ -406,13 +407,11 @@ export function JobDetails({
     executions,
     historyError,
     historyLoading,
-    onNavigate,
 }: {
     job: ManagedJob;
     executions: JobExecution[];
     historyError: string;
     historyLoading: boolean;
-    onNavigate: () => void;
 }) {
     return (
         <div className='max-h-[76vh] overflow-y-auto px-6 py-6'>
@@ -434,7 +433,7 @@ export function JobDetails({
                     </Tabs.List>
                 </Tabs.ListContainer>
                 <Tabs.Panel id='summary'>
-                    <SummaryTab job={job} onNavigate={onNavigate} />
+                    <SummaryTab job={job} />
                 </Tabs.Panel>
                 <Tabs.Panel id='change'>
                     <ChangeTab job={job} />

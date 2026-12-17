@@ -3,9 +3,10 @@ import type { SiteBundle, SiteSummary, SiteTemplate } from '@/api';
 import { Button, Input } from '@heroui/react';
 import { Copy, Download, Eye, FileStack, Globe2, Plus, Power, Send, Upload } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { ApiError, sitesApi } from '@/api';
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
 import { FormError } from '@/components/FormField.tsx';
@@ -275,9 +276,9 @@ export default function Sites() {
                         >
                             <FileStack aria-hidden='true' className='mr-2 h-4 w-4' /> From template
                         </Button>
-                        <Button onPress={() => navigate('/sites/create')}>
+                        <ButtonLink to='/sites/create'>
                             <Plus aria-hidden='true' className='mr-2 h-4 w-4' /> Create site
-                        </Button>
+                        </ButtonLink>
                     </div>
                 )}
             </PageHeader>
@@ -349,10 +350,10 @@ export default function Sites() {
                 empty={pagedSites.items.length === 0}
                 emptyAction={
                     canOperate && sites.length === 0 ? (
-                        <Button onPress={() => navigate('/sites/create')}>
+                        <ButtonLink to='/sites/create'>
                             <Plus aria-hidden='true' className='mr-2 h-4 w-4' />
                             Create site
-                        </Button>
+                        </ButtonLink>
                     ) : undefined
                 }
                 emptyDescription={
@@ -427,14 +428,13 @@ export default function Sites() {
                                 </td>
                             )}
                             <td>
-                                <button
+                                <Link
                                     className='flex items-center gap-2 text-sm font-semibold hover:underline'
-                                    type='button'
-                                    onClick={() => navigate(`/sites/${site.id}/overview`)}
+                                    to={`/sites/${site.id}/overview`}
                                 >
                                     <Globe2 aria-hidden='true' className='h-4 w-4 text-muted' />
                                     {site.name}
-                                </button>
+                                </Link>
                             </td>
                             <td className='max-w-sm'>
                                 <span className='line-clamp-2 text-sm text-muted'>
@@ -481,14 +481,14 @@ export default function Sites() {
                                             </Button>
                                         </>
                                     )}
-                                    <Button
+                                    <ButtonLink
                                         size='sm'
                                         variant='secondary'
-                                        onPress={() => navigate(`/sites/${site.id}/overview`)}
+                                        to={`/sites/${site.id}/overview`}
                                     >
                                         <Eye aria-hidden='true' className='mr-1.5 h-3.5 w-3.5' />{' '}
                                         View
-                                    </Button>
+                                    </ButtonLink>
                                 </div>
                             </td>
                         </tr>

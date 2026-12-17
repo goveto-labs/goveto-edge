@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { ApiError, certificatesApi, dnsApi, sitesApi } from '@/api';
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DomainAddField } from '@/components/DomainAddField.tsx';
 import { FormError } from '@/components/FormField.tsx';
@@ -138,10 +139,10 @@ export default function CreateSite() {
         <div className='space-y-6'>
             <PageHeader
                 actions={
-                    <Button variant='ghost' onPress={() => navigate('/sites')}>
+                    <ButtonLink variant='ghost' to='/sites'>
                         <ArrowLeft aria-hidden='true' className='mr-1.5 h-4 w-4' />
                         Back to sites
-                    </Button>
+                    </ButtonLink>
                 }
                 subtitle='Configure domains, certificates, and origin servers.'
                 title='Create site'
@@ -243,13 +244,9 @@ export default function CreateSite() {
                         </div>
 
                         <div className='flex items-center justify-end gap-2'>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                onPress={() => navigate('/sites')}
-                            >
+                            <ButtonLink variant='ghost' to='/sites'>
                                 Cancel
-                            </Button>
+                            </ButtonLink>
                             <Button isDisabled={submitting} type='submit'>
                                 <ShieldCheck aria-hidden='true' className='mr-1.5 h-4 w-4' />
                                 {submitting ? 'Creating…' : 'Create site'}

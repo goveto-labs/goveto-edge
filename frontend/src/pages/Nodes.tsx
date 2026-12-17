@@ -3,9 +3,10 @@ import type { DNSLine, Node, NodeSnapshot } from '@/api';
 import { Button, Input } from '@heroui/react';
 import { Check, Eye, Globe2, Plus, Power, PowerOff, Search, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { ApiError, analyticsApi, clusterApi, nodesApi } from '@/api';
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { DataTable } from '@/components/DataTable.tsx';
@@ -57,7 +58,6 @@ function formatRate(bytesPerSecond: number) {
 }
 
 export default function Nodes() {
-    const navigate = useNavigate();
     const { clusterId, clusters } = useCluster();
     const canManage = canManageCluster(
         clusters.find((clusterItem) => clusterItem.id === clusterId)?.role
@@ -234,10 +234,10 @@ export default function Nodes() {
         <div className='space-y-6'>
             <PageHeader subtitle='Manage edge nodes and their configuration.' title='Nodes'>
                 {canManage && (
-                    <Button onPress={() => navigate('/nodes/create')}>
+                    <ButtonLink to='/nodes/create'>
                         <Plus aria-hidden='true' className='mr-2 h-4 w-4' />
                         Create node
-                    </Button>
+                    </ButtonLink>
                 )}
             </PageHeader>
 
@@ -292,10 +292,10 @@ export default function Nodes() {
                 empty={pagedNodes.items.length === 0}
                 emptyAction={
                     canManage && nodes.length === 0 ? (
-                        <Button onPress={() => navigate('/nodes/create')}>
+                        <ButtonLink to='/nodes/create'>
                             <Plus aria-hidden='true' className='mr-2 h-4 w-4' />
                             Create node
-                        </Button>
+                        </ButtonLink>
                     ) : undefined
                 }
                 emptyDescription={
@@ -341,13 +341,12 @@ export default function Nodes() {
                         return (
                             <tr key={node.id}>
                                 <td>
-                                    <button
+                                    <Link
                                         className='text-sm font-semibold hover:underline'
-                                        type='button'
-                                        onClick={() => navigate(`/nodes/${node.id}/overview`)}
+                                        to={`/nodes/${node.id}/overview`}
                                     >
                                         {node.name}
-                                    </button>
+                                    </Link>
                                 </td>
                                 <td>
                                     <div className='flex flex-col items-start gap-1.5'>
@@ -414,17 +413,17 @@ export default function Nodes() {
                                 </td>
                                 <td>
                                     <div className='flex justify-end gap-2'>
-                                        <Button
+                                        <ButtonLink
                                             size='sm'
                                             variant='secondary'
-                                            onPress={() => navigate(`/nodes/${node.id}/overview`)}
+                                            to={`/nodes/${node.id}/overview`}
                                         >
                                             <Eye
                                                 aria-hidden='true'
                                                 className='mr-1.5 h-3.5 w-3.5'
                                             />
                                             View
-                                        </Button>
+                                        </ButtonLink>
                                         {canManage && node.status === 'DISABLED' && (
                                             <Button
                                                 isDisabled={statusUpdatingNodeId === node.id}

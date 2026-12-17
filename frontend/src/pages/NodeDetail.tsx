@@ -37,7 +37,7 @@ import {
     X,
 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import {
     ApiError,
@@ -48,6 +48,7 @@ import {
     nodesApi,
     sshCredentialsApi,
 } from '@/api';
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ByteSizeInput } from '@/components/ByteSizeInput.tsx';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
@@ -787,11 +788,6 @@ export default function NodeDetail() {
                   : tab === 'settings' && settingsPage === 'cache'
                     ? cacheSaving
                     : false);
-    const navigateTo = (nextTab: DetailTab, subpage?: SettingsPage) => {
-        const nextPath = `${nextTab}${subpage ? `/${subpage}` : ''}`;
-        if (detailPath === nextPath) return;
-        navigate(`/nodes/${nodeId}/${nextPath}`);
-    };
     const initializeManualInstallation = async () => {
         if (!node) return;
         setManualInitializing(true);
@@ -820,23 +816,18 @@ export default function NodeDetail() {
     return (
         <div className='space-y-6'>
             <nav aria-label='Breadcrumb' className='flex flex-wrap items-center gap-2 text-sm'>
-                <button
-                    className='text-muted transition-colors hover:text-foreground'
-                    type='button'
-                    onClick={() => navigate('/nodes')}
-                >
+                <Link className='text-muted transition-colors hover:text-foreground' to='/nodes'>
                     Nodes
-                </button>
+                </Link>
                 <span aria-hidden='true' className='text-muted'>
                     /
                 </span>
-                <button
+                <Link
                     className='text-muted transition-colors hover:text-foreground'
-                    type='button'
-                    onClick={() => navigateTo('overview')}
+                    to={`/nodes/${nodeId}/overview`}
                 >
                     {node?.name || nodeId}
-                </button>
+                </Link>
                 <span aria-hidden='true' className='text-muted'>
                     /
                 </span>
@@ -854,10 +845,10 @@ export default function NodeDetail() {
             </nav>
             <PageHeader
                 actions={
-                    <Button variant='ghost' onPress={() => navigate('/nodes')}>
+                    <ButtonLink variant='ghost' to='/nodes'>
                         <ArrowLeft aria-hidden='true' className='mr-1.5 h-4 w-4' />
                         Back to nodes
-                    </Button>
+                    </ButtonLink>
                 }
                 subtitle='Configuration, routing, storage, and installation management.'
                 title={node?.name || 'Node details'}
@@ -927,24 +918,18 @@ export default function NodeDetail() {
                         {tabs.map((item) => {
                             const Icon = item.icon;
                             return (
-                                <button
+                                <Link
                                     className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                                         tab === item.id
                                             ? 'bg-surface-secondary text-foreground shadow-sm'
                                             : 'text-muted hover:text-foreground'
                                     }`}
                                     key={item.id}
-                                    type='button'
-                                    onClick={() =>
-                                        navigateTo(
-                                            item.id,
-                                            item.id === 'settings' ? settingsPage : undefined
-                                        )
-                                    }
+                                    to={`/nodes/${nodeId}/${item.id === 'settings' ? `settings/${settingsPage}` : item.id}`}
                                 >
                                     <Icon aria-hidden='true' className='h-4 w-4' />
                                     {item.label}
-                                </button>
+                                </Link>
                             );
                         })}
                     </div>
@@ -1527,10 +1512,7 @@ export default function NodeDetail() {
 
                         {tab === 'settings' && settingsPage === 'network' && (
                             <div className='grid gap-6 lg:grid-cols-[200px_1fr]'>
-                                <SettingsNavigation
-                                    page={settingsPage}
-                                    onChange={(page) => navigateTo('settings', page)}
-                                />
+                                <SettingsNavigation page={settingsPage} nodeId={nodeId} />
                                 <div className='grid gap-4'>
                                     <ContentCard className='overflow-visible p-0' noPadding>
                                         <SectionTitle
@@ -1767,10 +1749,7 @@ export default function NodeDetail() {
 
                         {tab === 'settings' && settingsPage === 'cache' && cache && (
                             <div className='grid gap-6 lg:grid-cols-[200px_1fr]'>
-                                <SettingsNavigation
-                                    page={settingsPage}
-                                    onChange={(page) => navigateTo('settings', page)}
-                                />
+                                <SettingsNavigation page={settingsPage} nodeId={nodeId} />
                                 <ContentCard className='max-w-4xl overflow-hidden p-0' noPadding>
                                     <SectionTitle
                                         description='Control the on-disk response cache and synchronize it to the edge agent.'

@@ -14,7 +14,7 @@ import type {
 } from '@/api';
 import type { DonutSlice } from '@/components/DonutChart.tsx';
 
-import { Button, Input, TextArea, toast } from '@heroui/react';
+import { Button, buttonVariants, Input, TextArea, toast } from '@heroui/react';
 import {
     ArrowLeft,
     Cloud,
@@ -43,6 +43,7 @@ import { chartColors } from '@/components/chartColors.ts';
 import { DonutChart } from '@/components/DonutChart.tsx';
 import { FormError, FormField } from '@/components/FormField.tsx';
 import { GeoTrafficPanel } from '@/components/GeoTrafficPanel.tsx';
+import { GuardedLink } from '@/components/GuardedLink.tsx';
 import { LoadingSurface } from '@/components/LoadingSurface.tsx';
 import {
     type OriginFormItem,
@@ -371,11 +372,6 @@ export default function SiteDetail() {
         previousDetailPathRef.current = detailPath;
     }, [detailPath]);
 
-    const navigateTo = (nextTab: DetailTab, subpage?: SettingsPage) => {
-        const nextPath = `${nextTab}${subpage ? `/${subpage}` : ''}`;
-        if (detailPath === nextPath) return;
-        requestAction(() => navigate(`/sites/${siteId}/${nextPath}`));
-    };
     const runSave = async (action: () => Promise<void>, success: string) => {
         setSaving(true);
         setError('');
@@ -597,11 +593,7 @@ export default function SiteDetail() {
         setDelivery(savedDeliveryRef.current);
         setSecurity(savedSecurityRef.current);
     };
-    const { requestAction } = useUnsavedChanges(
-        anyDirty,
-        `site-policy-${siteId}`,
-        discardAllChanges
-    );
+    useUnsavedChanges(anyDirty, `site-policy-${siteId}`, discardAllChanges);
     const currentClusterName =
         availableClusters.find((cluster) => cluster.id === clusterId)?.name || clusterId;
     const enteringDataTab =
@@ -621,21 +613,16 @@ export default function SiteDetail() {
     return (
         <div className='space-y-6'>
             <nav aria-label='Breadcrumb' className='flex flex-wrap items-center gap-2 text-sm'>
-                <button
-                    className='text-muted hover:text-foreground'
-                    type='button'
-                    onClick={() => requestAction(() => navigate('/sites'))}
-                >
+                <GuardedLink className='text-muted hover:text-foreground' to='/sites'>
                     Sites
-                </button>
+                </GuardedLink>
                 <span className='text-muted'>/</span>
-                <button
+                <GuardedLink
                     className='text-muted hover:text-foreground'
-                    type='button'
-                    onClick={() => navigateTo('overview')}
+                    to={`/sites/${siteId}/overview`}
                 >
                     {site?.name || siteId}
-                </button>
+                </GuardedLink>
                 <span className='text-muted'>/</span>
                 <span className='font-medium'>{tabs.find((item) => item.id === tab)?.label}</span>
                 {tab === 'settings' && (
@@ -649,10 +636,10 @@ export default function SiteDetail() {
             </nav>
             <PageHeader
                 actions={
-                    <Button variant='ghost' onPress={() => requestAction(() => navigate('/sites'))}>
+                    <GuardedLink className={buttonVariants({ variant: 'ghost' })} to='/sites'>
                         <ArrowLeft aria-hidden='true' className='mr-1.5 h-4 w-4' />
                         Back to sites
-                    </Button>
+                    </GuardedLink>
                 }
                 subtitle={site?.domains.join(', ') || 'Site delivery and traffic management.'}
                 title={site?.name || 'Site details'}
@@ -681,20 +668,14 @@ export default function SiteDetail() {
                             {visibleTabs.map((item) => {
                                 const Icon = item.icon;
                                 return (
-                                    <button
+                                    <GuardedLink
                                         className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${tab === item.id ? 'bg-surface-secondary shadow-sm' : 'text-muted hover:text-foreground'}`}
                                         key={item.id}
-                                        type='button'
-                                        onClick={() =>
-                                            navigateTo(
-                                                item.id,
-                                                item.id === 'settings' ? settingsPage : undefined
-                                            )
-                                        }
+                                        to={`/sites/${siteId}/${item.id === 'settings' ? `settings/${settingsPage}` : item.id}`}
                                     >
                                         <Icon aria-hidden='true' className='h-4 w-4' />
                                         {item.label}
-                                    </button>
+                                    </GuardedLink>
                                 );
                             })}
                         </div>
@@ -1011,53 +992,43 @@ export default function SiteDetail() {
                                             if (entry.kind === 'group') {
                                                 return (
                                                     <div key={entry.id}>
-                                                        <button
+                                                        <GuardedLink
                                                             className={itemClassName(false)}
-                                                            type='button'
-                                                            onClick={() =>
-                                                                navigateTo('settings', entry.id)
-                                                            }
+                                                            to={`/sites/${siteId}/settings/${entry.id}`}
                                                         >
                                                             <Icon
                                                                 aria-hidden='true'
                                                                 className='h-4 w-4'
                                                             />
                                                             {item.label}
-                                                        </button>
+                                                        </GuardedLink>
                                                         <div className='ml-5 mt-1 space-y-1 border-l border-border pl-2'>
                                                             {entry.children.map((child) => (
-                                                                <button
+                                                                <GuardedLink
                                                                     className={itemClassName(
                                                                         settingsPage === child.id
                                                                     )}
                                                                     key={child.id}
-                                                                    type='button'
-                                                                    onClick={() =>
-                                                                        navigateTo(
-                                                                            'settings',
-                                                                            child.id
-                                                                        )
-                                                                    }
+                                                                    to={`/sites/${siteId}/settings/${child.id}`}
                                                                 >
                                                                     {child.label}
-                                                                </button>
+                                                                </GuardedLink>
                                                             ))}
                                                         </div>
                                                     </div>
                                                 );
                                             }
                                             return (
-                                                <button
+                                                <GuardedLink
                                                     className={itemClassName(
                                                         settingsPage === item.id
                                                     )}
                                                     key={item.id}
-                                                    type='button'
-                                                    onClick={() => navigateTo('settings', item.id)}
+                                                    to={`/sites/${siteId}/settings/${item.id}`}
                                                 >
                                                     <Icon aria-hidden='true' className='h-4 w-4' />
                                                     {item.label}
-                                                </button>
+                                                </GuardedLink>
                                             );
                                         })}
                                     </nav>

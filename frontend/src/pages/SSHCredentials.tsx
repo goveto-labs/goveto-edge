@@ -3,7 +3,7 @@ import type { SSHCredential, SSHCredentialNode, SSHCredentialWriteRequest } from
 import { Button } from '@heroui/react';
 import { Eye, KeyRound, Pencil, Plus, Server, Trash2 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { ApiError, sshCredentialsApi } from '@/api';
 import { ConfirmDialog } from '@/components/ConfirmDialog.tsx';
@@ -18,7 +18,6 @@ import { useCluster } from '@/hooks/useCluster.ts';
 import { canManageCluster } from '@/utils/rbac.ts';
 
 export default function SSHCredentials() {
-    const navigate = useNavigate();
     const { clusterId, clusters } = useCluster();
     const api = useMemo(() => sshCredentialsApi(clusterId), [clusterId]);
     const isOwner = canManageCluster(clusters.find((cluster) => cluster.id === clusterId)?.role);
@@ -251,15 +250,14 @@ export default function SSHCredentials() {
                     ) : (
                         <div className='space-y-2'>
                             {linkedNodes.map((node) => (
-                                <button
+                                <Link
                                     className='flex w-full items-center justify-between rounded-xl border border-border px-4 py-3 text-left hover:bg-surface-secondary'
                                     key={node.id}
-                                    type='button'
-                                    onClick={() => navigate(`/nodes/${node.id}/installation`)}
+                                    to={`/nodes/${node.id}/installation`}
                                 >
                                     <span className='text-sm font-semibold'>{node.name}</span>
                                     <StatusBadge status={node.status} />
-                                </button>
+                                </Link>
                             ))}
                         </div>
                     )}

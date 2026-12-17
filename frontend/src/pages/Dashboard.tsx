@@ -12,10 +12,11 @@ import type { DonutSlice } from '@/components/DonutChart.tsx';
 import { Button } from '@heroui/react';
 import { LoaderCircle, RefreshCw, Server } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import { analyticsApi, nodesApi, sitesApi } from '@/api';
 import { AsyncState } from '@/components/AsyncState.tsx';
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { chartColors } from '@/components/chartColors.ts';
 import { DonutChart } from '@/components/DonutChart.tsx';
@@ -143,7 +144,6 @@ function StatCell({
 }
 
 export default function Dashboard() {
-    const navigate = useNavigate();
     const { clusterId } = useCluster();
     const {
         overview: alertOverview,
@@ -367,10 +367,9 @@ export default function Dashboard() {
                         {sites.reduce((sum, site) => sum + (site.domains?.length ?? 0), 0)}
                     </span>
                 </span>
-                <button
+                <Link
                     className='flex items-center gap-2 rounded-md px-1.5 py-0.5 transition-colors hover:bg-surface-secondary'
-                    type='button'
-                    onClick={() => navigate('/alerts')}
+                    to='/alerts'
                 >
                     <span className='text-xs text-muted'>Firing alerts</span>
                     {alertOverviewError ? (
@@ -391,7 +390,7 @@ export default function Dashboard() {
                             {firingAlerts}
                         </span>
                     )}
-                </button>
+                </Link>
             </div>
 
             <ContentCard noPadding>
@@ -403,9 +402,9 @@ export default function Dashboard() {
                             unavailable
                         </p>
                     </div>
-                    <Button size='sm' variant='ghost' onPress={() => navigate('/nodes')}>
+                    <ButtonLink size='sm' variant='ghost' to='/nodes'>
                         Manage nodes
-                    </Button>
+                    </ButtonLink>
                 </div>
                 {nodes.length === 0 ? (
                     <div className='px-5 py-10 text-center text-sm text-muted'>
@@ -414,11 +413,10 @@ export default function Dashboard() {
                 ) : (
                     <div className='grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
                         {nodes.map((node) => (
-                            <button
+                            <Link
                                 className='flex min-w-0 items-center gap-3 bg-surface px-4 py-3 text-left transition-colors hover:bg-surface-secondary/50'
                                 key={node.id}
-                                type='button'
-                                onClick={() => navigate(`/nodes/${node.id}/overview`)}
+                                to={`/nodes/${node.id}/overview`}
                             >
                                 <span
                                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
@@ -440,7 +438,7 @@ export default function Dashboard() {
                                     </span>
                                 </span>
                                 <StatusBadge status={node.status} />
-                            </button>
+                            </Link>
                         ))}
                     </div>
                 )}

@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { ApiError, clusterApi, nodesApi, sshCredentialsApi } from '@/api';
+import { ButtonLink } from '@/components/ButtonLink.tsx';
 import { ContentCard } from '@/components/ContentCard.tsx';
 import { FormError } from '@/components/FormField.tsx';
 import { FormRow } from '@/components/FormRow.tsx';
@@ -294,10 +295,10 @@ export default function CreateNode() {
         <div className='space-y-6'>
             <PageHeader
                 actions={
-                    <Button variant='ghost' onPress={() => navigate('/nodes')}>
+                    <ButtonLink variant='ghost' to='/nodes'>
                         <ArrowLeft aria-hidden='true' className='mr-1.5 h-4 w-4' />
                         Back to nodes
-                    </Button>
+                    </ButtonLink>
                 }
                 subtitle='Add an edge node and configure SSH access for remote management.'
                 title='Create node'
@@ -612,13 +613,9 @@ export default function CreateNode() {
                             </ContentCard>
 
                             <div className='flex items-center gap-2 justify-end'>
-                                <Button
-                                    type='button'
-                                    variant='ghost'
-                                    onPress={() => navigate('/nodes')}
-                                >
+                                <ButtonLink variant='ghost' to='/nodes'>
                                     Cancel
-                                </Button>
+                                </ButtonLink>
                                 <Button
                                     isDisabled={
                                         submitting || !sshConnectionVerified || !confirmedKey

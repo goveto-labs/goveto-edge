@@ -1,8 +1,8 @@
 import type { AuthMethods } from '@/api';
 
-import { Button, Input, InputOTP, useOverlayState } from '@heroui/react';
-import { Globe, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Button, Input, InputOTP, inputVariants, useOverlayState } from '@heroui/react';
+import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { ApiError, authApi } from '@/api';
@@ -26,8 +26,7 @@ export default function Login() {
     const { login } = useAuth();
     const [challenge, setChallenge] = useState(searchParams.get('sso_totp') ?? '');
     const otpModal = useOverlayState({ defaultOpen: Boolean(challenge) });
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const loginForm = useRef<HTMLFormElement>(null);
     const [code, setCode] = useState('');
     const [error, setError] = useState('');
     const [otpError, setOtpError] = useState('');
@@ -54,7 +53,13 @@ export default function Login() {
     const authError = searchParams.get('auth_error') ?? '';
 
     const completeLogin = async (otp?: string) => {
-        await login({ email, password, code: otp });
+        if (!loginForm.current) throw new Error('Local sign-in is unavailable.');
+        const fields = new FormData(loginForm.current);
+        await login({
+            email: String(fields.get('email') ?? ''),
+            password: String(fields.get('password') ?? ''),
+            code: otp,
+        });
         otpModal.close();
         navigate('/');
     };
@@ -118,13 +123,6 @@ export default function Login() {
         <div className='grid h-full bg-background text-foreground'>
             <main className='relative flex flex-col justify-center overflow-hidden bg-background px-6 py-12 sm:px-10 lg:px-16'>
                 <div className='mx-auto w-full max-w-95'>
-                    <div className='mb-10 flex items-center gap-2.5 lg:hidden'>
-                        <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground'>
-                            <Globe aria-hidden='true' className='h-4 w-4' />
-                        </div>
-                        <span className='text-lg font-semibold tracking-tight'>Goveto Edge</span>
-                    </div>
-
                     <div className='mb-8 space-y-2'>
                         <h2 className='text-2xl font-semibold tracking-tight sm:text-[1.75rem]'>
                             Sign in
@@ -146,29 +144,33 @@ export default function Login() {
                     )}
 
                     {methods.local_login_enabled && (
-                        <form className='flex flex-col gap-4' onSubmit={handleSubmit}>
+                        <form
+                            ref={loginForm}
+                            className='flex flex-col gap-4'
+                            method='post'
+                            onSubmit={handleSubmit}
+                        >
                             <FormField htmlFor='login-email' label='Email' required>
-                                <Input
-                                    autoComplete='email'
-                                    autoFocus
+                                <input
+                                    autoComplete='username'
+                                    className={inputVariants()}
+                                    name='email'
                                     id='login-email'
                                     placeholder='you@company.com'
                                     required
                                     spellCheck={false}
                                     type='email'
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
                                 />
                             </FormField>
                             <FormField htmlFor='login-password' label='Password' required>
-                                <Input
+                                <input
                                     autoComplete='current-password'
+                                    className={inputVariants()}
+                                    name='password'
                                     id='login-password'
                                     placeholder='••••••••'
                                     required
                                     type='password'
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
                                 />
                             </FormField>
 

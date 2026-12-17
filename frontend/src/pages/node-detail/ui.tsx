@@ -12,6 +12,7 @@ import {
     Settings,
     Terminal,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 import { chartColors } from '@/components/chartColors.ts';
 
@@ -153,13 +154,7 @@ export function NameChips({ names, empty }: { names: string[]; empty: string }) 
     );
 }
 
-export function SettingsNavigation({
-    page,
-    onChange,
-}: {
-    page: SettingsPage;
-    onChange: (page: SettingsPage) => void;
-}) {
+export function SettingsNavigation({ page, nodeId }: { page: SettingsPage; nodeId: string }) {
     return (
         <nav className='flex flex-col gap-1'>
             {[
@@ -168,19 +163,18 @@ export function SettingsNavigation({
             ].map((item) => {
                 const Icon = item.icon;
                 return (
-                    <button
+                    <Link
                         className={`flex items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                             page === item.id
                                 ? 'bg-surface-secondary text-foreground'
                                 : 'text-muted hover:bg-surface-secondary hover:text-foreground'
                         }`}
                         key={item.id}
-                        type='button'
-                        onClick={() => onChange(item.id)}
+                        to={`/nodes/${nodeId}/settings/${item.id}`}
                     >
                         <Icon aria-hidden='true' className='h-4 w-4' />
                         {item.label}
-                    </button>
+                    </Link>
                 );
             })}
         </nav>

@@ -3,7 +3,6 @@ import type { JobExecution, ManagedJob, ManagedJobKind } from '@/api';
 import { Button, Input, Tooltip } from '@heroui/react';
 import { Eye, FileJson, RefreshCw, RotateCcw, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { ApiError, jobsApi } from '@/api';
 import { ContentCard } from '@/components/ContentCard.tsx';
@@ -53,7 +52,6 @@ function formatTime(value?: string) {
 }
 
 export default function Jobs() {
-    const navigate = useNavigate();
     const { clusterId, clusters } = useCluster();
     const role = clusters.find((cluster) => cluster.id === clusterId)?.role;
     const canOperate = canOperateCluster(role);
@@ -518,15 +516,6 @@ export default function Jobs() {
                             historyError={historyError}
                             historyLoading={historyLoading}
                             job={selectedDetail}
-                            onNavigate={() => {
-                                const path =
-                                    selectedDetail.resource_type === 'SITE'
-                                        ? `/sites/${selectedDetail.resource_id}`
-                                        : `/nodes/${selectedDetail.resource_id}`;
-                                detailRequestVersion.current++;
-                                setSelected(null);
-                                navigate(path);
-                            }}
                         />
                     </>
                 )}
