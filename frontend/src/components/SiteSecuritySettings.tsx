@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type {
     SecurityPolicy,
     WAFAction,
@@ -2251,6 +2252,11 @@ export function SiteSecuritySettings({
     onChange,
     onDiscard,
     onSave,
+    title = 'Web application firewall',
+    dslSubtitle = 'Current site policy',
+    saveLabel = 'Save security',
+    emptyTitle = 'No WAF rule sets yet.',
+    inheritedNotice,
 }: {
     policy: SecurityPolicy;
     isDirty: boolean;
@@ -2260,6 +2266,11 @@ export function SiteSecuritySettings({
     onChange: (policy: SecurityPolicy) => void;
     onDiscard: () => void;
     onSave: () => void;
+    title?: string;
+    dslSubtitle?: string;
+    saveLabel?: string;
+    emptyTitle?: string;
+    inheritedNotice?: ReactNode;
 }) {
     const [dslEdit, setDSLEdit] = useState<WAFDSLEditRequest | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
@@ -2378,7 +2389,7 @@ export function SiteSecuritySettings({
                     <div className='min-w-0'>
                         <div className='flex flex-wrap items-center gap-2'>
                             <ShieldCheck className='h-4 w-4 text-accent' />
-                            <h2 className='text-sm font-semibold'>Web application firewall</h2>
+                            <h2 className='text-sm font-semibold'>{title}</h2>
                             <span
                                 className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                                     policy.waf.enabled
@@ -2417,7 +2428,7 @@ export function SiteSecuritySettings({
                                     onPress={() =>
                                         setDSLEdit({
                                             title: 'Edit WAF policy DSL',
-                                            subtitle: 'Current site policy',
+                                            subtitle: dslSubtitle,
                                             request: {
                                                 scope: 'POLICY',
                                                 target: {},
@@ -2434,6 +2445,8 @@ export function SiteSecuritySettings({
                         </Tooltip>
                     </div>
                 </div>
+
+                {inheritedNotice}
 
                 {!policy.waf.enabled && (
                     <div className='border-b border-border bg-surface-secondary/35 px-5 py-2.5 text-xs text-muted'>
@@ -2575,7 +2588,7 @@ export function SiteSecuritySettings({
                             <div className='space-y-3'>
                                 {policy.waf.rule_sets.length === 0 ? (
                                     <div className='flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-border px-5 py-10 text-center'>
-                                        <p className='text-sm text-muted'>No WAF rule sets yet.</p>
+                                        <p className='text-sm text-muted'>{emptyTitle}</p>
                                         <Button size='sm' variant='secondary' onPress={addRuleSet}>
                                             <Plus className='h-4 w-4' />
                                             Create first rule set
@@ -2650,7 +2663,7 @@ export function SiteSecuritySettings({
             >
                 <Button isDisabled={!valid || saving} onPress={onSave}>
                     <Save className='h-4 w-4' />
-                    {saving ? 'Saving…' : 'Save security'}
+                    {saving ? 'Saving…' : saveLabel}
                 </Button>
             </SettingsActionBar>
             {dslEdit && (

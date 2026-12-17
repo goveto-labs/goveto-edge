@@ -56,6 +56,7 @@ type ClusterQuery struct {
 	LogpushDestinations  clusterLogpushDestinationsRelation
 	ApiKeys              clusterApiKeysRelation
 	AlertRules           clusterAlertRulesRelation
+	Policy               clusterPolicyRelation
 }
 
 const ClusterTable = "clusters"
@@ -94,6 +95,7 @@ var Cluster = ClusterQuery{
 	LogpushDestinations:  clusterLogpushDestinationsRelation{},
 	ApiKeys:              clusterApiKeysRelation{},
 	AlertRules:           clusterAlertRulesRelation{},
+	Policy:               clusterPolicyRelation{},
 }
 
 // ClusterWhereClause represents a WHERE condition for Cluster.
@@ -563,6 +565,12 @@ func (clusterAlertRulesRelation) Fetch() ClusterIncludeClause {
 	return ClusterIncludeClause{Relation: "alertRules"}
 }
 
+type clusterPolicyRelation struct{}
+
+func (clusterPolicyRelation) Fetch() ClusterIncludeClause {
+	return ClusterIncludeClause{Relation: "policy"}
+}
+
 // ClusterSetClause represents a field set operation for create/update.
 type ClusterSetClause struct {
 	Field string
@@ -625,6 +633,7 @@ type ClusterCreateInput struct {
 	LogpushDestinations  *LogpushDestinationCreateNestedInput
 	ApiKeys              *ClusterApiKeyCreateNestedInput
 	AlertRules           *AlertRuleCreateNestedInput
+	Policy               *ClusterPolicyCreateNestedInput
 }
 
 // ScalarValues returns the writable scalar field values in column order.

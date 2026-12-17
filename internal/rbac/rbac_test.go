@@ -19,6 +19,7 @@ func TestRolePermissionMatrix(t *testing.T) {
 		PermissionNotificationManage,
 		PermissionLogpushManage,
 		PermissionAlertManage,
+		PermissionClusterPolicyManage,
 	}
 	tests := []struct {
 		role    Role
@@ -31,8 +32,9 @@ func TestRolePermissionMatrix(t *testing.T) {
 			PermissionClusterRead:  true,
 			PermissionSiteWrite:    true,
 			PermissionPublish:      true,
-			PermissionCacheOperate: true,
-			PermissionAlertManage:  true,
+			PermissionCacheOperate:      true,
+			PermissionAlertManage:       true,
+			PermissionClusterPolicyManage: true,
 		}},
 		{RoleOwner, all(clusterPermissions...)},
 		{RoleAdmin, all(clusterPermissions...)},

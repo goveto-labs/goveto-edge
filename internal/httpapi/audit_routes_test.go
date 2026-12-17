@@ -57,7 +57,7 @@ func collectRegisteredMutations(t *testing.T) map[string]bool {
 	initialization.Register(e, nil, nil, nil, nil, nil, "")
 	authapi.Register(e, nil, nil, nil, nil, nil, nil, nil)
 	adminsettings.Register(e, nil, nil, nil, nil, nil, nil, nil)
-	clusters.Register(e, nil, nil)
+	clusters.Register(e, nil, nil, nil)
 	apikeysapi.Register(e, nil, nil, nil)
 	certificates.Register(e, nil, nil)
 	dnsapi.Register(e, nil, nil, nil)

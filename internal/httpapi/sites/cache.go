@@ -74,7 +74,7 @@ func updateCache(db *client.Client, publishService *publisher.Service) echo.Hand
 		if err := c.Bind(&input); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, "invalid request body")
 		}
-		if err := input.NormalizeAndValidate(); err != nil {
+		if err := input.NormalizeAndValidatePublic(); err != nil {
 			return echo.NewHTTPError(http.StatusBadRequest, err.Error())
 		}
 
@@ -97,7 +97,7 @@ func updateCache(db *client.Client, publishService *publisher.Service) echo.Hand
 			if stored == nil {
 				return echo.NewHTTPError(http.StatusNotFound, "site policy not found")
 			}
-			if len(stored.CacheJson) > 0 {
+			if raw := strings.TrimSpace(string(stored.CacheJson)); raw != "" && raw != "{}" && raw != "null" {
 				var configured cachepolicy.CachePolicy
 				if err = json.Unmarshal(stored.CacheJson, &configured); err != nil {
 					return err

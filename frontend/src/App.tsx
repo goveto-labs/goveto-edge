@@ -132,6 +132,14 @@ export default function App() {
                                                         path='/analytics'
                                                     />
                                                     <Route
+                                                        element={<lazyRoutes.ClusterSecurity />}
+                                                        path='/waf'
+                                                    />
+                                                    <Route
+                                                        element={<lazyRoutes.ClusterCacheRules />}
+                                                        path='/cache'
+                                                    />
+                                                    <Route
                                                         element={<lazyRoutes.Settings />}
                                                         path='/settings'
                                                     />

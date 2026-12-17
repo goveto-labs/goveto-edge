@@ -15,6 +15,7 @@ import (
 	"goveto-edge/internal/httpapi/types"
 	"goveto-edge/internal/httpsecurity"
 	"goveto-edge/internal/password"
+	"goveto-edge/internal/policy"
 	"goveto-edge/internal/settings"
 	"goveto-edge/internal/storage/gen/client"
 	"goveto-edge/internal/storage/gen/model"
@@ -149,9 +150,21 @@ func initialize(db *client.Client, settingStore *settings.Store, authority *edge
 			if err != nil {
 				return err
 			}
-			if _, err := tx.Cluster.Create().Set(
+			cluster, err := tx.Cluster.Create().Set(
 				query.Cluster.CreatorId.Set(administrator.Id),
 				query.Cluster.Name.Set(defaultClusterName),
+			).Do(ctx)
+			if err != nil {
+				return err
+			}
+			cacheJSON, wafJSON, policyErr := policy.DefaultClusterPolicyJSON()
+			if policyErr != nil {
+				return policyErr
+			}
+			if _, err := tx.ClusterPolicy.Create().Set(
+				query.ClusterPolicy.ClusterId.Set(cluster.Id),
+				query.ClusterPolicy.CacheJson.Set(cacheJSON),
+				query.ClusterPolicy.WafJson.Set(wafJSON),
 			).Do(ctx); err != nil {
 				return err
 			}

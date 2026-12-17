@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-func TestDefaultWAFPolicyContainsOrderedBuiltins(t *testing.T) {
-	policy := DefaultWAFPolicy()
+func TestDefaultClusterWAFPolicyContainsOrderedBuiltins(t *testing.T) {
+	policy := DefaultClusterWAFPolicy()
 	want := []string{"builtin-xss", "builtin-path-traversal", "builtin-sensitive-directories", "builtin-sql-injection", "builtin-cc"}
 	if !policy.Enabled || len(policy.RuleSets) != len(want) {
 		t.Fatalf("unexpected defaults: %#v", policy)
@@ -29,7 +29,14 @@ func TestDefaultWAFPolicyContainsOrderedBuiltins(t *testing.T) {
 	}
 }
 
-func TestWAFPolicyMissingRuleSetsGetsFreshBuiltins(t *testing.T) {
+func TestDefaultSiteWAFPolicyStartsWithoutRuleSets(t *testing.T) {
+	policy := DefaultWAFPolicy()
+	if !policy.Enabled || len(policy.RuleSets) != 0 {
+		t.Fatalf("site default WAF policy should have no local rule sets: %#v", policy)
+	}
+}
+
+func TestWAFPolicyMissingRuleSetsNormalizesToEmpty(t *testing.T) {
 	var policy WAFPolicy
 	if err := json.Unmarshal([]byte(`{"enabled":false,"engine":"CORAZA_CRS","groups":[{}]}`), &policy); err != nil {
 		t.Fatal(err)
@@ -37,7 +44,7 @@ func TestWAFPolicyMissingRuleSetsGetsFreshBuiltins(t *testing.T) {
 	if err := policy.NormalizeAndValidate(); err != nil {
 		t.Fatal(err)
 	}
-	if policy.Enabled || len(policy.RuleSets) != 5 {
+	if policy.Enabled || len(policy.RuleSets) != 0 {
 		t.Fatalf("legacy fields affected normalized policy: %#v", policy)
 	}
 }

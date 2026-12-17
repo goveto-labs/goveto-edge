@@ -244,4 +244,34 @@ describe('SiteSecuritySettings', () => {
                 .disabled
         ).toBe(true);
     });
+
+    test('supports custom headings and cluster inheritance notice', () => {
+        const emptyPolicy: SecurityPolicy = {
+            waf: {
+                enabled: true,
+                trusted_proxy_chain: false,
+                trusted_proxies: [],
+                rule_sets: [],
+            },
+        };
+        render(
+            <SiteSecuritySettings
+                emptyTitle='No cluster WAF rule sets configured.'
+                inheritedNotice={<div>Inherited 5 cluster rule sets</div>}
+                isDirty={false}
+                policy={emptyPolicy}
+                renderDSL={async () => ({ source: '' })}
+                saving={false}
+                title='Cluster global WAF'
+                validateDSL={async () => ({ valid: true, source: '', diagnostics: [] })}
+                onChange={() => undefined}
+                onDiscard={() => undefined}
+                onSave={() => undefined}
+            />
+        );
+
+        expect(screen.getByText('Cluster global WAF')).toBeTruthy();
+        expect(screen.getByText('No cluster WAF rule sets configured.')).toBeTruthy();
+        expect(screen.getByText('Inherited 5 cluster rule sets')).toBeTruthy();
+    });
 });

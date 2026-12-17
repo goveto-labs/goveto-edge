@@ -844,6 +844,18 @@ export interface SiteSecurityUpdateResponse extends SecurityPolicy {
     publish_error?: string;
 }
 
+export interface ClusterSecurityUpdateResponse extends SecurityPolicy {
+    publish_error?: string;
+}
+
+export interface ClusterCachePolicy {
+    rules: CacheRule[];
+}
+
+export interface ClusterCacheUpdateResponse extends ClusterCachePolicy {
+    publish_error?: string;
+}
+
 export type WAFDSLScope = 'POLICY' | 'RULE_SET' | 'RULE' | 'GROUP';
 
 export interface WAFDSLTarget {

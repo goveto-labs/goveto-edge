@@ -1,17 +1,8 @@
+import type { ReactNode } from 'react';
 import type { CachePolicy, CacheRule } from '@/api';
 
 import { Button, Input, Table } from '@heroui/react';
-import {
-    ArrowDown,
-    ArrowUp,
-    Clock3,
-    Edit3,
-    FileCode2,
-    HardDrive,
-    Plus,
-    Save,
-    Trash2,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Clock3, Edit3, HardDrive, Plus, Save, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { ContentCard } from '@/components/ContentCard.tsx';
@@ -20,7 +11,7 @@ import { DurationInput, formatDuration } from '@/components/DurationInput.tsx';
 import { FormField } from '@/components/FormField.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { SettingsActionBar } from '@/components/SettingsActionBar.tsx';
-import { Section, SettingToggle } from '@/components/SiteCacheSettings.tsx';
+import { SettingToggle } from '@/components/SiteCacheSettings.tsx';
 
 type Conditions = NonNullable<CacheRule['conditions']>;
 type ConditionGroup = NonNullable<Conditions['groups']>[number];
@@ -33,6 +24,11 @@ interface SiteCacheRulesProps {
     onChange: (cache: CachePolicy) => void;
     onDiscard: () => void;
     onSave: () => void;
+    title?: string;
+    emptyTitle?: string;
+    emptyDescription?: string;
+    saveLabel?: string;
+    inheritedNotice?: ReactNode;
 }
 
 const maxSeconds = 31_536_000;
@@ -653,6 +649,11 @@ export function SiteCacheRules({
     onChange,
     onDiscard,
     onSave,
+    title = 'Cache rules',
+    emptyTitle = 'No cache rules',
+    emptyDescription = 'Requests bypass cache until you add a rule.',
+    saveLabel = 'Save cache rules',
+    inheritedNotice,
 }: SiteCacheRulesProps) {
     const rules = cache.rules ?? [];
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -702,7 +703,7 @@ export function SiteCacheRules({
                                 <HardDrive className='h-5 w-5' />
                             </span>
                             <div>
-                                <h2 className='text-base font-semibold'>Cache rules</h2>
+                                <h2 className='text-base font-semibold'>{title}</h2>
                                 <p className='mt-0.5 text-xs text-muted'>
                                     {`${rules.length} ordered cache rule${rules.length === 1 ? '' : 's'}`}
                                 </p>
@@ -713,6 +714,7 @@ export function SiteCacheRules({
                             </Button>
                         </div>
                     </div>
+                    {inheritedNotice}
                     <div className='space-y-3 m-5'>
                         <Table variant='secondary'>
                             <Table.ScrollContainer>
@@ -732,11 +734,10 @@ export function SiteCacheRules({
                                                 <Table.Cell colSpan={5}>
                                                     <div className='py-8 text-center'>
                                                         <div className='text-sm font-medium'>
-                                                            No cache rules
+                                                            {emptyTitle}
                                                         </div>
                                                         <div className='mt-1 text-xs text-muted'>
-                                                            Requests bypass cache until you add
-                                                            a rule.
+                                                            {emptyDescription}
                                                         </div>
                                                     </div>
                                                 </Table.Cell>
@@ -750,23 +751,17 @@ export function SiteCacheRules({
                                                     <Table.Cell>
                                                         <div className='flex items-center gap-1'>
                                                             <span className='w-6 font-mono text-xs text-muted'>
-                                                                {String(index + 1).padStart(
-                                                                    2,
-                                                                    '0'
-                                                                )}
+                                                                {String(index + 1).padStart(2, '0')}
                                                             </span>
                                                             <Button
                                                                 isIconOnly
                                                                 aria-label={`Move ${rule.name} up`}
                                                                 isDisabled={
-                                                                    index === 0 ||
-                                                                    ruleHasAll(rule)
+                                                                    index === 0 || ruleHasAll(rule)
                                                                 }
                                                                 size='sm'
                                                                 variant='ghost'
-                                                                onPress={() =>
-                                                                    moveRule(index, -1)
-                                                                }
+                                                                onPress={() => moveRule(index, -1)}
                                                             >
                                                                 <ArrowUp className='h-3.5 w-3.5' />
                                                             </Button>
@@ -774,16 +769,13 @@ export function SiteCacheRules({
                                                                 isIconOnly
                                                                 aria-label={`Move ${rule.name} down`}
                                                                 isDisabled={
-                                                                    index ===
-                                                                        rules.length - 1 ||
+                                                                    index === rules.length - 1 ||
                                                                     ruleHasAll(rule) ||
                                                                     ruleHasAll(rules[index + 1])
                                                                 }
                                                                 size='sm'
                                                                 variant='ghost'
-                                                                onPress={() =>
-                                                                    moveRule(index, 1)
-                                                                }
+                                                                onPress={() => moveRule(index, 1)}
                                                             >
                                                                 <ArrowDown className='h-3.5 w-3.5' />
                                                             </Button>
@@ -804,8 +796,7 @@ export function SiteCacheRules({
                                                             <Clock3 className='h-3.5 w-3.5 text-muted' />
                                                             <span className='font-medium'>
                                                                 {formatDuration(
-                                                                    rule.ttl?.default_seconds ??
-                                                                        0
+                                                                    rule.ttl?.default_seconds ?? 0
                                                                 )}{' '}
                                                                 edge
                                                             </span>
@@ -813,8 +804,7 @@ export function SiteCacheRules({
                                                                 <span className='text-muted'>
                                                                     /{' '}
                                                                     {formatDuration(
-                                                                        rule.ttl
-                                                                            .client_seconds ?? 0
+                                                                        rule.ttl.client_seconds ?? 0
                                                                     )}{' '}
                                                                     browser
                                                                 </span>
@@ -842,8 +832,7 @@ export function SiteCacheRules({
                                                                         ...cache,
                                                                         rules: rules.filter(
                                                                             (_, current) =>
-                                                                                current !==
-                                                                                index
+                                                                                current !== index
                                                                         ),
                                                                     })
                                                                 }
@@ -861,8 +850,8 @@ export function SiteCacheRules({
                         </Table>
                         {!rulesValid && (
                             <div className='rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-xs text-danger'>
-                                Fix invalid or duplicate rules before saving. An "All requests"
-                                rule must stay at the bottom of the list.
+                                Fix invalid or duplicate rules before saving. An "All requests" rule
+                                must stay at the bottom of the list.
                             </div>
                         )}
                     </div>
@@ -875,7 +864,7 @@ export function SiteCacheRules({
                 >
                     <Button isDisabled={saving || !rulesValid} onPress={onSave}>
                         <Save className='mr-1.5 h-4 w-4' />
-                        {saving ? 'Saving…' : 'Save cache rules'}
+                        {saving ? 'Saving…' : saveLabel}
                     </Button>
                 </SettingsActionBar>
             </div>

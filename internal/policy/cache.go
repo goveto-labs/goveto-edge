@@ -128,6 +128,14 @@ func DefaultCachePolicy() CachePolicy {
 }
 
 func (p *CachePolicy) NormalizeAndValidate() error {
+	return p.normalizeAndValidate(64)
+}
+
+func (p *CachePolicy) NormalizeAndValidatePublic() error {
+	return p.normalizeAndValidate(32)
+}
+
+func (p *CachePolicy) normalizeAndValidate(maxRules int) error {
 	if p.Stale.Enabled && (p.Stale.IfErrorSeconds < 1 || p.Stale.IfErrorSeconds > 31536000) {
 		return errors.New("stale.if_error_seconds must be between 1 and 31536000")
 	}
@@ -252,12 +260,20 @@ func (p *CachePolicy) NormalizeAndValidate() error {
 		return errors.New("surrogate_key_header must be Surrogate-Key")
 	}
 
-	if len(p.Rules) > 32 {
-		return errors.New("rules must contain at most 32 cache rules")
+	return NormalizeAndValidateCacheRules(&p.Rules, maxRules)
+}
+
+// NormalizeAndValidateCacheRules normalizes and validates an ordered slice of cache rules.
+func NormalizeAndValidateCacheRules(rules *[]CacheRule, maxRules int) error {
+	if *rules == nil {
+		*rules = []CacheRule{}
+	}
+	if maxRules > 0 && len(*rules) > maxRules {
+		return fmt.Errorf("rules must contain at most %d cache rules", maxRules)
 	}
 	seenNames := map[string]struct{}{}
-	for index := range p.Rules {
-		rule := &p.Rules[index]
+	for index := range *rules {
+		rule := &(*rules)[index]
 		rule.Name = strings.TrimSpace(rule.Name)
 		if rule.Name == "" || len(rule.Name) > 80 {
 			return fmt.Errorf("rules[%d].name must contain between 1 and 80 characters", index)
@@ -274,7 +290,7 @@ func (p *CachePolicy) NormalizeAndValidate() error {
 		if err != nil {
 			return err
 		}
-		if hasAll && index != len(p.Rules)-1 {
+		if hasAll && index != len(*rules)-1 {
 			return fmt.Errorf("rules[%d] matches all requests and must be last", index)
 		}
 	}

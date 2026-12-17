@@ -9,7 +9,7 @@ import (
 )
 
 func TestPolicyRoundTrip(t *testing.T) {
-	original := policy.DefaultWAFPolicy()
+	original := policy.DefaultClusterWAFPolicy()
 	if err := original.NormalizeAndValidatePublic(); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +68,7 @@ func TestClientIPAddressSetUsesHostCIDRs(t *testing.T) {
 }
 
 func TestApplyGroupPreservesTargetAndSiblingIDs(t *testing.T) {
-	current := policy.DefaultWAFPolicy()
+	current := policy.DefaultClusterWAFPolicy()
 	rule := &current.RuleSets[0].Rules[0]
 	rule.Conditions.Groups[0].ID = "group-id"
 	rule.Conditions.Groups[0].Conditions[0].ID = "condition-id"

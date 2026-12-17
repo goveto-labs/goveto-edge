@@ -1,16 +1,23 @@
 import type { AxiosRequestConfig } from 'axios';
 import type {
+    ClusterCachePolicy,
+    ClusterCacheUpdateResponse,
     ClusterChoice,
     ClusterGroup,
     ClusterListResponse,
     ClusterMember,
     ClusterRegion,
     ClusterRole,
+    ClusterSecurityUpdateResponse,
     DNSLine,
     LogpushDestination,
     LogpushDestinationInput,
     NotificationChannel,
     NotificationChannelInput,
+    SecurityPolicy,
+    WAFDSLRenderResponse,
+    WAFDSLRequest,
+    WAFDSLValidationResponse,
 } from './types.ts';
 
 import { del, get, post, put } from './client.ts';
@@ -86,4 +93,18 @@ export const clusterApi = (clusterId: string) => ({
         ),
     testDraftLogpushDestination: (payload: LogpushDestinationInput) =>
         post<{ delivered: boolean }>(clusterPath(clusterId, '/logpush-destinations/test'), payload),
+
+    security: () => get<SecurityPolicy>(clusterPath(clusterId, '/policy/security')),
+    updateSecurity: (payload: SecurityPolicy) =>
+        put<ClusterSecurityUpdateResponse>(clusterPath(clusterId, '/policy/security'), payload),
+    renderSecurityDSL: (payload: WAFDSLRequest) =>
+        post<WAFDSLRenderResponse>(clusterPath(clusterId, '/policy/security/dsl/render'), payload),
+    validateSecurityDSL: (payload: WAFDSLRequest) =>
+        post<WAFDSLValidationResponse>(
+            clusterPath(clusterId, '/policy/security/dsl/validate'),
+            payload
+        ),
+    cacheRules: () => get<ClusterCachePolicy>(clusterPath(clusterId, '/policy/cache')),
+    updateCacheRules: (payload: ClusterCachePolicy) =>
+        put<ClusterCacheUpdateResponse>(clusterPath(clusterId, '/policy/cache'), payload),
 });

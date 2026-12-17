@@ -3,6 +3,7 @@ package sites
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v5"
@@ -88,9 +89,11 @@ func getSecurity(db *client.Client) echo.HandlerFunc {
 			if findErr != nil {
 				return findErr
 			}
-			result.WAF = securitypolicy.WAFPolicy{}
-			if err = json.Unmarshal(stored.WafJson, &result.WAF); err != nil {
-				return err
+			if trimmed := strings.TrimSpace(string(stored.WafJson)); trimmed != "" && trimmed != "{}" && trimmed != "null" {
+				result.WAF = securitypolicy.WAFPolicy{}
+				if err = json.Unmarshal(stored.WafJson, &result.WAF); err != nil {
+					return err
+				}
 			}
 		}
 		if err = result.WAF.NormalizeAndValidatePublic(); err != nil {
@@ -130,9 +133,11 @@ func updateSecurity(db *client.Client, publishService *publisher.Service) echo.H
 			if findErr != nil {
 				return findErr
 			}
-			before.WAF = securitypolicy.WAFPolicy{}
-			if err = json.Unmarshal(stored.WafJson, &before.WAF); err != nil {
-				return err
+			if trimmed := strings.TrimSpace(string(stored.WafJson)); trimmed != "" && trimmed != "{}" && trimmed != "null" {
+				before.WAF = securitypolicy.WAFPolicy{}
+				if err = json.Unmarshal(stored.WafJson, &before.WAF); err != nil {
+					return err
+				}
 			}
 		}
 		err = db.Tx(ctx, func(tx *client.Client) error {

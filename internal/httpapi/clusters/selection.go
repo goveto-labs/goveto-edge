@@ -12,9 +12,11 @@ import (
 	"goveto-edge/internal/auth"
 	"goveto-edge/internal/clusteraccess"
 	"goveto-edge/internal/httpapi/types"
+	"goveto-edge/internal/policy"
 	"goveto-edge/internal/rbac"
 	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
+	"goveto-edge/internal/storage/gen/model"
 	"goveto-edge/internal/storage/gen/query"
 )
 
@@ -153,7 +155,29 @@ func create(db *client.Client, sessions *auth.SessionStore) echo.HandlerFunc {
 		if input.Name == "" || len([]rune(input.Name)) > 80 {
 			return echo.NewHTTPError(http.StatusBadRequest, "name must contain between 1 and 80 characters")
 		}
-		item, err := db.Cluster.Create().Set(query.Cluster.CreatorId.Set(auth.CurrentUID(c)), query.Cluster.Name.Set(input.Name)).Do(c.Request().Context())
+		cacheJSON, wafJSON, err := policy.DefaultClusterPolicyJSON()
+		if err != nil {
+			return err
+		}
+		var item *model.Cluster
+		err = db.Tx(c.Request().Context(), func(tx *client.Client) error {
+			created, createErr := tx.Cluster.Create().Set(
+				query.Cluster.CreatorId.Set(auth.CurrentUID(c)),
+				query.Cluster.Name.Set(input.Name),
+			).Do(c.Request().Context())
+			if createErr != nil {
+				return createErr
+			}
+			if _, policyErr := tx.ClusterPolicy.Create().Set(
+				query.ClusterPolicy.ClusterId.Set(created.Id),
+				query.ClusterPolicy.CacheJson.Set(cacheJSON),
+				query.ClusterPolicy.WafJson.Set(wafJSON),
+			).Do(c.Request().Context()); policyErr != nil {
+				return policyErr
+			}
+			item = created
+			return nil
+		})
 		if err != nil {
 			return err
 		}

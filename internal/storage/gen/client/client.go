@@ -53,6 +53,7 @@ type Client struct {
 	ClusterApiKey         ClusterApiKeyActions
 	ClusterGroup          ClusterGroupActions
 	ClusterMember         ClusterMemberActions
+	ClusterPolicy         ClusterPolicyActions
 	ClusterRegion         ClusterRegionActions
 	ConfigVersion         ConfigVersionActions
 	DNSLine               DNSLineActions
@@ -120,6 +121,7 @@ func New(db *sql.DB, opts ...Option) *Client {
 	c.ClusterApiKey = ClusterApiKeyActions{client: c}
 	c.ClusterGroup = ClusterGroupActions{client: c}
 	c.ClusterMember = ClusterMemberActions{client: c}
+	c.ClusterPolicy = ClusterPolicyActions{client: c}
 	c.ClusterRegion = ClusterRegionActions{client: c}
 	c.ConfigVersion = ConfigVersionActions{client: c}
 	c.DNSLine = DNSLineActions{client: c}
@@ -1289,6 +1291,7 @@ func (c *Client) withTx(state *clientTx) *Client {
 	txClient.ClusterApiKey = ClusterApiKeyActions{client: txClient}
 	txClient.ClusterGroup = ClusterGroupActions{client: txClient}
 	txClient.ClusterMember = ClusterMemberActions{client: txClient}
+	txClient.ClusterPolicy = ClusterPolicyActions{client: txClient}
 	txClient.ClusterRegion = ClusterRegionActions{client: txClient}
 	txClient.ConfigVersion = ConfigVersionActions{client: txClient}
 	txClient.DNSLine = DNSLineActions{client: txClient}
@@ -14569,6 +14572,31 @@ func (a ClusterActions) loadIncludes(ctx context.Context, results []model.Cluste
 			for i := range results {
 				results[i].AlertRules = grouped[results[i].Id]
 			}
+		case "policy":
+			keys := make([]any, 0, len(results))
+			seen := make(map[any]struct{}, len(results))
+			for i := range results {
+				k := results[i].Id
+				if _, ok := seen[k]; !ok {
+					seen[k] = struct{}{}
+					keys = append(keys, k)
+				}
+			}
+			if len(keys) == 0 {
+				continue
+			}
+			related, err := a.client.ClusterPolicy.FindMany(ctx, query.ClusterPolicyWhereClause{Field: "cluster_id", Operator: "IN", Value: keys})
+			if err != nil {
+				return err
+			}
+			byKey := make(map[any]*model.ClusterPolicy, len(related))
+			for i := range related {
+				rk := related[i].ClusterId
+				byKey[rk] = &related[i]
+			}
+			for i := range results {
+				results[i].Policy = byKey[results[i].Id]
+			}
 		default:
 			return fmt.Errorf("unsupported include relation %q on Cluster", inc.Relation)
 		}
@@ -18213,6 +18241,1056 @@ func (a ClusterMemberActions) GroupByWhere(ctx context.Context, fields []string,
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("ClusterMember.GroupBy: %w", a.client.dbError(err))
+	}
+	return results, nil
+}
+
+func quotedClusterPolicyTable(c *Client) string {
+	return c.pickQuote("\"cluster_policies\"", "`cluster_policies`")
+}
+
+func quotedClusterPolicyColumns(c *Client) string {
+	return c.pickQuote("\"id\", \"cluster_id\", \"cache_json\", \"waf_json\", \"created_at\", \"updated_at\"", "`id`, `cluster_id`, `cache_json`, `waf_json`, `created_at`, `updated_at`")
+}
+
+func quoteClusterPolicyField(c *Client, field string) (string, error) {
+	switch field {
+	case "id":
+		return c.pickQuote("\"id\"", "`id`"), nil
+	case "cluster_id":
+		return c.pickQuote("\"cluster_id\"", "`cluster_id`"), nil
+	case "cache_json":
+		return c.pickQuote("\"cache_json\"", "`cache_json`"), nil
+	case "waf_json":
+		return c.pickQuote("\"waf_json\"", "`waf_json`"), nil
+	case "created_at":
+		return c.pickQuote("\"created_at\"", "`created_at`"), nil
+	case "updated_at":
+		return c.pickQuote("\"updated_at\"", "`updated_at`"), nil
+	default:
+		return "", fmt.Errorf("unknown ClusterPolicy field %q", field)
+	}
+}
+
+// fillClusterPolicyCUIDs adds client-generated cuid() and @updatedAt values missing from sets.
+func fillClusterPolicyCUIDs(sets []query.ClusterPolicySetClause) []query.ClusterPolicySetClause {
+	out := append([]query.ClusterPolicySetClause(nil), sets...)
+	if !hasClusterPolicySet(out, "updated_at") {
+		out = append(out, query.ClusterPolicySetClause{Field: "updated_at", Value: time.Now().UTC()})
+	}
+	return out
+}
+
+func fillClusterPolicyUpdatedAt(sets []query.ClusterPolicySetClause) []query.ClusterPolicySetClause {
+	out := append([]query.ClusterPolicySetClause(nil), sets...)
+	if !hasClusterPolicySet(out, "updated_at") {
+		out = append(out, query.ClusterPolicySetClause{Field: "updated_at", Value: time.Now().UTC()})
+	}
+	return out
+}
+
+func hasClusterPolicySet(sets []query.ClusterPolicySetClause, field string) bool {
+	for _, s := range sets {
+		if s.Field == field {
+			return true
+		}
+	}
+	return false
+}
+
+// clusterPolicyCreateInputRow returns a CreateInput's values in writable-column
+// order; provided[i] is false when the column DEFAULT applies.
+func clusterPolicyCreateInputRow(c *Client, d query.ClusterPolicyCreateInput) ([]any, []bool) {
+	values := make([]any, 6)
+	provided := make([]bool, 6)
+	if d.Id != nil {
+		values[0], provided[0] = *d.Id, true
+	}
+	values[1], provided[1] = d.ClusterId, true
+	values[2], provided[2] = d.CacheJson, true
+	values[3], provided[3] = d.WafJson, true
+	if d.CreatedAt != nil {
+		values[4], provided[4] = *d.CreatedAt, true
+	}
+	if d.UpdatedAt != nil {
+		values[5] = *d.UpdatedAt
+	} else {
+		values[5] = time.Now().UTC()
+	}
+	provided[5] = true
+	return values, provided
+}
+
+func buildClusterPolicyWhere(c *Client, wheres []query.ClusterPolicyWhereClause, argIdx *int) (string, []any, error) {
+	if len(wheres) == 0 {
+		return "", nil, nil
+	}
+	var b strings.Builder
+	args := make([]any, 0, len(wheres))
+	if err := appendClusterPolicyWhere(&b, c, "", wheres, argIdx, &args); err != nil {
+		return "", nil, err
+	}
+	return b.String(), args, nil
+}
+
+func appendClusterPolicyWhere(b *strings.Builder, c *Client, prefix string, wheres []query.ClusterPolicyWhereClause, argIdx *int, args *[]any) error {
+	if len(wheres) == 0 {
+		return nil
+	}
+	b.WriteString(prefix)
+	for i, w := range wheres {
+		if i > 0 {
+			b.WriteString(" AND ")
+		}
+		if err := appendClusterPolicyCondition(b, c, w, argIdx, args); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func appendClusterPolicyCondition(b *strings.Builder, c *Client, w query.ClusterPolicyWhereClause, argIdx *int, args *[]any) error {
+	switch w.Field {
+	case "__AND__":
+		subs, ok := w.Value.([]query.ClusterPolicyWhereClause)
+		if !ok {
+			return fmt.Errorf("ClusterPolicy where: AND expects []query.ClusterPolicyWhereClause, got %T", w.Value)
+		}
+		if len(subs) == 0 {
+			b.WriteString("1 = 1")
+			return nil
+		}
+		b.WriteByte('(')
+		if err := appendClusterPolicyWhere(b, c, "", subs, argIdx, args); err != nil {
+			return err
+		}
+		b.WriteByte(')')
+		return nil
+	case "__OR__":
+		subs, ok := w.Value.([]query.ClusterPolicyWhereClause)
+		if !ok {
+			return fmt.Errorf("ClusterPolicy where: OR expects []query.ClusterPolicyWhereClause, got %T", w.Value)
+		}
+		if len(subs) == 0 {
+			b.WriteString("1 = 0")
+			return nil
+		}
+		b.WriteByte('(')
+		for i, sc := range subs {
+			if i > 0 {
+				b.WriteString(" OR ")
+			}
+			if err := appendClusterPolicyCondition(b, c, sc, argIdx, args); err != nil {
+				return err
+			}
+		}
+		b.WriteByte(')')
+		return nil
+	case "__NOT__":
+		sc, ok := w.Value.(query.ClusterPolicyWhereClause)
+		if !ok {
+			return fmt.Errorf("ClusterPolicy where: NOT expects query.ClusterPolicyWhereClause, got %T", w.Value)
+		}
+		b.WriteString("NOT (")
+		if err := appendClusterPolicyCondition(b, c, sc, argIdx, args); err != nil {
+			return err
+		}
+		b.WriteByte(')')
+		return nil
+	}
+	field, err := quoteClusterPolicyField(c, w.Field)
+	if err != nil {
+		return err
+	}
+	return c.appendLeafCondition(b, field, w.Field, w.Operator, w.Value, nil, argIdx, args)
+}
+
+// buildClusterPolicySet renders "col = $n" assignments for writable columns.
+func buildClusterPolicySet(c *Client, sets []query.ClusterPolicySetClause, argIdx *int) (string, []any, error) {
+	var b strings.Builder
+	args := make([]any, len(sets))
+	for i, s := range sets {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		field, err := quoteClusterPolicyField(c, s.Field)
+		if err != nil {
+			return "", nil, err
+		}
+		*argIdx++
+		b.WriteString(field)
+		b.WriteString(" = ")
+		c.appendPlaceholder(&b, *argIdx)
+		args[i] = s.Value
+	}
+	return b.String(), args, nil
+}
+
+// clusterPolicyConflictColumns returns the ON CONFLICT target of an upsert:
+// the columns of an equality or an AND of equalities.
+func clusterPolicyConflictColumns(c *Client, where query.ClusterPolicyWhereClause) ([]string, error) {
+	if where.Field == "__AND__" {
+		subs, ok := where.Value.([]query.ClusterPolicyWhereClause)
+		if !ok || len(subs) == 0 {
+			return nil, fmt.Errorf("ClusterPolicy.UpsertOne: AND where clause needs equality clauses")
+		}
+		var cols []string
+		for _, sub := range subs {
+			subCols, err := clusterPolicyConflictColumns(c, sub)
+			if err != nil {
+				return nil, err
+			}
+			cols = append(cols, subCols...)
+		}
+		return cols, nil
+	}
+	if where.Operator != "=" || strings.HasPrefix(where.Field, "__") {
+		return nil, fmt.Errorf("ClusterPolicy.UpsertOne: where must be an equality or an AND of equalities on unique fields")
+	}
+	field, err := quoteClusterPolicyField(c, where.Field)
+	if err != nil {
+		return nil, err
+	}
+	return []string{field}, nil
+}
+
+// ClusterPolicyActions provides database operations for the ClusterPolicy model.
+type ClusterPolicyActions struct {
+	client *Client
+}
+
+// ClusterPolicyCreateBuilder builds a ClusterPolicy create operation incrementally.
+type ClusterPolicyCreateBuilder struct {
+	action ClusterPolicyActions
+	sets   []query.ClusterPolicySetClause
+}
+
+// Create starts a staged ClusterPolicy create operation.
+func (a ClusterPolicyActions) Create() ClusterPolicyCreateBuilder {
+	return ClusterPolicyCreateBuilder{action: a}
+}
+
+// Set appends field assignments to the staged create operation.
+func (b ClusterPolicyCreateBuilder) Set(sets ...query.ClusterPolicySetClause) ClusterPolicyCreateBuilder {
+	b.sets = append(slices.Clip(b.sets), sets...)
+	return b
+}
+
+// Do executes the staged create operation.
+func (b ClusterPolicyCreateBuilder) Do(ctx context.Context) (*model.ClusterPolicy, error) {
+	return b.action.CreateOne(ctx, b.sets...)
+}
+
+// ClusterPolicyCreateManyBuilder builds a bulk ClusterPolicy insert operation.
+type ClusterPolicyCreateManyBuilder struct {
+	action            ClusterPolicyActions
+	data              []query.ClusterPolicyCreateInput
+	conflictDoNothing bool
+	conflictColumns   []string
+	returningColumns  []string
+	batchSize         int
+}
+
+// BulkCreate starts a staged bulk ClusterPolicy insert operation.
+func (a ClusterPolicyActions) BulkCreate(data []query.ClusterPolicyCreateInput) ClusterPolicyCreateManyBuilder {
+	return ClusterPolicyCreateManyBuilder{action: a, data: append([]query.ClusterPolicyCreateInput(nil), data...)}
+}
+
+// OnConflictDoNothing makes duplicate rows no-op instead of failing.
+func (b ClusterPolicyCreateManyBuilder) OnConflictDoNothing(columns ...string) ClusterPolicyCreateManyBuilder {
+	next := b
+	next.conflictDoNothing = true
+	next.conflictColumns = append([]string(nil), columns...)
+	return next
+}
+
+// Returning sets the columns returned by DoReturningValues.
+func (b ClusterPolicyCreateManyBuilder) Returning(columns ...string) ClusterPolicyCreateManyBuilder {
+	next := b
+	next.returningColumns = append([]string(nil), columns...)
+	return next
+}
+
+// BatchSize limits how many rows are inserted per statement. The effective
+// size never exceeds the dialect's bind-parameter limit (65535 on
+// postgresql/mysql, 32766 on sqlite); n <= 0 uses the largest size allowed.
+func (b ClusterPolicyCreateManyBuilder) BatchSize(n int) ClusterPolicyCreateManyBuilder {
+	next := b
+	next.batchSize = n
+	return next
+}
+
+func (b ClusterPolicyCreateManyBuilder) statements(returningColumns []string) []bulkStatement {
+	rows := make([][]any, len(b.data))
+	provided := make([][]bool, len(b.data))
+	for i, d := range b.data {
+		rows[i], provided[i] = clusterPolicyCreateInputRow(b.action.client, d)
+	}
+	columns := []string{"id", "cluster_id", "cache_json", "waf_json", "created_at", "updated_at"}
+	return b.action.client.buildBulkInsert(quotedClusterPolicyTable(b.action.client), columns, rows, provided, b.batchSize, b.conflictDoNothing, b.conflictColumns, returningColumns)
+}
+
+// Do executes the bulk insert and returns total affected rows.
+func (b ClusterPolicyCreateManyBuilder) Do(ctx context.Context) (int64, error) {
+	if len(b.data) == 0 {
+		return 0, nil
+	}
+	var total int64
+	for _, stmt := range b.statements(nil) {
+		result, err := b.action.client.executor.ExecContext(ctx, stmt.query, stmt.args...)
+		if err != nil {
+			return total, fmt.Errorf("ClusterPolicy.BulkCreate: %w", b.action.client.dbError(err))
+		}
+		n, err := result.RowsAffected()
+		if err != nil {
+			return total, fmt.Errorf("ClusterPolicy.BulkCreate rows affected: %w", b.action.client.dbError(err))
+		}
+		total += n
+	}
+	return total, nil
+}
+
+// DoReturning executes the bulk insert and returns inserted rows.
+func (b ClusterPolicyCreateManyBuilder) DoReturning(ctx context.Context) ([]model.ClusterPolicy, error) {
+	c := b.action.client
+	if c.dialect != "postgresql" && c.dialect != "sqlite" {
+		return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturning: RETURNING is only supported for postgresql and sqlite")
+	}
+	if len(b.returningColumns) > 0 {
+		return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturning: custom returning columns require DoReturningValues")
+	}
+	if len(b.data) == 0 {
+		return []model.ClusterPolicy{}, nil
+	}
+	results := []model.ClusterPolicy{}
+	for _, stmt := range b.statements([]string{"id", "cluster_id", "cache_json", "waf_json", "created_at", "updated_at"}) {
+		rows, err := c.executor.QueryContext(ctx, stmt.query, stmt.args...)
+		if err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturning: %w", c.dbError(err))
+		}
+		for rows.Next() {
+			var item model.ClusterPolicy
+			if err := rows.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+				_ = rows.Close()
+				return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturning scan: %w", c.dbError(err))
+			}
+			results = append(results, item)
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturning rows: %w", c.dbError(err))
+		}
+		if err := rows.Close(); err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturning close: %w", c.dbError(err))
+		}
+	}
+	return results, nil
+}
+
+// DoReturningValues executes the bulk insert and returns selected column values.
+func (b ClusterPolicyCreateManyBuilder) DoReturningValues(ctx context.Context) ([]map[string]any, error) {
+	c := b.action.client
+	if c.dialect != "postgresql" && c.dialect != "sqlite" {
+		return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturningValues: RETURNING is only supported for postgresql and sqlite")
+	}
+	if len(b.data) == 0 {
+		return []map[string]any{}, nil
+	}
+	returningColumns := b.returningColumns
+	if len(returningColumns) == 0 {
+		returningColumns = []string{"id", "cluster_id", "cache_json", "waf_json", "created_at", "updated_at"}
+	}
+	results := []map[string]any{}
+	for _, stmt := range b.statements(returningColumns) {
+		rows, err := c.executor.QueryContext(ctx, stmt.query, stmt.args...)
+		if err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturningValues: %w", c.dbError(err))
+		}
+		batch, err := scanRowsToMaps(rows)
+		closeErr := rows.Close()
+		if err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturningValues scan: %w", c.dbError(err))
+		}
+		if closeErr != nil {
+			return nil, fmt.Errorf("ClusterPolicy.BulkCreate.DoReturningValues close: %w", c.dbError(closeErr))
+		}
+		results = append(results, batch...)
+	}
+	return results, nil
+}
+
+// ClusterPolicyQueryBuilder builds a ClusterPolicy query incrementally.
+type ClusterPolicyQueryBuilder struct {
+	action   ClusterPolicyActions
+	wheres   []query.ClusterPolicyWhereClause
+	orderBys []query.ClusterPolicyOrderByClause
+	includes []query.ClusterPolicyIncludeClause
+	take     int
+	hasTake  bool
+	skip     int
+	hasSkip  bool
+}
+
+// Query starts a staged ClusterPolicy query.
+func (a ClusterPolicyActions) Query() ClusterPolicyQueryBuilder {
+	return ClusterPolicyQueryBuilder{action: a}
+}
+
+// Where appends WHERE clauses to the staged query.
+func (b ClusterPolicyQueryBuilder) Where(clauses ...query.ClusterPolicyWhereClause) ClusterPolicyQueryBuilder {
+	b.wheres = append(slices.Clip(b.wheres), clauses...)
+	return b
+}
+
+// OrderBy appends an ORDER BY clause to the staged query.
+func (b ClusterPolicyQueryBuilder) OrderBy(clause query.ClusterPolicyOrderByClause) ClusterPolicyQueryBuilder {
+	b.orderBys = append(slices.Clip(b.orderBys), clause)
+	return b
+}
+
+// Include appends include clauses to the staged query.
+func (b ClusterPolicyQueryBuilder) Include(clauses ...query.ClusterPolicyIncludeClause) ClusterPolicyQueryBuilder {
+	b.includes = append(slices.Clip(b.includes), clauses...)
+	return b
+}
+
+// Take applies a LIMIT to the staged query.
+func (b ClusterPolicyQueryBuilder) Take(n int) ClusterPolicyQueryBuilder {
+	b.take, b.hasTake = n, true
+	return b
+}
+
+// Skip applies an OFFSET to the staged query.
+func (b ClusterPolicyQueryBuilder) Skip(n int) ClusterPolicyQueryBuilder {
+	b.skip, b.hasSkip = n, true
+	return b
+}
+
+// Do executes the staged query and returns all matching rows.
+func (b ClusterPolicyQueryBuilder) Do(ctx context.Context) ([]model.ClusterPolicy, error) {
+	return b.action.findMany(ctx, b.wheres, b.orderBys, b.includes, b.take, b.hasTake, b.skip, b.hasSkip)
+}
+
+// First executes the staged query and returns the first matching row.
+func (b ClusterPolicyQueryBuilder) First(ctx context.Context) (*model.ClusterPolicy, error) {
+	results, err := b.action.findMany(ctx, b.wheres, b.orderBys, b.includes, 1, true, b.skip, b.hasSkip)
+	if err != nil {
+		return nil, err
+	}
+	if len(results) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.FindFirst: %w", b.action.client.dbError(sql.ErrNoRows))
+	}
+	return &results[0], nil
+}
+
+// Count executes the staged query as a COUNT over its WHERE clauses.
+func (b ClusterPolicyQueryBuilder) Count(ctx context.Context) (int64, error) {
+	return b.action.Count(ctx, b.wheres...)
+}
+
+// ClusterPolicyUpdateBuilder builds a ClusterPolicy update operation incrementally.
+type ClusterPolicyUpdateBuilder struct {
+	action ClusterPolicyActions
+	wheres []query.ClusterPolicyWhereClause
+	sets   []query.ClusterPolicySetClause
+}
+
+// Update starts a staged ClusterPolicy update operation.
+func (a ClusterPolicyActions) Update() ClusterPolicyUpdateBuilder {
+	return ClusterPolicyUpdateBuilder{action: a}
+}
+
+// Where appends WHERE clauses to the staged update operation.
+func (b ClusterPolicyUpdateBuilder) Where(clauses ...query.ClusterPolicyWhereClause) ClusterPolicyUpdateBuilder {
+	b.wheres = append(slices.Clip(b.wheres), clauses...)
+	return b
+}
+
+// Set appends field assignments to the staged update operation.
+func (b ClusterPolicyUpdateBuilder) Set(sets ...query.ClusterPolicySetClause) ClusterPolicyUpdateBuilder {
+	b.sets = append(slices.Clip(b.sets), sets...)
+	return b
+}
+
+// Do executes the staged update as a single-row update.
+func (b ClusterPolicyUpdateBuilder) Do(ctx context.Context) (*model.ClusterPolicy, error) {
+	if len(b.wheres) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.Update.Do: no where clause provided")
+	}
+	where := b.wheres[0]
+	if len(b.wheres) > 1 {
+		where = query.ClusterPolicy.AND(b.wheres...)
+	}
+	return b.action.UpdateOne(ctx, where, b.sets...)
+}
+
+// DoMany executes the staged update as a multi-row update.
+func (b ClusterPolicyUpdateBuilder) DoMany(ctx context.Context) (int64, error) {
+	return b.action.UpdateMany(ctx, b.wheres, b.sets...)
+}
+
+// ClusterPolicyDeleteBuilder builds a ClusterPolicy delete operation incrementally.
+type ClusterPolicyDeleteBuilder struct {
+	action ClusterPolicyActions
+	wheres []query.ClusterPolicyWhereClause
+}
+
+// Delete starts a staged ClusterPolicy delete operation.
+func (a ClusterPolicyActions) Delete() ClusterPolicyDeleteBuilder {
+	return ClusterPolicyDeleteBuilder{action: a}
+}
+
+// Where appends WHERE clauses to the staged delete operation.
+func (b ClusterPolicyDeleteBuilder) Where(clauses ...query.ClusterPolicyWhereClause) ClusterPolicyDeleteBuilder {
+	b.wheres = append(slices.Clip(b.wheres), clauses...)
+	return b
+}
+
+// Do executes the staged delete as a single-row delete.
+func (b ClusterPolicyDeleteBuilder) Do(ctx context.Context) (*model.ClusterPolicy, error) {
+	if len(b.wheres) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.Delete.Do: no where clause provided")
+	}
+	where := b.wheres[0]
+	if len(b.wheres) > 1 {
+		where = query.ClusterPolicy.AND(b.wheres...)
+	}
+	return b.action.DeleteOne(ctx, where)
+}
+
+// DoMany executes the staged delete as a multi-row delete.
+func (b ClusterPolicyDeleteBuilder) DoMany(ctx context.Context) (int64, error) {
+	return b.action.DeleteMany(ctx, b.wheres...)
+}
+
+// FindMany retrieves multiple ClusterPolicy records.
+func (a ClusterPolicyActions) FindMany(ctx context.Context, opts ...query.ClusterPolicyQueryOption) ([]model.ClusterPolicy, error) {
+	cfg := query.ApplyClusterPolicyOptions(opts)
+	take, hasTake := optInt(cfg.Take)
+	skip, hasSkip := optInt(cfg.Skip)
+	return a.findMany(ctx, cfg.Wheres, cfg.OrderBys, cfg.Includes, take, hasTake, skip, hasSkip)
+}
+
+func (a ClusterPolicyActions) findMany(ctx context.Context, wheres []query.ClusterPolicyWhereClause, orderBys []query.ClusterPolicyOrderByClause, includes []query.ClusterPolicyIncludeClause, take int, hasTake bool, skip int, hasSkip bool) ([]model.ClusterPolicy, error) {
+	var qb strings.Builder
+	qb.Grow(128)
+	qb.WriteString(a.client.pickQuote("SELECT \"id\", \"cluster_id\", \"cache_json\", \"waf_json\", \"created_at\", \"updated_at\" FROM \"cluster_policies\"", "SELECT `id`, `cluster_id`, `cache_json`, `waf_json`, `created_at`, `updated_at` FROM `cluster_policies`"))
+	argIdx := 0
+	var args []any
+	if len(wheres) > 0 {
+		args = make([]any, 0, len(wheres))
+	}
+	if err := appendClusterPolicyWhere(&qb, a.client, " WHERE ", wheres, &argIdx, &args); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.FindMany: %w", err)
+	}
+	if len(orderBys) > 0 {
+		qb.WriteString(" ORDER BY ")
+		for i, ob := range orderBys {
+			if i > 0 {
+				qb.WriteString(", ")
+			}
+			field, err := quoteClusterPolicyField(a.client, ob.Field)
+			if err != nil {
+				return nil, err
+			}
+			direction, err := validOrderDirection(ob.Direction)
+			if err != nil {
+				return nil, err
+			}
+			writePair(&qb, field, " ")
+			qb.WriteString(direction)
+		}
+	}
+	appendLimitOffset(&qb, a.client.dialect, take, hasTake, skip, hasSkip)
+	rows, err := a.client.executor.QueryContext(ctx, qb.String(), args...)
+	if err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.FindMany: %w", a.client.dbError(err))
+	}
+	defer rows.Close()
+	results := []model.ClusterPolicy{}
+	for rows.Next() {
+		var item model.ClusterPolicy
+		if err := rows.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.FindMany scan: %w", a.client.dbError(err))
+		}
+		results = append(results, item)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.FindMany: %w", a.client.dbError(err))
+	}
+	if len(includes) > 0 && len(results) > 0 {
+		if err := a.loadIncludes(ctx, results, includes); err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.FindMany include: %w", err)
+		}
+	}
+	return results, nil
+}
+
+func (a ClusterPolicyActions) loadIncludes(ctx context.Context, results []model.ClusterPolicy, includes []query.ClusterPolicyIncludeClause) error {
+	for _, inc := range includes {
+		switch inc.Relation {
+		case "cluster":
+			keys := make([]any, 0, len(results))
+			seen := make(map[any]struct{}, len(results))
+			for i := range results {
+				k := results[i].ClusterId
+				if _, ok := seen[k]; !ok {
+					seen[k] = struct{}{}
+					keys = append(keys, k)
+				}
+			}
+			if len(keys) == 0 {
+				continue
+			}
+			related, err := a.client.Cluster.FindMany(ctx, query.ClusterWhereClause{Field: "id", Operator: "IN", Value: keys})
+			if err != nil {
+				return err
+			}
+			byKey := make(map[any]*model.Cluster, len(related))
+			for i := range related {
+				rk := related[i].Id
+				byKey[rk] = &related[i]
+			}
+			for i := range results {
+				results[i].Cluster = byKey[results[i].ClusterId]
+			}
+		default:
+			return fmt.Errorf("unsupported include relation %q on ClusterPolicy", inc.Relation)
+		}
+	}
+	return nil
+}
+
+// FindFirst retrieves the first matching ClusterPolicy record.
+func (a ClusterPolicyActions) FindFirst(ctx context.Context, opts ...query.ClusterPolicyQueryOption) (*model.ClusterPolicy, error) {
+	cfg := query.ApplyClusterPolicyOptions(opts)
+	skip, hasSkip := optInt(cfg.Skip)
+	results, err := a.findMany(ctx, cfg.Wheres, cfg.OrderBys, cfg.Includes, 1, true, skip, hasSkip)
+	if err != nil {
+		return nil, err
+	}
+	if len(results) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.FindFirst: %w", a.client.dbError(sql.ErrNoRows))
+	}
+	return &results[0], nil
+}
+
+// FindUnique retrieves a single ClusterPolicy record by unique constraint.
+func (a ClusterPolicyActions) FindUnique(ctx context.Context, where query.ClusterPolicyWhereClause) (*model.ClusterPolicy, error) {
+	var qb strings.Builder
+	qb.Grow(128)
+	qb.WriteString(a.client.pickQuote("SELECT \"id\", \"cluster_id\", \"cache_json\", \"waf_json\", \"created_at\", \"updated_at\" FROM \"cluster_policies\"", "SELECT `id`, `cluster_id`, `cache_json`, `waf_json`, `created_at`, `updated_at` FROM `cluster_policies`"))
+	qb.WriteString(" WHERE ")
+	argIdx := 0
+	args := make([]any, 0, 2)
+	if err := appendClusterPolicyCondition(&qb, a.client, where, &argIdx, &args); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.FindUnique: %w", err)
+	}
+	qb.WriteString(" LIMIT 1")
+	row := a.client.executor.QueryRowContext(ctx, qb.String(), args...)
+	var item model.ClusterPolicy
+	if err := row.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.FindUnique: %w", a.client.dbError(err))
+	}
+	return &item, nil
+}
+
+// CreateOne creates a single ClusterPolicy record. Missing cuid() and @updatedAt
+// fields are populated client-side; omitted defaulted columns use the database DEFAULT.
+func (a ClusterPolicyActions) CreateOne(ctx context.Context, sets ...query.ClusterPolicySetClause) (*model.ClusterPolicy, error) {
+	if len(sets) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.CreateOne: no fields provided")
+	}
+	sets = fillClusterPolicyCUIDs(sets)
+	var qb strings.Builder
+	qb.Grow(128)
+	writePair(&qb, "INSERT INTO ", quotedClusterPolicyTable(a.client))
+	qb.WriteString(" (")
+	vals := make([]any, len(sets))
+	for i, s := range sets {
+		if i > 0 {
+			qb.WriteString(", ")
+		}
+		field, err := quoteClusterPolicyField(a.client, s.Field)
+		if err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.CreateOne: %w", err)
+		}
+		qb.WriteString(field)
+		vals[i] = s.Value
+	}
+	a.client.appendValuesPlaceholders(&qb, len(sets))
+	if a.client.dialect == "postgresql" || a.client.dialect == "sqlite" {
+		qb.WriteString(" RETURNING ")
+		qb.WriteString(quotedClusterPolicyColumns(a.client))
+		row := a.client.executor.QueryRowContext(ctx, qb.String(), vals...)
+		var item model.ClusterPolicy
+		if err := row.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.CreateOne: %w", a.client.dbError(err))
+		}
+		return &item, nil
+	}
+	res, err := a.client.executor.ExecContext(ctx, qb.String(), vals...)
+	if err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.CreateOne: %w", a.client.dbError(err))
+	}
+	for _, s := range sets {
+		if s.Field == "id" && s.Value != nil {
+			return a.FindUnique(ctx, query.ClusterPolicyWhereClause{Field: "id", Operator: "=", Value: s.Value})
+		}
+	}
+	_ = res
+	return nil, nil
+}
+
+// CreateMany creates multiple ClusterPolicy records.
+func (a ClusterPolicyActions) CreateMany(ctx context.Context, data []query.ClusterPolicyCreateInput) (int64, error) {
+	return a.BulkCreate(data).Do(ctx)
+}
+
+// UpdateOne updates at most one ClusterPolicy record matching the where clause.
+func (a ClusterPolicyActions) UpdateOne(ctx context.Context, where query.ClusterPolicyWhereClause, sets ...query.ClusterPolicySetClause) (*model.ClusterPolicy, error) {
+	if len(sets) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.UpdateOne: no fields to update")
+	}
+	sets = fillClusterPolicyUpdatedAt(sets)
+	argIdx := 0
+	setSQL, args, err := buildClusterPolicySet(a.client, sets, &argIdx)
+	if err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.UpdateOne: %w", err)
+	}
+	var whereBuf strings.Builder
+	if err := appendClusterPolicyCondition(&whereBuf, a.client, where, &argIdx, &args); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.UpdateOne: %w", err)
+	}
+	whereSQL := whereBuf.String()
+	table := quotedClusterPolicyTable(a.client)
+	q := "UPDATE " + table + " SET " + setSQL + a.client.singleRowWhere(table, []string{"id"}, whereSQL)
+	if a.client.dialect == "postgresql" || a.client.dialect == "sqlite" {
+		q += " RETURNING " + quotedClusterPolicyColumns(a.client)
+		row := a.client.executor.QueryRowContext(ctx, q, args...)
+		var item model.ClusterPolicy
+		if err := row.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, nil
+			}
+			return nil, fmt.Errorf("ClusterPolicy.UpdateOne: %w", a.client.dbError(err))
+		}
+		return &item, nil
+	}
+	if _, err := a.client.executor.ExecContext(ctx, q, args...); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.UpdateOne: %w", a.client.dbError(err))
+	}
+	return nil, nil
+}
+
+// UpdateMany updates multiple ClusterPolicy records matching the where clauses.
+func (a ClusterPolicyActions) UpdateMany(ctx context.Context, wheres []query.ClusterPolicyWhereClause, sets ...query.ClusterPolicySetClause) (int64, error) {
+	if len(sets) == 0 {
+		return 0, fmt.Errorf("ClusterPolicy.UpdateMany: no fields to update")
+	}
+	sets = fillClusterPolicyUpdatedAt(sets)
+	argIdx := 0
+	setSQL, args, err := buildClusterPolicySet(a.client, sets, &argIdx)
+	if err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.UpdateMany: %w", err)
+	}
+	var qb strings.Builder
+	writePair(&qb, "UPDATE ", quotedClusterPolicyTable(a.client))
+	writePair(&qb, " SET ", setSQL)
+	if err := appendClusterPolicyWhere(&qb, a.client, " WHERE ", wheres, &argIdx, &args); err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.UpdateMany: %w", err)
+	}
+	result, err := a.client.executor.ExecContext(ctx, qb.String(), args...)
+	if err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.UpdateMany: %w", a.client.dbError(err))
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.UpdateMany rows affected: %w", a.client.dbError(err))
+	}
+	return n, nil
+}
+
+// UpsertOne creates or updates a single ClusterPolicy record. where must be an
+// equality, or an AND of equalities, over a unique key; it is the conflict
+// target. With no update fields an existing row is left unchanged and returned.
+func (a ClusterPolicyActions) UpsertOne(ctx context.Context, where query.ClusterPolicyWhereClause, create []query.ClusterPolicySetClause, update []query.ClusterPolicySetClause) (*model.ClusterPolicy, error) {
+	if len(create) == 0 {
+		return nil, fmt.Errorf("ClusterPolicy.UpsertOne: no create fields provided")
+	}
+	create = fillClusterPolicyCUIDs(create)
+	if len(update) > 0 {
+		update = fillClusterPolicyUpdatedAt(update)
+	}
+	argIdx := len(create)
+	var qb strings.Builder
+	qb.Grow(160)
+	writePair(&qb, "INSERT INTO ", quotedClusterPolicyTable(a.client))
+	qb.WriteString(" (")
+	var firstCol string
+	args := make([]any, 0, len(create)+len(update))
+	for i, s := range create {
+		if i > 0 {
+			qb.WriteString(", ")
+		}
+		field, err := quoteClusterPolicyField(a.client, s.Field)
+		if err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.UpsertOne: %w", err)
+		}
+		if i == 0 {
+			firstCol = field
+		}
+		qb.WriteString(field)
+		args = append(args, s.Value)
+	}
+	a.client.appendValuesPlaceholders(&qb, len(create))
+	updateSQL, updateArgs, err := buildClusterPolicySet(a.client, update, &argIdx)
+	if err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.UpsertOne: %w", err)
+	}
+	args = append(args, updateArgs...)
+	if a.client.dialect == "mysql" {
+		if len(update) == 0 {
+			updateSQL = firstCol + " = " + firstCol
+		}
+		writePair(&qb, " ON DUPLICATE KEY UPDATE ", updateSQL)
+	} else {
+		conflictCols, err := clusterPolicyConflictColumns(a.client, where)
+		if err != nil {
+			return nil, err
+		}
+		writePair(&qb, " ON CONFLICT (", strings.Join(conflictCols, ", "))
+		if len(update) > 0 {
+			writePair(&qb, ") DO UPDATE SET ", updateSQL)
+		} else {
+			qb.WriteString(") DO NOTHING")
+		}
+	}
+	if a.client.dialect == "postgresql" || a.client.dialect == "sqlite" {
+		writePair(&qb, " RETURNING ", quotedClusterPolicyColumns(a.client))
+		row := a.client.executor.QueryRowContext(ctx, qb.String(), args...)
+		var item model.ClusterPolicy
+		if err := row.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+			if !errors.Is(err, sql.ErrNoRows) || len(update) > 0 {
+				return nil, fmt.Errorf("ClusterPolicy.UpsertOne: %w", a.client.dbError(err))
+			}
+			// ON CONFLICT DO NOTHING returns no row for an existing record.
+			existing, findErr := a.FindUnique(ctx, where)
+			if findErr != nil {
+				return nil, fmt.Errorf("ClusterPolicy.UpsertOne: load existing row: %w", findErr)
+			}
+			return existing, nil
+		}
+		return &item, nil
+	}
+	if _, err := a.client.executor.ExecContext(ctx, qb.String(), args...); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.UpsertOne: %w", a.client.dbError(err))
+	}
+	return a.FindUnique(ctx, where)
+}
+
+// DeleteOne deletes at most one ClusterPolicy record matching the where clause.
+func (a ClusterPolicyActions) DeleteOne(ctx context.Context, where query.ClusterPolicyWhereClause) (*model.ClusterPolicy, error) {
+	argIdx := 0
+	var whereBuf strings.Builder
+	args := make([]any, 0, 2)
+	if err := appendClusterPolicyCondition(&whereBuf, a.client, where, &argIdx, &args); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.DeleteOne: %w", err)
+	}
+	whereSQL := whereBuf.String()
+	table := quotedClusterPolicyTable(a.client)
+	q := "DELETE FROM " + table + a.client.singleRowWhere(table, []string{"id"}, whereSQL)
+	if a.client.dialect == "postgresql" || a.client.dialect == "sqlite" {
+		q += " RETURNING " + quotedClusterPolicyColumns(a.client)
+		row := a.client.executor.QueryRowContext(ctx, q, args...)
+		var item model.ClusterPolicy
+		if err := row.Scan(&item.Id, &item.ClusterId, &item.CacheJson, &item.WafJson, timeScanner{dest: &item.CreatedAt}, timeScanner{dest: &item.UpdatedAt}); err != nil {
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, nil
+			}
+			return nil, fmt.Errorf("ClusterPolicy.DeleteOne: %w", a.client.dbError(err))
+		}
+		return &item, nil
+	}
+	if _, err := a.client.executor.ExecContext(ctx, q, args...); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.DeleteOne: %w", a.client.dbError(err))
+	}
+	return nil, nil
+}
+
+// DeleteMany deletes multiple ClusterPolicy records matching the where clauses.
+func (a ClusterPolicyActions) DeleteMany(ctx context.Context, wheres ...query.ClusterPolicyWhereClause) (int64, error) {
+	var qb strings.Builder
+	writePair(&qb, "DELETE FROM ", quotedClusterPolicyTable(a.client))
+	argIdx := 0
+	var args []any
+	if err := appendClusterPolicyWhere(&qb, a.client, " WHERE ", wheres, &argIdx, &args); err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.DeleteMany: %w", err)
+	}
+	result, err := a.client.executor.ExecContext(ctx, qb.String(), args...)
+	if err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.DeleteMany: %w", a.client.dbError(err))
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.DeleteMany rows affected: %w", a.client.dbError(err))
+	}
+	return n, nil
+}
+
+// Count returns the number of ClusterPolicy records matching the where clauses.
+func (a ClusterPolicyActions) Count(ctx context.Context, wheres ...query.ClusterPolicyWhereClause) (int64, error) {
+	var qb strings.Builder
+	writePair(&qb, "SELECT COUNT(*) FROM ", quotedClusterPolicyTable(a.client))
+	argIdx := 0
+	var args []any
+	if err := appendClusterPolicyWhere(&qb, a.client, " WHERE ", wheres, &argIdx, &args); err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.Count: %w", err)
+	}
+	var count int64
+	if err := a.client.executor.QueryRowContext(ctx, qb.String(), args...).Scan(&count); err != nil {
+		return 0, fmt.Errorf("ClusterPolicy.Count: %w", a.client.dbError(err))
+	}
+	return count, nil
+}
+
+// Aggregate computes aggregate values over all ClusterPolicy records.
+func (a ClusterPolicyActions) Aggregate(ctx context.Context, opts ...query.ClusterPolicyAggregateOption) (*query.ClusterPolicyAggregateResult, error) {
+	return a.AggregateWhere(ctx, nil, opts...)
+}
+
+// AggregateWhere computes aggregate values over ClusterPolicy records matching
+// the where clauses. AVG/SUM are float64; MIN/MAX keep the column's value type.
+func (a ClusterPolicyActions) AggregateWhere(ctx context.Context, wheres []query.ClusterPolicyWhereClause, opts ...query.ClusterPolicyAggregateOption) (*query.ClusterPolicyAggregateResult, error) {
+	var qb strings.Builder
+	qb.WriteString("SELECT COUNT(*)")
+	fns := make([]string, len(opts))
+	for i, opt := range opts {
+		fn, err := validAggregateFn(opt.Fn)
+		if err != nil {
+			return nil, err
+		}
+		field, err := quoteClusterPolicyField(a.client, opt.Field)
+		if err != nil {
+			return nil, err
+		}
+		fns[i] = fn
+		appendAggExpr(&qb, fn, field)
+	}
+	writePair(&qb, " FROM ", quotedClusterPolicyTable(a.client))
+	argIdx := 0
+	var args []any
+	if err := appendClusterPolicyWhere(&qb, a.client, " WHERE ", wheres, &argIdx, &args); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.Aggregate: %w", err)
+	}
+	result := &query.ClusterPolicyAggregateResult{
+		Avg: make(map[string]*float64),
+		Sum: make(map[string]*float64),
+		Min: make(map[string]any),
+		Max: make(map[string]any),
+	}
+	scanDest := make([]any, 0, 1+len(opts))
+	scanDest = append(scanDest, &result.Count)
+	for _, fn := range fns {
+		scanDest = append(scanDest, newAggregateDest(fn))
+	}
+	if err := a.client.executor.QueryRowContext(ctx, qb.String(), args...).Scan(scanDest...); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.Aggregate: %w", a.client.dbError(err))
+	}
+	for i, opt := range opts {
+		storeAggregate(fns[i], opt.Field, scanDest[i+1], result.Avg, result.Sum, result.Min, result.Max)
+	}
+	return result, nil
+}
+
+// GroupBy performs a GROUP BY query over all ClusterPolicy records.
+func (a ClusterPolicyActions) GroupBy(ctx context.Context, fields []string, opts ...query.ClusterPolicyAggregateOption) ([]query.ClusterPolicyGroupByResult, error) {
+	return a.GroupByWhere(ctx, fields, nil, opts...)
+}
+
+// GroupByWhere performs a GROUP BY query over ClusterPolicy records matching the
+// where clauses.
+func (a ClusterPolicyActions) GroupByWhere(ctx context.Context, fields []string, wheres []query.ClusterPolicyWhereClause, opts ...query.ClusterPolicyAggregateOption) ([]query.ClusterPolicyGroupByResult, error) {
+	groupFields := make([]string, len(fields))
+	var qb strings.Builder
+	qb.WriteString("SELECT ")
+	for i, field := range fields {
+		quoted, err := quoteClusterPolicyField(a.client, field)
+		if err != nil {
+			return nil, err
+		}
+		groupFields[i] = quoted
+		if i > 0 {
+			qb.WriteString(", ")
+		}
+		qb.WriteString(quoted)
+	}
+	if len(fields) > 0 {
+		qb.WriteString(", ")
+	}
+	qb.WriteString("COUNT(*)")
+	fns := make([]string, len(opts))
+	for i, opt := range opts {
+		fn, err := validAggregateFn(opt.Fn)
+		if err != nil {
+			return nil, err
+		}
+		field, err := quoteClusterPolicyField(a.client, opt.Field)
+		if err != nil {
+			return nil, err
+		}
+		fns[i] = fn
+		appendAggExpr(&qb, fn, field)
+	}
+	writePair(&qb, " FROM ", quotedClusterPolicyTable(a.client))
+	argIdx := 0
+	var args []any
+	if err := appendClusterPolicyWhere(&qb, a.client, " WHERE ", wheres, &argIdx, &args); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.GroupBy: %w", err)
+	}
+	writePair(&qb, " GROUP BY ", strings.Join(groupFields, ", "))
+	rows, err := a.client.executor.QueryContext(ctx, qb.String(), args...)
+	if err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.GroupBy: %w", a.client.dbError(err))
+	}
+	defer rows.Close()
+	results := []query.ClusterPolicyGroupByResult{}
+	for rows.Next() {
+		r := query.ClusterPolicyGroupByResult{
+			Group: make(map[string]any),
+			Avg:   make(map[string]*float64),
+			Sum:   make(map[string]*float64),
+			Min:   make(map[string]any),
+			Max:   make(map[string]any),
+		}
+		groupVals := make([]any, len(fields))
+		scanDest := make([]any, 0, len(fields)+1+len(opts))
+		for i := range fields {
+			scanDest = append(scanDest, &groupVals[i])
+		}
+		scanDest = append(scanDest, &r.Count)
+		aggDest := make([]any, len(fns))
+		for i, fn := range fns {
+			aggDest[i] = newAggregateDest(fn)
+			scanDest = append(scanDest, aggDest[i])
+		}
+		if err := rows.Scan(scanDest...); err != nil {
+			return nil, fmt.Errorf("ClusterPolicy.GroupBy scan: %w", a.client.dbError(err))
+		}
+		for i, f := range fields {
+			v := groupVals[i]
+			if b, ok := v.([]byte); ok {
+				v = string(b)
+			}
+			r.Group[f] = v
+		}
+		for i, opt := range opts {
+			storeAggregate(fns[i], opt.Field, aggDest[i], r.Avg, r.Sum, r.Min, r.Max)
+		}
+		results = append(results, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("ClusterPolicy.GroupBy: %w", a.client.dbError(err))
 	}
 	return results, nil
 }

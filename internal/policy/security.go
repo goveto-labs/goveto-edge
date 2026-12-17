@@ -119,7 +119,7 @@ type WAFResponse struct {
 	Body string `json:"body,omitempty"`
 }
 
-func DefaultWAFPolicy() WAFPolicy {
+func DefaultBuiltinWAFRuleSets() []WAFRuleSet {
 	block := func(status int) WAFAction {
 		return WAFAction{Type: WAFActionShowPage, StatusCode: status, Response: WAFResponse{Type: WAFResponseDefault}}
 	}
@@ -130,47 +130,67 @@ func DefaultWAFPolicy() WAFPolicy {
 			Action:     action,
 		}
 	}
-	return WAFPolicy{
-		Enabled:        true,
-		TrustedProxies: []string{},
-		RuleSets: []WAFRuleSet{
-			{
-				ID: "builtin-xss", Name: "Cross-site scripting", Enabled: true,
-				Rules: []WAFRule{
-					match("builtin-xss-query", "XSS in query values", "QUERY_VALUES", defaultXSSPattern, block(http.StatusForbidden)),
-					match("builtin-xss-body", "XSS in request body", "BODY", defaultXSSPattern, block(http.StatusForbidden)),
-				},
-			},
-			{
-				ID: "builtin-path-traversal", Name: "Path traversal", Enabled: true,
-				Rules: []WAFRule{
-					match("builtin-path-traversal-target", "Repeated parent traversal", "REQUEST_TARGET", defaultPathTraversalPattern, block(http.StatusForbidden)),
-				},
-			},
-			{
-				ID: "builtin-sensitive-directories", Name: "Sensitive directories", Enabled: true,
-				Rules: []WAFRule{
-					match("builtin-sensitive-directories-path", "Repository and environment files", "PATH", defaultSensitiveDirectoryPattern, block(http.StatusForbidden)),
-				},
-			},
-			{
-				ID: "builtin-sql-injection", Name: "SQL injection", Enabled: true,
-				Rules: []WAFRule{
-					match("builtin-sql-query", "SQL injection in query values", "QUERY_VALUES", defaultSQLInjectionPattern, block(http.StatusForbidden)),
-					match("builtin-sql-body", "SQL injection in request body", "BODY", defaultSQLInjectionPattern, block(http.StatusForbidden)),
-				},
-			},
-			{
-				ID: "builtin-cc", Name: "CC attack", Enabled: true,
-				Rules: []WAFRule{{
-					ID: "builtin-cc-ip-path", Name: "Requests per client and path", Enabled: true,
-					Type: WAFRuleTypeRateLimit, Key: "CLIENT_IP_PATH", Requests: 60, WindowSeconds: 60, Burst: 20,
-					Backend: "REDIS", FailureMode: "LOCAL",
-					Conditions: WAFConditions{Operator: "AND", Groups: []WAFConditionGroup{}},
-					Action:     block(http.StatusTooManyRequests),
-				}},
+	return []WAFRuleSet{
+		{
+			ID: "builtin-xss", Name: "Cross-site scripting", Enabled: true,
+			Rules: []WAFRule{
+				match("builtin-xss-query", "XSS in query values", "QUERY_VALUES", defaultXSSPattern, block(http.StatusForbidden)),
+				match("builtin-xss-body", "XSS in request body", "BODY", defaultXSSPattern, block(http.StatusForbidden)),
 			},
 		},
+		{
+			ID: "builtin-path-traversal", Name: "Path traversal", Enabled: true,
+			Rules: []WAFRule{
+				match("builtin-path-traversal-target", "Repeated parent traversal", "REQUEST_TARGET", defaultPathTraversalPattern, block(http.StatusForbidden)),
+			},
+		},
+		{
+			ID: "builtin-sensitive-directories", Name: "Sensitive directories", Enabled: true,
+			Rules: []WAFRule{
+				match("builtin-sensitive-directories-path", "Repository and environment files", "PATH", defaultSensitiveDirectoryPattern, block(http.StatusForbidden)),
+			},
+		},
+		{
+			ID: "builtin-sql-injection", Name: "SQL injection", Enabled: true,
+			Rules: []WAFRule{
+				match("builtin-sql-query", "SQL injection in query values", "QUERY_VALUES", defaultSQLInjectionPattern, block(http.StatusForbidden)),
+				match("builtin-sql-body", "SQL injection in request body", "BODY", defaultSQLInjectionPattern, block(http.StatusForbidden)),
+			},
+		},
+		{
+			ID: "builtin-cc", Name: "CC attack", Enabled: true,
+			Rules: []WAFRule{{
+				ID: "builtin-cc-ip-path", Name: "Requests per client and path", Enabled: true,
+				Type: WAFRuleTypeRateLimit, Key: "CLIENT_IP_PATH", Requests: 60, WindowSeconds: 60, Burst: 20,
+				Backend: "REDIS", FailureMode: "LOCAL",
+				Conditions: WAFConditions{Operator: "AND", Groups: []WAFConditionGroup{}},
+				Action:     block(http.StatusTooManyRequests),
+			}},
+		},
+	}
+}
+
+// DefaultClusterWAFPolicy returns the default cluster-level WAF policy,
+// seeded with all built-in rule sets.
+func DefaultClusterWAFPolicy() WAFPolicy {
+	return WAFPolicy{
+		Enabled:               true,
+		TrustedProxies:        []string{},
+		BodyInspectLimitBytes: DefaultWAFBodyInspectLimitBytes,
+		BodyOverLimitAction:   WAFBodyOverLimitPartial,
+		RuleSets:              DefaultBuiltinWAFRuleSets(),
+	}
+}
+
+// DefaultWAFPolicy returns the default site-level WAF policy.
+// Built-in rule sets live at the cluster level, so sites start with no local rule sets.
+func DefaultWAFPolicy() WAFPolicy {
+	return WAFPolicy{
+		Enabled:               true,
+		TrustedProxies:        []string{},
+		BodyInspectLimitBytes: DefaultWAFBodyInspectLimitBytes,
+		BodyOverLimitAction:   WAFBodyOverLimitPartial,
+		RuleSets:              []WAFRuleSet{},
 	}
 }
 
@@ -179,6 +199,10 @@ func singleWAFCondition(condition WAFCondition) WAFConditions {
 }
 
 func (p *WAFPolicy) NormalizeAndValidate() error {
+	return p.normalizeAndValidate(128)
+}
+
+func (p *WAFPolicy) normalizeAndValidate(maxRuleSets int) error {
 	p.GeoIPDatabase = strings.TrimSpace(p.GeoIPDatabase)
 	p.BodyOverLimitAction = strings.ToUpper(strings.TrimSpace(p.BodyOverLimitAction))
 	if p.BodyOverLimitAction == "" {
@@ -207,10 +231,10 @@ func (p *WAFPolicy) NormalizeAndValidate() error {
 		return errors.New("trusted_proxies must contain at least one IP or CIDR when trusted_proxy_chain is enabled")
 	}
 	if p.RuleSets == nil {
-		p.RuleSets = DefaultWAFPolicy().RuleSets
+		p.RuleSets = []WAFRuleSet{}
 	}
-	if len(p.RuleSets) > 64 {
-		return errors.New("WAF policy cannot contain more than 64 rule sets")
+	if len(p.RuleSets) > maxRuleSets {
+		return fmt.Errorf("WAF policy cannot contain more than %d rule sets", maxRuleSets)
 	}
 	seenIDs := map[string]struct{}{}
 	for setIndex := range p.RuleSets {
@@ -322,7 +346,7 @@ func normalizeWAFPrefixes(values []string) ([]string, error) {
 
 func (p *WAFPolicy) NormalizeAndValidatePublic() error {
 	p.GeoIPDatabase = ""
-	return p.NormalizeAndValidate()
+	return p.normalizeAndValidate(64)
 }
 
 func (p WAFPolicy) NeedsGeoIP() bool {

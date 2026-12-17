@@ -32,6 +32,7 @@ import {
     ApiError,
     analyticsApi,
     certificatesApi,
+    clusterApi,
     clustersApi,
     dnsApi,
     publishApi,
@@ -106,6 +107,7 @@ export default function SiteDetail() {
     const analytics = useMemo(() => analyticsApi(clusterId), [clusterId]);
     const publishing = useMemo(() => publishApi(clusterId), [clusterId]);
     const certificateApi = useMemo(() => certificatesApi(clusterId), [clusterId]);
+    const clusterPolicy = useMemo(() => clusterApi(clusterId), [clusterId]);
     const dns = useMemo(() => dnsApi(clusterId), [clusterId]);
     const renderSecurityDSL = useCallback(
         (request: WAFDSLRequest) => api.renderSecurityDSL(siteId, request),
@@ -145,6 +147,12 @@ export default function SiteDetail() {
             rule_sets: [],
         },
     });
+    const [clusterWAFSummary, setClusterWAFSummary] = useState<{
+        enabled: boolean;
+        ruleSets: number;
+        activeRules: number;
+    } | null>(null);
+    const [clusterCacheRuleCount, setClusterCacheRuleCount] = useState<number | null>(null);
     const [clusters, setClusters] = useState<ClusterChoice[]>([]);
     const [certificates, setCertificates] = useState<Certificate[]>([]);
     const [certificateIds, setCertificateIds] = useState<Set<string>>(new Set());
@@ -204,6 +212,8 @@ export default function SiteDetail() {
                 clusterResult,
                 dnsResult,
                 certificateResult,
+                clusterSecurityResult,
+                clusterCacheResult,
             ] = await Promise.allSettled([
                 api.getListener(siteId),
                 api.getCache(siteId),
@@ -213,6 +223,8 @@ export default function SiteDetail() {
                 clustersApi.list(),
                 dns.config(),
                 certificateApi.list(),
+                clusterPolicy.security(),
+                clusterPolicy.cacheRules(),
             ]);
 
             const failures: string[] = [];
@@ -245,6 +257,22 @@ export default function SiteDetail() {
             else failures.push(`DNS: ${loadErrorMessage(dnsResult.reason)}`);
             if (certificateResult.status === 'fulfilled') setCertificates(certificateResult.value);
             else failures.push(`certificates: ${loadErrorMessage(certificateResult.reason)}`);
+            if (clusterSecurityResult.status === 'fulfilled') {
+                const waf = clusterSecurityResult.value.waf;
+                const activeRules = waf.rule_sets.reduce(
+                    (sum, set) =>
+                        sum + (set.enabled ? set.rules.filter((rule) => rule.enabled).length : 0),
+                    0
+                );
+                setClusterWAFSummary({
+                    enabled: waf.enabled,
+                    ruleSets: waf.rule_sets.length,
+                    activeRules,
+                });
+            }
+            if (clusterCacheResult.status === 'fulfilled') {
+                setClusterCacheRuleCount(clusterCacheResult.value.rules?.length ?? 0);
+            }
 
             setError(
                 failures.length > 0
@@ -256,7 +284,7 @@ export default function SiteDetail() {
         } finally {
             setLoading(false);
         }
-    }, [api, certificateApi, clusterId, dns, siteId]);
+    }, [api, certificateApi, clusterId, clusterPolicy, dns, siteId]);
 
     const loadOverview = useCallback(async () => {
         if (!clusterId || !siteId) return;
@@ -1597,6 +1625,23 @@ export default function SiteDetail() {
                                         {settingsPage === 'cache-rules' && (
                                             <SiteCacheRules
                                                 cache={cache}
+                                                inheritedNotice={
+                                                    clusterCacheRuleCount !== null ? (
+                                                        <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-secondary/35 px-5 py-2.5 text-xs text-muted'>
+                                                            <span>
+                                                                {clusterCacheRuleCount > 0
+                                                                    ? `${clusterCacheRuleCount} cluster global cache ${clusterCacheRuleCount === 1 ? 'rule' : 'rules'} also apply after site-specific rules.`
+                                                                    : 'No cluster global cache rules are configured yet. Global rules run after site-specific rules.'}
+                                                            </span>
+                                                            <GuardedLink
+                                                                className='font-medium text-accent hover:underline'
+                                                                to='/cache'
+                                                            >
+                                                                Manage cluster cache rules
+                                                            </GuardedLink>
+                                                        </div>
+                                                    ) : undefined
+                                                }
                                                 isDirty={cacheDirty}
                                                 saving={saving}
                                                 onChange={setCache}
@@ -1630,6 +1675,37 @@ export default function SiteDetail() {
                                         )}
                                         {settingsPage === 'security' && (
                                             <SiteSecuritySettings
+                                                inheritedNotice={
+                                                    clusterWAFSummary ? (
+                                                        <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-secondary/35 px-5 py-2.5 text-xs text-muted'>
+                                                            <span>
+                                                                Cluster global WAF is{' '}
+                                                                <strong className='font-medium text-foreground'>
+                                                                    {clusterWAFSummary.enabled
+                                                                        ? 'active'
+                                                                        : 'paused'}
+                                                                </strong>{' '}
+                                                                ({clusterWAFSummary.ruleSets}{' '}
+                                                                {clusterWAFSummary.ruleSets === 1
+                                                                    ? 'rule set'
+                                                                    : 'rule sets'}
+                                                                , {clusterWAFSummary.activeRules}{' '}
+                                                                active{' '}
+                                                                {clusterWAFSummary.activeRules === 1
+                                                                    ? 'rule'
+                                                                    : 'rules'}
+                                                                ) and runs after site-specific
+                                                                rules.
+                                                            </span>
+                                                            <GuardedLink
+                                                                className='font-medium text-accent hover:underline'
+                                                                to='/waf'
+                                                            >
+                                                                Manage cluster WAF
+                                                            </GuardedLink>
+                                                        </div>
+                                                    ) : undefined
+                                                }
                                                 isDirty={securityRulesDirty}
                                                 policy={security}
                                                 renderDSL={renderSecurityDSL}

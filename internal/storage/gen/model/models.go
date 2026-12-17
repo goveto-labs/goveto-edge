@@ -273,6 +273,7 @@ type Cluster struct {
 	LogpushDestinations  []*LogpushDestination  `db:"-" json:"logpushDestinations,omitempty"`
 	ApiKeys              []*ClusterApiKey       `db:"-" json:"apiKeys,omitempty"`
 	AlertRules           []*AlertRule           `db:"-" json:"alertRules,omitempty"`
+	Policy               *ClusterPolicy         `db:"-" json:"policy,omitempty"`
 }
 
 // ClusterApiKey represents the ClusterApiKey model.
@@ -316,6 +317,17 @@ type ClusterMember struct {
 	CreatedAt  time.Time         `db:"created_at" json:"createdAt"`
 	Cluster    *Cluster          `db:"-" json:"cluster,omitempty"`
 	User       *User             `db:"-" json:"user,omitempty"`
+}
+
+// ClusterPolicy represents the ClusterPolicy model.
+type ClusterPolicy struct {
+	Id        string          `db:"id" json:"id"`
+	ClusterId string          `db:"cluster_id" json:"clusterId"`
+	CacheJson json.RawMessage `db:"cache_json" json:"cacheJson"`
+	WafJson   json.RawMessage `db:"waf_json" json:"wafJson"`
+	CreatedAt time.Time       `db:"created_at" json:"createdAt"`
+	UpdatedAt time.Time       `db:"updated_at" json:"updatedAt"`
+	Cluster   *Cluster        `db:"-" json:"cluster,omitempty"`
 }
 
 // ClusterRegion represents the ClusterRegion model.

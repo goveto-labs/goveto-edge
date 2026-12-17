@@ -22,6 +22,7 @@ const (
 	PermissionLogpushManage      Permission = "cluster.logpush.manage"
 	PermissionAPIKeyManage       Permission = "cluster.apikey.manage"
 	PermissionAlertManage        Permission = "cluster.alert.manage"
+	PermissionClusterPolicyManage Permission = "cluster.policy.manage"
 
 	PermissionPlatformUserManage     Permission = "platform.user.manage"
 	PermissionPlatformClusterRead    Permission = "platform.cluster.read"
@@ -83,6 +84,7 @@ var rolePermissions = map[Role]map[Permission]struct{}{
 		PermissionPublish,
 		PermissionCacheOperate,
 		PermissionAlertManage,
+		PermissionClusterPolicyManage,
 	),
 	RoleOwner: permissionSet(
 		PermissionClusterRead,
@@ -101,6 +103,7 @@ var rolePermissions = map[Role]map[Permission]struct{}{
 		PermissionLogpushManage,
 		PermissionAPIKeyManage,
 		PermissionAlertManage,
+		PermissionClusterPolicyManage,
 	),
 	RoleAdmin: permissionSet(
 		PermissionClusterRead,
@@ -119,6 +122,7 @@ var rolePermissions = map[Role]map[Permission]struct{}{
 		PermissionLogpushManage,
 		PermissionAPIKeyManage,
 		PermissionAlertManage,
+		PermissionClusterPolicyManage,
 		PermissionPlatformUserManage,
 		PermissionPlatformClusterRead,
 		PermissionPlatformSettingsManage,

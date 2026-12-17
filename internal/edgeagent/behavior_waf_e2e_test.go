@@ -74,7 +74,7 @@ func TestBehaviorWAFBuiltinActionsBodyGeoIPAndCaptcha(t *testing.T) {
 	}
 
 	t.Run("default_builtin_rules_xss_sqli_traversal_sensitive_dir", func(t *testing.T) {
-		wp := policy.DefaultWAFPolicy()
+		wp := policy.DefaultClusterWAFPolicy()
 		// Keep built-in rules local so CC rule doesn't depend on Redis here.
 		for si := range wp.RuleSets {
 			for ri := range wp.RuleSets[si].Rules {

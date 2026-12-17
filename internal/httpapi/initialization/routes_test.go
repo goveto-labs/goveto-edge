@@ -48,9 +48,10 @@ type initTestCluster struct {
 type initTestDB struct {
 	mu           sync.Mutex
 	settings     map[string]string
-	createdUsers int
-	clusters     []initTestCluster
-	commitCount  int
+	createdUsers    int
+	clusters        []initTestCluster
+	clusterPolicies int
+	commitCount     int
 }
 
 type initTestDriver struct{ db *initTestDB }
@@ -68,10 +69,11 @@ func (c initTestConnector) Connect(context.Context) (driver.Conn, error) {
 func (c initTestConnector) Driver() driver.Driver { return c.driver }
 
 type initTestConn struct {
-	db       *initTestDB
-	inTx     bool
-	settings map[string]string
-	clusters []initTestCluster
+	db              *initTestDB
+	inTx            bool
+	settings        map[string]string
+	clusters        []initTestCluster
+	clusterPolicies int
 }
 
 func (*initTestConn) Prepare(string) (driver.Stmt, error) {
@@ -96,6 +98,7 @@ func (c *initTestConn) BeginTx(context.Context, driver.TxOptions) (driver.Tx, er
 		c.settings[k] = v
 	}
 	c.clusters = append([]initTestCluster(nil), c.db.clusters...)
+	c.clusterPolicies = c.db.clusterPolicies
 	return &initTestTx{conn: c}, nil
 }
 
@@ -148,6 +151,14 @@ func (c *initTestConn) QueryContext(_ context.Context, query string, args []driv
 			columns: []string{"id", "creator_id", "name", "primary_hostname", "created_at", "updated_at"},
 			values:  [][]driver.Value{{"cluster-default-1", creatorID, name, nil, now, now}},
 		}, nil
+	case strings.HasPrefix(query, `INSERT INTO "cluster_policies"`):
+		clusterID, _ := args[0].Value.(string)
+		now := time.Now().UTC()
+		c.clusterPolicies++
+		return &initTestRows{
+			columns: []string{"id", "cluster_id", "cache_json", "waf_json", "created_at", "updated_at"},
+			values:  [][]driver.Value{{"cluster-policy-1", clusterID, args[1].Value, args[2].Value, now, now}},
+		}, nil
 	case strings.HasPrefix(query, `INSERT INTO "dynamic_settings"`):
 		key := args[0].Value.(string)
 		value := string(args[1].Value.([]byte))
@@ -181,6 +192,7 @@ func (tx *initTestTx) Commit() error {
 	defer tx.conn.db.mu.Unlock()
 	tx.conn.db.settings = tx.conn.settings
 	tx.conn.db.clusters = tx.conn.clusters
+	tx.conn.db.clusterPolicies = tx.conn.clusterPolicies
 	tx.conn.db.commitCount++
 	tx.conn.inTx = false
 	return nil
@@ -245,6 +257,9 @@ func TestInitializeCreatesDefaultCluster(t *testing.T) {
 	}
 	if mockDB.clusters[0].creatorID != "admin-user-1" {
 		t.Fatalf("cluster creatorID=%q, want %q", mockDB.clusters[0].creatorID, "admin-user-1")
+	}
+	if mockDB.clusterPolicies != 1 {
+		t.Fatalf("clusterPolicies=%d, want 1", mockDB.clusterPolicies)
 	}
 	if mockDB.settings[settings.InstanceInitializedKey] != "true" {
 		t.Fatalf("initialized setting=%q, want true", mockDB.settings[settings.InstanceInitializedKey])

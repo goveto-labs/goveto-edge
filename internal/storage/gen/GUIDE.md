@@ -435,6 +435,18 @@ query.PostAuthorIdColumn
   - `Permission` ()
   - `Createdat` (DateTime)
 
+### ClusterPolicy
+
+- Client handle: `c.ClusterPolicy`
+- Query namespace: `query.ClusterPolicy`
+- Fields:
+  - `Id` (String, id)
+  - `Clusterid` (String, unique)
+  - `Cachejson` (Json)
+  - `Wafjson` (Json)
+  - `Createdat` (DateTime)
+  - `Updatedat` (DateTime)
+
 ### ClusterRegion
 
 - Client handle: `c.ClusterRegion`

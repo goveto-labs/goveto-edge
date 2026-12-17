@@ -9758,6 +9758,355 @@ paths:
                                                 format: int64
                                             state:
                                                 type: string
+    /api/v1/clusters/{cluster_id}/policy/cache:
+        get:
+            operationId: getClusterCache
+            summary: Get cluster cache rules
+            description: Get the global ordered cache rules inherited by all sites in the cluster.
+            tags:
+                - clusters-policy
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.Require
+            parameters:
+                - name: cluster_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        type: object
+                                        properties:
+                                            publish_error:
+                                                type: string
+                                            rules:
+                                                type: array
+                                                items:
+                                                    $ref: '#/components/schemas/policy_CacheRule'
+        put:
+            operationId: updateClusterCache
+            summary: Update cluster cache rules
+            description: Update the global ordered cache rules for the cluster and enqueue republish for cluster sites.
+            tags:
+                - clusters-policy
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.Require
+                - manage
+            parameters:
+                - name: cluster_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                rules:
+                                    type: array
+                                    items:
+                                        $ref: '#/components/schemas/policy_CacheRule'
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        type: object
+                                        properties:
+                                            publish_error:
+                                                type: string
+                                            rules:
+                                                type: array
+                                                items:
+                                                    $ref: '#/components/schemas/policy_CacheRule'
+                "400":
+                    description: Client Error
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    msg:
+                                        type: string
+    /api/v1/clusters/{cluster_id}/policy/security:
+        get:
+            operationId: getClusterSecurity
+            summary: Get cluster security policy
+            description: Get the global WAF policy and ordered rule sets inherited by all sites in the cluster.
+            tags:
+                - clusters-policy
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.Require
+            parameters:
+                - name: cluster_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        type: object
+                                        properties:
+                                            publish_error:
+                                                type: string
+                                            waf:
+                                                $ref: '#/components/schemas/policy_WAFPolicy'
+        put:
+            operationId: updateClusterSecurity
+            summary: Update cluster security policy
+            description: Update the cluster-wide WAF policy and enqueue republish for cluster sites.
+            tags:
+                - clusters-policy
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.Require
+                - manage
+            parameters:
+                - name: cluster_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                waf:
+                                    $ref: '#/components/schemas/policy_WAFPolicy'
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        type: object
+                                        properties:
+                                            publish_error:
+                                                type: string
+                                            waf:
+                                                $ref: '#/components/schemas/policy_WAFPolicy'
+                "400":
+                    description: Client Error
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    msg:
+                                        type: string
+    /api/v1/clusters/{cluster_id}/policy/security/dsl/render:
+        post:
+            operationId: renderClusterSecurityDSL
+            summary: Render cluster WAF DSL
+            description: Render a cluster WAF policy, rule set, rule, or condition group as canonical WAF DSL.
+            tags:
+                - clusters-policy
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.Require
+            parameters:
+                - name: cluster_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                scope:
+                                    $ref: '#/components/schemas/wafdsl_Scope'
+                                source:
+                                    type: string
+                                target:
+                                    $ref: '#/components/schemas/wafdsl_Target'
+                                waf:
+                                    $ref: '#/components/schemas/policy_WAFPolicy'
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        type: object
+                                        properties:
+                                            source:
+                                                type: string
+                "400":
+                    description: Client Error
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    msg:
+                                        type: string
+    /api/v1/clusters/{cluster_id}/policy/security/dsl/validate:
+        post:
+            operationId: validateClusterSecurityDSL
+            summary: Validate cluster WAF DSL
+            description: Parse a WAF DSL fragment, merge it into the supplied cluster draft, and validate the complete policy.
+            tags:
+                - clusters-policy
+            security:
+                - bearer_api_key: []
+                - cookie_goveto_session: []
+                - x_api_key: []
+            x-middlewares:
+                - httpsecurity.Middleware
+                - sessions.Session
+                - apiKeyService.Middleware
+                - sessions.RequireActiveUser
+                - authapi.RequireTOTPEnrollment
+                - audit.Middleware
+                - authn.RequireAuth
+                - clusteraccess.Require
+            parameters:
+                - name: cluster_id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            type: object
+                            properties:
+                                scope:
+                                    $ref: '#/components/schemas/wafdsl_Scope'
+                                source:
+                                    type: string
+                                target:
+                                    $ref: '#/components/schemas/wafdsl_Target'
+                                waf:
+                                    $ref: '#/components/schemas/policy_WAFPolicy'
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    data:
+                                        $ref: '#/components/schemas/wafdsl_ValidationResult'
+                "400":
+                    description: Client Error
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    code:
+                                        type: string
+                                    msg:
+                                        type: string
     /api/v1/clusters/{cluster_id}/regions:
         get:
             operationId: listRegions

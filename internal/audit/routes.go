@@ -49,6 +49,11 @@ var ControlPlaneRoutes = []Route{
 	{http.MethodPost, "/api/v1/clusters/:cluster_id/api-keys/:key_id/rotate", "api_key.rotate", "api_key", "key_id"},
 	{http.MethodDelete, "/api/v1/clusters/:cluster_id/api-keys/:key_id", "api_key.revoke", "api_key", "key_id"},
 
+	{http.MethodPut, "/api/v1/clusters/:cluster_id/policy/security", "cluster.policy.security.update", "cluster", "cluster_id"},
+	{http.MethodPost, "/api/v1/clusters/:cluster_id/policy/security/dsl/render", "cluster.policy.security.dsl.render", "cluster", "cluster_id"},
+	{http.MethodPost, "/api/v1/clusters/:cluster_id/policy/security/dsl/validate", "cluster.policy.security.dsl.validate", "cluster", "cluster_id"},
+	{http.MethodPut, "/api/v1/clusters/:cluster_id/policy/cache", "cluster.policy.cache.update", "cluster", "cluster_id"},
+
 	{http.MethodPost, "/api/v1/clusters/:cluster_id/alerts/:alert_id/ack", "alert.ack", "alert", "alert_id"},
 	{http.MethodPost, "/api/v1/clusters/:cluster_id/alerts/:alert_id/resolve", "alert.resolve", "alert", "alert_id"},
 	{http.MethodPost, "/api/v1/clusters/:cluster_id/alerts/batch-ack", "alert.batch_ack", "alert", ""},

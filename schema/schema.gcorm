@@ -496,6 +496,7 @@ model Cluster {
   logpushDestinations  LogpushDestination[]
   apiKeys              ClusterApiKey[]
   alertRules           AlertRule[]
+  policy               ClusterPolicy?
 
   @@unique([name])
   @@index([creatorId])
@@ -552,6 +553,18 @@ model ClusterMember {
   @@id([clusterId, userId])
   @@index([userId])
   @@map("cluster_members")
+}
+
+model ClusterPolicy {
+  id        String   @id @default(uuid())
+  clusterId String   @unique @map("cluster_id")
+  cacheJson Json     @map("cache_json")
+  wafJson   Json     @map("waf_json")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  cluster   Cluster  @relation(fields: [clusterId], references: [id], onDelete: Cascade)
+
+  @@map("cluster_policies")
 }
 
 model ClusterRegion {

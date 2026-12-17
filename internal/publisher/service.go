@@ -24,6 +24,7 @@ import (
 	"goveto-edge/internal/edgeprotocol"
 	"goveto-edge/internal/jobqueue"
 	"goveto-edge/internal/node"
+	sitepolicy "goveto-edge/internal/policy"
 	siteconfig "goveto-edge/internal/site"
 	"goveto-edge/internal/storage"
 	"goveto-edge/internal/storage/gen/client"
@@ -1145,27 +1146,69 @@ func (s *Service) buildWithOptions(db *client.Client, ctx context.Context, site 
 	}
 	normalizeListenerForCertificates(&config)
 
+	clusterWAF, clusterCache, err := loadClusterPolicies(ctx, db, site.ClusterId)
+	if err != nil {
+		return config, nil, fmt.Errorf("load cluster policy: %w", err)
+	}
+
+	siteCache := sitepolicy.DefaultCachePolicy()
+	siteWAF := sitepolicy.DefaultWAFPolicy()
+	siteHasCache := false
+	siteHasWAF := false
 	if site.PolicyId != nil {
-		policy, err := db.Policy.FindUnique(ctx, query.Policy.Id.Equals(*site.PolicyId))
-		if err != nil {
-			return config, nil, err
+		stored, findErr := db.Policy.FindUnique(ctx, query.Policy.Id.Equals(*site.PolicyId))
+		if findErr != nil {
+			return config, nil, findErr
 		}
-		if err = json.Unmarshal(policy.CacheJson, &config.Cache); err != nil {
-			return config, nil, fmt.Errorf("decode cache policy: %w", err)
+		if !isEmptyJSONPolicy(stored.CacheJson) {
+			siteCache = sitepolicy.CachePolicy{}
+			if err = json.Unmarshal(stored.CacheJson, &siteCache); err != nil {
+				return config, nil, fmt.Errorf("decode cache policy: %w", err)
+			}
+			siteHasCache = true
 		}
-		if err = json.Unmarshal(policy.CompressionJson, &config.Compression); err != nil {
-			return config, nil, fmt.Errorf("decode compression policy: %w", err)
+		if !isEmptyJSONPolicy(stored.CompressionJson) {
+			if err = json.Unmarshal(stored.CompressionJson, &config.Compression); err != nil {
+				return config, nil, fmt.Errorf("decode compression policy: %w", err)
+			}
 		}
-		if err = json.Unmarshal(policy.DeliveryJson, &config.Delivery); err != nil {
-			return config, nil, fmt.Errorf("decode delivery policy: %w", err)
+		if !isEmptyJSONPolicy(stored.DeliveryJson) {
+			if err = json.Unmarshal(stored.DeliveryJson, &config.Delivery); err != nil {
+				return config, nil, fmt.Errorf("decode delivery policy: %w", err)
+			}
 		}
-		if err = json.Unmarshal(policy.WafJson, &config.WAF); err != nil {
-			return config, nil, fmt.Errorf("decode WAF policy: %w", err)
+		if !isEmptyJSONPolicy(stored.WafJson) {
+			siteWAF = sitepolicy.WAFPolicy{}
+			if err = json.Unmarshal(stored.WafJson, &siteWAF); err != nil {
+				return config, nil, fmt.Errorf("decode WAF policy: %w", err)
+			}
+			siteHasWAF = true
 		}
-		if config.WAF == nil {
-			config.WAF = map[string]any{}
+	}
+
+	mergedCache, err := sitepolicy.MergeCachePolicies(clusterCache, siteCache)
+	if err != nil {
+		return config, nil, fmt.Errorf("merge cache policy: %w", err)
+	}
+	if siteHasCache || len(mergedCache.Rules) > 0 {
+		encodedCache, encodeErr := encodePolicyMap(mergedCache)
+		if encodeErr != nil {
+			return config, nil, fmt.Errorf("encode cache policy: %w", encodeErr)
 		}
-		config.WAF["challenge_secret"] = wafChallengeSecret(s.derivationCipher, site.Id)
+		config.Cache = encodedCache
+	}
+
+	mergedWAF, err := sitepolicy.MergeWAFPolicies(clusterWAF, siteWAF, siteHasWAF)
+	if err != nil {
+		return config, nil, fmt.Errorf("merge WAF policy: %w", err)
+	}
+	if siteHasWAF || mergedWAF.Enabled || len(mergedWAF.RuleSets) > 0 {
+		encodedWAF, encodeErr := encodePolicyMap(mergedWAF)
+		if encodeErr != nil {
+			return config, nil, fmt.Errorf("encode WAF policy: %w", encodeErr)
+		}
+		encodedWAF["challenge_secret"] = wafChallengeSecret(s.derivationCipher, site.Id)
+		config.WAF = encodedWAF
 	}
 
 	nodes, err := db.Node.Query().
@@ -1362,4 +1405,43 @@ func value(value *string) string {
 		return ""
 	}
 	return *value
+}
+
+func loadClusterPolicies(ctx context.Context, db *client.Client, clusterID string) (sitepolicy.WAFPolicy, sitepolicy.ClusterCachePolicy, error) {
+	waf := sitepolicy.DefaultClusterWAFPolicy()
+	cache := sitepolicy.DefaultClusterCachePolicy()
+	stored, err := optionalRow(db.ClusterPolicy.FindUnique(ctx, query.ClusterPolicy.ClusterId.Equals(clusterID)))
+	if err != nil || stored == nil {
+		return waf, cache, err
+	}
+	if !isEmptyJSONPolicy(stored.WafJson) {
+		waf = sitepolicy.WAFPolicy{}
+		if err = json.Unmarshal(stored.WafJson, &waf); err != nil {
+			return waf, cache, fmt.Errorf("decode cluster WAF policy: %w", err)
+		}
+	}
+	if !isEmptyJSONPolicy(stored.CacheJson) {
+		cache = sitepolicy.ClusterCachePolicy{}
+		if err = json.Unmarshal(stored.CacheJson, &cache); err != nil {
+			return waf, cache, fmt.Errorf("decode cluster cache policy: %w", err)
+		}
+	}
+	return waf, cache, nil
+}
+
+func isEmptyJSONPolicy(raw json.RawMessage) bool {
+	trimmed := strings.TrimSpace(string(raw))
+	return trimmed == "" || trimmed == "{}" || trimmed == "null"
+}
+
+func encodePolicyMap(value any) (map[string]any, error) {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var out map[string]any
+	if err = json.Unmarshal(data, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
