@@ -102,15 +102,6 @@ func main() {
 		slog.Error("read instance initialization status", "error", err)
 		os.Exit(1)
 	}
-	var initializationToken string
-	if !instanceInitialized {
-		initializationToken, err = config.InitializationToken(cfg.DataDir)
-		if err != nil {
-			slog.Error("prepare initialization token", "error", err)
-			os.Exit(1)
-		}
-		slog.Info("initialization requires INIT_TOKEN or the token in GOVETO_DATA_DIR/secrets/initialization.token")
-	}
 	agentGatewayPublicAddress, addressConfigured, err := settingStore.AgentGatewayPublicAddress(ctx)
 	if err != nil {
 		slog.Error("read agent gateway public address", "error", err)
@@ -457,7 +448,6 @@ func main() {
 				MaxHeaderCount: 100, HSTS: strings.EqualFold(cfg.AppEnv, "production"),
 				IPExtractor: ipExtractor,
 			},
-			initializationToken,
 			func() {
 				slog.Info("control plane restart requested after admin settings update")
 				stop()

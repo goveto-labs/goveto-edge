@@ -19,26 +19,6 @@ import (
 	"goveto-edge/internal/storage/gen/client"
 )
 
-func TestInitializationRequiresOperatorToken(t *testing.T) {
-	for _, test := range []struct{ name, configured, supplied string }{
-		{"missing", "operator-secret", ""},
-		{"incorrect", "operator-secret", "attacker"},
-		{"disabled", "", ""},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			e := echo.New()
-			e.POST("/", initialize(nil, nil, nil, nil, test.configured))
-			request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"initialization_token":"`+test.supplied+`"}`))
-			request.Header.Set("Content-Type", "application/json")
-			response := httptest.NewRecorder()
-			e.ServeHTTP(response, request)
-			if response.Code != http.StatusForbidden {
-				t.Fatalf("status=%d, body=%s", response.Code, response.Body)
-			}
-		})
-	}
-}
-
 type initTestCluster struct {
 	id        string
 	creatorID string
@@ -230,10 +210,9 @@ func TestInitializeCreatesDefaultCluster(t *testing.T) {
 	store := settings.New(orm, nil)
 
 	e := echo.New()
-	e.POST("/", initialize(orm, store, nil, nil, "operator-secret"))
+	e.POST("/", initialize(orm, store, nil, nil))
 
 	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{
-		"initialization_token":"operator-secret",
 		"email":"Admin@Example.Test",
 		"name":"Admin",
 		"password":"long-test-password",
@@ -263,5 +242,13 @@ func TestInitializeCreatesDefaultCluster(t *testing.T) {
 	}
 	if mockDB.settings[settings.InstanceInitializedKey] != "true" {
 		t.Fatalf("initialized setting=%q, want true", mockDB.settings[settings.InstanceInitializedKey])
+	}
+
+	replay := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{}`))
+	replay.Header.Set("Content-Type", "application/json")
+	rec = httptest.NewRecorder()
+	e.ServeHTTP(rec, replay)
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("replay status=%d, body=%s", rec.Code, rec.Body)
 	}
 }

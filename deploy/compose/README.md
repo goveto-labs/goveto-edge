@@ -17,17 +17,6 @@ to `127.0.0.1`, `APP_ENV=development`, and cookies may use HTTP. For a remote
 machine use an SSH tunnel (`ssh -L 8080:127.0.0.1:8080 user@host`) or the HTTPS
 deployment below; do not expose evaluation HTTP to the public network.
 
-Retrieve the one-time setup token locally, then enter it in the wizard:
-
-```bash
-docker compose cp control-api:/var/lib/goveto-edge/secrets/initialization.token - | tar -xO -f -
-```
-
-The token is stored with mode `0600`, is never returned by the public API,
-and cannot initialize an already configured instance. With multiple replicas,
-supply the same `INIT_TOKEN` (base64 encoding of 32 random bytes) or
-`INIT_TOKEN_FILE` to each replica during setup and remove it afterward.
-
 ## Production HTTPS
 
 Point a public hostname at this host, allow inbound TCP 80/443 (UDP 443 for
@@ -39,7 +28,7 @@ docker compose -f compose.yaml -f compose.https.yaml up -d
 ```
 
 Caddy obtains and renews the console certificate. Open
-`https://console.example.com`, complete initialization using the token above,
+`https://console.example.com`, complete initialization,
 and sign in. Verify that `/api/v1/auth/me` succeeds after a reload and that
 the session cookie has `Secure` set. The production overlay forces
 `APP_ENV=production` and `SESSION_COOKIE_SECURE=true`; setting the latter to

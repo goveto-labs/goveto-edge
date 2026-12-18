@@ -67,7 +67,6 @@ func New(
 	dnsService *dnssync.Service,
 	redisClient *redis.Client,
 	securityOptions httpsecurity.Options,
-	initializationToken string,
 	restartControlPlane func(),
 	analyticsStore ...*analytics.Store,
 ) *echo.Echo {
@@ -105,7 +104,7 @@ func New(
 
 	health.Register(e, db, analyticsData)
 	metricsapi.Register(e, settingStore.Metrics)
-	initialization.Register(e, orm, settingStore, limiter, authority, gateway, initializationToken)
+	initialization.Register(e, orm, settingStore, limiter, authority, gateway)
 	authapi.Register(e, orm, sessions, settingStore, secretCiphers.General, secretCiphers.TOTP, captchaVerifier, limiter)
 	adminsettings.Register(e, orm, settingStore, secretCiphers.General, authority, gateway, restartControlPlane, analyticsData)
 	clusters.Register(e, orm, sessions, secretCiphers.Notification, publishService)

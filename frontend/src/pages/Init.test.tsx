@@ -32,6 +32,7 @@ vi.mock('@/hooks/useCluster.ts', () => ({
 }));
 
 import Init from './Init.tsx';
+import { initializationApi } from '@/api';
 
 afterEach(() => {
     cleanup();
@@ -39,30 +40,30 @@ afterEach(() => {
 });
 
 describe('Init', () => {
-    test('opens initialization token help dialog with Docker command and instructions', async () => {
+    test('submits administrator and gateway details', async () => {
         const user = userEvent.setup();
-        const title = 'Where to find the initialization token?';
         render(
             <MemoryRouter>
                 <Init />
             </MemoryRouter>
         );
 
-        expect(document.activeElement?.id).toBe('init-token');
-        expect(screen.getByText(/Don't know where to find it\?/i)).toBeTruthy();
-        expect(screen.queryByRole('heading', { name: title })).toBeNull();
+        expect(document.activeElement?.id).toBe('init-name');
+        await user.type(screen.getByLabelText(/Administrator name/), 'Admin');
+        await user.type(screen.getByLabelText(/Email/), 'admin@example.com');
+        await user.type(screen.getByLabelText(/^Password/), 'long-test-password');
+        await user.type(screen.getByLabelText(/Confirm password/), 'long-test-password');
+        await user.type(
+            screen.getByLabelText(/Agent gateway public address/),
+            'edge.example.com:8443'
+        );
+        await user.click(screen.getByRole('button', { name: 'Create administrator and continue' }));
 
-        await user.click(screen.getByRole('button', { name: 'Click here' }));
-
-        expect(screen.getByRole('heading', { name: title })).toBeTruthy();
-        expect(screen.getByText('Why is this required?')).toBeTruthy();
-        const command =
-            'docker compose cp control-api:/var/lib/goveto-edge/secrets/initialization.token - | tar -xO -f -';
-        expect(screen.getByText(command)).toBeTruthy();
-        await user.click(screen.getByRole('button', { name: 'Copy Docker command' }));
-        expect(await navigator.clipboard.readText()).toBe(command);
-
-        await user.click(screen.getByRole('button', { name: 'Got it' }));
-        expect(screen.queryByRole('heading', { name: title })).toBeNull();
+        expect(initializationApi.initialize).toHaveBeenCalledWith({
+            name: 'Admin',
+            email: 'admin@example.com',
+            password: 'long-test-password',
+            agent_gateway_public_address: 'edge.example.com:8443',
+        });
     });
 });

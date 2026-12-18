@@ -13,36 +13,25 @@ import (
 	"goveto-edge/internal/testutil"
 )
 
-func TestInitializationTokenLifecycleIntegration(t *testing.T) {
+func TestInitializationLifecycleIntegration(t *testing.T) {
 	db := testutil.Database(t)
 	e := echo.New()
-	e.POST("/", initialize(db, settings.New(db, nil), nil, nil, "operator-secret"))
-	call := func(token, email string) int {
-		request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"initialization_token":"`+token+`","email":"`+email+`","name":"Admin","password":"long-test-password","agent_gateway_public_address":"gateway.example.test:8443"}`))
+	e.POST("/", initialize(db, settings.New(db, nil), nil, nil))
+	call := func(email string) int {
+		request := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(`{"email":"`+email+`","name":"Admin","password":"long-test-password","agent_gateway_public_address":"gateway.example.test:8443"}`))
 		request.Header.Set("Content-Type", "application/json")
 		response := httptest.NewRecorder()
 		e.ServeHTTP(response, request)
 		return response.Code
 	}
-	if got := call("", "admin@example.test"); got != http.StatusForbidden {
-		t.Fatalf("missing token status=%d", got)
-	}
-	if got := call("wrong-secret", "admin@example.test"); got != http.StatusForbidden {
-		t.Fatalf("wrong token status=%d", got)
-	}
-	if got := call("operator-secret", ""); got != http.StatusBadRequest {
+	if got := call(""); got != http.StatusBadRequest {
 		t.Fatalf("missing email status=%d", got)
 	}
-	if got := call("operator-secret", "Admin@Example.Test"); got != http.StatusCreated {
+	if got := call("Admin@Example.Test"); got != http.StatusCreated {
 		t.Fatalf("setup status=%d", got)
 	}
-	if got := call("operator-secret", "admin@example.test"); got != http.StatusConflict {
+	if got := call("admin@example.test"); got != http.StatusConflict {
 		t.Fatalf("replay status=%d", got)
-	}
-	// Once initialized the 409 semantics win over token validation, so a
-	// replay with a wrong token after restart still reports conflict.
-	if got := call("wrong-secret", "admin@example.test"); got != http.StatusConflict {
-		t.Fatalf("replay with wrong token status=%d", got)
 	}
 	initialized, err := settings.New(db, nil).Initialized(context.Background())
 	if err != nil || !initialized {
