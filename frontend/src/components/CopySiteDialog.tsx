@@ -1,4 +1,5 @@
 import type { SiteSummary } from '@/api';
+import type { DialogVisibility } from '@/hooks/useDialogState.ts';
 
 import { Button, Input, Spinner, TextArea } from '@heroui/react';
 import { Copy, Info } from 'lucide-react';
@@ -11,11 +12,12 @@ import { normalizeDomain, validateDomain } from '@/utils/domain.ts';
 
 interface CopySiteDialogProps {
     site: Pick<SiteSummary, 'name' | 'domains'>;
+    visibility: DialogVisibility;
     onClose: () => void;
     onCopy: (payload: { name: string; domains: string[] }) => Promise<void>;
 }
 
-export function CopySiteDialog({ site, onClose, onCopy }: CopySiteDialogProps) {
+export function CopySiteDialog({ visibility, site, onClose, onCopy }: CopySiteDialogProps) {
     const nameRef = useRef<HTMLInputElement>(null);
     const domainsRef = useRef<HTMLTextAreaElement>(null);
     const [submitted, setSubmitted] = useState(false);
@@ -59,7 +61,7 @@ export function CopySiteDialog({ site, onClose, onCopy }: CopySiteDialogProps) {
 
     return (
         <DialogShell
-            isOpen
+            {...visibility}
             isDismissable={!pending}
             title='Copy site'
             icon={<Copy aria-hidden='true' className='h-5 w-5' />}

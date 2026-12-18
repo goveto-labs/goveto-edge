@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AlertDialog, Button, Input } from '@heroui/react';
 import { useEffect, useId, useState } from 'react';
 
+import { DialogContent } from '@/components/DialogContent.tsx';
 import { FormError } from '@/components/FormField.tsx';
 
 interface ConfirmDialogProps {
@@ -55,79 +56,82 @@ export function ConfirmDialog({
     return (
         <AlertDialog isOpen={isOpen} onOpenChange={handleOpenChange}>
             <AlertDialog.Backdrop isDismissable={!loading}>
-                <AlertDialog.Container placement='center'>
-                    <AlertDialog.Dialog>
-                        <AlertDialog.CloseTrigger isDisabled={loading} />
-                        <AlertDialog.Header>
-                            <AlertDialog.Icon status={danger ? 'danger' : 'warning'} />
-                            <AlertDialog.Heading>{title}</AlertDialog.Heading>
-                        </AlertDialog.Header>
-                        <AlertDialog.Body>
-                            <div className='space-y-3'>
-                                {description && <div>{description}</div>}
-                                {(impact || recoverability) && (
-                                    <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-surface-secondary p-3 text-sm'>
-                                        {impact && (
-                                            <>
-                                                <dt className='text-muted'>Impact</dt>
-                                                <dd>{impact}</dd>
-                                            </>
-                                        )}
-                                        {recoverability && (
-                                            <>
-                                                <dt className='text-muted'>Recovery</dt>
-                                                <dd>{recoverability}</dd>
-                                            </>
-                                        )}
-                                    </dl>
-                                )}
-                                {confirmationText && (
-                                    <label
-                                        className='block text-sm font-medium'
-                                        htmlFor={confirmationInputId}
-                                    >
-                                        Type <span className='font-mono'>{confirmationText}</span>{' '}
-                                        to continue
-                                        <Input
-                                            aria-label={`Type ${confirmationText} to confirm`}
-                                            autoComplete='off'
-                                            className='mt-2'
-                                            id={confirmationInputId}
-                                            value={typedConfirmation}
-                                            variant='secondary'
-                                            onChange={(event) =>
-                                                setTypedConfirmation(event.target.value)
-                                            }
-                                        />
-                                    </label>
-                                )}
-                                {error && <FormError message={error} />}
-                            </div>
-                        </AlertDialog.Body>
-                        <AlertDialog.Footer>
-                            <Button
-                                isDisabled={loading}
-                                variant='ghost'
-                                onPress={() => onOpenChange(false)}
-                            >
-                                {cancelLabel}
-                            </Button>
-                            <Button
-                                isDisabled={
-                                    loading || !matchesConfirmation || !hasSpecificActionLabel
-                                }
-                                variant={danger ? 'danger' : 'primary'}
-                                onPress={onConfirm}
-                            >
-                                {loading
-                                    ? 'Working…'
-                                    : hasSpecificActionLabel
-                                      ? confirmLabel
-                                      : 'Action unavailable'}
-                            </Button>
-                        </AlertDialog.Footer>
-                    </AlertDialog.Dialog>
-                </AlertDialog.Container>
+                <DialogContent isOpen={isOpen}>
+                    <AlertDialog.Container placement='center'>
+                        <AlertDialog.Dialog>
+                            <AlertDialog.CloseTrigger isDisabled={loading} />
+                            <AlertDialog.Header>
+                                <AlertDialog.Icon status={danger ? 'danger' : 'warning'} />
+                                <AlertDialog.Heading>{title}</AlertDialog.Heading>
+                            </AlertDialog.Header>
+                            <AlertDialog.Body>
+                                <div className='space-y-3'>
+                                    {description && <div>{description}</div>}
+                                    {(impact || recoverability) && (
+                                        <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-surface-secondary p-3 text-sm'>
+                                            {impact && (
+                                                <>
+                                                    <dt className='text-muted'>Impact</dt>
+                                                    <dd>{impact}</dd>
+                                                </>
+                                            )}
+                                            {recoverability && (
+                                                <>
+                                                    <dt className='text-muted'>Recovery</dt>
+                                                    <dd>{recoverability}</dd>
+                                                </>
+                                            )}
+                                        </dl>
+                                    )}
+                                    {confirmationText && (
+                                        <label
+                                            className='block text-sm font-medium'
+                                            htmlFor={confirmationInputId}
+                                        >
+                                            Type{' '}
+                                            <span className='font-mono'>{confirmationText}</span> to
+                                            continue
+                                            <Input
+                                                aria-label={`Type ${confirmationText} to confirm`}
+                                                autoComplete='off'
+                                                className='mt-2'
+                                                id={confirmationInputId}
+                                                value={typedConfirmation}
+                                                variant='secondary'
+                                                onChange={(event) =>
+                                                    setTypedConfirmation(event.target.value)
+                                                }
+                                            />
+                                        </label>
+                                    )}
+                                    {error && <FormError message={error} />}
+                                </div>
+                            </AlertDialog.Body>
+                            <AlertDialog.Footer>
+                                <Button
+                                    isDisabled={loading}
+                                    variant='ghost'
+                                    onPress={() => onOpenChange(false)}
+                                >
+                                    {cancelLabel}
+                                </Button>
+                                <Button
+                                    isDisabled={
+                                        loading || !matchesConfirmation || !hasSpecificActionLabel
+                                    }
+                                    variant={danger ? 'danger' : 'primary'}
+                                    onPress={onConfirm}
+                                >
+                                    {loading
+                                        ? 'Working…'
+                                        : hasSpecificActionLabel
+                                          ? confirmLabel
+                                          : 'Action unavailable'}
+                                </Button>
+                            </AlertDialog.Footer>
+                        </AlertDialog.Dialog>
+                    </AlertDialog.Container>
+                </DialogContent>
             </AlertDialog.Backdrop>
         </AlertDialog>
     );

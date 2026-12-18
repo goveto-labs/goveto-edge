@@ -29,7 +29,6 @@ import {
     Copy,
     Globe2,
     GripVertical,
-    HardDrive,
     KeyRound,
     LockKeyhole,
     Pencil,
@@ -68,6 +67,7 @@ import { DurationInput, formatDuration } from '@/components/DurationInput.tsx';
 import { FormField } from '@/components/FormField.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { SettingsActionBar } from '@/components/SettingsActionBar.tsx';
+import { type DialogVisibility, useDialogState } from '@/hooks/useDialogState.ts';
 
 type Conditions = NonNullable<CacheRule['conditions']>;
 type ConditionGroup = NonNullable<Conditions['groups']>[number];
@@ -1192,6 +1192,7 @@ function RuleBehaviorSection({
 }
 
 function RuleDialog({
+    visibility,
     draft,
     editingIndex,
     existingRules,
@@ -1200,6 +1201,7 @@ function RuleDialog({
     onClose,
     onCommit,
 }: {
+    visibility: DialogVisibility;
     draft: CacheRule | null;
     editingIndex: number | null;
     existingRules: CacheRule[];
@@ -1326,7 +1328,7 @@ function RuleDialog({
     return (
         <DialogShell
             icon={<Clock3 className='h-4 w-4' />}
-            isOpen
+            {...visibility}
             size='xl'
             subtitle='Define matching conditions, TTLs, and optional per-rule key template and behavior.'
             title={editingIndex === null ? 'Add cache rule' : 'Edit cache rule'}
@@ -1840,7 +1842,7 @@ function RuleDialog({
                     )}
                 </div>
 
-                <div className='border-t border-border pt-4'>
+                <div className='border-t border-border pt-4 mb-4'>
                     <button
                         aria-expanded={keySectionExpanded}
                         className='flex w-full items-center justify-between gap-2 py-1 text-left'
@@ -1947,7 +1949,12 @@ export function SiteCacheRules({
     }
 
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
-    const [ruleDraft, setRuleDraft] = useState<CacheRule | null>(null);
+    const {
+        value: ruleDraft,
+        setValue: setRuleDraft,
+        visibility,
+        key: dialogKey,
+    } = useDialogState<CacheRule>();
     const [searchQuery, setSearchQuery] = useState('');
     const [collapsedKeys, setCollapsedKeys] = useState<Record<string, boolean>>({});
     const [showInherited, setShowInherited] = useState(true);
@@ -2253,6 +2260,8 @@ export function SiteCacheRules({
             </div>
 
             <RuleDialog
+                key={dialogKey}
+                visibility={visibility}
                 clusterDefaults={clusterDefaults}
                 draft={ruleDraft}
                 editingIndex={editingIndex}

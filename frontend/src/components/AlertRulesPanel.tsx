@@ -11,6 +11,7 @@ import { FormError, FormField } from '@/components/FormField.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { ToggleSwitch } from '@/components/ToggleSwitch.tsx';
 import { useCluster } from '@/hooks/useCluster.ts';
+import { type DialogVisibility, useDialogState } from '@/hooks/useDialogState.ts';
 import { formatRuleSeconds } from '@/utils/alerts.ts';
 
 interface NotificationChannelOption {
@@ -41,7 +42,12 @@ export function AlertRulesPanel({
     const [channels, setChannels] = useState<NotificationChannelOption[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-    const [editing, setEditing] = useState<AlertRule | null>(null);
+    const {
+        value: editing,
+        setValue: setEditing,
+        visibility,
+        key: dialogKey,
+    } = useDialogState<AlertRule>();
     const [muteNow, setMuteNow] = useState(() => Date.now());
     const requestVersion = useRef(0);
 
@@ -250,6 +256,8 @@ export function AlertRulesPanel({
                 </tbody>
             </DataTable>
             <RuleEditDialog
+                key={dialogKey}
+                visibility={visibility}
                 channels={channels}
                 onSaved={async () => {
                     await load();
@@ -263,6 +271,7 @@ export function AlertRulesPanel({
 }
 
 function RuleEditDialog({
+    visibility,
     channels,
     onSaved,
     onClose,
@@ -271,6 +280,7 @@ function RuleEditDialog({
     channels: NotificationChannelOption[];
     onSaved: () => void | Promise<void>;
     onClose: () => void;
+    visibility: DialogVisibility;
     rule: AlertRule | null;
 }) {
     const { clusterId } = useCluster();
@@ -390,7 +400,7 @@ function RuleEditDialog({
 
     return (
         <DialogShell
-            isOpen
+            {...visibility}
             onOpenChange={(open) => {
                 if (!open) onClose();
             }}

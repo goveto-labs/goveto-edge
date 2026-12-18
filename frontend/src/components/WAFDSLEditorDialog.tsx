@@ -6,6 +6,7 @@ import type {
     WAFDSLValidationResponse,
 } from '@/api';
 import type { WAFDSLCodeEditorHandle } from '@/components/WAFDSLCodeEditor.tsx';
+import type { DialogVisibility } from '@/hooks/useDialogState.ts';
 
 import { Button } from '@heroui/react';
 import { AlertCircle, Braces, CheckCircle2, LoaderCircle, WandSparkles } from 'lucide-react';
@@ -23,6 +24,7 @@ export interface WAFDSLEditRequest {
 }
 
 export function WAFDSLEditorDialog({
+    visibility,
     value,
     renderDSL,
     validateDSL,
@@ -31,6 +33,7 @@ export function WAFDSLEditorDialog({
     value: WAFDSLEditRequest | null;
     renderDSL: (request: WAFDSLRequest) => Promise<WAFDSLRenderResponse>;
     validateDSL: (request: WAFDSLRequest) => Promise<WAFDSLValidationResponse>;
+    visibility: DialogVisibility;
     onClose: () => void;
 }) {
     const editorRef = useRef<WAFDSLCodeEditorHandle>(null);
@@ -125,7 +128,7 @@ export function WAFDSLEditorDialog({
             clusterContext='none'
             icon={<Braces className='h-5 w-5' />}
             isDismissable={!validating}
-            isOpen={Boolean(value)}
+            {...visibility}
             size='xl'
             subtitle={value?.subtitle}
             title={value?.title ?? 'Edit WAF DSL'}

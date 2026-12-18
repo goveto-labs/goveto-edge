@@ -60,6 +60,7 @@ import { FormField } from '@/components/FormField.tsx';
 import { SelectField } from '@/components/SelectField.tsx';
 import { SettingsActionBar } from '@/components/SettingsActionBar.tsx';
 import { ToggleSwitch } from '@/components/ToggleSwitch.tsx';
+import { useDialogState } from '@/hooks/useDialogState.ts';
 
 const WAFDSLEditorDialog = lazy(() =>
     import('@/components/WAFDSLEditorDialog.tsx').then((module) => ({
@@ -2272,7 +2273,12 @@ export function SiteSecuritySettings({
     emptyTitle?: string;
     inheritedNotice?: ReactNode;
 }) {
-    const [dslEdit, setDSLEdit] = useState<WAFDSLEditRequest | null>(null);
+    const {
+        value: dslEdit,
+        setValue: setDSLEdit,
+        visibility,
+        key: dialogKey,
+    } = useDialogState<WAFDSLEditRequest>();
     const [searchQuery, setSearchQuery] = useState('');
     const [inspectionOpen, setInspectionOpen] = useState(false);
     const [collapsedSetIDs, setCollapsedSetIDs] = useState<Record<string, boolean>>({});
@@ -2668,9 +2674,11 @@ export function SiteSecuritySettings({
             {dslEdit && (
                 <Suspense fallback={null}>
                     <WAFDSLEditorDialog
+                        key={dialogKey}
+                        visibility={visibility}
                         renderDSL={renderDSL}
                         validateDSL={validateDSL}
-                        value={dslEdit}
+                        value={visibility.isOpen ? dslEdit : null}
                         onClose={() => setDSLEdit(null)}
                     />
                 </Suspense>

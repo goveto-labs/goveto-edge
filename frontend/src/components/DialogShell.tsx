@@ -3,9 +3,12 @@ import type { ReactNode } from 'react';
 import { Button, Modal } from '@heroui/react';
 import { X } from 'lucide-react';
 
+import { DialogContent } from '@/components/DialogContent.tsx';
+
 interface DialogShellProps {
     children: ReactNode;
     isOpen: boolean;
+    backdropRef?: (element: HTMLElement | null) => void;
     onOpenChange: (open: boolean) => void;
     title: ReactNode;
     subtitle?: ReactNode;
@@ -18,6 +21,7 @@ interface DialogShellProps {
 export function DialogShell({
     children,
     isOpen,
+    backdropRef,
     onOpenChange,
     title,
     subtitle,
@@ -31,43 +35,47 @@ export function DialogShell({
     };
     return (
         <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
-            <Modal.Backdrop isDismissable={isDismissable}>
-                <Modal.Container
-                    placement='center'
-                    size={size as 'sm' | 'md' | 'lg' | 'cover' | 'full' | 'xs' | undefined}
-                >
-                    <Modal.Dialog
-                        className={`overflow-hidden rounded-2xl border border-border bg-surface p-0 shadow-xl overscroll-contain ${size === 'xl' ? 'mx-4 max-w-5xl sm:mx-6' : ''}`}
+            <Modal.Backdrop ref={backdropRef} isDismissable={isDismissable}>
+                <DialogContent isOpen={isOpen}>
+                    <Modal.Container
+                        placement='center'
+                        size={size as 'sm' | 'md' | 'lg' | 'cover' | 'full' | 'xs' | undefined}
                     >
-                        <div className='flex items-start justify-between border-b border-border bg-surface-secondary/50 px-6 py-4'>
-                            <div className='flex min-w-0 flex-1 items-center gap-3'>
-                                {icon && (
-                                    <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-muted'>
-                                        {icon}
+                        <Modal.Dialog
+                            className={`overflow-hidden rounded-2xl border border-border bg-surface p-0 shadow-xl overscroll-contain ${size === 'xl' ? 'mx-4 max-w-5xl sm:mx-6' : ''}`}
+                        >
+                            <div className='flex items-start justify-between border-b border-border bg-surface-secondary/50 px-6 py-4'>
+                                <div className='flex min-w-0 flex-1 items-center gap-3'>
+                                    {icon && (
+                                        <div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-muted'>
+                                            {icon}
+                                        </div>
+                                    )}
+                                    <div className='min-w-0'>
+                                        <Modal.Heading className='text-lg font-semibold'>
+                                            {title}
+                                        </Modal.Heading>
+                                        {subtitle && (
+                                            <p className='text-sm text-muted'>{subtitle}</p>
+                                        )}
                                     </div>
-                                )}
-                                <div className='min-w-0'>
-                                    <Modal.Heading className='text-lg font-semibold'>
-                                        {title}
-                                    </Modal.Heading>
-                                    {subtitle && <p className='text-sm text-muted'>{subtitle}</p>}
                                 </div>
+                                <Button
+                                    isIconOnly
+                                    aria-label='Close dialog'
+                                    className='-mr-2 -mt-2 text-muted'
+                                    isDisabled={!isDismissable}
+                                    size='sm'
+                                    variant='ghost'
+                                    onPress={() => handleOpenChange(false)}
+                                >
+                                    <X aria-hidden='true' className='h-4 w-4' />
+                                </Button>
                             </div>
-                            <Button
-                                isIconOnly
-                                aria-label='Close dialog'
-                                className='-mr-2 -mt-2 text-muted'
-                                isDisabled={!isDismissable}
-                                size='sm'
-                                variant='ghost'
-                                onPress={() => handleOpenChange(false)}
-                            >
-                                <X aria-hidden='true' className='h-4 w-4' />
-                            </Button>
-                        </div>
-                        {children}
-                    </Modal.Dialog>
-                </Modal.Container>
+                            {children}
+                        </Modal.Dialog>
+                    </Modal.Container>
+                </DialogContent>
             </Modal.Backdrop>
         </Modal>
     );

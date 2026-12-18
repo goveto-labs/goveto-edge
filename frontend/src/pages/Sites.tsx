@@ -16,6 +16,7 @@ import { SelectField } from '@/components/SelectField.tsx';
 import { StatusBadge } from '@/components/StatusBadge.tsx';
 import { TablePagination } from '@/components/TablePagination.tsx';
 import { useCluster } from '@/hooks/useCluster.ts';
+import { useDialogState } from '@/hooks/useDialogState.ts';
 import { useListQuery } from '@/hooks/useListQuery.ts';
 import { enumField, integerField, stringField } from '@/utils/listQuery.ts';
 import { matchesQuery, paginateItems } from '@/utils/pagination.ts';
@@ -46,7 +47,12 @@ export default function Sites() {
     );
     const api = useMemo(() => sitesApi(clusterId), [clusterId]);
     const [sites, setSites] = useState<SiteSummary[]>([]);
-    const [copySource, setCopySource] = useState<SiteSummary | null>(null);
+    const {
+        value: copySource,
+        setValue: setCopySource,
+        visibility,
+        key: dialogKey,
+    } = useDialogState<SiteSummary>();
     const [templates, setTemplates] = useState<SiteTemplate[]>([]);
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const importRef = useRef<HTMLInputElement>(null);
@@ -487,6 +493,8 @@ export default function Sites() {
             </DataTable>
             {canOperate && copySource && (
                 <CopySiteDialog
+                    key={dialogKey}
+                    visibility={visibility}
                     site={copySource}
                     onClose={() => setCopySource(null)}
                     onCopy={async (payload) => {
