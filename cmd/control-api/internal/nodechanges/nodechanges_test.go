@@ -1,4 +1,4 @@
-package main
+package nodechanges
 
 import (
 	"testing"
@@ -6,14 +6,14 @@ import (
 )
 
 func TestNodeChangesCoalesceAndRecheck(t *testing.T) {
-	q := nodeChanges{pending: map[string]nodeChange{}}
+	q := New()
 	for range 10000 {
-		q.notify(t.Context(), "a")
+		q.Notify(t.Context(), "a")
 	}
 	if id, publish, ok := q.take(time.Now()); !ok || !publish || id != "a" {
 		t.Fatal("missing initial change")
 	}
-	q.notify(t.Context(), "a")
+	q.Notify(t.Context(), "a")
 	if _, _, ok := q.take(time.Now()); ok {
 		t.Fatal("concurrent change")
 	}

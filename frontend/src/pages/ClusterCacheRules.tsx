@@ -58,7 +58,7 @@ export default function ClusterCacheRules() {
                     isDirty={isDirty && canEdit}
                     saveLabel='Save cluster cache rules'
                     saving={saving}
-                    title='Cluster global cache rules'
+                    title='Cluster cache rules'
                     onChange={(nextCache) =>
                         setPolicy((current) => ({ ...current, rules: nextCache.rules ?? [] }))
                     }

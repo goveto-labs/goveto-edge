@@ -2050,9 +2050,6 @@ export function SiteCacheRules({
                 <ContentCard noPadding>
                     <div className='flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
                         <div className='flex min-w-0 items-center gap-3'>
-                            <span className='flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground'>
-                                <HardDrive className='h-4 w-4' />
-                            </span>
                             <div className='min-w-0'>
                                 <h2 className='text-sm font-semibold'>{title}</h2>
                                 <p className='mt-0.5 text-xs tabular text-muted'>

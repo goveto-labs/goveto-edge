@@ -132,7 +132,7 @@ export default function ClusterSecurity() {
                     renderDSL={renderDSL}
                     saveLabel='Save cluster WAF'
                     saving={saving}
-                    title='Cluster global WAF'
+                    title='Cluster WAF'
                     validateDSL={validateDSL}
                     onChange={setPolicy}
                     onDiscard={discard}

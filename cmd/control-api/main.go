@@ -21,6 +21,7 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/keepalive"
 
+	"goveto-edge/cmd/control-api/internal/nodechanges"
 	analyticsschema "goveto-edge/configs/analytics"
 	"goveto-edge/internal/alerting"
 	"goveto-edge/internal/analytics"
@@ -257,19 +258,18 @@ func main() {
 		},
 	})
 	var consumeAgentLogs edgecontrol.LogConsumer = analyticsIngest.Consume
-	changes := &nodeChanges{pending: make(map[string]nodeChange)}
-	onNodeStatusChange := changes.notify
+	changes := nodechanges.New()
 	gateway := edgecontrol.NewGateway(
 		db,
 		orm,
 		authority,
 		consumeAgentLogs,
-		onNodeStatusChange,
+		changes.Notify,
 	)
 	gateway.ConfigureConfigSealer(configseal.New(configSecretCipher))
 	publishService = publisher.NewWithCiphers(orm, certificateCipher, credentialCipher, configSecretCipher, gateway)
 	for range 4 {
-		go changes.run(ctx, func(ctx context.Context, id string, publish bool) {
+		go changes.Run(ctx, func(ctx context.Context, id string, publish bool) {
 			if _, err := dnsService.EnqueueNodeIPIfChanged(ctx, id); err != nil {
 				slog.Warn("reconcile node DNS", "cluster_id", id, "error", err)
 			}
@@ -375,7 +375,7 @@ func main() {
 	go node.NewAgentUpgradeService(
 		orm, agentUpgradeQueue, credentialCipher, settingStore, buildinfo.Current(),
 	).Run(ctx)
-	go node.NewLifecycle(orm, 45*time.Second, onNodeStatusChange).Run(ctx)
+	go node.NewLifecycle(orm, 45*time.Second, changes.Notify).Run(ctx)
 
 	agentListener, err := net.Listen("tcp", cfg.AgentGatewayAddress())
 	if err != nil {

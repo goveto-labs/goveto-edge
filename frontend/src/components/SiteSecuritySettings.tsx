@@ -2388,7 +2388,6 @@ export function SiteSecuritySettings({
                 <div className='flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between'>
                     <div className='min-w-0'>
                         <div className='flex flex-wrap items-center gap-2'>
-                            <ShieldCheck className='h-4 w-4 text-accent' />
                             <h2 className='text-sm font-semibold'>{title}</h2>
                             <span
                                 className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${

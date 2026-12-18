@@ -1,4 +1,4 @@
-package main
+package nodechanges
 
 import (
 	"context"
@@ -8,11 +8,15 @@ import (
 	"goveto-edge/internal/dnssync"
 )
 
-// Keep one pending change and one grace-period check per cluster. A change
+// Queue keeps one pending change and one grace-period check per cluster. A change
 // arriving during reconciliation remains pending for the next pass.
-type nodeChanges struct {
+type Queue struct {
 	mu      sync.Mutex
 	pending map[string]nodeChange
+}
+
+func New() *Queue {
+	return &Queue{pending: make(map[string]nodeChange)}
 }
 
 type nodeChange struct {
@@ -20,7 +24,7 @@ type nodeChange struct {
 	recheck          time.Time
 }
 
-func (q *nodeChanges) notify(_ context.Context, id string) {
+func (q *Queue) Notify(_ context.Context, id string) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	state := q.pending[id]
@@ -29,7 +33,7 @@ func (q *nodeChanges) notify(_ context.Context, id string) {
 	q.pending[id] = state
 }
 
-func (q *nodeChanges) take(now time.Time) (string, bool, bool) {
+func (q *Queue) take(now time.Time) (string, bool, bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	for id, state := range q.pending {
@@ -45,7 +49,7 @@ func (q *nodeChanges) take(now time.Time) (string, bool, bool) {
 	return "", false, false
 }
 
-func (q *nodeChanges) finish(id string, published bool) {
+func (q *Queue) finish(id string, published bool) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	state := q.pending[id]
@@ -57,7 +61,7 @@ func (q *nodeChanges) finish(id string, published bool) {
 	q.pending[id] = state
 }
 
-func (q *nodeChanges) run(ctx context.Context, reconcile func(context.Context, string, bool)) {
+func (q *Queue) Run(ctx context.Context, reconcile func(context.Context, string, bool)) {
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
 	for {
